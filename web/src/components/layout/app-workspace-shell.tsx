@@ -15,6 +15,7 @@ import { DEFAULT_SITE_TITLE, resolveSiteTitle } from "@/lib/site-brand";
 import { usePublicSessionStore } from "@/stores/use-public-session-store";
 
 const PAGE_TITLES: Record<string, string> = {
+    "": "首页",
     billing: "充值中心",
     help: "帮助中心",
     profile: "个人中心",
@@ -34,10 +35,10 @@ export function AppWorkspaceShell({ children }: { children: ReactNode }) {
     if (fullscreen) return <div className="h-dvh min-h-0 overflow-hidden">{children}</div>;
 
     return (
-        <div className="workspace-shell flex h-dvh min-h-0 overflow-hidden bg-white text-foreground dark:bg-[#111316]">
+        <div className="workspace-shell flex h-dvh min-h-0 overflow-hidden bg-background text-foreground">
             <AppSidebar activeToolSlug={tool?.slug} expanded={sidebarExpanded} />
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-                <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#eaecf0] bg-white/96 px-3 backdrop-blur-xl sm:px-4 lg:px-7 dark:border-[#292d33] dark:bg-[#111316]/95">
+                <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-[var(--ocean-air-surface)] px-3 backdrop-blur-xl sm:px-4 lg:px-7">
                     <div className="flex min-w-0 items-center gap-2.5">
                         <button
                             type="button"
@@ -53,7 +54,7 @@ export function AppWorkspaceShell({ children }: { children: ReactNode }) {
                         </Link>
                         <button
                             type="button"
-                            className="hidden size-8 shrink-0 items-center justify-center rounded-lg text-[#68717c] transition hover:bg-[#f1f3f5] hover:text-[#20242a] lg:inline-flex dark:text-[#a5adb8] dark:hover:bg-[#22262c] dark:hover:text-white"
+                            className="hidden size-8 shrink-0 items-center justify-center rounded-lg text-[var(--ocean-air-text-muted)] transition hover:bg-[var(--ocean-air-surface-soft)] hover:text-[var(--ocean-air-primary)] lg:inline-flex"
                             onClick={() => setSidebarExpanded((value) => !value)}
                             aria-label={sidebarExpanded ? "收起侧边栏" : "展开侧边栏"}
                             title={sidebarExpanded ? "收起侧边栏" : "展开侧边栏"}
@@ -62,14 +63,14 @@ export function AppWorkspaceShell({ children }: { children: ReactNode }) {
                             {sidebarExpanded ? <PanelLeftClose className="size-[17px]" /> : <PanelLeftOpen className="size-[17px]" />}
                         </button>
                         <div className="min-w-0">
-                            <div className="truncate text-sm font-semibold text-[#20242a] dark:text-[#f3f5f7]">{pageTitle}</div>
+                            <div className="truncate text-sm font-semibold text-[var(--ocean-air-text)]">{pageTitle}</div>
                         </div>
                     </div>
                     <div className="min-w-0 max-w-[calc(100vw-6.5rem)] shrink-0 overflow-visible sm:max-w-[calc(100vw-8rem)] lg:max-w-none">
                         <UserStatusActions />
                     </div>
                 </header>
-                <div className="min-h-0 min-w-0 flex-1 overflow-hidden bg-white dark:bg-[#111316]">{children}</div>
+                <div className="min-h-0 min-w-0 flex-1 overflow-hidden bg-[var(--ocean-air-surface)]">{children}</div>
             </div>
             <MobileNavDrawer open={mobileNavOpen} activeToolSlug={tool?.slug} onClose={() => setMobileNavOpen(false)} />
         </div>

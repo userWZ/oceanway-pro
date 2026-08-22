@@ -19,6 +19,19 @@ describe("workspace sidebar", () => {
         expect(sidebar).not.toContain("window.location.host");
     });
 
+    it("uses the existing workspace sidebar on the home page without the product header", async () => {
+        const [homePage, sidebar, drawer] = await Promise.all([
+            readFile(resolve(process.cwd(), "src/app/page.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/layout/app-sidebar.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/layout/mobile-nav-drawer.tsx"), "utf8"),
+        ]);
+
+        expect(homePage).toContain("<AppWorkspaceShell>");
+        expect(homePage).not.toContain("<HomeHeader");
+        expect(sidebar).toContain('href="/"');
+        expect(drawer).toContain('href="/"');
+    });
+
     it("opens Canvas and drama project details as full-screen workspaces only", () => {
         expect(isFullscreenWorkspacePath("/canvas/canvas-one")).toBe(true);
         expect(isFullscreenWorkspacePath("/canvas/canvas-one/history")).toBe(true);

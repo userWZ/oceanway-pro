@@ -6,16 +6,16 @@ describe("canvas theme backgrounds", () => {
     it("uses a white light workspace and a dark workspace", () => {
         expect(canvasThemes.light.canvas.background).toBe("#ffffff");
         expect(canvasThemes.light.canvas.backdrop).toBe("#ffffff");
-        expect(canvasThemes.dark.canvas.background).toBe("#090b10");
-        expect(canvasThemes.dark.canvas.backdrop).toBe("#090b10");
+        expect(canvasThemes.dark.canvas.background).toBe("#061821");
+        expect(canvasThemes.dark.canvas.backdrop).toBe("#061821");
     });
 
-    it("keeps the established cool blue-gray canvas palette", () => {
-        expect(canvasThemes.light.node.fill).toBe("#eef6fb");
-        expect(canvasThemes.light.node.stroke).toBe("#d9e7ee");
-        expect(canvasThemes.light.toolbar.itemHover).toBe("#eef6fb");
-        expect(canvasThemes.light.node.activeStroke).toBe("#0f172a");
-        expect(canvasThemes.dark.node.fill).toBe("#111318");
-        expect(canvasThemes.dark.node.activeStroke).toBe("#ffffff");
+    it("uses Ocean Air surfaces and active accents", () => {
+        expect(canvasThemes.light.node.fill).toBe("#eaf7fb");
+        expect(canvasThemes.light.node.stroke).toBe("#cce4ec");
+        expect(canvasThemes.light.toolbar.itemHover).toBe("#eaf7fb");
+        expect(canvasThemes.light.node.activeStroke).toBe("#087ea4");
+        expect(canvasThemes.dark.node.fill).toBe("#103440");
+        expect(canvasThemes.dark.node.activeStroke).toBe("#4cc9f0");
     });
 });

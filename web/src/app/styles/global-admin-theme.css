@@ -1,74 +1,74 @@
 .admin-console-page {
-    --admin-home-bg: #ffffff;
-    --admin-shell-bg: #ffffff;
-    --admin-shell-border: #e4e4e7;
+    --admin-home-bg: var(--ocean-air-background);
+    --admin-shell-bg: var(--ocean-air-surface);
+    --admin-shell-border: var(--ocean-air-border);
     --admin-shell-shadow: none;
-    --admin-panel-bg: #ffffff;
-    --admin-control-bg: #ffffff;
-    --admin-control-bg-hover: #fafafa;
-    --admin-control-border: #e4e4e7;
-    --admin-control-border-hover: #d4d4d8;
+    --admin-panel-bg: var(--ocean-air-surface);
+    --admin-control-bg: var(--ocean-air-surface);
+    --admin-control-bg-hover: var(--ocean-air-surface-soft);
+    --admin-control-border: var(--ocean-air-border);
+    --admin-control-border-hover: var(--ocean-air-border-strong);
     --admin-control-shadow: none;
-    --admin-control-text: #3f3f46;
-    --admin-control-text-hover: #18181b;
-    --admin-control-muted: #a1a1aa;
+    --admin-control-text: var(--ocean-air-text);
+    --admin-control-text-hover: var(--ocean-air-primary);
+    --admin-control-muted: var(--ocean-air-text-muted);
     --admin-icon-bg: transparent;
-    --admin-icon-color: #71717a;
+    --admin-icon-color: var(--ocean-air-primary);
     --admin-icon-ring: none;
-    --admin-progress-track: #f4f4f5;
-    --admin-progress-fill: #3f3f46;
-    --admin-chart-1: #0f766e;
-    --admin-chart-2: #2563eb;
-    --admin-chart-3: #d97706;
-    --admin-chart-4: #7c3aed;
-    --admin-chart-5: #059669;
-    --admin-chart-6: #db2777;
-    --admin-chart-track: #f0f0f1;
-    --admin-chart-area: rgb(24 24 27 / 0.08);
+    --admin-progress-track: var(--ocean-air-surface-strong);
+    --admin-progress-fill: var(--ocean-air-primary);
+    --admin-chart-1: #087ea4;
+    --admin-chart-2: #38bdf8;
+    --admin-chart-3: #2dd4bf;
+    --admin-chart-4: #0ea5c6;
+    --admin-chart-5: #0b3b5a;
+    --admin-chart-6: #60d5f3;
+    --admin-chart-track: var(--ocean-air-surface-strong);
+    --admin-chart-area: rgb(8 126 164 / 0.1);
     --admin-nav-item-bg: transparent;
-    --admin-nav-item-active-bg: #f4f4f5;
+    --admin-nav-item-active-bg: var(--ocean-air-surface-soft);
     --admin-nav-item-border: transparent;
     --admin-nav-item-active-border: transparent;
-    --admin-nav-item-active-shadow: inset 2px 0 0 #18181b;
-    --admin-nav-hover-bg: #fafafa;
+    --admin-nav-item-active-shadow: inset 2px 0 0 var(--ocean-air-primary);
+    --admin-nav-hover-bg: var(--ocean-air-surface-soft);
     background: var(--admin-home-bg) !important;
     isolation: isolate;
     overflow-x: hidden;
 }
 
 .dark .admin-console-page {
-    --admin-home-bg: #09090b;
-    --admin-shell-bg: #09090b;
-    --admin-shell-border: #27272a;
+    --admin-home-bg: var(--ocean-air-background);
+    --admin-shell-bg: var(--ocean-air-surface);
+    --admin-shell-border: var(--ocean-air-border);
     --admin-shell-shadow: none;
-    --admin-panel-bg: #09090b;
-    --admin-control-bg: #09090b;
-    --admin-control-bg-hover: #18181b;
-    --admin-control-border: #27272a;
-    --admin-control-border-hover: #3f3f46;
+    --admin-panel-bg: var(--ocean-air-surface);
+    --admin-control-bg: var(--ocean-air-surface);
+    --admin-control-bg-hover: var(--ocean-air-surface-soft);
+    --admin-control-border: var(--ocean-air-border);
+    --admin-control-border-hover: var(--ocean-air-border-strong);
     --admin-control-shadow: none;
-    --admin-control-text: #e4e4e7;
-    --admin-control-text-hover: #ffffff;
-    --admin-control-muted: #71717a;
+    --admin-control-text: var(--ocean-air-text);
+    --admin-control-text-hover: var(--ocean-air-primary-hover);
+    --admin-control-muted: var(--ocean-air-text-muted);
     --admin-icon-bg: transparent;
-    --admin-icon-color: #a1a1aa;
+    --admin-icon-color: var(--ocean-air-primary);
     --admin-icon-ring: none;
-    --admin-progress-track: #27272a;
-    --admin-progress-fill: #d4d4d8;
-    --admin-chart-1: #2dd4bf;
-    --admin-chart-2: #60a5fa;
-    --admin-chart-3: #fbbf24;
-    --admin-chart-4: #c4b5fd;
-    --admin-chart-5: #34d399;
-    --admin-chart-6: #f472b6;
-    --admin-chart-track: #27272a;
-    --admin-chart-area: rgb(250 250 250 / 0.08);
+    --admin-progress-track: var(--ocean-air-surface-strong);
+    --admin-progress-fill: var(--ocean-air-primary);
+    --admin-chart-1: #4cc9f0;
+    --admin-chart-2: #67e8f9;
+    --admin-chart-3: #5eead4;
+    --admin-chart-4: #38bdf8;
+    --admin-chart-5: #9ec4cf;
+    --admin-chart-6: #7dd3fc;
+    --admin-chart-track: var(--ocean-air-surface-strong);
+    --admin-chart-area: rgb(76 201 240 / 0.12);
     --admin-nav-item-bg: transparent;
-    --admin-nav-item-active-bg: #18181b;
+    --admin-nav-item-active-bg: var(--ocean-air-surface-soft);
     --admin-nav-item-border: transparent;
     --admin-nav-item-active-border: transparent;
-    --admin-nav-item-active-shadow: inset 2px 0 0 #fafafa;
-    --admin-nav-hover-bg: #18181b;
+    --admin-nav-item-active-shadow: inset 2px 0 0 var(--ocean-air-primary);
+    --admin-nav-hover-bg: var(--ocean-air-surface-soft);
     background: var(--admin-home-bg) !important;
 }
 
@@ -90,7 +90,7 @@
 .admin-panel-surface,
 .admin-metric-card,
 .admin-section-summary {
-    border-color: #e4e4e7 !important;
+    border-color: var(--admin-shell-border) !important;
     background: var(--admin-panel-bg) !important;
     box-shadow: none !important;
 }
@@ -98,7 +98,7 @@
 .dark .admin-panel-surface,
 .dark .admin-metric-card,
 .dark .admin-section-summary {
-    border-color: #27272a !important;
+    border-color: var(--admin-shell-border) !important;
     background: var(--admin-panel-bg) !important;
     box-shadow: none !important;
 }
@@ -126,34 +126,34 @@
 }
 
 .admin-panel-header {
-    background: #ffffff;
+    background: var(--admin-panel-bg);
 }
 
 .dark .admin-panel-header {
-    background: #09090b;
+    background: var(--admin-panel-bg);
 }
 
 .admin-stat-pill {
-    background: #fafafa !important;
-    border-color: #e4e4e7 !important;
+    background: var(--ocean-air-surface-soft) !important;
+    border-color: var(--admin-shell-border) !important;
 }
 
 .dark .admin-stat-pill {
-    background: #18181b !important;
-    border-color: #27272a !important;
+    background: var(--ocean-air-surface-soft) !important;
+    border-color: var(--admin-shell-border) !important;
 }
 
 .admin-dashboard-section-icon,
 .admin-section-title-icon {
-    background: #f4f4f5 !important;
-    color: #52525b !important;
+    background: var(--ocean-air-surface-soft) !important;
+    color: var(--ocean-air-primary) !important;
     box-shadow: none !important;
 }
 
 .dark .admin-dashboard-section-icon,
 .dark .admin-section-title-icon {
-    background: #18181b !important;
-    color: #a1a1aa !important;
+    background: var(--ocean-air-surface-soft) !important;
+    color: var(--ocean-air-primary) !important;
     box-shadow: none !important;
 }
 
@@ -166,7 +166,7 @@
 .dark .admin-section-nav-item.is-active {
     background: var(--admin-nav-item-active-bg) !important;
     border-color: transparent !important;
-    color: #f8fafc !important;
+    color: var(--ocean-air-text) !important;
     box-shadow: var(--admin-nav-item-active-shadow) !important;
 }
 
@@ -335,22 +335,22 @@
 
 .admin-metric-grid > .admin-metric-card:nth-child(-n + 2),
 .admin-resource-grid > .admin-resource-stat:nth-child(-n + 2) {
-    border-bottom: 1px solid #e4e4e7;
+    border-bottom: 1px solid var(--admin-shell-border);
 }
 
 .admin-metric-grid > .admin-metric-card:nth-child(odd),
 .admin-resource-grid > .admin-resource-stat:nth-child(odd) {
-    border-right: 1px solid #e4e4e7;
+    border-right: 1px solid var(--admin-shell-border);
 }
 
 .dark .admin-metric-grid > .admin-metric-card:nth-child(-n + 2),
 .dark .admin-resource-grid > .admin-resource-stat:nth-child(-n + 2) {
-    border-bottom-color: #27272a;
+    border-bottom-color: var(--admin-shell-border);
 }
 
 .dark .admin-metric-grid > .admin-metric-card:nth-child(odd),
 .dark .admin-resource-grid > .admin-resource-stat:nth-child(odd) {
-    border-right-color: #27272a;
+    border-right-color: var(--admin-shell-border);
 }
 
 .admin-console-page .ant-btn,
@@ -389,30 +389,30 @@
 }
 
 .admin-console-page .ant-table-wrapper .ant-table-thead > tr > th {
-    background: #fafafa;
-    border-bottom-color: #e4e4e7;
-    color: #71717a;
+    background: var(--ocean-air-surface-soft);
+    border-bottom-color: var(--admin-shell-border);
+    color: var(--ocean-air-text-muted);
     font-size: 12px;
 }
 
 .admin-console-page .ant-table-wrapper .ant-table-tbody > tr > td {
-    border-bottom-color: #f0f0f1;
+    border-bottom-color: var(--admin-shell-border);
 }
 
 .dark .admin-console-page .ant-table-wrapper .ant-table-thead > tr > th {
-    background: #18181b;
-    border-bottom-color: #27272a;
-    color: #a1a1aa;
+    background: var(--ocean-air-surface-soft);
+    border-bottom-color: var(--admin-shell-border);
+    color: var(--ocean-air-text-muted);
 }
 
 .dark .admin-console-page .ant-table-wrapper .ant-table-tbody > tr > td {
-    border-bottom-color: #27272a;
+    border-bottom-color: var(--admin-shell-border);
 }
 
 @media (min-width: 1024px) {
     .admin-resource-grid > .admin-resource-stat {
         border-bottom: 0 !important;
-        border-right: 1px solid #e4e4e7;
+        border-right: 1px solid var(--admin-shell-border);
     }
 
     .admin-resource-grid > .admin-resource-stat:last-child {
@@ -420,14 +420,14 @@
     }
 
     .dark .admin-resource-grid > .admin-resource-stat {
-        border-right-color: #27272a;
+        border-right-color: var(--admin-shell-border);
     }
 }
 
 @media (min-width: 1280px) {
     .admin-metric-grid > .admin-metric-card {
         border-bottom: 0 !important;
-        border-right: 1px solid #e4e4e7;
+        border-right: 1px solid var(--admin-shell-border);
     }
 
     .admin-metric-grid > .admin-metric-card:last-child {
@@ -435,7 +435,7 @@
     }
 
     .dark .admin-metric-grid > .admin-metric-card {
-        border-right-color: #27272a;
+        border-right-color: var(--admin-shell-border);
     }
 }
 
