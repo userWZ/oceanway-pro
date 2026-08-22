@@ -52,6 +52,7 @@ const loadUsersSection = () => import("./admin-users-section").then((module) => 
 const loadLogsSection = () => import("./admin-logs-section").then((module) => module.AdminLogsSection);
 const loadGenerationOperationsSection = () => import("./admin-generation-operations-section").then((module) => module.AdminGenerationOperationsSection);
 const loadAccountDeletionSection = () => import("./admin-account-deletion-section").then((module) => module.AdminAccountDeletionSection);
+const loadRetailMigrationSection = () => import("./admin-retail-migration-section").then((module) => module.AdminRetailMigrationSection);
 
 const sectionLoaders: Partial<Record<AdminSectionKey, () => Promise<unknown>>> = {
     site: loadSiteSection,
@@ -79,6 +80,7 @@ const sectionLoaders: Partial<Record<AdminSectionKey, () => Promise<unknown>>> =
     logs: loadLogsSection,
     generationOperations: loadGenerationOperationsSection,
     accountDeletion: loadAccountDeletionSection,
+    retailMigration: loadRetailMigrationSection,
 };
 
 const AdminSiteSection = dynamic(loadSiteSection, { loading: AdminSectionLoading });
@@ -106,6 +108,7 @@ const AdminUsersSection = dynamic(loadUsersSection, { loading: AdminSectionLoadi
 const AdminLogsSection = dynamic(loadLogsSection, { loading: AdminSectionLoading });
 const AdminGenerationOperationsSection = dynamic(loadGenerationOperationsSection, { loading: AdminSectionLoading });
 const AdminAccountDeletionSection = dynamic(loadAccountDeletionSection, { loading: AdminSectionLoading });
+const AdminRetailMigrationSection = dynamic(loadRetailMigrationSection, { loading: AdminSectionLoading });
 
 function AdminSectionLoading() {
     return <div className="flex min-h-36 items-center justify-center text-sm text-zinc-500 dark:text-zinc-400">正在加载分区...</div>;
@@ -257,6 +260,7 @@ export function AdminDashboard(props: AdminDashboardProps) {
                     {activeSection === "users" ? <AdminUsersSection controller={controller} /> : null}
                     {activeSection === "logs" ? <AdminLogsSection controller={controller} /> : null}
                     {activeSection === "generationOperations" ? <AdminGenerationOperationsSection controller={controller} /> : null}
+                    {activeSection === "retailMigration" ? <AdminRetailMigrationSection /> : null}
                     {activeSection === "adminHelp" ? <AdminHelpSection onOpenSection={setActiveSection} /> : null}
                 </div>
             </div>

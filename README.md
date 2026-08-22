@@ -2,9 +2,9 @@
   <img src="web/public/logo.svg?v=0.0.6" width="108" alt="VOZEB PRO logo">
 </p>
 
-<h1 align="center">VOZEB PRO</h1>
+<h1 align="center">OceanWay Studio · VOZEB Edition</h1>
 
-<p align="center">面向统一创作 Agent、Canvas 与短剧生产的开源 AI 创作平台</p>
+<p align="center">基于 VOZEB-PRO 的 OceanWay 开源 AI 创作平台</p>
 
 <p align="center">
   <a href="https://github.com/csyqlz/VOZEB-PRO"><img src="https://img.shields.io/github/stars/csyqlz/VOZEB-PRO?style=flat-square&logo=github" alt="GitHub stars"></a>
@@ -24,6 +24,8 @@
   <a href="CONTRIBUTING.md">参与贡献</a> ·
   <a href="CHANGELOG.md">更新记录</a>
 </p>
+
+> OceanWay 分支固定基于 [VOZEB-PRO v0.0.6 / 4de8360](https://github.com/csyqlz/VOZEB-PRO/tree/4de8360f46b3b8e9a76649ec68b6ae3d028345ac)，继续采用 AGPL-3.0。当前迁移边界见 [VOZEB-BOOTSTRAP-01](docs/oceanway/VOZEB-BOOTSTRAP-01.md)。
 
 ![VOZEB PRO 首页](docs/public/screenshots/pages/01-home.webp)
 

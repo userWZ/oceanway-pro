@@ -34,6 +34,7 @@ export function HomeFooter() {
     const policies = [site.privacyUrl?.trim() ? { label: "隐私政策", href: site.privacyUrl.trim() } : null, site.termsUrl?.trim() ? { label: "服务条款", href: site.termsUrl.trim() } : null].filter((item): item is { label: string; href: string } =>
         Boolean(item),
     );
+    const legalLinks = [...policies, { label: "开源与源码", href: "/open-source" }];
     const navigationGroups: Array<{ title: string; items: readonly HomeNavigationItem[] }> = [
         { title: "产品", items: HOME_NAVIGATION },
         { title: "平台", items: [{ label: "公告中心", href: "/announcements", action: "link" }] },
@@ -92,12 +93,12 @@ export function HomeFooter() {
                     ) : null}
                 </div>
             </div>
-            {copyright || policies.length ? (
+            {copyright || legalLinks.length ? (
                 <div className={styles.footerBottom} data-testid="home-footer-bottom">
                     {copyright ? <span>{copyright}</span> : null}
-                    {policies.length ? (
+                    {legalLinks.length ? (
                         <div>
-                            {policies.map((item) => (
+                            {legalLinks.map((item) => (
                                 <a key={item.label} href={item.href} target={externalTarget(item.href)} rel={externalTarget(item.href) ? "noreferrer" : undefined}>
                                     {item.label}
                                 </a>

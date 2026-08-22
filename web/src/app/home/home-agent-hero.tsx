@@ -53,9 +53,9 @@ export function HomeAgentHero() {
             </span>
             <div className={styles.heroContent}>
                 <h1 id="home-hero-title" className={styles.heroTitle}>
-                    一个入口 完成所有 <span>AI 创作</span>
+                    一个入口，开启所有 <span>AI 创作</span>
                 </h1>
-                <p className={styles.heroSubtitle}>从图片、视频、音频到 Agent 编排，让每个想法直接进入完整创作流程</p>
+                <p className={styles.heroSubtitle}>从灵感到画布，从图片、视频、音频到 Agent 编排，让每个想法持续生长</p>
 
                 <div className={styles.agentStage}>
                     <div className={styles.agentRing} data-testid="home-agent-halo" aria-hidden="true">

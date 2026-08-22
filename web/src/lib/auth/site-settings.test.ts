@@ -15,14 +15,15 @@ describe("site settings", () => {
         expect(settings.iconUrl).toBe("https://cdn.example.com/favicon.ico");
     });
 
-    it("defaults public contacts to the VOZEB email and QQ group", () => {
+    it("defaults public contacts to the OceanWay open-source boundary", () => {
         const settings = normalizeSiteSettings({});
 
-        expect(settings.socials.email).toMatchObject({ enabled: true, url: "mailto:csyqlz@gmail.com" });
+        expect(settings.socials.email).toMatchObject({ enabled: false, url: "" });
         expect(settings.socials.telegram).toMatchObject({ enabled: false, url: "" });
         expect(settings.socials.x).toMatchObject({ enabled: false, url: "" });
         expect(settings.socials.instagram).toMatchObject({ enabled: false, url: "" });
-        expect(settings.friendLinks).toContainEqual(expect.objectContaining({ id: "qq-vozeb-open-source", url: "https://qm.qq.com/q/9MVLTxuRd6", enabled: true }));
+        expect(settings.friendLinks).toContainEqual(expect.objectContaining({ id: "vozeb-pro-upstream", enabled: true }));
+        expect(settings.friendLinks).toContainEqual(expect.objectContaining({ id: "oceanway-open-source", url: "/open-source", enabled: true }));
     });
 
     it("updates only bundled brand defaults when the site title changes", () => {
@@ -37,7 +38,7 @@ describe("site settings", () => {
             seoKeywords: expect.stringContaining("无限创作"),
             footerCopyright: expect.stringContaining("无限创作"),
         });
-        expect(settings.friendLinks).toContainEqual(expect.objectContaining({ id: "vozeb-pro-home", label: "无限创作" }));
+        expect(settings.friendLinks).toContainEqual(expect.objectContaining({ id: "vozeb-pro-upstream", label: "VOZEB-PRO 上游源码" }));
     });
 
     it("preserves explicitly customized brand copy when the title changes", () => {
