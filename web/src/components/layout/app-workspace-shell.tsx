@@ -12,6 +12,7 @@ import { SiteLogo } from "@/components/layout/site-logo";
 import { UserStatusActions } from "@/components/layout/user-status-actions";
 import { navigationToolForPathname } from "@/constant/navigation-tools";
 import { DEFAULT_SITE_TITLE, resolveSiteTitle } from "@/lib/site-brand";
+import { cn } from "@/lib/utils";
 import { usePublicSessionStore } from "@/stores/use-public-session-store";
 
 const PAGE_TITLES: Record<string, string> = {
@@ -29,16 +30,17 @@ export function AppWorkspaceShell({ children }: { children: ReactNode }) {
     const siteTitle = resolveSiteTitle(site.title);
     const tool = navigationToolForPathname(pathname);
     const fullscreen = isFullscreenWorkspacePath(pathname);
+    const home = pathname === "/";
     const rootSlug = pathname.split("/").filter(Boolean)[0] || "";
     const pageTitle = tool?.label || PAGE_TITLES[rootSlug] || "工作空间";
 
     if (fullscreen) return <div className="h-dvh min-h-0 overflow-hidden">{children}</div>;
 
     return (
-        <div className="workspace-shell flex h-dvh min-h-0 overflow-hidden bg-background text-foreground">
+        <div className={cn("workspace-shell flex h-dvh min-h-0 overflow-hidden bg-background text-foreground", home && "workspace-shell-home")}>
             <AppSidebar activeToolSlug={tool?.slug} expanded={sidebarExpanded} />
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-                <header className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-[var(--ocean-air-surface)] px-3 backdrop-blur-xl sm:px-4 lg:px-7">
+                <header className={cn("flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-[var(--ocean-air-surface)] px-3 backdrop-blur-xl sm:px-4 lg:px-7", home && "h-14 border-0 bg-transparent lg:hidden")}>
                     <div className="flex min-w-0 items-center gap-2.5">
                         <button
                             type="button"
@@ -49,12 +51,15 @@ export function AppWorkspaceShell({ children }: { children: ReactNode }) {
                         >
                             <Menu className="size-5" />
                         </button>
-                        <Link href="/create" className="inline-flex shrink-0 items-center lg:hidden" aria-label={siteTitle}>
+                        <Link href={home ? "/" : "/create"} className="inline-flex shrink-0 items-center lg:hidden" aria-label={siteTitle}>
                             <SiteLogo logoUrl={site.logoUrl} className="size-6" />
                         </Link>
                         <button
                             type="button"
-                            className="hidden size-8 shrink-0 items-center justify-center rounded-lg text-[var(--ocean-air-text-muted)] transition hover:bg-[var(--ocean-air-surface-soft)] hover:text-[var(--ocean-air-primary)] lg:inline-flex"
+                            className={cn(
+                                "hidden size-8 shrink-0 items-center justify-center rounded-[12px] text-[var(--ocean-air-text-muted)] transition hover:bg-[var(--ocean-air-surface-soft)] hover:text-[var(--ocean-air-primary)] lg:inline-flex",
+                                home && "lg:hidden",
+                            )}
                             onClick={() => setSidebarExpanded((value) => !value)}
                             aria-label={sidebarExpanded ? "收起侧边栏" : "展开侧边栏"}
                             title={sidebarExpanded ? "收起侧边栏" : "展开侧边栏"}
@@ -62,15 +67,15 @@ export function AppWorkspaceShell({ children }: { children: ReactNode }) {
                         >
                             {sidebarExpanded ? <PanelLeftClose className="size-[17px]" /> : <PanelLeftOpen className="size-[17px]" />}
                         </button>
-                        <div className="min-w-0">
+                        <div className={cn("min-w-0", home && "lg:hidden")}>
                             <div className="truncate text-sm font-semibold text-[var(--ocean-air-text)]">{pageTitle}</div>
                         </div>
                     </div>
-                    <div className="min-w-0 max-w-[calc(100vw-6.5rem)] shrink-0 overflow-visible sm:max-w-[calc(100vw-8rem)] lg:max-w-none">
+                    <div className={cn("min-w-0 max-w-[calc(100vw-6.5rem)] shrink-0 overflow-visible sm:max-w-[calc(100vw-8rem)] lg:max-w-none", home && "lg:hidden")}>
                         <UserStatusActions />
                     </div>
                 </header>
-                <div className="min-h-0 min-w-0 flex-1 overflow-hidden bg-[var(--ocean-air-surface)]">{children}</div>
+                <div className={cn("workspace-shell-content min-h-0 min-w-0 flex-1 overflow-hidden bg-[var(--ocean-air-surface)]", home && "bg-transparent")}>{children}</div>
             </div>
             <MobileNavDrawer open={mobileNavOpen} activeToolSlug={tool?.slug} onClose={() => setMobileNavOpen(false)} />
         </div>

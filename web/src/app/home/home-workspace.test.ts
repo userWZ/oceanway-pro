@@ -1,0 +1,28 @@
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+describe("OceanWay Liquid Glass home workspace", () => {
+    it("keeps the existing VOZEB data and creation flows behind the redesigned UI", async () => {
+        const source = await readFile(resolve(process.cwd(), "src/app/home/home-workspace.tsx"), "utf8");
+
+        expect(source).toContain("useHomeActions()");
+        expect(source).toContain("startCreating(prompt, selectedMode.agentMode)");
+        expect(source).toContain("listCanvasProjectSummaries");
+        expect(source).toContain("listLibraryAssetPage");
+        expect(source).toContain('openProtectedPath("/assets")');
+        expect(source).not.toContain("localStorage");
+    });
+
+    it("uses project-owned OceanWay imagery and exposes the primary workspace interactions", async () => {
+        const source = await readFile(resolve(process.cwd(), "src/app/home/home-workspace.tsx"), "utf8");
+        const styles = await readFile(resolve(process.cwd(), "src/app/home/home-workspace.module.css"), "utf8");
+
+        expect(source).toContain("/oceanway-workspace/brand-visual-board.webp");
+        expect(source).toContain('aria-label="Agent 指令台"');
+        expect(source).toContain('aria-label="项目与素材分类"');
+        expect(source).toContain('aria-label="快速创建"');
+        expect(styles).toContain("backdrop-filter");
+        expect(styles).toContain("prefers-reduced-motion: reduce");
+    });
+});
