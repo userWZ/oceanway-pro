@@ -2,13 +2,14 @@
 
 Final result: passed.
 
-## Light-blue background restoration
+## Visible live-particle correction
 
-- Restored source asset: `web/public/oceanway-workspace/particle-wave.webp`, the earlier light-blue and pearl-white particle-wave background.
-- Preserved motion: `OceanParticleBackground` remains active with the same frame-rate, DPR, visibility and reduced-motion limits; only the light-mode strand and particle colors were lowered to quiet blue-gray values.
+- Root cause: the previous Canvas was mounted and requesting frames, but its `138/64` particles were too small, slow and transparent to separate from the detailed still wallpaper; the rendered result therefore read as a static image.
+- Correction: the light workspace now uses a calm pale-blue gradient, while `particle-wave.webp` is limited to a 17% opacity texture. The live Canvas renders six wave strands, five moving current glows and `196/92` deterministic particles with shimmer, selective halo and directional trails.
+- Performance limits are unchanged: about `42fps`, DPR caps of `1.5/1.15`, no React state per frame, tab-visibility pause and a still frame for `prefers-reduced-motion`.
 - Intentional boundary: the Agent Composer, sidebar, Liquid Glass recipes, neutral typography, dark theme and all VOZEB routes/data flows remain unchanged.
-- Final light-theme capture: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/light-blue-background-wide-final.png`; equal-size dark/light comparison: `background-dark-vs-light-blue.png` in the same folder.
-- Fresh Browser tab: meaningful Agent DOM present, empty Next.js portal, zero warning/error logs, zero blue-dominant visible text nodes, and AI-image mode interaction passed before restoring the default Agent state.
+- Fourteen consecutive browser frames are assembled as `particle-live-proof.webp` under `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/`; the first and last frames differ across `174,820` pixels (`14.59%` of the `1243 × 964` frame).
+- Fresh Browser tab: `OceanWay Studio` at `/`, meaningful Agent DOM, a `1280 × 720` live Canvas buffer, zero warning/error logs, and the AI-image mode interaction passed before restoring the default Agent state.
 
 ## Agent Composer refinement — VOZEB detail pass
 
@@ -42,16 +43,16 @@ Final result: passed.
 - Initial source comparison: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/source-vs-before.png`.
 - Final implementation capture: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/desktop-final-premium-03.png`.
 - Final source comparison: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/source-vs-final-premium-03.png`.
-- The final build preserves the source composition, panel placement and continuous-corner hierarchy. Per the latest user direction the light theme restores the pale blue particle-wave wallpaper, keeps the live Canvas ocean layer and removes blue from every readable label, link, tab and hover state.
+- The final build preserves the source composition, panel placement and continuous-corner hierarchy. The light theme keeps the pale-blue and pearl-white atmosphere, promotes the live Canvas to the visible motion source and removes blue from every readable label, link, tab and hover state.
 
 ## Material, color and motion evidence
 
 - Typography uses system/SF-compatible families with a `420–650` weight range. Titles, navigation, body, captions, tabs and account copy resolve to neutral ink/graphite or white; blue is limited to the OceanWay mark, selected icons, focus indication and primary-action backgrounds.
 - A browser-side computed-style scan of direct visible text nodes returned `0` blue text nodes on desktop and `0` inside the mobile drawer.
 - Liquid Glass now uses distinct material strengths: stronger Agent/sidebar glass, lighter secondary panels and near-opaque media cards. Edge highlights, inner shade and elevation remain single-layered without glass-on-glass nesting.
-- The home background is a transparent Canvas animation over `/oceanway-workspace/particle-wave.webp` in light mode and `/oceanway-workspace/particle-wave-premium.webp` in dark mode. It uses deterministic particles, a roughly `42fps` ceiling, DPR caps of `1.5` desktop / `1.15` compact, `138` desktop / `64` compact particles, tab-visibility pausing and `prefers-reduced-motion` fallback.
-- Two light-theme screenshots captured `900ms` apart produced `30,665` changed pixels (`3.10%` of the full frame). Evidence: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/light-blue-background-final-clean-a.png`, `light-blue-background-final-clean-b.png` and `light-blue-background-motion-diff.png`.
-- The generated premium asset remains available only for dark mode; the earlier project-owned light-blue asset is the active light-theme fallback.
+- The home background is a transparent Canvas animation over a light-blue gradient and a 17% opacity `/oceanway-workspace/particle-wave.webp` texture in light mode; dark mode retains `/oceanway-workspace/particle-wave-premium.webp`. It uses deterministic particles, a roughly `42fps` ceiling, DPR caps of `1.5` desktop / `1.15` compact, `196` desktop / `92` compact particles, tab-visibility pausing and `prefers-reduced-motion` fallback.
+- Fourteen consecutive light-theme screenshots provide direct motion evidence. The first and last frame differ across `174,820` pixels (`14.59%`). Evidence: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/particle-live-proof.webp` and its `particle-live-proof-00.png` through `particle-live-proof-13.png` source frames.
+- The generated premium asset remains available only for dark mode; the earlier project-owned light-blue asset is now a quiet texture rather than the perceived animation source.
 
 ## Responsive and state checks
 

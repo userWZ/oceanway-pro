@@ -11,12 +11,11 @@ imitating native window chrome. There are no traffic-light controls, desktop
 wallpaper, browser chrome or top product navigation. The left workspace
 navigation remains the stable orientation anchor.
 
-The selected workspace uses a live Canvas particle-ocean layer above the
-project-owned fallback asset at
-`/oceanway-workspace/particle-wave-premium.webp`. The live layer supplies slow
-wave strands and drifting particles so Liquid Glass has changing optical
-context without a busy photographic background. The still asset is only the
-fallback for reduced-motion, hidden tabs and unsupported conditions. The
+The selected workspace uses a live Canvas particle-ocean layer above a calm
+light-blue gradient field. The project-owned `particle-wave.webp` contributes
+only a 17% opacity material texture in light mode; six live wave strands,
+drifting particles, shimmer, trails and moving current glows provide the
+readable motion. Dark mode keeps the premium asset as a stronger fallback. The
 existing dark Canvas remains an immersive editing surface and uses the same
 tokens at lower luminance. Functionality, routes, permissions and server-owned
 data continue to come from VOZEB; this document only governs presentation and
@@ -186,17 +185,16 @@ fall back to an 94% opaque surface with the same border and shadow.
   animate `backdrop-filter`, large shadows, width or layout during steady use.
 - The decorative ocean layer uses one transparent Canvas, no React state per
   frame, a 42fps ceiling, deterministic particles and a capped device-pixel
-  ratio (1.5 desktop / 1.15 compact). Desktop uses 138 particles; compact uses 64. It pauses when the tab is hidden and renders one still frame when
+  ratio (1.5 desktop / 1.15 compact). Desktop uses 196 particles; compact uses 92. It pauses when the tab is hidden and renders one still frame when
   `prefers-reduced-motion` is enabled.
 - One spring-like curve: `cubic-bezier(.16,1,.3,1)`; micro feedback uses ease-out.
 - Respect `prefers-reduced-motion`: remove transforms, parallax and morphing;
   keep immediate state changes.
 - Avoid nested filters and fixed full-screen blurred pseudo-elements. Glass
   surfaces receive containment; long lists use content visibility where
-  appropriate. Reduced-motion and low-support conditions keep the generated
-  light-blue particle-wave asset as a stable fallback. The light workspace uses
-  the original `particle-wave.webp`; the darker premium asset is not used in
-  light mode.
+  appropriate. Reduced-motion and low-support conditions keep the pale gradient
+  plus the low-opacity `particle-wave.webp` texture as a stable fallback. The
+  darker premium asset is not used in light mode.
 
 ## Explicit Prohibitions
 
