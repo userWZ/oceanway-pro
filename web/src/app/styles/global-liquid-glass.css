@@ -1,15 +1,36 @@
 @layer utilities {
     .workspace-shell-home {
-        background-color: #f5f7fb;
-        background-image: url("/oceanway-workspace/particle-wave.webp");
-        background-position: center;
+        background-color: #c9d1dc;
+        background-image: url("/oceanway-workspace/particle-wave-premium.webp");
+        background-position: center center;
         background-repeat: no-repeat;
         background-size: cover;
+        isolation: isolate;
+        position: relative;
+    }
+
+    .ocean-particle-background {
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        position: absolute;
+        z-index: 0;
+    }
+
+    .ocean-particle-background canvas {
+        display: block;
+        height: 100%;
+        width: 100%;
+    }
+
+    .workspace-shell-home .app-user-status-actions a,
+    .workspace-shell-home .app-user-status-actions button {
+        color: var(--ocean-air-text) !important;
     }
 
     .dark .workspace-shell-home {
-        background-color: #121317;
-        background-blend-mode: luminosity;
+        background-color: #101620;
+        background-blend-mode: normal;
     }
 
     .liquid-glass {
@@ -17,10 +38,11 @@
         border: 1px solid var(--ocean-glass-edge);
         box-shadow:
             var(--ocean-glass-shadow),
-            inset 0 1px 0 rgba(255, 255, 255, 0.78),
-            inset 0 -1px 0 rgba(29, 29, 31, 0.05);
-        backdrop-filter: blur(22px) saturate(1.45);
-        -webkit-backdrop-filter: blur(22px) saturate(1.45);
+            inset 0 1px 0 rgba(255, 255, 255, 0.82),
+            inset 0 -1px 0 rgba(17, 24, 39, 0.09),
+            inset 1px 0 0 rgba(255, 255, 255, 0.34);
+        backdrop-filter: blur(34px) saturate(1.34) contrast(1.03);
+        -webkit-backdrop-filter: blur(34px) saturate(1.34) contrast(1.03);
         contain: layout style;
         isolation: isolate;
     }
@@ -33,14 +55,15 @@
     }
 
     .liquid-glass-control {
-        background: var(--ocean-glass-strong);
+        background: color-mix(in srgb, var(--ocean-glass-strong) 92%, transparent);
         border: 1px solid var(--ocean-glass-edge);
         box-shadow:
-            0 10px 28px rgba(31, 46, 70, 0.08),
-            inset 0 1px 0 rgba(255, 255, 255, 0.76);
-        color: var(--ocean-air-text-muted);
-        backdrop-filter: blur(18px) saturate(1.35);
-        -webkit-backdrop-filter: blur(18px) saturate(1.35);
+            0 12px 32px rgba(24, 37, 56, 0.1),
+            inset 0 1px 0 rgba(255, 255, 255, 0.82),
+            inset 0 -1px 0 rgba(17, 24, 39, 0.06);
+        color: var(--ocean-air-text);
+        backdrop-filter: blur(24px) saturate(1.28);
+        -webkit-backdrop-filter: blur(24px) saturate(1.28);
         transition:
             color 160ms ease,
             border-color 160ms ease,
@@ -51,7 +74,7 @@
     .liquid-glass-control:hover,
     .liquid-glass-control:focus-visible {
         border-color: var(--ocean-air-border-strong);
-        color: var(--ocean-air-primary);
+        color: var(--ocean-air-text);
         transform: translateY(-1px);
     }
 

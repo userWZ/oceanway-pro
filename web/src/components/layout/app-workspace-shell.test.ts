@@ -13,7 +13,7 @@ describe("workspace sidebar", () => {
         expect(sidebar).toContain('expanded ? "w-[248px]" : "w-[76px]"');
         expect(sidebar).toContain("hide-scrollbar min-h-0 flex-1 overflow-y-auto");
         expect(sidebar).not.toContain("thin-scrollbar min-h-0 flex-1 overflow-y-auto");
-        expect(sidebar).toContain('<CircleHelp className="size-[18px] shrink-0" />');
+        expect(sidebar).toContain('<CircleHelp className={cn("size-[18px] shrink-0", helpActive && "text-[var(--ocean-air-primary)]")} />');
         expect(sidebar).toContain("userAvatarFallback");
         expect(sidebar).not.toContain("workspaceUrl");
         expect(sidebar).not.toContain("window.location.host");
@@ -31,6 +31,23 @@ describe("workspace sidebar", () => {
         expect(homePage).not.toContain("<HomeHeader");
         expect(sidebar).toContain('href="/"');
         expect(drawer).toContain('href="/"');
+        expect(sidebar).toContain('style={{ color: active ? "var(--ocean-air-text)" : "var(--ocean-air-text-muted)" }}');
+        expect(drawer).toContain('style={{ color: active ? "var(--ocean-air-text)" : "var(--ocean-air-text-muted)" }}');
+    });
+
+    it("runs the home particle ocean outside React rendering and respects motion limits", async () => {
+        const [shell, particleBackground, glassTheme] = await Promise.all([
+            readFile(resolve(process.cwd(), "src/components/layout/app-workspace-shell.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/layout/ocean-particle-background.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/app/styles/global-liquid-glass.css"), "utf8"),
+        ]);
+
+        expect(shell).toContain("<OceanParticleBackground />");
+        expect(particleBackground).toContain('matchMedia("(prefers-reduced-motion: reduce)")');
+        expect(particleBackground).toContain('document.addEventListener("visibilitychange", syncMotion)');
+        expect(particleBackground).toContain("window.requestAnimationFrame(animate)");
+        expect(particleBackground).toContain("compact ? 64 : 138");
+        expect(glassTheme).toContain('url("/oceanway-workspace/particle-wave-premium.webp")');
     });
 
     it("opens Canvas and drama project details as full-screen workspaces only", () => {

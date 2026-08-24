@@ -15,7 +15,7 @@ export function SiteLogo({ logoUrl, className }: { logoUrl: string; className?: 
     return (
         <span
             aria-hidden="true"
-            className={cn("shrink-0 bg-stone-950 dark:bg-white", className)}
+            className={cn("shrink-0 bg-[var(--ocean-air-primary)] dark:bg-white", className)}
             style={{
                 mask: "url(/logo.svg) center / contain no-repeat",
                 WebkitMask: "url(/logo.svg) center / contain no-repeat",

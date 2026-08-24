@@ -39,9 +39,11 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
     return (
         <Drawer
             title={
-                <Link href="/" onClick={onClose} className="inline-flex min-w-0 items-center gap-2.5 text-base font-semibold leading-none text-[var(--ocean-air-text)]">
+                <Link href="/" onClick={onClose} className="inline-flex min-w-0 items-center gap-2.5 text-base font-semibold leading-none" style={{ color: "var(--ocean-air-text)" }}>
                     <SiteLogo logoUrl={site.logoUrl} className="size-8" />
-                    <span className="truncate">OceanWay</span>
+                    <span className="truncate" style={{ color: "var(--ocean-air-text)" }}>
+                        OceanWay
+                    </span>
                 </Link>
             }
             placement="left"
@@ -60,14 +62,15 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
                 onClick={onClose}
                 className={cn(
                     "mb-4 flex min-h-11 items-center gap-3 rounded-[14px] border px-3 py-2.5 text-sm transition",
-                    homeActive
-                        ? "border-white/70 bg-white/45 font-medium text-[var(--ocean-air-primary)] shadow-sm dark:border-white/10 dark:bg-white/8"
-                        : "border-transparent text-[var(--ocean-air-text-muted)] hover:bg-white/30 hover:text-[var(--ocean-air-text)] dark:hover:bg-white/5",
+                    homeActive ? "border-white/70 bg-white/45 font-medium shadow-sm dark:border-white/10 dark:bg-white/8" : "border-transparent text-[var(--ocean-air-text-muted)] hover:bg-white/30 hover:text-[var(--ocean-air-text)] dark:hover:bg-white/5",
                 )}
+                style={{ color: homeActive ? "var(--ocean-air-text)" : "var(--ocean-air-text-muted)" }}
                 aria-current={homeActive ? "page" : undefined}
             >
-                <Home className="size-[18px] shrink-0" />
-                <span className="min-w-0 flex-1 truncate">首页</span>
+                <Home className={cn("size-[18px] shrink-0", homeActive && "text-[var(--ocean-air-primary)]")} />
+                <span className="min-w-0 flex-1 truncate" style={{ color: homeActive ? "var(--ocean-air-text)" : "var(--ocean-air-text-muted)" }}>
+                    首页
+                </span>
             </Link>
             {navigationGroups.map((group, groupIndex) => (
                 <div key={group.id} className={cn(groupIndex > 0 && "mt-5")}>
@@ -86,15 +89,15 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
                                         onMouseEnter={() => router.prefetch(`/${tool.slug}`)}
                                         onFocus={() => router.prefetch(`/${tool.slug}`)}
                                         onClick={onClose}
-                                        className={cn(
-                                            "flex min-h-11 items-center gap-3 rounded-[14px] px-3 py-2.5 text-sm transition",
-                                            active ? "bg-[var(--ocean-air-surface-soft)] font-medium text-[var(--ocean-air-primary)]" : "text-[var(--ocean-air-text-muted)] hover:bg-[var(--ocean-air-surface-soft)] hover:text-[var(--ocean-air-primary)]",
-                                        )}
+                                        className={cn("flex min-h-11 items-center gap-3 rounded-[14px] px-3 py-2.5 text-sm transition", active ? "bg-[var(--ocean-air-surface-soft)] font-medium" : "hover:bg-[var(--ocean-air-surface-soft)]")}
+                                        style={{ color: active ? "var(--ocean-air-text)" : "var(--ocean-air-text-muted)" }}
                                         aria-current={active ? "page" : undefined}
                                     >
-                                        <Icon className="size-[18px] shrink-0" />
-                                        <span className="min-w-0 flex-1 truncate">{tool.label}</span>
-                                        <span className={cn("size-1.5 rounded-full", active ? "bg-current" : "bg-transparent")} />
+                                        <Icon className={cn("size-[18px] shrink-0", active && "text-[var(--ocean-air-primary)]")} />
+                                        <span className="min-w-0 flex-1 truncate" style={{ color: active ? "var(--ocean-air-text)" : "var(--ocean-air-text-muted)" }}>
+                                            {tool.label}
+                                        </span>
+                                        <span className={cn("size-1.5 rounded-full", active ? "bg-[var(--ocean-air-primary)]" : "bg-transparent")} />
                                     </Link>
                                 );
                             })}
@@ -109,14 +112,14 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
                         onMouseEnter={() => router.prefetch("/admin")}
                         onFocus={() => router.prefetch("/admin")}
                         onClick={onClose}
-                        className={cn(
-                            "mb-1 flex min-h-11 items-center gap-3 rounded-[14px] px-3 py-2.5 text-sm transition",
-                            adminActive ? "bg-[var(--ocean-air-surface-soft)] font-medium text-[var(--ocean-air-primary)]" : "text-[var(--ocean-air-text-muted)] hover:bg-[var(--ocean-air-surface-soft)] hover:text-[var(--ocean-air-primary)]",
-                        )}
+                        className={cn("mb-1 flex min-h-11 items-center gap-3 rounded-[14px] px-3 py-2.5 text-sm transition", adminActive ? "bg-[var(--ocean-air-surface-soft)] font-medium" : "hover:bg-[var(--ocean-air-surface-soft)]")}
+                        style={{ color: adminActive ? "var(--ocean-air-text)" : "var(--ocean-air-text-muted)" }}
                         aria-current={adminActive ? "page" : undefined}
                     >
-                        <Settings className="size-[18px] shrink-0" />
-                        <span className="min-w-0 flex-1 truncate">管理后台</span>
+                        <Settings className={cn("size-[18px] shrink-0", adminActive && "text-[var(--ocean-air-primary)]")} />
+                        <span className="min-w-0 flex-1 truncate" style={{ color: adminActive ? "var(--ocean-air-text)" : "var(--ocean-air-text-muted)" }}>
+                            管理后台
+                        </span>
                     </Link>
                 ) : null}
                 <Link
@@ -125,15 +128,15 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
                     onMouseEnter={() => router.prefetch("/help")}
                     onFocus={() => router.prefetch("/help")}
                     onClick={onClose}
-                    className={cn(
-                        "flex min-h-11 items-center gap-3 rounded-[14px] px-3 py-2.5 text-sm transition",
-                        helpActive ? "bg-[var(--ocean-air-surface-soft)] font-medium text-[var(--ocean-air-primary)]" : "text-[var(--ocean-air-text-muted)] hover:bg-[var(--ocean-air-surface-soft)] hover:text-[var(--ocean-air-primary)]",
-                    )}
+                    className={cn("flex min-h-11 items-center gap-3 rounded-[14px] px-3 py-2.5 text-sm transition", helpActive ? "bg-[var(--ocean-air-surface-soft)] font-medium" : "hover:bg-[var(--ocean-air-surface-soft)]")}
+                    style={{ color: helpActive ? "var(--ocean-air-text)" : "var(--ocean-air-text-muted)" }}
                     aria-current={helpActive ? "page" : undefined}
                 >
-                    <CircleHelp className="size-[18px] shrink-0" />
-                    <span className="min-w-0 flex-1 truncate">帮助</span>
-                    <span className={cn("size-1.5 rounded-full", helpActive ? "bg-current" : "bg-transparent")} />
+                    <CircleHelp className={cn("size-[18px] shrink-0", helpActive && "text-[var(--ocean-air-primary)]")} />
+                    <span className="min-w-0 flex-1 truncate" style={{ color: helpActive ? "var(--ocean-air-text)" : "var(--ocean-air-text-muted)" }}>
+                        帮助
+                    </span>
+                    <span className={cn("size-1.5 rounded-full", helpActive ? "bg-[var(--ocean-air-primary)]" : "bg-transparent")} />
                 </Link>
             </div>
         </Drawer>

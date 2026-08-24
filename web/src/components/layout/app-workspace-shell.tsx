@@ -8,6 +8,7 @@ import { useState, type ReactNode } from "react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { isFullscreenWorkspacePath } from "@/components/layout/app-workspace-path";
 import { MobileNavDrawer } from "@/components/layout/mobile-nav-drawer";
+import { OceanParticleBackground } from "@/components/layout/ocean-particle-background";
 import { SiteLogo } from "@/components/layout/site-logo";
 import { UserStatusActions } from "@/components/layout/user-status-actions";
 import { navigationToolForPathname } from "@/constant/navigation-tools";
@@ -38,8 +39,9 @@ export function AppWorkspaceShell({ children }: { children: ReactNode }) {
 
     return (
         <div className={cn("workspace-shell flex h-dvh min-h-0 overflow-hidden bg-background text-foreground", home && "workspace-shell-home")}>
+            {home ? <OceanParticleBackground /> : null}
             <AppSidebar activeToolSlug={tool?.slug} expanded={sidebarExpanded} />
-            <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+            <div className={cn("flex min-w-0 flex-1 flex-col overflow-hidden", home && "relative z-10")}>
                 <header className={cn("flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-[var(--ocean-air-surface)] px-3 backdrop-blur-xl sm:px-4 lg:px-7", home && "h-14 border-0 bg-transparent lg:hidden")}>
                     <div className="flex min-w-0 items-center gap-2.5">
                         <button
@@ -57,7 +59,7 @@ export function AppWorkspaceShell({ children }: { children: ReactNode }) {
                         <button
                             type="button"
                             className={cn(
-                                "hidden size-8 shrink-0 items-center justify-center rounded-[12px] text-[var(--ocean-air-text-muted)] transition hover:bg-[var(--ocean-air-surface-soft)] hover:text-[var(--ocean-air-primary)] lg:inline-flex",
+                                "hidden size-8 shrink-0 items-center justify-center rounded-[12px] text-[var(--ocean-air-text-muted)] transition hover:bg-[var(--ocean-air-surface-soft)] hover:text-[var(--ocean-air-text)] lg:inline-flex",
                                 home && "lg:hidden",
                             )}
                             onClick={() => setSidebarExpanded((value) => !value)}

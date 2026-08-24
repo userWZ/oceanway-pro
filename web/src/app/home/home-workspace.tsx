@@ -191,7 +191,7 @@ export function HomeWorkspace() {
                                 {recentCanvases.map((item, index) => (
                                     <Link key={item.id} href={item.href} className={styles.canvasCard} onClick={(event) => guardProtectedLink(event, () => openProtectedPath(item.href))}>
                                         <span className={styles.canvasPreview}>
-                                            <Image src={item.preview} alt="" fill loading={index === 0 ? "eager" : "lazy"} sizes="(max-width: 760px) 88vw, 240px" />
+                                            <Image src={item.preview} alt="" fill loading="eager" fetchPriority={index === 0 ? "high" : "auto"} sizes="(max-width: 760px) 88vw, 240px" />
                                         </span>
                                         <span className={styles.canvasMeta}>
                                             <strong>{item.title}</strong>
