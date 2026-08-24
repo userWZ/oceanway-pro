@@ -11,6 +11,8 @@ describe("OceanWay Liquid Glass home workspace", () => {
         expect(source).toContain("listCanvasProjectSummaries");
         expect(source).toContain("listLibraryAssetPage");
         expect(source).toContain('openProtectedPath("/assets")');
+        expect(source).toContain('id: "audio"');
+        expect(source).not.toContain('{ id: "model", label: "模型", icon:');
         expect(source).not.toContain("localStorage");
     });
 
@@ -22,7 +24,12 @@ describe("OceanWay Liquid Glass home workspace", () => {
         expect(source).toContain('aria-label="Agent 指令台"');
         expect(source).toContain('aria-label="项目与素材分类"');
         expect(source).toContain('aria-label="快速创建"');
+        expect(source).toContain("maxLength={4000}");
+        expect(source).toContain("event.nativeEvent.isComposing");
+        expect(source).toContain("Enter 发送 · Shift + Enter 换行");
+        expect(source).toContain('data-ready={prompt.trim() ? "true" : "false"}');
         expect(styles).toContain("backdrop-filter");
+        expect(styles).toContain(".composerSurface:focus-within");
         expect(styles).toContain("prefers-reduced-motion: reduce");
     });
 });

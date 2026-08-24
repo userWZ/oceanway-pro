@@ -2,6 +2,22 @@
 
 Final result: passed.
 
+## Agent Composer refinement — VOZEB detail pass
+
+- Source visual truth: `/Users/wangzihao/.codex/generated_images/01a018f9-0d33-7071-9caa-2bccacebd929/exec-ed03bad3-c3f0-45f2-a949-af00a3bcc623.png`, supplemented by the upstream VOZEB `home-agent-hero.tsx` and production `CreativeComposer` interaction hierarchy.
+- Browser-rendered implementation: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/agent-console-vozeb-final.png` at a `1280 × 720` CSS viewport and device scale factor 1. The earlier pass-01 image is retained as comparison history.
+- Active image-mode evidence: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/agent-console-vozeb-active-02.png`.
+- Full-view comparison: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/agent-source-vs-implementation.png`. The `1586 × 992` source was proportionally reduced and centered on a `1280 × 720` neutral canvas; no density scaling was applied to the implementation.
+- Focused comparison: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/agent-focused-comparison.png`. Both Agent regions use an `806 × 356` 1x crop, making typography, spacing, corner radii, tool hierarchy and selected state directly readable.
+- State: light theme, Agent empty state and AI-image selected/focused state with a realistic prompt.
+- Interaction evidence: all four mode controls expose mutually exclusive `aria-pressed` state; selecting AI image updates the descriptive copy and prompt examples; the 4000-character counter updates; Shift+Enter inserts a line break; Enter submits through the existing `/create#source=home&prompt=…&mode=image` route; empty submission still focuses the textarea; attachment continues through the protected asset path.
+- Color evidence: the browser computed-style scan returned zero visible direct-text nodes with a blue-dominant foreground. Blue remains limited to selected icons and the ready submit background.
+- Typography/copy: neutral SF-compatible type, clearer 15px identity / 11px capability hierarchy, shorter task-specific placeholder and VOZEB's real four-mode labels. No fake model or text mode remains in the command surface.
+- Spacing/material: the source's continuous 32px outer corner is preserved. The new 23px inner Composer surface creates a concentric 9px inset, with examples before a bordered bottom toolbar as in VOZEB's mature Composer rhythm.
+- Image quality: this component introduces no new raster assets and does not alter the existing OceanWay Logo, background or project previews.
+- Responsive implementation: below 760px the outer panel reduces to 24px, the inner Composer to 20px, the mode toolbar scrolls independently, the attachment label collapses while the 40px target remains, and the send action stays fixed at the right edge.
+- Comparison history: pass 01 revealed a P2 browser focus rectangle around the raw textarea. The textarea-specific outline was removed and focus is now communicated by the Composer glass edge; pass 02 shows the corrected focus state. No P0/P1/P2 differences remain. Intentional differences from the visual source are the user's neutral-text rule, a real audio mode in place of fake model/text controls, and the live darker ocean background.
+
 ## Audit scope
 
 - Visual source: `/Users/wangzihao/.codex/generated_images/01a018f9-0d33-7071-9caa-2bccacebd929/exec-ed03bad3-c3f0-45f2-a949-af00a3bcc623.png`.

@@ -164,8 +164,12 @@ fall back to an 94% opaque surface with the same border and shadow.
   active rail. Only the selected icon may use action blue; the label stays
   neutral ink. Icons and text move together by at most 1px.
 - Agent composer: real textarea, mode selection, example/quick actions,
-  attachment path and send behavior remain functional. Empty submit focuses the
-  textarea. Focus energizes the edge, never the whole background.
+  attachment path and send behavior remain functional. The home composer
+  directly reuses VOZEB's proven four-mode hierarchy (Agent / image / video /
+  audio), examples-before-toolbar rhythm, circular submit affordance, 4000
+  character ceiling and Enter-to-send / Shift+Enter-to-wrap behavior. Empty
+  submit focuses the textarea. Focus energizes the edge, never the whole
+  background.
 - Recent canvas/media: real image assets, `object-fit: cover`, 14–16px image
   clipping, concise title/time metadata. Loading uses neutral skeletons; empty
   state provides one useful action; errors offer retry.
