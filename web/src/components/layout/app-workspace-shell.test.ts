@@ -47,6 +47,8 @@ describe("workspace sidebar", () => {
         expect(particleBackground).toContain('document.addEventListener("visibilitychange", syncMotion)');
         expect(particleBackground).toContain("window.requestAnimationFrame(animate)");
         expect(particleBackground).toContain("compact ? 64 : 138");
+        expect(glassTheme).toContain('url("/oceanway-workspace/particle-wave.webp")');
+        expect(glassTheme).toContain(".dark .workspace-shell-home");
         expect(glassTheme).toContain('url("/oceanway-workspace/particle-wave-premium.webp")');
     });
 

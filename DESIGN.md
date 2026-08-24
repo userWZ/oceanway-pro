@@ -194,7 +194,9 @@ fall back to an 94% opaque surface with the same border and shadow.
 - Avoid nested filters and fixed full-screen blurred pseudo-elements. Glass
   surfaces receive containment; long lists use content visibility where
   appropriate. Reduced-motion and low-support conditions keep the generated
-  premium particle-wave asset as a stable fallback.
+  light-blue particle-wave asset as a stable fallback. The light workspace uses
+  the original `particle-wave.webp`; the darker premium asset is not used in
+  light mode.
 
 ## Explicit Prohibitions
 

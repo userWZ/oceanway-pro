@@ -2,6 +2,14 @@
 
 Final result: passed.
 
+## Light-blue background restoration
+
+- Restored source asset: `web/public/oceanway-workspace/particle-wave.webp`, the earlier light-blue and pearl-white particle-wave background.
+- Preserved motion: `OceanParticleBackground` remains active with the same frame-rate, DPR, visibility and reduced-motion limits; only the light-mode strand and particle colors were lowered to quiet blue-gray values.
+- Intentional boundary: the Agent Composer, sidebar, Liquid Glass recipes, neutral typography, dark theme and all VOZEB routes/data flows remain unchanged.
+- Final light-theme capture: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/light-blue-background-wide-final.png`; equal-size dark/light comparison: `background-dark-vs-light-blue.png` in the same folder.
+- Fresh Browser tab: meaningful Agent DOM present, empty Next.js portal, zero warning/error logs, zero blue-dominant visible text nodes, and AI-image mode interaction passed before restoring the default Agent state.
+
 ## Agent Composer refinement — VOZEB detail pass
 
 - Source visual truth: `/Users/wangzihao/.codex/generated_images/01a018f9-0d33-7071-9caa-2bccacebd929/exec-ed03bad3-c3f0-45f2-a949-af00a3bcc623.png`, supplemented by the upstream VOZEB `home-agent-hero.tsx` and production `CreativeComposer` interaction hierarchy.
@@ -34,16 +42,16 @@ Final result: passed.
 - Initial source comparison: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/source-vs-before.png`.
 - Final implementation capture: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/desktop-final-premium-03.png`.
 - Final source comparison: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/source-vs-final-premium-03.png`.
-- The final build preserves the source composition, panel placement and continuous-corner hierarchy. Per later user direction it intentionally replaces the pale source wallpaper with a darker, live ocean surface and removes blue from every readable label, link, tab and hover state.
+- The final build preserves the source composition, panel placement and continuous-corner hierarchy. Per the latest user direction the light theme restores the pale blue particle-wave wallpaper, keeps the live Canvas ocean layer and removes blue from every readable label, link, tab and hover state.
 
 ## Material, color and motion evidence
 
 - Typography uses system/SF-compatible families with a `420–650` weight range. Titles, navigation, body, captions, tabs and account copy resolve to neutral ink/graphite or white; blue is limited to the OceanWay mark, selected icons, focus indication and primary-action backgrounds.
 - A browser-side computed-style scan of direct visible text nodes returned `0` blue text nodes on desktop and `0` inside the mobile drawer.
 - Liquid Glass now uses distinct material strengths: stronger Agent/sidebar glass, lighter secondary panels and near-opaque media cards. Edge highlights, inner shade and elevation remain single-layered without glass-on-glass nesting.
-- The home background is a transparent Canvas animation over `/oceanway-workspace/particle-wave-premium.webp`. It uses deterministic particles, a roughly `42fps` ceiling, DPR caps of `1.5` desktop / `1.15` compact, `138` desktop / `64` compact particles, tab-visibility pausing and `prefers-reduced-motion` fallback.
-- Two screenshots captured `900ms` apart produced `66,000` changed pixels (`4.19%` of the full frame); a right-edge background slice produced `2,693` changed pixels (`16.03%`). Evidence: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/motion-a.png`, `motion-b.png` and `motion-difference.png` in the same folder.
-- Generated background asset: built-in ImageGen, prompt recorded in the implementation handoff, saved to `web/public/oceanway-workspace/particle-wave-premium.webp` as the non-animated fallback.
+- The home background is a transparent Canvas animation over `/oceanway-workspace/particle-wave.webp` in light mode and `/oceanway-workspace/particle-wave-premium.webp` in dark mode. It uses deterministic particles, a roughly `42fps` ceiling, DPR caps of `1.5` desktop / `1.15` compact, `138` desktop / `64` compact particles, tab-visibility pausing and `prefers-reduced-motion` fallback.
+- Two light-theme screenshots captured `900ms` apart produced `30,665` changed pixels (`3.10%` of the full frame). Evidence: `/Users/wangzihao/.codex/visualizations/2026/08/19/01a018f9-0d33-7071-9caa-2bccacebd929/oceanway-premium-audit/light-blue-background-final-clean-a.png`, `light-blue-background-final-clean-b.png` and `light-blue-background-motion-diff.png`.
+- The generated premium asset remains available only for dark mode; the earlier project-owned light-blue asset is the active light-theme fallback.
 
 ## Responsive and state checks
 

@@ -1,8 +1,8 @@
 @layer utilities {
     .workspace-shell-home {
-        background-color: #c9d1dc;
-        background-image: url("/oceanway-workspace/particle-wave-premium.webp");
-        background-position: center center;
+        background-color: #f5f7fb;
+        background-image: url("/oceanway-workspace/particle-wave.webp");
+        background-position: center;
         background-repeat: no-repeat;
         background-size: cover;
         isolation: isolate;
@@ -30,6 +30,7 @@
 
     .dark .workspace-shell-home {
         background-color: #101620;
+        background-image: url("/oceanway-workspace/particle-wave-premium.webp");
         background-blend-mode: normal;
     }
 

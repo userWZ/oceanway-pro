@@ -133,9 +133,9 @@ function drawWaveStrands(context: CanvasRenderingContext2D, width: number, heigh
             gradient.addColorStop(0.55, "rgba(177, 216, 246, 0.18)");
             gradient.addColorStop(1, "rgba(204, 221, 255, 0.34)");
         } else {
-            gradient.addColorStop(0, "rgba(76, 105, 139, 0.02)");
-            gradient.addColorStop(0.55, "rgba(82, 125, 169, 0.14)");
-            gradient.addColorStop(1, "rgba(105, 133, 183, 0.26)");
+            gradient.addColorStop(0, "rgba(105, 154, 199, 0.015)");
+            gradient.addColorStop(0.55, "rgba(82, 153, 211, 0.1)");
+            gradient.addColorStop(1, "rgba(101, 154, 214, 0.18)");
         }
 
         context.beginPath();
@@ -167,7 +167,7 @@ function drawParticles(context: CanvasRenderingContext2D, particles: OceanPartic
 
         context.beginPath();
         context.arc(x, y, particle.size * particle.depth, 0, TAU);
-        context.fillStyle = dark ? `rgba(210, 232, 255, ${alpha})` : `rgba(238, 247, 255, ${alpha})`;
+        context.fillStyle = dark ? `rgba(210, 232, 255, ${alpha})` : `rgba(113, 174, 226, ${alpha * 0.48})`;
         context.fill();
     }
 }
