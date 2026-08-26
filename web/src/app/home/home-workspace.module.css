@@ -107,11 +107,11 @@
 .recentPanel,
 .contextPanel,
 .quickDock {
-    background: color-mix(in srgb, var(--ocean-glass) 94%, transparent);
+    background: var(--ocean-glass-sheen), color-mix(in srgb, var(--ocean-glass) 94%, transparent);
 }
 
 .agentPanel {
-    background: color-mix(in srgb, var(--ocean-glass-strong) 95%, transparent);
+    background: var(--ocean-glass-sheen), color-mix(in srgb, var(--ocean-glass-strong) 95%, transparent);
     border-radius: 32px;
     grid-column: 1 / -1;
     grid-row: 1;
@@ -121,7 +121,22 @@
         border-color 180ms ease,
         box-shadow 360ms cubic-bezier(0.16, 1, 0.3, 1),
         transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+    justify-self: center;
+    overflow: hidden;
+    position: relative;
+    width: min(100%, 820px);
+}
+
+.agentPanelContent {
+    min-height: 306px;
+    position: relative;
     width: 100%;
+}
+
+.agentPanelContent,
+.agentPanelContent > * {
+    position: relative;
+    z-index: 3;
 }
 
 .agentPanel:focus-within {
@@ -214,7 +229,7 @@
 }
 
 .composerSurface {
-    background: rgba(249, 251, 254, 0.3);
+    background: rgba(249, 251, 254, 0.14);
     border: 1px solid rgba(255, 255, 255, 0.58);
     border-radius: 23px;
     box-shadow:
@@ -228,7 +243,7 @@
 }
 
 .composerSurface:focus-within {
-    background: rgba(250, 252, 255, 0.42);
+    background: rgba(250, 252, 255, 0.22);
     border-color: color-mix(in srgb, var(--ocean-air-primary) 20%, rgba(255, 255, 255, 0.74));
 }
 
@@ -629,7 +644,7 @@
 }
 
 .canvasCard {
-    background: rgba(248, 250, 253, 0.52);
+    background: rgba(248, 250, 253, 0.3);
     border: 1px solid rgba(255, 255, 255, 0.64);
     border-radius: 20px;
     color: var(--ocean-air-text);
@@ -1137,6 +1152,7 @@
     }
 
     .agentPanel {
+        justify-self: stretch;
         width: 100%;
     }
 

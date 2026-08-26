@@ -16,10 +16,16 @@
     --ocean-air-shadow: rgba(23, 34, 49, 0.16);
     --ocean-air-glow: rgba(57, 123, 193, 0.16);
     --ocean-air-deep: #1c344f;
-    --ocean-glass: rgba(244, 247, 251, 0.48);
-    --ocean-glass-strong: rgba(248, 250, 253, 0.62);
-    --ocean-glass-edge: rgba(255, 255, 255, 0.72);
-    --ocean-glass-shadow: 0 24px 68px rgba(24, 37, 56, 0.15), 0 3px 12px rgba(24, 37, 56, 0.06);
+    /* Liquid Glass material: low-opacity tint keeps the animated scene visible. */
+    --ocean-glass: rgba(244, 247, 251, 0.2);
+    --ocean-glass-strong: rgba(248, 250, 253, 0.32);
+    --ocean-glass-edge: rgba(255, 255, 255, 0.46);
+    --ocean-glass-rim: rgba(255, 255, 255, 0.58);
+    --ocean-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.08) 28%, rgba(255, 255, 255, 0) 56%, rgba(255, 255, 255, 0.1) 100%);
+    --ocean-glass-blur: 22px;
+    --ocean-glass-saturate: 135%;
+    --ocean-glass-brightness: 104%;
+    --ocean-glass-shadow: 0 24px 68px rgba(24, 37, 56, 0.14), 0 3px 12px rgba(24, 37, 56, 0.05);
 }
 
 .dark {
@@ -40,8 +46,13 @@
     --ocean-air-shadow: rgba(0, 0, 0, 0.36);
     --ocean-air-glow: rgba(10, 132, 255, 0.2);
     --ocean-air-deep: #050609;
-    --ocean-glass: rgba(20, 25, 33, 0.52);
-    --ocean-glass-strong: rgba(27, 33, 42, 0.68);
+    --ocean-glass: rgba(20, 25, 33, 0.36);
+    --ocean-glass-strong: rgba(27, 33, 42, 0.5);
     --ocean-glass-edge: rgba(255, 255, 255, 0.16);
-    --ocean-glass-shadow: 0 28px 72px rgba(0, 0, 0, 0.42), 0 3px 14px rgba(0, 0, 0, 0.22);
+    --ocean-glass-rim: rgba(255, 255, 255, 0.24);
+    --ocean-glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.035) 30%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, 0.06) 100%);
+    --ocean-glass-blur: 22px;
+    --ocean-glass-saturate: 135%;
+    --ocean-glass-brightness: 104%;
+    --ocean-glass-shadow: 0 28px 72px rgba(0, 0, 0, 0.34), 0 3px 14px rgba(0, 0, 0, 0.18);
 }

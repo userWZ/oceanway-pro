@@ -13,6 +13,7 @@ import type { CreateAgentMode } from "@/lib/create-agent-prompt";
 import { listCanvasProjectSummaries } from "@/services/api/canvas-projects";
 import { listLibraryAssetPage } from "@/services/api/library-assets";
 import { useHomeActions } from "./home-actions";
+import { LiquidGlassLens } from "./liquid-glass-lens";
 import styles from "./home-workspace.module.css";
 
 type SurfaceMode = "agent" | "image" | "video" | "audio";
@@ -108,77 +109,79 @@ export function HomeWorkspace() {
                 </header>
 
                 <div className={styles.workspaceGrid}>
-                    <section className={`${styles.agentPanel} liquid-glass`} aria-label="Agent 指令台">
-                        <div className={styles.agentHeading}>
-                            <span className={styles.agentIdentity}>
-                                <span className={styles.agentGlyph}>
-                                    <Sparkles aria-hidden="true" />
+                    <LiquidGlassLens className={styles.agentPanel} role="region" aria-label="Agent 指令台" style={{ width: "min(100%, 820px)" }}>
+                        <section className={styles.agentPanelContent} aria-label="Agent 指令台内容">
+                            <div className={styles.agentHeading}>
+                                <span className={styles.agentIdentity}>
+                                    <span className={styles.agentGlyph}>
+                                        <Sparkles aria-hidden="true" />
+                                    </span>
+                                    <span>
+                                        <strong>Agent 指令台</strong>
+                                        <small>{selectedMode.description}</small>
+                                    </span>
                                 </span>
-                                <span>
-                                    <strong>Agent 指令台</strong>
-                                    <small>{selectedMode.description}</small>
+                                <span className={styles.agentStatus}>
+                                    <i aria-hidden="true" /> 智能路由
                                 </span>
-                            </span>
-                            <span className={styles.agentStatus}>
-                                <i aria-hidden="true" /> 智能路由
-                            </span>
-                        </div>
-                        <div className={styles.composerSurface}>
-                            <div className={styles.promptRow}>
-                                <label htmlFor="home-workspace-prompt" className={styles.srOnly}>
-                                    描述你想创作的内容
-                                </label>
-                                <textarea
-                                    ref={textareaRef}
-                                    id="home-workspace-prompt"
-                                    value={prompt}
-                                    maxLength={4000}
-                                    onChange={(event) => setPrompt(event.target.value)}
-                                    onKeyDown={(event) => {
-                                        if (event.nativeEvent.isComposing || event.shiftKey || event.key !== "Enter") return;
-                                        event.preventDefault();
-                                        submit();
-                                    }}
-                                    placeholder="输入你的创作想法、脚本或画面要求"
-                                    rows={3}
-                                />
-                                <span className={styles.promptHint}>{prompt ? `${prompt.length} / 4000` : "Enter 发送 · Shift + Enter 换行"}</span>
                             </div>
-
-                            <div className={styles.exampleRow} aria-label="示例提示词">
-                                {EXAMPLES[mode].map((example) => (
-                                    <button key={example} type="button" onClick={() => setPrompt(example)}>
-                                        {example}
-                                    </button>
-                                ))}
-                            </div>
-
-                            <div className={styles.composerFooter}>
-                                <div className={styles.modeBar} role="group" aria-label="创作模式">
-                                    {MODE_OPTIONS.map((item) => {
-                                        const Icon = item.icon;
-                                        return (
-                                            <button key={item.id} type="button" className={mode === item.id ? styles.modeActive : undefined} onClick={() => setMode(item.id)} aria-pressed={mode === item.id}>
-                                                <span className={styles.modeIcon}>
-                                                    <Icon aria-hidden="true" />
-                                                </span>
-                                                <span>{item.label}</span>
-                                            </button>
-                                        );
-                                    })}
+                            <div className={styles.composerSurface}>
+                                <div className={styles.promptRow}>
+                                    <label htmlFor="home-workspace-prompt" className={styles.srOnly}>
+                                        描述你想创作的内容
+                                    </label>
+                                    <textarea
+                                        ref={textareaRef}
+                                        id="home-workspace-prompt"
+                                        value={prompt}
+                                        maxLength={4000}
+                                        onChange={(event) => setPrompt(event.target.value)}
+                                        onKeyDown={(event) => {
+                                            if (event.nativeEvent.isComposing || event.shiftKey || event.key !== "Enter") return;
+                                            event.preventDefault();
+                                            submit();
+                                        }}
+                                        placeholder="输入你的创作想法、脚本或画面要求"
+                                        rows={3}
+                                    />
+                                    <span className={styles.promptHint}>{prompt ? `${prompt.length} / 4000` : "Enter 发送 · Shift + Enter 换行"}</span>
                                 </div>
-                                <div className={styles.promptActions}>
-                                    <button type="button" className={styles.iconControl} onClick={() => openProtectedPath("/assets")} aria-label="从素材库添加参考" title="从素材库添加参考">
-                                        <Paperclip aria-hidden="true" />
-                                        <span>添加参考</span>
-                                    </button>
-                                    <button type="button" className={styles.sendControl} data-ready={prompt.trim() ? "true" : "false"} onClick={submit} aria-label="开始创作" title="开始创作">
-                                        <ArrowUp aria-hidden="true" />
-                                    </button>
+
+                                <div className={styles.exampleRow} aria-label="示例提示词">
+                                    {EXAMPLES[mode].map((example) => (
+                                        <button key={example} type="button" onClick={() => setPrompt(example)}>
+                                            {example}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <div className={styles.composerFooter}>
+                                    <div className={styles.modeBar} role="group" aria-label="创作模式">
+                                        {MODE_OPTIONS.map((item) => {
+                                            const Icon = item.icon;
+                                            return (
+                                                <button key={item.id} type="button" className={mode === item.id ? styles.modeActive : undefined} onClick={() => setMode(item.id)} aria-pressed={mode === item.id}>
+                                                    <span className={styles.modeIcon}>
+                                                        <Icon aria-hidden="true" />
+                                                    </span>
+                                                    <span>{item.label}</span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    <div className={styles.promptActions}>
+                                        <button type="button" className={styles.iconControl} onClick={() => openProtectedPath("/assets")} aria-label="从素材库添加参考" title="从素材库添加参考">
+                                            <Paperclip aria-hidden="true" />
+                                            <span>添加参考</span>
+                                        </button>
+                                        <button type="button" className={styles.sendControl} data-ready={prompt.trim() ? "true" : "false"} onClick={submit} aria-label="开始创作" title="开始创作">
+                                            <ArrowUp aria-hidden="true" />
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </section>
+                        </section>
+                    </LiquidGlassLens>
 
                     <section className={`${styles.recentPanel} liquid-glass`} aria-labelledby="recent-canvas-title">
                         <div className={styles.panelHeader}>

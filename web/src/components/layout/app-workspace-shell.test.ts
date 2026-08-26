@@ -36,10 +36,11 @@ describe("workspace sidebar", () => {
     });
 
     it("runs the home particle ocean outside React rendering and respects motion limits", async () => {
-        const [shell, particleBackground, glassTheme] = await Promise.all([
+        const [shell, particleBackground, glassTheme, glassLens] = await Promise.all([
             readFile(resolve(process.cwd(), "src/components/layout/app-workspace-shell.tsx"), "utf8"),
             readFile(resolve(process.cwd(), "src/components/layout/ocean-particle-background.tsx"), "utf8"),
             readFile(resolve(process.cwd(), "src/app/styles/global-liquid-glass.css"), "utf8"),
+            readFile(resolve(process.cwd(), "src/app/home/liquid-glass-lens.tsx"), "utf8"),
         ]);
 
         expect(shell).toContain("<OceanParticleBackground />");
@@ -52,6 +53,12 @@ describe("workspace sidebar", () => {
         expect(glassTheme).toContain('url("/oceanway-workspace/particle-wave.webp")');
         expect(glassTheme).toContain(".dark .workspace-shell-home");
         expect(glassTheme).toContain('url("/oceanway-workspace/particle-wave-premium.webp")');
+        expect(glassLens).toContain('from "simple-liquid-glass"');
+        expect(glassLens).toContain('liquid="flow"');
+        expect(glassLens).toContain('mobileFallback="css-only"');
+        expect(glassLens).toContain('effectMode="auto"');
+        expect(glassTheme).toContain("prefers-reduced-transparency: reduce");
+        expect(glassTheme).toContain("[data-liquid-glass] > div:first-child");
     });
 
     it("opens Canvas and drama project details as full-screen workspaces only", () => {
