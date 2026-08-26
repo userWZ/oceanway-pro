@@ -30,6 +30,7 @@ describe("OceanWay Liquid Glass home workspace", () => {
         expect(source).toContain('data-ready={prompt.trim() ? "true" : "false"}');
         expect(styles).toContain("backdrop-filter");
         expect(styles).toContain(".composerSurface:focus-within");
+        expect(styles).toMatch(/\.agentPanel \{[\s\S]*?grid-column: 1 \/ -1;[\s\S]*?width: 100%;/);
         expect(styles).toContain("prefers-reduced-motion: reduce");
     });
 });

@@ -121,7 +121,7 @@
         border-color 180ms ease,
         box-shadow 360ms cubic-bezier(0.16, 1, 0.3, 1),
         transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
-    width: min(100%, 805px);
+    width: 100%;
 }
 
 .agentPanel:focus-within {
