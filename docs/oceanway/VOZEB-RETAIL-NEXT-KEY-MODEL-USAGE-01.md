@@ -211,7 +211,27 @@ git diff --check
 上游。实现者自测不能将状态提升为 `IMPLEMENTED/VERIFIED/OPERATIONALIZED`；需由独立
 Testing/Operations 任务基于固定候选构建复核。
 
-## 8. 停止条件、交付和回滚
+## 8. 当前候选证据
+
+代码候选提交为 `9c4c0f76f0df3fdb34cb8a6c0db78f6977169bdc`，基于
+`db32a44b25b55d3d04ea6f8e7e5ac00596b87fef`，工作树在验证后保持 clean。当前证据仅证明
+本地候选可构建和可回归，不提升正式事实域状态：
+
+- 定向 Retail 边界测试：11 个文件、50 个断言通过。
+- 完整 VOZEB Vitest：522 个文件通过、4 个文件跳过；2363 个断言通过、9 个跳过。
+- TypeScript、ESLint、Prettier、依赖安全审计通过；Next 隔离生产构建 66/66 页面通过，
+  Standalone 产物 151 个静态文件、15 个公开资源完整。
+- Chromium 本地 Foundation/Home 回归：9/9 通过；仅使用本地合成安装流程，未访问真实
+  Retail、旧库、支付或上游模型。
+- `retail-platform` 与 VOZEB 主工作区均未写入；本候选只存在于
+  `oceanway-vozeb-next-migration` 工作树。
+
+仍未覆盖或未授权的事项：正式 Identity Map/Session Bridge、真实 Retail 会话、完整
+Testing/Operations 验收、移动端正式性能基准、Usage 全量筛选/导出、模型详情、Key 轮换和
+生产部署。当前页面在没有 loopback 合成 fixture 时会安全地显示“尚未完成 Retail 账户绑定”，
+不会猜测 VOZEB 用户与 Retail 用户的对应关系。
+
+## 9. 停止条件、交付和回滚
 
 遇到会话方案未定、OpenAPI 字段冲突、Key Secret 可能泄露、Decimal 精度无法保持、
 需要改 Go/数据库/Provider、需要真实网络或需要修改 Foundation 时，立即停在
