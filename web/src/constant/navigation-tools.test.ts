@@ -12,9 +12,10 @@ describe("user navigation order", () => {
     });
 
     it("keeps the unified Agent as the only generation entry in workspace navigation", () => {
-        expect(navigationGroups.map((group) => group.label)).toEqual(["创作", "项目", "资产", "社区"]);
+        expect(navigationGroups.map((group) => group.label)).toEqual(["创作", "项目", "资产", "社区", "开发者"]);
         expect(navigationTools.map((tool) => tool.slug)).not.toContain("image");
         expect(navigationTools.map((tool) => tool.slug)).not.toContain("video");
+        expect(navigationTools.filter((tool) => tool.group === "developer").map((tool) => tool.slug)).toEqual(["models", "keys", "usage"]);
     });
 
     it("keeps published works and personal assets in the requested asset order", () => {

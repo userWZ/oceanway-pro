@@ -25,6 +25,7 @@ const PRIMARY_TOOLS = [
 ] as const;
 
 const SECONDARY_SLUGS = new Set<NavigationToolSlug>(["create", "works", "my-prompts", "prompts", "community", "me"]);
+const DEVELOPER_SLUGS = new Set<NavigationToolSlug>(["models", "keys", "usage"]);
 
 export function AppSidebar({ activeToolSlug, expanded }: { activeToolSlug?: NavigationToolSlug; expanded: boolean }) {
     const pathname = usePathname();
@@ -43,6 +44,7 @@ export function AppSidebar({ activeToolSlug, expanded }: { activeToolSlug?: Navi
     const avatarUrl = user?.avatarUrl?.trim();
     const primaryTools = PRIMARY_TOOLS.map((item) => ({ ...item, tool: navigationTools.find((tool) => tool.slug === item.slug)! }));
     const secondaryTools = navigationTools.filter((tool) => SECONDARY_SLUGS.has(tool.slug));
+    const developerTools = navigationTools.filter((tool) => DEVELOPER_SLUGS.has(tool.slug));
 
     const sidebarWidthClass = expanded ? "w-[248px]" : "w-[76px]";
     const sidebarNavClass = "hide-scrollbar min-h-0 flex-1 overflow-y-auto";
@@ -64,6 +66,14 @@ export function AppSidebar({ activeToolSlug, expanded }: { activeToolSlug?: Navi
                     <SidebarLink key={slug} href={`/${slug}`} label={label} icon={tool.icon} active={activeToolSlug === slug} expanded={expanded} onPrefetch={() => router.prefetch(`/${slug}`)} />
                 ))}
                 {user?.role === "admin" ? <SidebarLink href="/admin" label="管理后台" icon={Settings} active={adminActive} expanded={expanded} onPrefetch={() => router.prefetch("/admin")} /> : null}
+            </div>
+            <div className="ocean-sidebar-divider mt-4 pt-3">
+                {expanded ? <div className="mb-1 px-3 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ocean-air-text-quiet)]">开发者</div> : null}
+                <div className="space-y-1">
+                    {developerTools.map((tool) => (
+                        <SidebarLink key={tool.slug} href={`/${tool.slug}`} label={tool.label} icon={tool.icon} active={activeToolSlug === tool.slug} expanded={expanded} compact onPrefetch={() => router.prefetch(`/${tool.slug}`)} />
+                    ))}
+                </div>
             </div>
             <div className="ocean-sidebar-divider mt-4 pt-3">
                 <button

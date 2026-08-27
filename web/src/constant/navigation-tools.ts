@@ -1,10 +1,11 @@
-import { BookMarked, Clapperboard, Compass, FileText, GalleryVerticalEnd, Images, Maximize2, Sparkles, UserRound } from "lucide-react";
+import { Activity, BookMarked, Boxes, Clapperboard, Compass, FileText, GalleryVerticalEnd, Images, KeyRound, Maximize2, Sparkles, UserRound } from "lucide-react";
 
 export const navigationGroups = [
     { id: "create", label: "创作" },
     { id: "projects", label: "项目" },
     { id: "assets", label: "资产" },
     { id: "community", label: "社区" },
+    { id: "developer", label: "开发者" },
 ] as const;
 
 export const landingNavigationTools = [
@@ -77,6 +78,27 @@ export const navigationTools = [
         description: "已发布与我的喜欢",
         group: "community",
         icon: UserRound,
+    },
+    {
+        slug: "models",
+        label: "模型广场",
+        description: "公开模型与能力",
+        group: "developer",
+        icon: Boxes,
+    },
+    {
+        slug: "keys",
+        label: "API 与密钥",
+        description: "通用 API 接入凭据",
+        group: "developer",
+        icon: KeyRound,
+    },
+    {
+        slug: "usage",
+        label: "用量",
+        description: "请求计量与消费明细",
+        group: "developer",
+        icon: Activity,
     },
 ] as const;
 
