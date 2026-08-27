@@ -1,0 +1,9 @@
+.oceanMobileHeader {
+    display: flex !important;
+}
+
+@media (min-width: 1024px) {
+    .oceanMobileHeader {
+        display: none !important;
+    }
+}

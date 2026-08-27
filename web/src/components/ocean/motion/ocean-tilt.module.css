@@ -1,0 +1,18 @@
+.root {
+    --ocean-tilt-x: 0deg;
+    --ocean-tilt-y: 0deg;
+    --ocean-tilt-scale: 1;
+    --ocean-tilt-perspective: 900px;
+    transform: perspective(var(--ocean-tilt-perspective)) rotateX(var(--ocean-tilt-x)) rotateY(var(--ocean-tilt-y)) scale(var(--ocean-tilt-scale));
+    transform-style: preserve-3d;
+    transition: transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+}
+
+@media (max-width: 760px), (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .root {
+        transform: none;
+        transition: none;
+        will-change: auto;
+    }
+}

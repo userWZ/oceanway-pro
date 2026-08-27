@@ -14,7 +14,12 @@ describe("app Select theme", () => {
     });
 
     it("maps Ant Design primary actions to Ocean Air", () => {
-        expect(getAntThemeConfig(false).token?.colorPrimary).toBe("#007aff");
+        expect(getAntThemeConfig(false).token?.colorPrimary).toBe("#2f7fd3");
         expect(getAntThemeConfig(true).token?.colorPrimary).toBe("#0a84ff");
+    });
+
+    it("keeps ordinary link text neutral in both modes", () => {
+        expect(getAntThemeConfig(false).token?.colorLink).toBe("#1d2025");
+        expect(getAntThemeConfig(true).token?.colorLink).toBe("#f5f7fa");
     });
 });

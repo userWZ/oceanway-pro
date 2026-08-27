@@ -2,11 +2,15 @@
 
 import { Globe2, ImageIcon, List, Music2, Settings2, Video } from "lucide-react";
 import { nanoid } from "nanoid";
+import type { CSSProperties } from "react";
 
 import { canvasThemes, type CanvasBackgroundMode } from "@/lib/canvas-theme";
 import { useThemeStore } from "@/stores/use-theme-store";
+import { OceanLoadingShell } from "@/components/ocean/foundation/ocean-loading-shell";
 import { getNodeSpec } from "../constants";
 import { CanvasNodeType, type CanvasAssistantSession, type CanvasConnection, type CanvasNodeData, type CanvasNodeMetadata, type ConnectionHandle, type Position } from "../types";
+
+import styles from "./canvas-loading-shell.module.css";
 
 export type CanvasClipboard = {
     nodes: CanvasNodeData[];
@@ -74,41 +78,71 @@ export function createCanvasNode(type: CanvasNodeType, position: Position, metad
     };
 }
 
-export function CanvasRefreshShell() {
+export function CanvasLoadingShell() {
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
+    const shellStyle = {
+        "--canvas-backdrop": theme.canvas.backdrop,
+        "--canvas-dot": theme.canvas.dot,
+        "--canvas-line": theme.canvas.line,
+        "--canvas-panel": theme.toolbar.panel,
+        "--canvas-border": theme.toolbar.border,
+        "--canvas-item": theme.toolbar.item,
+        "--canvas-muted": theme.node.muted,
+        background: theme.canvas.backdrop,
+        border: "0",
+        borderRadius: 0,
+        color: theme.node.text,
+        display: "block",
+        height: "100%",
+        minHeight: 0,
+        padding: 0,
+    } as CSSProperties & Record<`--canvas-${string}`, string | number>;
+
     return (
-        <main className="relative h-full min-h-0 overflow-hidden" style={{ background: theme.canvas.backdrop, color: theme.node.text }}>
-            <div
-                className="absolute inset-0 opacity-60"
-                style={{
-                    backgroundImage: `radial-gradient(circle, ${theme.canvas.dot} 1px, transparent 1px)`,
-                    backgroundSize: "28px 28px",
-                }}
-            />
+        <OceanLoadingShell className={styles.root} label={null} aria-label="正在打开画布" data-canvas-loading-shell="final-geometry" style={shellStyle}>
+            <div className={styles.grid} data-canvas-loading-region="grid" aria-hidden="true" />
 
-            <div className="absolute bottom-5 left-1/2 z-50 flex h-14 -translate-x-1/2 items-center gap-1 rounded-xl border px-2 shadow-lg backdrop-blur" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border }} aria-hidden="true">
-                {Array.from({ length: 7 }).map((_, index) => (
-                    <div key={index} className="size-8 rounded-md bg-current opacity-10" />
-                ))}
+            <div className={styles.topbar} data-canvas-loading-region="topbar" aria-hidden="true">
+                <div className={styles.topbarStart}>
+                    <span className={`${styles.skeleton} ${styles.circle}`} />
+                    <span className={`${styles.skeleton} ${styles.title}`} />
+                    <span className={styles.divider} />
+                    <span className={`${styles.skeleton} ${styles.action}`} />
+                </div>
+                <div className={styles.topbarEnd}>
+                    <span className={`${styles.skeleton} ${styles.status}`} />
+                    <span className={`${styles.skeleton} ${styles.circleSmall}`} />
+                    <span className={`${styles.skeleton} ${styles.circleSmall}`} />
+                </div>
             </div>
 
-            <div className="absolute bottom-24 left-6 z-50 h-40 w-[240px] rounded-lg border shadow-2xl backdrop-blur-sm" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border }} aria-hidden="true">
-                <div className="absolute left-7 top-7 h-5 w-12 rounded-sm bg-current opacity-10" />
-                <div className="absolute left-28 top-16 h-6 w-16 rounded-sm bg-current opacity-10" />
-                <div className="absolute bottom-7 left-16 h-8 w-20 rounded-sm bg-current opacity-10" />
-                <div className="absolute inset-5 rounded border border-current opacity-15" />
+            <div className={styles.center} data-canvas-loading-region="status">
+                <div className={styles.statusSurface}>
+                    <span className={styles.statusDot} />
+                    <span>正在准备画布</span>
+                </div>
             </div>
 
-            <div className="absolute bottom-5 left-5 z-50 flex h-14 w-[260px] items-center gap-2 rounded-xl border px-2 shadow-lg backdrop-blur" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border }} aria-hidden="true">
-                <div className="size-8 rounded-md bg-current opacity-10" />
-                <div className="size-8 rounded-md bg-current opacity-10" />
-                <div className="h-1 flex-1 rounded-full bg-current opacity-10" />
-                <div className="h-4 w-10 rounded bg-current opacity-10" />
-                <div className="size-8 rounded-md bg-current opacity-10" />
+            <div className={styles.zoomDock} data-canvas-loading-region="zoom" aria-hidden="true">
+                <span className={`${styles.skeleton} ${styles.icon}`} />
+                <span className={`${styles.skeleton} ${styles.icon}`} />
+                <span className={`${styles.skeleton} ${styles.slider}`} />
+                <span className={`${styles.skeleton} ${styles.percent}`} />
             </div>
-        </main>
+
+            <div className={styles.toolbarDock} data-canvas-loading-region="toolbar" aria-hidden="true">
+                <div className={styles.toolbarSurface}>
+                    {Array.from({ length: 8 }).map((_, index) => (
+                        <span key={index} className={`${styles.skeleton} ${styles.tool}`} />
+                    ))}
+                </div>
+            </div>
+        </OceanLoadingShell>
     );
 }
+
+/** @deprecated Kept as a source-compatible alias; the rendered shell uses final geometry. */
+export const CanvasRefreshShell = CanvasLoadingShell;
 
 export function NodeCreateMenu({ position, onCreate, onClose }: { position: Position; onCreate: (type: CanvasCreatableNodeType) => void; onClose: () => void }) {
     const theme = canvasThemes[useThemeStore((state) => state.theme)];

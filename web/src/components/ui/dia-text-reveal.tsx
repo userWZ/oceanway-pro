@@ -5,7 +5,7 @@ import { animate, motion, useInView, useMotionValue, useReducedMotion, useTransf
 
 import { cn } from "@/lib/utils";
 
-const DEFAULT_COLORS = ["#c679c4", "#fa3d1d", "#ffb005", "#e1e1fe", "#0358f7"];
+const DEFAULT_COLORS = ["var(--ocean-air-primary)", "var(--ocean-air-sky)", "var(--ocean-air-seafoam)", "var(--ocean-air-on-primary)", "var(--ocean-air-primary-hover)"];
 const BAND_HALF = 17;
 const SWEEP_START = -BAND_HALF;
 const SWEEP_END = 100 + BAND_HALF;
@@ -143,12 +143,17 @@ export function DiaTextReveal({ text, colors = DEFAULT_COLORS, textColor = "var(
 
     const [activeIndex, setActiveIndex] = useState(0);
     const [measuredWidths, setMeasuredWidths] = useState<number[]>([]);
+    const [mounted, setMounted] = useState(false);
 
     const sweepPos = useMotionValue(SWEEP_START);
 
     const backgroundImage = useTransform(sweepPos, (pos) => buildGradient(pos, optsRef.current.colors, optsRef.current.textColor));
 
     const isInView = useInView(spanRef, { once, amount: 0.1 });
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     useEffect(() => {
         const el = spanRef.current;
@@ -220,6 +225,8 @@ export function DiaTextReveal({ text, colors = DEFAULT_COLORS, textColor = "var(
             }}
             animate={animatedW != null ? { width: animatedW } : undefined}
             transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+            data-ocean-motion="dia-text-reveal"
+            data-ocean-effect-disabled={mounted && prefersReducedMotion ? "true" : "false"}
             {...props}
         >
             {texts[activeIndex]}

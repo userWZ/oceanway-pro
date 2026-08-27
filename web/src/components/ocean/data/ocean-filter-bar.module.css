@@ -1,0 +1,108 @@
+.root {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+
+.group {
+    align-items: center;
+    background: var(--ocean-glass-subtle);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 999px;
+    display: inline-flex;
+    gap: 3px;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 3px;
+    scrollbar-width: none;
+}
+
+.group::-webkit-scrollbar {
+    display: none;
+}
+
+.option {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    color: var(--ocean-air-text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    flex: 0 0 auto;
+    font: inherit;
+    font-size: 12px;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 12px;
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        box-shadow 220ms ease,
+        transform 220ms ease;
+}
+
+.option:hover,
+.option:focus-visible {
+    color: var(--ocean-air-text);
+    outline: none;
+}
+
+.option:focus-visible {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ocean-air-focus) 30%, transparent);
+}
+
+.active {
+    background: color-mix(in srgb, var(--ocean-air-surface) 78%, transparent);
+    box-shadow: 0 2px 8px var(--ocean-air-shadow-soft);
+    color: var(--ocean-air-text);
+}
+
+.option:active {
+    transform: scale(0.98);
+}
+
+.count {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.option:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+.slot {
+    min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+    .option {
+        transition: none;
+    }
+
+    .option:active {
+        transform: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .group {
+        background: Canvas;
+        border-color: CanvasText;
+    }
+
+    .option {
+        color: CanvasText;
+    }
+
+    .active,
+    .option:focus-visible {
+        background: Highlight;
+        box-shadow: none;
+        color: HighlightText;
+    }
+}

@@ -1,0 +1,64 @@
+.root {
+    align-self: stretch;
+    background: color-mix(in srgb, var(--ocean-glass) 82%, transparent);
+    border: 1px solid var(--ocean-glass-edge);
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    max-width: min(360px, 100%);
+    min-width: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.header {
+    align-items: flex-start;
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    padding: 17px 18px 14px;
+}
+
+.title {
+    color: var(--ocean-air-text);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.description {
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 4px 0 0;
+}
+
+.actions {
+    align-items: center;
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 6px;
+}
+
+.body {
+    display: grid;
+    gap: 12px;
+    min-height: 0;
+    overflow: auto;
+    padding: 14px 18px 18px;
+}
+
+@media (max-width: 860px) {
+    .root {
+        max-width: none;
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .root {
+        background: var(--ocean-air-surface);
+        box-shadow: none;
+    }
+}

@@ -23,9 +23,11 @@ type UserStatusActionsProps = {
     variant?: "default" | "canvas";
     onOpenShortcuts?: () => void;
     initialUser?: LocalUser;
+    /** Keep the desktop workspace theme control in the left navigation when requested. */
+    showThemeToggle?: boolean;
 };
 
-export function UserStatusActions({ variant = "default", onOpenShortcuts, initialUser }: UserStatusActionsProps) {
+export function UserStatusActions({ variant = "default", onOpenShortcuts, initialUser, showThemeToggle = true }: UserStatusActionsProps) {
     const router = useRouter();
     const { message } = App.useApp();
     const [pointsOpen, setPointsOpen] = useState(false);
@@ -254,14 +256,16 @@ export function UserStatusActions({ variant = "default", onOpenShortcuts, initia
                     setAccountOpen(false);
                 }}
             />
-            <AnimatedThemeToggler
-                theme={theme}
-                onThemeChange={setTheme}
-                className={cn(naturalIconClass, variant === "canvas" && "canvas-theme-action")}
-                style={iconStyle}
-                aria-label={theme === "dark" ? "切换到浅色主题" : "切换到深色主题"}
-                title={theme === "dark" ? "切换到浅色主题" : "切换到深色主题"}
-            />
+            {showThemeToggle ? (
+                <AnimatedThemeToggler
+                    theme={theme}
+                    onThemeChange={setTheme}
+                    className={cn(naturalIconClass, variant === "canvas" && "canvas-theme-action")}
+                    style={iconStyle}
+                    aria-label={theme === "dark" ? "切换到浅色主题" : "切换到深色主题"}
+                    title={theme === "dark" ? "切换到浅色主题" : "切换到深色主题"}
+                />
+            ) : null}
             {user ? (
                 <>
                     <Dropdown rootClassName="account-menu-dropdown" open={accountOpen} onOpenChange={handleAccountOpenChange} menu={{ items: accountItems, onClick: handleAccountMenuClick }} trigger={["click"]} placement="bottomRight">
@@ -291,7 +295,7 @@ export function UserStatusActions({ variant = "default", onOpenShortcuts, initia
                     </Dropdown>
                 </>
             ) : (
-                <Link href="/login" className={cn(variant === "canvas" ? canvasControlClass : defaultControlClass, "gap-2 px-2.5", variant === "canvas" && "canvas-account-action")} style={iconStyle}>
+                <Link href="/login" aria-label="登录" title="登录" className={cn(variant === "canvas" ? canvasControlClass : defaultControlClass, "gap-2 px-2.5", variant === "canvas" && "canvas-account-action")} style={iconStyle}>
                     <UserCircle className="size-4" />
                     <span className="hidden sm:inline">登录</span>
                 </Link>

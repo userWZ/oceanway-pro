@@ -1,0 +1,71 @@
+.root {
+    background: color-mix(in srgb, var(--ocean-air-background) 84%, var(--ocean-glass-subtle));
+    border: 1px solid var(--ocean-glass-edge);
+    border-radius: 24px;
+    display: grid;
+    grid-template-rows: auto minmax(220px, 1fr);
+    isolation: isolate;
+    min-height: 320px;
+    min-width: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.toolbar {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-glass) 82%, transparent);
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+    padding: 9px 12px;
+    position: relative;
+    z-index: 1;
+}
+
+.viewport {
+    min-height: 0;
+    min-width: 0;
+    overflow: auto;
+    position: relative;
+}
+
+.surface {
+    align-items: center;
+    background-image: radial-gradient(color-mix(in srgb, var(--ocean-air-text-quiet) 14%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
+    display: flex;
+    justify-content: center;
+    min-height: 100%;
+    min-width: max(100%, 560px);
+    padding: 32px;
+    position: relative;
+}
+
+.empty {
+    color: var(--ocean-air-text-muted);
+    font-size: 13px;
+    max-width: 360px;
+    text-align: center;
+}
+
+@media (max-width: 640px) {
+    .root {
+        border-radius: 20px;
+        min-height: 260px;
+    }
+
+    .surface {
+        min-width: 100%;
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .root,
+    .toolbar {
+        background: var(--ocean-air-surface);
+        box-shadow: none;
+    }
+}

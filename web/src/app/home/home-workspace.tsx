@@ -1,22 +1,21 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, ArrowUp, AudioLines, Bot, FileText, Folder, Image as ImageIcon, Images, Maximize2, MoreHorizontal, Paperclip, Play, Search, SlidersHorizontal, Sparkles, Upload, Video } from "lucide-react";
+import { ArrowRight, AudioLines, Bot, FileText, Folder, Image as ImageIcon, Images, Maximize2, MoreHorizontal, Play, Search, SlidersHorizontal, Upload, Video, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useRef, useState, type MouseEvent } from "react";
+import { useMemo, useState, type MouseEvent } from "react";
 
+import { OceanAgentComposer, OceanGlassCard, OceanMagnetic, OceanReveal, OceanShinyText, OceanTilt } from "@/components/ocean";
 import { UserStatusActions } from "@/components/layout/user-status-actions";
 import type { Asset, AssetKind } from "@/lib/library-asset-contract";
 import { imagePreviewUrl } from "@/lib/media-image-url";
-import type { CreateAgentMode } from "@/lib/create-agent-prompt";
 import { listCanvasProjectSummaries } from "@/services/api/canvas-projects";
 import { listLibraryAssetPage } from "@/services/api/library-assets";
+import { useUserStore } from "@/stores/use-user-store";
 import { useHomeActions } from "./home-actions";
-import { LiquidGlassLens } from "./liquid-glass-lens";
 import styles from "./home-workspace.module.css";
 
-type SurfaceMode = "agent" | "image" | "video" | "audio";
 type ContextTab = "projects" | AssetKind | "model";
 type HomeCanvasCard = { id: string; title: string; updatedAt: string; nodeCount: number; href: string; preview: (typeof PREVIEWS)[number] };
 
@@ -34,20 +33,6 @@ const FALLBACK_PROJECTS = [
     { id: "content", title: "内容创作计划", meta: "6 个画布 · 更新于 5 月 20 日" },
 ] as const;
 
-const MODE_OPTIONS: Array<{ id: SurfaceMode; label: string; description: string; icon: typeof Sparkles; agentMode: CreateAgentMode }> = [
-    { id: "agent", label: "智能模式", description: "自动拆解需求并匹配创作能力", icon: Sparkles, agentMode: "agent" },
-    { id: "image", label: "AI 绘图", description: "生成、改绘与视觉探索", icon: ImageIcon, agentMode: "image" },
-    { id: "video", label: "AI 视频", description: "从脚本到动态镜头", icon: Video, agentMode: "video" },
-    { id: "audio", label: "AI 音频", description: "旁白、配音与声音内容", icon: AudioLines, agentMode: "audio" },
-];
-
-const EXAMPLES: Record<SurfaceMode, string[]> = {
-    agent: ["把零散灵感整理成一套创作方案", "生成一张科幻城市概念图", "制作一段产品宣传视频", "在画布里继续完善这个想法"],
-    image: ["生成电影感的未来城市概念图", "为美妆新品制作竖版宣传海报", "为电商产品生成详情页", "把参考图改成清透夏日广告"],
-    video: ["制作一段 10 秒新品发布短片", "生成竖屏咖啡品牌氛围广告", "让镜头缓慢向前推进", "制作一段产品功能演示视频"],
-    audio: ["生成温暖自然的品牌介绍旁白", "制作沉稳的发布会开场音频", "将文案转换为轻快女声配音", "为短片生成自然男声旁白"],
-};
-
 const CONTEXT_TABS: Array<{ id: ContextTab; label: string }> = [
     { id: "projects", label: "项目" },
     { id: "image", label: "图片" },
@@ -58,11 +43,9 @@ const CONTEXT_TABS: Array<{ id: ContextTab; label: string }> = [
 ];
 
 export function HomeWorkspace() {
-    const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const [prompt, setPrompt] = useState("");
-    const [mode, setMode] = useState<SurfaceMode>("agent");
     const [contextTab, setContextTab] = useState<ContextTab>("projects");
     const { authenticated, openProtectedPath, startCreating } = useHomeActions();
+    const displayName = useUserStore((state) => state.user?.displayName || state.user?.username || "创作者");
     const projectsQuery = useQuery({ queryKey: ["home", "canvas-projects"], queryFn: () => listCanvasProjectSummaries({ page: 1, pageSize: 6 }), enabled: authenticated, staleTime: 30_000 });
     const assetsQuery = useQuery({
         queryKey: ["home", "library-assets", contextTab],
@@ -71,7 +54,6 @@ export function HomeWorkspace() {
         staleTime: 30_000,
     });
 
-    const selectedMode = MODE_OPTIONS.find((item) => item.id === mode) || MODE_OPTIONS[0];
     const recentCanvases = useMemo<HomeCanvasCard[]>(() => {
         if (authenticated && projectsQuery.isLoading) return [];
         const projects = projectsQuery.data?.projects || [];
@@ -88,249 +70,209 @@ export function HomeWorkspace() {
         return projects.slice(0, 3).map((item) => ({ id: item.id, title: item.title, meta: `${item.nodeCount} 个节点 · ${formatRelativeTime(item.updatedAt)}`, href: `/canvas/${item.id}` }));
     }, [authenticated, projectsQuery.data?.projects]);
 
-    const submit = () => {
-        if (!prompt.trim()) {
-            textareaRef.current?.focus();
-            return;
-        }
-        startCreating(prompt, selectedMode.agentMode);
-    };
-
     return (
-        <main className={styles.root}>
+        <main className={styles.root} data-ocean-home-scroll-root="true">
             <div className={styles.viewport}>
                 <header className={styles.workspaceUtility} aria-label="工作空间状态">
                     <div className={styles.desktopStatus}>
                         <span className={styles.serviceStatus}>
                             <i /> 所有服务运行正常
                         </span>
-                        <UserStatusActions />
+                        <UserStatusActions showThemeToggle={false} />
                     </div>
                 </header>
 
+                <div className={styles.workspaceIntro}>
+                    <OceanReveal className={styles.introCopy} distance={14}>
+                        <OceanShinyText className={styles.introKicker} tone="quiet" speed={6.5}>
+                            OCEANWAY AI STUDIO
+                        </OceanShinyText>
+                        <h1>
+                            欢迎回来，<span>{displayName}</span>
+                        </h1>
+                        <p>让灵感在图片、视频、音频与画布之间自由流动</p>
+                    </OceanReveal>
+                    <OceanReveal className={styles.introSignal} axis="x" delay={100} distance={12}>
+                        <span className={styles.signalDot} aria-hidden="true" />
+                        <span>实时创作场</span>
+                        <i aria-hidden="true" />
+                        <span>4 种媒介</span>
+                    </OceanReveal>
+                </div>
+
                 <div className={styles.workspaceGrid}>
-                    <LiquidGlassLens className={styles.agentPanel} role="region" aria-label="Agent 指令台" style={{ width: "min(100%, 820px)" }}>
-                        <section className={styles.agentPanelContent} aria-label="Agent 指令台内容">
-                            <div className={styles.agentHeading}>
-                                <span className={styles.agentIdentity}>
-                                    <span className={styles.agentGlyph}>
-                                        <Sparkles aria-hidden="true" />
-                                    </span>
-                                    <span>
-                                        <strong>Agent 指令台</strong>
-                                        <small>{selectedMode.description}</small>
-                                    </span>
-                                </span>
-                                <span className={styles.agentStatus}>
-                                    <i aria-hidden="true" /> 智能路由
-                                </span>
-                            </div>
-                            <div className={styles.composerSurface}>
-                                <div className={styles.promptRow}>
-                                    <label htmlFor="home-workspace-prompt" className={styles.srOnly}>
-                                        描述你想创作的内容
-                                    </label>
-                                    <textarea
-                                        ref={textareaRef}
-                                        id="home-workspace-prompt"
-                                        value={prompt}
-                                        maxLength={4000}
-                                        onChange={(event) => setPrompt(event.target.value)}
-                                        onKeyDown={(event) => {
-                                            if (event.nativeEvent.isComposing || event.shiftKey || event.key !== "Enter") return;
-                                            event.preventDefault();
-                                            submit();
-                                        }}
-                                        placeholder="输入你的创作想法、脚本或画面要求"
-                                        rows={3}
-                                    />
-                                    <span className={styles.promptHint}>{prompt ? `${prompt.length} / 4000` : "Enter 发送 · Shift + Enter 换行"}</span>
-                                </div>
+                    <OceanAgentComposer
+                        material={{ elasticity: 0.2 }}
+                        surfaceId="agent"
+                        className={styles.agentPanel}
+                        role="region"
+                        aria-label="Agent 指令台"
+                        width="min(100%, 820px)"
+                        textareaId="home-workspace-prompt"
+                        onSubmit={(prompt, mode) => startCreating(prompt, mode)}
+                        onAddReference={() => openProtectedPath("/assets")}
+                    />
 
-                                <div className={styles.exampleRow} aria-label="示例提示词">
-                                    {EXAMPLES[mode].map((example) => (
-                                        <button key={example} type="button" onClick={() => setPrompt(example)}>
-                                            {example}
-                                        </button>
-                                    ))}
-                                </div>
-
-                                <div className={styles.composerFooter}>
-                                    <div className={styles.modeBar} role="group" aria-label="创作模式">
-                                        {MODE_OPTIONS.map((item) => {
-                                            const Icon = item.icon;
-                                            return (
-                                                <button key={item.id} type="button" className={mode === item.id ? styles.modeActive : undefined} onClick={() => setMode(item.id)} aria-pressed={mode === item.id}>
-                                                    <span className={styles.modeIcon}>
-                                                        <Icon aria-hidden="true" />
-                                                    </span>
-                                                    <span>{item.label}</span>
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                    <div className={styles.promptActions}>
-                                        <button type="button" className={styles.iconControl} onClick={() => openProtectedPath("/assets")} aria-label="从素材库添加参考" title="从素材库添加参考">
-                                            <Paperclip aria-hidden="true" />
-                                            <span>添加参考</span>
-                                        </button>
-                                        <button type="button" className={styles.sendControl} data-ready={prompt.trim() ? "true" : "false"} onClick={submit} aria-label="开始创作" title="开始创作">
-                                            <ArrowUp aria-hidden="true" />
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </section>
-                    </LiquidGlassLens>
-
-                    <section className={`${styles.recentPanel} liquid-glass`} aria-labelledby="recent-canvas-title">
-                        <div className={styles.panelHeader}>
-                            <h2 id="recent-canvas-title">最近画布</h2>
-                            <Link href="/canvas" onClick={(event) => guardProtectedLink(event, () => openProtectedPath("/canvas"))}>
-                                打开画布 <Maximize2 aria-hidden="true" />
-                            </Link>
-                            <button type="button" aria-label="画布更多操作" title="画布更多操作">
-                                <MoreHorizontal />
-                            </button>
-                        </div>
-                        {authenticated && projectsQuery.isLoading ? (
-                            <div className={styles.canvasSkeleton} aria-label="画布加载中">
-                                {Array.from({ length: 3 }, (_, index) => (
-                                    <span key={index} />
-                                ))}
-                            </div>
-                        ) : authenticated && projectsQuery.isError ? (
-                            <div className={styles.recentState}>
-                                <strong>画布暂时无法加载</strong>
-                                <button type="button" onClick={() => void projectsQuery.refetch()}>
-                                    重新加载
+                    <OceanGlassCard as="section" variant="panel" className={styles.recentPanel} aria-labelledby="recent-canvas-title">
+                        <OceanReveal className={styles.panelReveal} distance={12}>
+                            <div className={styles.panelHeader}>
+                                <h2 id="recent-canvas-title">最近画布</h2>
+                                <Link href="/canvas" onClick={(event) => guardProtectedLink(event, () => openProtectedPath("/canvas"))}>
+                                    打开画布 <Maximize2 aria-hidden="true" />
+                                </Link>
+                                <button type="button" aria-label="画布更多操作" title="画布更多操作">
+                                    <MoreHorizontal />
                                 </button>
                             </div>
-                        ) : (
-                            <div className={styles.canvasGrid}>
-                                {recentCanvases.map((item, index) => (
-                                    <Link key={item.id} href={item.href} className={styles.canvasCard} onClick={(event) => guardProtectedLink(event, () => openProtectedPath(item.href))}>
-                                        <span className={styles.canvasPreview}>
-                                            <Image src={item.preview} alt="" fill loading="eager" fetchPriority={index === 0 ? "high" : "auto"} sizes="(max-width: 760px) 88vw, 240px" />
-                                        </span>
-                                        <span className={styles.canvasMeta}>
-                                            <strong>{item.title}</strong>
-                                            <small>{item.updatedAt}</small>
-                                        </span>
-                                        <MoreHorizontal aria-hidden="true" />
-                                    </Link>
-                                ))}
-                            </div>
-                        )}
-                    </section>
+                        </OceanReveal>
+                        <OceanReveal className={styles.panelRevealBody} delay={80} distance={14}>
+                            {authenticated && projectsQuery.isLoading ? (
+                                <div className={styles.canvasSkeleton} aria-label="画布加载中">
+                                    {Array.from({ length: 3 }, (_, index) => (
+                                        <span key={index} />
+                                    ))}
+                                </div>
+                            ) : authenticated && projectsQuery.isError ? (
+                                <div className={styles.recentState}>
+                                    <strong>画布暂时无法加载</strong>
+                                    <button type="button" onClick={() => void projectsQuery.refetch()}>
+                                        重新加载
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className={styles.canvasGrid}>
+                                    {recentCanvases.map((item, index) => (
+                                        <Link key={item.id} href={item.href} className={styles.canvasCard} onClick={(event) => guardProtectedLink(event, () => openProtectedPath(item.href))}>
+                                            <span className={styles.canvasPreview}>
+                                                <OceanTilt className={styles.canvasPreviewTilt}>
+                                                    <Image src={item.preview} alt="" fill loading="eager" fetchPriority={index === 0 ? "high" : "auto"} sizes="(max-width: 760px) 88vw, 240px" />
+                                                </OceanTilt>
+                                            </span>
+                                            <span className={styles.canvasMeta}>
+                                                <strong>{item.title}</strong>
+                                                <small>{item.updatedAt}</small>
+                                            </span>
+                                            <MoreHorizontal aria-hidden="true" />
+                                        </Link>
+                                    ))}
+                                </div>
+                            )}
+                        </OceanReveal>
+                    </OceanGlassCard>
 
-                    <nav className={`${styles.quickDock} liquid-glass`} aria-label="快速创建">
+                    <OceanGlassCard as="nav" variant="control" className={styles.quickDock} aria-label="快速创建">
                         <QuickAction icon={Maximize2} label="新建画布" onClick={() => openProtectedPath("/canvas?mode=new")} />
                         <QuickAction icon={Upload} label="导入文件" onClick={() => openProtectedPath("/canvas")} />
                         <QuickAction icon={ImageIcon} label="AI 生图" onClick={() => startCreating("", "image")} />
                         <QuickAction icon={Video} label="AI 视频" onClick={() => startCreating("", "video")} />
                         <QuickAction icon={AudioLines} label="AI 音频" onClick={() => startCreating("", "audio")} />
-                    </nav>
+                    </OceanGlassCard>
 
-                    <aside className={`${styles.contextPanel} liquid-glass`} aria-labelledby="context-title">
-                        <div className={styles.panelHeader}>
-                            <h2 id="context-title">项目与素材</h2>
-                            <button type="button" aria-label="搜索素材" title="搜索素材" onClick={() => openProtectedPath("/assets")}>
-                                <Search />
-                            </button>
-                            <button
-                                type="button"
-                                aria-label={contextTab === "image" ? "查看项目" : "筛选图片素材"}
-                                title={contextTab === "image" ? "查看项目" : "筛选图片素材"}
-                                onClick={() => setContextTab((value) => (value === "image" ? "projects" : "image"))}
-                            >
-                                <SlidersHorizontal />
-                            </button>
-                        </div>
-                        <div className={styles.contextTabs} role="tablist" aria-label="项目与素材分类">
-                            {CONTEXT_TABS.map((tab) => (
-                                <button key={tab.id} type="button" role="tab" aria-selected={contextTab === tab.id} className={contextTab === tab.id ? styles.contextTabActive : undefined} onClick={() => setContextTab(tab.id)}>
-                                    {tab.label}
+                    <OceanGlassCard as="aside" variant="panel" className={styles.contextPanel} aria-labelledby="context-title">
+                        <OceanReveal className={styles.panelReveal} distance={12}>
+                            <div className={styles.panelHeader}>
+                                <h2 id="context-title">项目与素材</h2>
+                                <button type="button" aria-label="搜索素材" title="搜索素材" onClick={() => openProtectedPath("/assets")}>
+                                    <Search />
                                 </button>
-                            ))}
-                        </div>
-                        <div className={styles.contextContent}>
-                            {contextTab === "projects" ? (
-                                authenticated && projectsQuery.isLoading ? (
-                                    <div className={styles.projectSkeleton} aria-label="项目加载中">
-                                        {Array.from({ length: 3 }, (_, index) => (
+                                <button
+                                    type="button"
+                                    aria-label={contextTab === "image" ? "查看项目" : "筛选图片素材"}
+                                    title={contextTab === "image" ? "查看项目" : "筛选图片素材"}
+                                    onClick={() => setContextTab((value) => (value === "image" ? "projects" : "image"))}
+                                >
+                                    <SlidersHorizontal />
+                                </button>
+                            </div>
+                        </OceanReveal>
+                        <OceanReveal className={styles.panelRevealBody} delay={120} distance={14}>
+                            <div className={styles.contextTabs} role="tablist" aria-label="项目与素材分类">
+                                {CONTEXT_TABS.map((tab) => (
+                                    <button key={tab.id} type="button" role="tab" aria-selected={contextTab === tab.id} className={contextTab === tab.id ? styles.contextTabActive : undefined} onClick={() => setContextTab(tab.id)}>
+                                        {tab.label}
+                                    </button>
+                                ))}
+                            </div>
+                            <div className={styles.contextContent}>
+                                {contextTab === "projects" ? (
+                                    authenticated && projectsQuery.isLoading ? (
+                                        <div className={styles.projectSkeleton} aria-label="项目加载中">
+                                            {Array.from({ length: 3 }, (_, index) => (
+                                                <span key={index} />
+                                            ))}
+                                        </div>
+                                    ) : contextProjects.length ? (
+                                        <div className={styles.projectList}>
+                                            {contextProjects.map((item, index) => (
+                                                <Link key={item.id} href={item.href} onClick={(event) => guardProtectedLink(event, () => openProtectedPath(item.href))}>
+                                                    <span className={styles.projectIcon} data-tone={index % 3}>
+                                                        <Folder aria-hidden="true" />
+                                                    </span>
+                                                    <span>
+                                                        <strong>{item.title}</strong>
+                                                        <small>{item.meta}</small>
+                                                    </span>
+                                                    <MoreHorizontal aria-hidden="true" />
+                                                </Link>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <div className={styles.emptyContext}>
+                                            <Folder />
+                                            <strong>还没有项目</strong>
+                                            <button type="button" onClick={() => openProtectedPath("/canvas?mode=new")}>
+                                                新建画布
+                                            </button>
+                                        </div>
+                                    )
+                                ) : contextTab === "model" ? (
+                                    <div className={styles.emptyContext}>
+                                        <Bot />
+                                        <strong>模型由 Agent 智能匹配</strong>
+                                        <p>进入创作时按任务能力、质量与速度选择公开模型。</p>
+                                        <button type="button" onClick={() => startCreating("", "agent")}>
+                                            开始创作
+                                        </button>
+                                    </div>
+                                ) : assetsQuery.isLoading ? (
+                                    <div className={styles.assetSkeleton} aria-label="素材加载中">
+                                        {Array.from({ length: 6 }, (_, index) => (
                                             <span key={index} />
                                         ))}
                                     </div>
-                                ) : contextProjects.length ? (
-                                    <div className={styles.projectList}>
-                                        {contextProjects.map((item, index) => (
-                                            <Link key={item.id} href={item.href} onClick={(event) => guardProtectedLink(event, () => openProtectedPath(item.href))}>
-                                                <span className={styles.projectIcon} data-tone={index % 3}>
-                                                    <Folder aria-hidden="true" />
-                                                </span>
-                                                <span>
-                                                    <strong>{item.title}</strong>
-                                                    <small>{item.meta}</small>
-                                                </span>
-                                                <MoreHorizontal aria-hidden="true" />
-                                            </Link>
-                                        ))}
-                                    </div>
-                                ) : (
+                                ) : assetsQuery.isError ? (
                                     <div className={styles.emptyContext}>
-                                        <Folder />
-                                        <strong>还没有项目</strong>
-                                        <button type="button" onClick={() => openProtectedPath("/canvas?mode=new")}>
-                                            新建画布
+                                        <Images />
+                                        <strong>素材暂时无法加载</strong>
+                                        <button type="button" onClick={() => void assetsQuery.refetch()}>
+                                            重新加载
                                         </button>
                                     </div>
-                                )
-                            ) : contextTab === "model" ? (
-                                <div className={styles.emptyContext}>
-                                    <Bot />
-                                    <strong>模型由 Agent 智能匹配</strong>
-                                    <p>进入创作时按任务能力、质量与速度选择公开模型。</p>
-                                    <button type="button" onClick={() => startCreating("", "agent")}>
-                                        开始创作
-                                    </button>
-                                </div>
-                            ) : assetsQuery.isLoading ? (
-                                <div className={styles.assetSkeleton} aria-label="素材加载中">
-                                    {Array.from({ length: 6 }, (_, index) => (
-                                        <span key={index} />
-                                    ))}
-                                </div>
-                            ) : assetsQuery.isError ? (
-                                <div className={styles.emptyContext}>
-                                    <Images />
-                                    <strong>素材暂时无法加载</strong>
-                                    <button type="button" onClick={() => void assetsQuery.refetch()}>
-                                        重新加载
-                                    </button>
-                                </div>
-                            ) : (
-                                <AssetGrid assets={assetsQuery.data?.assets || []} kind={contextTab} onOpen={() => openProtectedPath("/assets")} />
-                            )}
-                        </div>
-                        <button type="button" className={styles.contextFooter} onClick={() => openProtectedPath(contextTab === "projects" ? "/canvas" : "/assets")}>
-                            查看全部{contextTab === "projects" ? "项目" : "素材"} <ArrowRight />
-                        </button>
-                    </aside>
+                                ) : (
+                                    <AssetGrid assets={assetsQuery.data?.assets || []} kind={contextTab} onOpen={() => openProtectedPath("/assets")} />
+                                )}
+                            </div>
+                            <button type="button" className={styles.contextFooter} onClick={() => openProtectedPath(contextTab === "projects" ? "/canvas" : "/assets")}>
+                                查看全部{contextTab === "projects" ? "项目" : "素材"} <ArrowRight />
+                            </button>
+                        </OceanReveal>
+                    </OceanGlassCard>
                 </div>
             </div>
         </main>
     );
 }
 
-function QuickAction({ icon: Icon, label, onClick }: { icon: typeof Sparkles; label: string; onClick: () => void }) {
+function QuickAction({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
     return (
-        <button type="button" onClick={onClick}>
-            <span>
-                <Icon aria-hidden="true" />
-            </span>
-            {label}
-        </button>
+        <OceanMagnetic>
+            <button type="button" onClick={onClick}>
+                <span>
+                    <Icon aria-hidden="true" />
+                </span>
+                {label}
+            </button>
+        </OceanMagnetic>
     );
 }
 
@@ -346,7 +288,9 @@ function AssetGrid({ assets, kind, onOpen }: { assets: Asset[]; kind: Exclude<Co
         <button type="button" className={styles.assetGrid} onClick={onOpen} aria-label="打开素材库">
             {items.map((item) => (
                 <span key={item.id} className={styles.assetItem}>
-                    <img src={item.preview} alt={item.title} />
+                    <OceanTilt className={styles.assetTilt}>
+                        <img src={item.preview} alt={item.title} />
+                    </OceanTilt>
                     {item.kind === "video" ? <Play aria-hidden="true" /> : item.kind === "audio" ? <AudioLines aria-hidden="true" /> : item.kind === "text" ? <FileText aria-hidden="true" /> : null}
                     <small>{item.title}</small>
                 </span>

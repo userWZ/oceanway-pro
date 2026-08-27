@@ -1,0 +1,58 @@
+.root :global(.ant-drawer-content-wrapper) {
+    max-width: min(88vw, 360px);
+}
+
+.root :global(.ant-drawer-content) {
+    background: transparent;
+}
+
+.root :global(.ant-drawer-section) {
+    background: var(--ocean-glass-strong);
+    border-left: 1px solid var(--ocean-glass-edge);
+    border-radius: 0 24px 24px 0;
+    box-shadow: var(--ocean-glass-shadow);
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+}
+
+.root :global(.ant-drawer-header) {
+    background: transparent;
+    border-bottom-color: var(--ocean-glass-divider);
+}
+
+.root :global(.ant-drawer-body) {
+    background: transparent;
+}
+
+.root :global(.ant-drawer-close) {
+    color: var(--ocean-air-text-muted);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .root :global(.ant-drawer-section) {
+        background: var(--ocean-air-surface-strong);
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .root :global(.ant-drawer-content-wrapper),
+    .root :global(.ant-drawer-mask) {
+        transition: none !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .root :global(.ant-drawer-section) {
+        background: Canvas;
+        border-color: CanvasText;
+        box-shadow: none;
+    }
+
+    .root :global(.ant-drawer-header),
+    .root :global(.ant-drawer-close) {
+        color: CanvasText;
+    }
+}

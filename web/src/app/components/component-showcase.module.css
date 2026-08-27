@@ -1,0 +1,765 @@
+.root {
+    background: transparent;
+    color: var(--ocean-air-text);
+    height: 100%;
+    isolation: isolate;
+    overflow-y: auto;
+    position: relative;
+}
+
+.content {
+    margin: 0 auto;
+    max-width: 1260px;
+    min-height: 100%;
+    padding: 42px 32px 72px;
+    position: relative;
+    z-index: 1;
+}
+
+.header,
+.sectionHeading,
+.cardHeader {
+    align-items: flex-end;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.header {
+    align-items: center;
+    margin-bottom: 28px;
+}
+
+.headingCopy {
+    min-width: 0;
+}
+
+.eyebrow,
+.cardEyebrow {
+    align-items: center;
+    color: var(--ocean-air-text-quiet);
+    display: inline-flex;
+    font-size: 10px;
+    font-weight: 600;
+    gap: 7px;
+    letter-spacing: 0.16em;
+}
+
+.cardEyebrow svg {
+    color: var(--ocean-air-primary);
+    height: 14px;
+    width: 14px;
+}
+
+.headingCopy h1 {
+    color: var(--ocean-air-text);
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 1.08;
+    margin: 11px 0 0;
+}
+
+.headingCopy p {
+    color: var(--ocean-air-text-muted);
+    font-size: 14px;
+    margin: 10px 0 0;
+}
+
+.backLink,
+.resetButton {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-air-surface) 40%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 999px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    flex: 0 0 auto;
+    font-size: 12px;
+    gap: 7px;
+    height: 36px;
+    padding: 0 13px;
+    transition:
+        background-color 180ms ease,
+        color 180ms ease,
+        transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.backLink:hover,
+.resetButton:hover {
+    background: color-mix(in srgb, var(--ocean-air-surface) 62%, transparent);
+    color: var(--ocean-air-text);
+    transform: translateY(-1px);
+}
+
+.backLink svg {
+    height: 14px;
+    width: 14px;
+}
+
+.heroGrid {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: minmax(250px, 0.72fr) minmax(0, 1.28fr);
+}
+
+.introCard,
+.materialPreview,
+.controlCard,
+.motionCard,
+.composerSection,
+.inventorySection {
+    min-width: 0;
+}
+
+.introCard {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 224px;
+    padding: 24px;
+}
+
+.sectionLabel {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+}
+
+.sectionLabel > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sectionLabel small {
+    color: var(--ocean-air-text-quiet);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+}
+
+.sectionLabel strong {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.labelIcon,
+.previewOrb,
+.inventoryCheck {
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
+}
+
+.labelIcon {
+    background: color-mix(in srgb, var(--ocean-air-primary) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ocean-air-primary) 18%, var(--ocean-glass-control-edge));
+    border-radius: 13px;
+    color: var(--ocean-air-primary);
+    height: 38px;
+    width: 38px;
+}
+
+.labelIcon svg {
+    height: 18px;
+    width: 18px;
+}
+
+.introCard p {
+    color: var(--ocean-air-text-muted);
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 20px 0;
+}
+
+.tokenRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.tokenChip {
+    background: color-mix(in srgb, var(--ocean-air-surface) 34%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 12px;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+}
+
+.tokenChip strong {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.tokenChip small,
+.statusLine,
+.motionHint,
+.eventMessage {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+}
+
+.motionControls {
+    align-items: center;
+    display: inline-flex;
+    gap: 8px;
+}
+
+.motionReplay {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-air-surface) 42%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 10px;
+    color: var(--ocean-air-text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 10px;
+    gap: 5px;
+    height: 28px;
+    padding: 0 9px;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease,
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.motionReplay svg {
+    height: 13px;
+    width: 13px;
+}
+
+.motionReplay:hover,
+.motionReplay:focus-visible {
+    background: color-mix(in srgb, var(--ocean-air-surface) 68%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+    transform: translateY(-1px);
+}
+
+.motionReplay:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 34%, transparent);
+    outline-offset: 2px;
+}
+
+.motionReplay:active {
+    transform: translateY(0);
+}
+
+.statusLine {
+    align-items: center;
+    display: flex;
+    gap: 7px;
+    margin-top: 14px;
+}
+
+.statusDot {
+    background: var(--ocean-air-success);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ocean-air-success) 9%, transparent);
+    height: 6px;
+    width: 6px;
+}
+
+.materialPreview {
+    min-height: 224px;
+    padding: 0;
+}
+
+.previewSpotlight {
+    height: 100%;
+    min-height: 224px;
+}
+
+.previewContent {
+    align-items: center;
+    display: flex;
+    gap: 18px;
+    min-height: 224px;
+    padding: 28px;
+}
+
+.previewOrb {
+    background: radial-gradient(
+        circle at 35% 30%,
+        color-mix(in srgb, var(--ocean-air-on-primary) 90%, transparent),
+        color-mix(in srgb, var(--ocean-air-sky) 42%, transparent) 36%,
+        color-mix(in srgb, var(--ocean-air-primary) 24%, transparent) 70%,
+        transparent 72%
+    );
+    border: 1px solid color-mix(in srgb, var(--ocean-air-primary) 20%, var(--ocean-glass-control-edge));
+    border-radius: 50%;
+    box-shadow:
+        0 10px 28px var(--ocean-air-glow),
+        inset 0 1px 0 var(--ocean-glass-rim);
+    color: var(--ocean-air-primary);
+    flex: 0 0 auto;
+    height: 76px;
+    width: 76px;
+}
+
+.previewOrb svg {
+    height: 30px;
+    width: 30px;
+}
+
+.previewContent > div:nth-child(2) {
+    min-width: 0;
+}
+
+.previewContent small {
+    color: var(--ocean-air-text-quiet);
+    display: block;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+}
+
+.previewContent strong {
+    display: block;
+    font-size: clamp(18px, 2.4vw, 27px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    margin-top: 7px;
+}
+
+.previewContent p {
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 7px 0 0;
+}
+
+.previewValue {
+    color: var(--ocean-air-text);
+    font-size: 30px;
+    font-weight: 400;
+    margin-left: auto;
+    white-space: nowrap;
+}
+
+.previewValue span {
+    color: var(--ocean-air-text-quiet);
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-align: right;
+}
+
+.workspaceGrid {
+    display: grid;
+    gap: 18px;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    margin-top: 18px;
+}
+
+.controlCard,
+.motionCard {
+    padding: 22px;
+}
+
+.cardHeader {
+    align-items: flex-start;
+}
+
+.cardHeader h2,
+.sectionHeading h2 {
+    color: var(--ocean-air-text);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    margin: 7px 0 0;
+}
+
+.resetButton {
+    height: 30px;
+    padding: 0 10px;
+}
+
+.resetButton svg {
+    height: 13px;
+    width: 13px;
+}
+
+.fields {
+    display: grid;
+    gap: 17px;
+    margin-top: 24px;
+}
+
+.field {
+    display: grid;
+    gap: 9px;
+}
+
+.fieldTopline {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+}
+
+.fieldTopline > span {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.field strong {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.field small {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+}
+
+.field output {
+    color: var(--ocean-air-text-muted);
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+}
+
+.field input[type="range"] {
+    accent-color: var(--ocean-air-primary);
+    height: 4px;
+    width: 100%;
+}
+
+.switchRow {
+    align-items: center;
+    cursor: pointer;
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+    position: relative;
+}
+
+.switchRow > span:first-child {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.switchRow strong {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.switchRow small {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+}
+
+.switchRow input {
+    height: 1px;
+    opacity: 0;
+    position: absolute;
+    width: 1px;
+}
+
+.switchVisual {
+    background: color-mix(in srgb, var(--ocean-air-text-muted) 22%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 999px;
+    height: 22px;
+    position: relative;
+    transition: background-color 180ms ease;
+    width: 38px;
+}
+
+.switchVisual::after {
+    background: var(--ocean-air-surface);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 50%;
+    content: "";
+    height: 16px;
+    left: 2px;
+    position: absolute;
+    top: 2px;
+    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    width: 16px;
+}
+
+.switchRow input:checked + .switchVisual {
+    background: var(--ocean-air-primary);
+}
+
+.switchRow input:checked + .switchVisual::after {
+    transform: translateX(16px);
+}
+
+.switchRow input:focus-visible + .switchVisual {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 34%, transparent);
+    outline-offset: 3px;
+}
+
+.motionGrid {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 24px;
+}
+
+.motionTile {
+    min-height: 86px;
+}
+
+.motionTileInner {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-air-surface) 30%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    min-height: 86px;
+    padding: 12px;
+}
+
+.motionTileInner svg {
+    color: var(--ocean-air-primary);
+    grid-row: span 2;
+    height: 17px;
+    width: 17px;
+}
+
+.motionTileInner strong {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.motionTileInner small {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+.shinyDemo {
+    border-top: 1px solid var(--ocean-glass-divider);
+    margin-top: 18px;
+    padding-top: 16px;
+}
+
+.bitsMiniRow {
+    align-items: center;
+    border-top: 1px solid var(--ocean-glass-divider);
+    display: grid;
+    gap: 10px;
+    grid-template-columns: auto auto auto minmax(0, 1fr);
+    margin-top: 6px;
+    padding-top: 14px;
+}
+
+.bitsMetric {
+    color: var(--ocean-air-text-muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.bitsMetric :global([data-ocean-motion="count-up"]) {
+    color: var(--ocean-air-text);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.diaTextPreview {
+    color: var(--ocean-air-text);
+    display: inline-block;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.35;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.composerSection,
+.inventorySection {
+    margin-top: 28px;
+}
+
+.sectionHeading {
+    align-items: center;
+    margin-bottom: 13px;
+}
+
+.sectionHeading h2 {
+    font-size: 20px;
+}
+
+.sectionHeading code {
+    background: color-mix(in srgb, var(--ocean-air-surface) 34%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 10px;
+    color: var(--ocean-air-text-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    padding: 8px 10px;
+}
+
+.eventMessage {
+    background: color-mix(in srgb, var(--ocean-air-surface) 28%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 999px;
+    padding: 8px 11px;
+}
+
+.composer {
+    width: min(100%, 900px);
+}
+
+.inventoryGrid {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.inventoryItem {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    min-height: 72px;
+    padding: 13px;
+}
+
+.inventoryCheck {
+    background: color-mix(in srgb, var(--ocean-air-primary) 11%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ocean-air-primary) 18%, var(--ocean-glass-control-edge));
+    border-radius: 10px;
+    color: var(--ocean-air-primary);
+    flex: 0 0 auto;
+    height: 28px;
+    width: 28px;
+}
+
+.inventoryCheck svg {
+    height: 14px;
+    width: 14px;
+}
+
+.inventoryCopy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.inventoryCopy strong {
+    font-size: 11px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.inventoryCopy small {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.inventoryType {
+    color: var(--ocean-air-text-quiet);
+    font-size: 9px;
+    letter-spacing: 0.05em;
+}
+
+@media (max-width: 1050px) {
+    .heroGrid,
+    .workspaceGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .introCard {
+        min-height: 190px;
+    }
+
+    .materialPreview,
+    .previewSpotlight,
+    .previewContent {
+        min-height: 190px;
+    }
+
+    .inventoryGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .content {
+        padding: 24px 16px 44px;
+    }
+
+    .header,
+    .sectionHeading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .header {
+        margin-bottom: 20px;
+    }
+
+    .backLink {
+        align-self: flex-start;
+    }
+
+    .introCard,
+    .controlCard,
+    .motionCard {
+        padding: 18px;
+    }
+
+    .previewContent {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        padding: 22px;
+    }
+
+    .previewValue {
+        margin-left: 94px;
+        margin-top: -10px;
+    }
+
+    .sectionHeading code {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .eventMessage {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .inventoryGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .bitsMiniRow {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backLink,
+    .resetButton,
+    .motionReplay,
+    .switchVisual,
+    .switchVisual::after {
+        transition: none;
+    }
+}

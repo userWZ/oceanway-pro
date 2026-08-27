@@ -20,8 +20,9 @@ describe("workspace sidebar", () => {
     });
 
     it("uses the existing workspace sidebar on the home page without the product header", async () => {
-        const [homePage, sidebar, drawer] = await Promise.all([
+        const [homePage, shell, sidebar, drawer] = await Promise.all([
             readFile(resolve(process.cwd(), "src/app/page.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/layout/app-workspace-shell.tsx"), "utf8"),
             readFile(resolve(process.cwd(), "src/components/layout/app-sidebar.tsx"), "utf8"),
             readFile(resolve(process.cwd(), "src/components/layout/mobile-nav-drawer.tsx"), "utf8"),
         ]);
@@ -29,36 +30,52 @@ describe("workspace sidebar", () => {
         expect(homePage).toContain("<AppWorkspaceShell>");
         expect(homePage).toContain("<HomeWorkspace />");
         expect(homePage).not.toContain("<HomeHeader");
+        expect(shell).toContain("<UserStatusActions showThemeToggle={!oceanAirWorkspace} />");
         expect(sidebar).toContain('href="/"');
         expect(drawer).toContain('href="/"');
-        expect(sidebar).toContain('style={{ color: active ? "var(--ocean-air-text)" : "var(--ocean-air-text-muted)" }}');
+        expect(sidebar).toContain("OceanSidebarLink");
+        expect(sidebar).toContain("renderLink");
         expect(drawer).toContain('style={{ color: active ? "var(--ocean-air-text)" : "var(--ocean-air-text-muted)" }}');
+        expect(drawer).toContain("AnimatedThemeToggler");
+        expect(drawer).toContain("useThemeStore");
+        expect(drawer).toContain('data-mobile-theme-toggle="true"');
     });
 
-    it("runs the home particle ocean outside React rendering and respects motion limits", async () => {
-        const [shell, particleBackground, glassTheme, glassLens] = await Promise.all([
+    it("runs the home ambient ocean outside React rendering and respects motion limits", async () => {
+        const [shell, ambientBackground, moltenMetal, glassTheme, glassLens, glassSurface] = await Promise.all([
             readFile(resolve(process.cwd(), "src/components/layout/app-workspace-shell.tsx"), "utf8"),
-            readFile(resolve(process.cwd(), "src/components/layout/ocean-particle-background.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/ocean/backgrounds/ocean-ambient-background.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/ocean/backgrounds/molten-metal.tsx"), "utf8"),
             readFile(resolve(process.cwd(), "src/app/styles/global-liquid-glass.css"), "utf8"),
-            readFile(resolve(process.cwd(), "src/app/home/liquid-glass-lens.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/ocean/surfaces/ocean-glass-surface.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/ui/react-bits-glass-surface.tsx"), "utf8"),
         ]);
 
-        expect(shell).toContain("<OceanParticleBackground />");
-        expect(particleBackground).toContain('matchMedia("(prefers-reduced-motion: reduce)")');
-        expect(particleBackground).toContain('document.addEventListener("visibilitychange", syncMotion)');
-        expect(particleBackground).toContain("window.requestAnimationFrame(animate)");
-        expect(particleBackground).toContain("compact ? 92 : 196");
-        expect(particleBackground).toContain("drawMovingCurrents");
-        expect(particleBackground).toContain('data-ocean-particle-canvas="animated"');
-        expect(glassTheme).toContain('url("/oceanway-workspace/particle-wave.webp")');
+        expect(shell).toContain("<OceanAmbientBackground />");
+        expect(shell).toContain("<MoltenMetal");
+        expect(shell).toContain('colorMode="frost"');
+        expect(shell).toContain('pathname === "/components"');
+        expect(shell).not.toContain("OceanLiquidGlassScene");
+        expect(ambientBackground).toContain("window.matchMedia(query)");
+        expect(ambientBackground).toContain('getPreference("(prefers-reduced-motion: reduce)")');
+        expect(ambientBackground).toContain('document.addEventListener("visibilitychange", syncRunning)');
+        expect(ambientBackground).toContain("window.requestAnimationFrame(render)");
+        expect(ambientBackground).toContain("WEBGL_lose_context");
+        expect(ambientBackground).toContain('import("ogl")');
+        expect(moltenMetal).toContain('from "ogl"');
+        expect(moltenMetal).toContain("MoltenMetal");
+        expect(glassTheme).not.toContain('url("/oceanway-workspace/particle-wave.webp")');
         expect(glassTheme).toContain(".dark .workspace-shell-home");
-        expect(glassTheme).toContain('url("/oceanway-workspace/particle-wave-premium.webp")');
-        expect(glassLens).toContain('from "simple-liquid-glass"');
-        expect(glassLens).toContain('liquid="flow"');
-        expect(glassLens).toContain('mobileFallback="css-only"');
-        expect(glassLens).toContain('effectMode="auto"');
+        expect(glassTheme).not.toContain('url("/oceanway-workspace/particle-wave-premium.webp")');
+        expect(glassLens).toContain("ocean-glass-surface");
+        expect(glassLens).toContain("surfaceId");
+        expect(glassTheme).not.toContain("ocean-liquid-glass-overlay");
+        expect(glassTheme).not.toContain('data-ocean-glass-runtime="webgl"');
         expect(glassTheme).toContain("prefers-reduced-transparency: reduce");
-        expect(glassTheme).toContain("[data-liquid-glass] > div:first-child");
+        expect(glassTheme).toContain("corner-shape: round");
+        expect(glassTheme).not.toContain("corner-shape: squircle");
+        expect(glassSurface).toContain("data-react-bits-glass-surface");
+        expect(glassSurface).toContain("requestAnimationFrame");
     });
 
     it("opens Canvas and drama project details as full-screen workspaces only", () => {

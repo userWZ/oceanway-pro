@@ -7,7 +7,8 @@ describe("OceanWay Liquid Glass home workspace", () => {
         const source = await readFile(resolve(process.cwd(), "src/app/home/home-workspace.tsx"), "utf8");
 
         expect(source).toContain("useHomeActions()");
-        expect(source).toContain("startCreating(prompt, selectedMode.agentMode)");
+        expect(source).toContain("<OceanAgentComposer");
+        expect(source).toContain("onSubmit={(prompt, mode) => startCreating(prompt, mode)}");
         expect(source).toContain("listCanvasProjectSummaries");
         expect(source).toContain("listLibraryAssetPage");
         expect(source).toContain('openProtectedPath("/assets")');
@@ -19,23 +20,55 @@ describe("OceanWay Liquid Glass home workspace", () => {
     it("uses project-owned OceanWay imagery and exposes the primary workspace interactions", async () => {
         const source = await readFile(resolve(process.cwd(), "src/app/home/home-workspace.tsx"), "utf8");
         const styles = await readFile(resolve(process.cwd(), "src/app/home/home-workspace.module.css"), "utf8");
-        const lens = await readFile(resolve(process.cwd(), "src/app/home/liquid-glass-lens.tsx"), "utf8");
+        const [composer, lens, material, glassSurface, glassStyles] = await Promise.all([
+            readFile(resolve(process.cwd(), "src/components/ocean/composer/ocean-agent-composer.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/ocean/surfaces/ocean-glass-surface.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/layout/ocean-liquid-glass-material.ts"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/ui/react-bits-glass-surface.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/app/styles/global-liquid-glass.css"), "utf8"),
+        ]);
 
         expect(source).toContain("/oceanway-workspace/brand-visual-board.webp");
         expect(source).toContain('aria-label="Agent 指令台"');
+        expect(source).toContain('data-ocean-home-scroll-root="true"');
         expect(source).toContain('aria-label="项目与素材分类"');
         expect(source).toContain('aria-label="快速创建"');
-        expect(source).toContain("maxLength={4000}");
-        expect(source).toContain("event.nativeEvent.isComposing");
-        expect(source).toContain("Enter 发送 · Shift + Enter 换行");
-        expect(source).toContain('data-ready={prompt.trim() ? "true" : "false"}');
-        expect(source).toContain("<LiquidGlassLens className={styles.agentPanel}");
+        expect(composer).toContain("maxLength={resolvedMaxLength}");
+        expect(composer).toContain("event.nativeEvent.isComposing");
+        expect(composer).toContain("Enter 发送 · Shift + Enter 换行");
+        expect(composer).toContain('data-ready={prompt.trim() ? "true" : "false"}');
+        expect(source).toContain("<OceanAgentComposer");
+        expect(source).toContain('from "@/components/ocean"');
+        expect(source).toContain("<UserStatusActions showThemeToggle={false} />");
+        expect(source).toContain("OceanReveal");
+        expect(source).toContain("OceanTilt");
+        expect(composer).toContain("OceanSpotlight");
+        expect(composer).toContain("OceanReveal");
         expect(styles).toContain("backdrop-filter");
         expect(styles).toContain(".agentPanelContent");
         expect(styles).toContain(".composerSurface:focus-within");
         expect(styles).toMatch(/\.agentPanel \{[\s\S]*?grid-column: 1 \/ -1;[\s\S]*?justify-self: center;[\s\S]*?width: min\(100%, 820px\);/);
         expect(styles).toContain("prefers-reduced-motion: reduce");
-        expect(lens).toContain('from "simple-liquid-glass"');
-        expect(lens).toContain("aberrationIntensity={0.65}");
+        expect(lens).toContain('className={cn("ocean-glass-surface", className)}');
+        expect(lens).toContain("data-ocean-glass-surface={surfaceId}");
+        expect(lens).toContain('data-ocean-glass-renderer="react-bits"');
+        expect(lens).toContain("data-ocean-glass-blur-amount");
+        expect(lens).toContain("data-ocean-glass-chromatic-aberration");
+        expect(lens).toContain("toReactBitsGlassSurfaceProps");
+        expect(material).toContain("toReactBitsGlassSurfaceProps");
+        expect(material).toContain("oceanGlassElasticityShift");
+        expect(glassStyles).toContain("background: var(--ocean-glass);");
+        expect(glassStyles).toContain("saturate(var(--ocean-glass-saturation))");
+        expect(glassSurface).toContain("feDisplacementMap");
+        expect(glassSurface).toContain("supportsSvgFilters");
+    });
+
+    it("keeps the active home typography within the Ocean font-weight scale", async () => {
+        const [styles, sidebar] = await Promise.all([readFile(resolve(process.cwd(), "src/app/home/home-workspace.module.css"), "utf8"), readFile(resolve(process.cwd(), "src/components/layout/app-sidebar.tsx"), "utf8")]);
+
+        const unsupportedWeights = Array.from(styles.matchAll(/font-weight:\s*([0-9]+)/g), (match) => match[1]).filter((weight) => !["400", "500", "600"].includes(weight));
+        expect(unsupportedWeights).toEqual([]);
+        expect(sidebar).not.toContain("font-[650]");
+        expect(sidebar).toContain("font-semibold");
     });
 });

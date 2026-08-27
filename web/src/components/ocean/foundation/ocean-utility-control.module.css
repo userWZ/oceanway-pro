@@ -1,0 +1,97 @@
+.root {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 86%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    color: var(--ocean-air-text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    gap: 8px;
+    justify-content: center;
+    min-width: 36px;
+    outline: none;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        color 180ms ease,
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sm {
+    min-height: 32px;
+    padding: 0 10px;
+}
+
+.md {
+    min-height: 38px;
+    padding: 0 12px;
+}
+
+.iconOnly {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.root:hover {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+    transform: translateY(-1px);
+}
+
+.root:focus-visible {
+    border-color: var(--ocean-air-focus);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 22%, transparent);
+    color: var(--ocean-air-text);
+}
+
+.active {
+    background: color-mix(in srgb, var(--ocean-air-primary) 12%, var(--ocean-glass-strong));
+    border-color: color-mix(in srgb, var(--ocean-air-primary) 38%, var(--ocean-glass-control-edge));
+    color: var(--ocean-air-text);
+}
+
+.icon {
+    align-items: center;
+    display: inline-flex;
+    flex: 0 0 auto;
+}
+
+.icon :global(svg) {
+    height: 16px;
+    width: 16px;
+}
+
+.label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.root:disabled {
+    cursor: not-allowed;
+    opacity: 0.48;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+    .root {
+        transition: none;
+    }
+
+    .root:hover {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .root {
+        background: var(--ocean-air-surface-soft);
+        box-shadow: none;
+    }
+}

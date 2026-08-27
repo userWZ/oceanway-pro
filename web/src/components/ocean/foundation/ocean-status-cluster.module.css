@@ -1,0 +1,112 @@
+.root {
+    align-items: stretch;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+.item {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 82%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    display: inline-flex;
+    gap: 9px;
+    min-width: 0;
+    padding: 8px 10px;
+}
+
+.icon {
+    align-items: center;
+    color: var(--ocean-air-text-quiet);
+    display: inline-flex;
+    flex: 0 0 auto;
+}
+
+.icon :global(svg) {
+    height: 15px;
+    width: 15px;
+}
+
+.dot {
+    border-radius: 999px;
+    flex: 0 0 auto;
+    height: 7px;
+    width: 7px;
+}
+
+.success {
+    background: var(--ocean-air-success);
+}
+
+.info {
+    background: var(--ocean-air-primary);
+}
+
+.warning {
+    background: var(--ocean-air-warning);
+}
+
+.danger {
+    background: var(--ocean-air-danger);
+}
+
+.neutral {
+    background: var(--ocean-air-text-quiet);
+}
+
+.copy {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+}
+
+.label {
+    color: var(--ocean-air-text);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.detail {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.loading .dot {
+    animation: status-pulse 1.4s ease-in-out infinite;
+}
+
+.loadingDot {
+    position: relative;
+}
+
+@keyframes status-pulse {
+    0%,
+    100% {
+        opacity: 0.45;
+        transform: scale(0.82);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+    .loading .dot {
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .item {
+        background: var(--ocean-air-surface-soft);
+    }
+}

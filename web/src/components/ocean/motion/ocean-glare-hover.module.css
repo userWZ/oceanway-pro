@@ -1,0 +1,48 @@
+.root {
+    --ocean-glare-x: 50%;
+    --ocean-glare-y: 50%;
+    --ocean-glare-opacity: 0.16;
+    isolation: isolate;
+    overflow: hidden;
+    position: relative;
+}
+
+.root::after {
+    background: radial-gradient(circle at var(--ocean-glare-x) var(--ocean-glare-y), var(--ocean-glare-color, var(--ocean-air-on-primary)) 0, transparent 58%);
+    content: "";
+    inset: -18%;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    transition: opacity 240ms ease;
+    z-index: 1;
+}
+
+.root:hover::after,
+.root:focus-within::after {
+    opacity: var(--ocean-glare-opacity);
+}
+
+/* A disabled adapter must not regain its effect through CSS hover/focus. */
+.root[data-ocean-effect-disabled="true"]::after,
+.root[data-ocean-effect-disabled="true"]:hover::after,
+.root[data-ocean-effect-disabled="true"]:focus-within::after {
+    display: none;
+}
+
+.root > * {
+    position: relative;
+    z-index: 0;
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+    .root::after {
+        display: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .root::after {
+        display: none;
+    }
+}

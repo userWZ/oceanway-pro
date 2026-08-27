@@ -1,0 +1,43 @@
+.root {
+    display: inline-grid;
+    min-width: 0;
+    vertical-align: baseline;
+}
+
+.word {
+    display: inline-block;
+    grid-area: 1 / 1;
+    min-width: 0;
+    animation: ocean-rotating-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.srOnly {
+    border: 0;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+@keyframes ocean-rotating-in {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 0.35em, 0);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .word {
+        animation: none;
+    }
+}

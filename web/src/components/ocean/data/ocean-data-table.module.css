@@ -1,0 +1,50 @@
+.root {
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.root :global(.ant-table-wrapper),
+.root :global(.ant-table),
+.root :global(.ant-table-container) {
+    background: transparent;
+    color: var(--ocean-air-text);
+}
+
+.root :global(.ant-table-thead > tr > th) {
+    background: var(--ocean-glass-subtle);
+    border-bottom-color: var(--ocean-glass-divider);
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.root :global(.ant-table-tbody > tr > td) {
+    background: transparent;
+    border-bottom-color: var(--ocean-glass-divider);
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+}
+
+.root :global(.ant-table-tbody > tr:hover > td) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 34%, transparent) !important;
+}
+
+.root :global(.ant-table-placeholder) {
+    background: transparent;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .root :global(.ant-table-thead > tr > th) {
+        background: var(--ocean-air-surface-soft);
+    }
+}
+
+@media (forced-colors: active) {
+    .root :global(.ant-table-thead > tr > th),
+    .root :global(.ant-table-tbody > tr > td) {
+        background: Canvas;
+        border-color: CanvasText;
+        color: CanvasText;
+    }
+}

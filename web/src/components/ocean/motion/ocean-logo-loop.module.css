@@ -1,0 +1,81 @@
+.root {
+    min-width: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.viewport {
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    overflow: hidden;
+}
+
+.track {
+    align-items: center;
+    display: flex;
+    width: max-content;
+    animation: ocean-logo-loop var(--ocean-logo-loop-speed, 28s) linear infinite;
+}
+
+.root:hover .track,
+.root:focus-within .track {
+    animation-play-state: paused;
+}
+
+.set {
+    align-items: center;
+    display: flex;
+    flex: 0 0 auto;
+    gap: var(--ocean-logo-loop-gap, 28px);
+    padding-right: var(--ocean-logo-loop-gap, 28px);
+}
+
+.item {
+    align-items: center;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 500;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.item::before {
+    background: var(--ocean-air-sky);
+    border-radius: 999px;
+    content: "";
+    height: 5px;
+    opacity: 0.72;
+    width: 5px;
+}
+
+.srOnly {
+    border: 0;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+@keyframes ocean-logo-loop {
+    to {
+        transform: translate3d(-50%, 0, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .track {
+        animation: none;
+        transform: none;
+    }
+
+    .viewport {
+        mask-image: none;
+        -webkit-mask-image: none;
+    }
+}

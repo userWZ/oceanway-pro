@@ -23,7 +23,7 @@ import { CanvasZoomControls } from "../components/canvas-zoom-controls";
 import { CanvasNodeType, type Position } from "../types";
 
 const CanvasAssistantPanel = dynamic(() => import("../components/canvas-assistant-panel").then((mod) => mod.CanvasAssistantPanel), { ssr: false });
-import { CanvasRefreshShell, ConnectionCreateMenu, NodeCreateMenu } from "./canvas-page-elements";
+import { CanvasLoadingShell, ConnectionCreateMenu, NodeCreateMenu } from "./canvas-page-elements";
 import { getInputSummary, isHiddenBatchChild } from "./canvas-page-utils";
 
 export default function CanvasPage() {
@@ -33,7 +33,7 @@ export default function CanvasPage() {
         setMounted(true);
     }, []);
 
-    if (!mounted) return <CanvasRefreshShell />;
+    if (!mounted) return <CanvasLoadingShell />;
 
     return <VozebProCanvasPage />;
 }
@@ -258,7 +258,7 @@ function VozebProCanvasPage() {
         closeAgent,
     } = controller;
     const hiddenCanvasNodeIds = useMemo(() => new Set(nodes.filter((node) => isHiddenBatchChild(node, nodes, collapsingBatchIds)).map((node) => node.id)), [collapsingBatchIds, nodes]);
-    if (!projectLoaded) return <CanvasRefreshShell />;
+    if (!projectLoaded) return <CanvasLoadingShell />;
     return (
         <main className="flex h-full min-h-0 overflow-hidden" style={{ background: theme.canvas.backdrop, color: theme.node.text }}>
             <CanvasAssetsPanel

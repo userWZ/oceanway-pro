@@ -1,0 +1,125 @@
+.root {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 72%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    overflow: hidden;
+    padding: 12px;
+    position: relative;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 240ms ease,
+        transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.body {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    display: grid;
+    font: inherit;
+    gap: 12px;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+    width: 100%;
+}
+
+.body:focus-visible {
+    border-radius: 12px;
+    outline: 3px solid color-mix(in srgb, var(--ocean-air-focus) 30%, transparent);
+    outline-offset: 2px;
+}
+
+.interactive {
+    cursor: default;
+}
+
+.interactive:hover {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 74%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    transform: translateY(-2px);
+}
+
+.root:has(.body:focus-visible) {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 20%, transparent);
+}
+
+@supports selector(:has(*)) {
+    .body:focus-visible {
+        outline: none;
+    }
+}
+
+.selected {
+    border-color: color-mix(in srgb, var(--ocean-air-primary) 45%, var(--ocean-glass-control-edge));
+}
+
+.media {
+    min-width: 0;
+}
+
+.copy {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.title {
+    color: var(--ocean-air-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.description,
+.meta {
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.meta {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+}
+
+.action {
+    align-items: center;
+    display: flex;
+    justify-content: flex-end;
+}
+
+@media (max-width: 560px) {
+    .root {
+        border-radius: 16px;
+        padding: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+    .root {
+        transition: none;
+    }
+
+    .interactive:hover {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .root {
+        background: var(--ocean-air-surface);
+        box-shadow: none;
+    }
+}

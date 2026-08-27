@@ -1,0 +1,450 @@
+.root {
+    display: grid;
+    gap: 14px;
+}
+
+.intro {
+    align-items: flex-end;
+    display: flex;
+    gap: 18px;
+    justify-content: space-between;
+}
+
+.heading {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+}
+
+.eyebrow {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+}
+
+.heading h3 {
+    color: var(--ocean-air-text);
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.heading p {
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.state {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+
+.panel {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+}
+
+.panelTitle {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+}
+
+.panelTitle svg {
+    color: var(--ocean-air-primary);
+    height: 16px;
+    width: 16px;
+}
+
+.panelTitle strong {
+    color: var(--ocean-air-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.panelTitle small {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+    margin-left: auto;
+}
+
+.blurPreview {
+    color: var(--ocean-air-text);
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    min-height: 34px;
+}
+
+.note {
+    color: var(--ocean-air-text-muted);
+    font-size: 11px;
+    line-height: 1.55;
+    margin: 0;
+}
+
+.errorState {
+    align-items: center;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11px;
+}
+
+.tableWrap {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.tableName {
+    color: var(--ocean-air-text);
+    font-weight: 500;
+}
+
+.tableMeta {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+}
+
+.contractGrid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.contractPanel,
+.contractPanelWide {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+}
+
+.contractPanelWide {
+    grid-column: 1 / -1;
+}
+
+.mediaPreview {
+    align-items: center;
+    aspect-ratio: 16 / 7;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--ocean-air-sky) 42%, transparent), color-mix(in srgb, var(--ocean-air-primary) 34%, transparent), color-mix(in srgb, var(--ocean-air-surface) 64%, transparent));
+    border-radius: 12px;
+    color: var(--ocean-air-on-primary);
+    display: flex;
+    justify-content: center;
+}
+
+.mediaPreview svg {
+    height: 18px;
+    width: 18px;
+}
+
+.loadingPreview {
+    min-width: 0;
+    transform: scale(0.92);
+    transform-origin: top left;
+}
+
+.loadingPreview :global([data-ocean-component="loading-shell"]) {
+    min-height: 164px;
+}
+
+.canvasNode {
+    align-items: flex-start;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 15px 18px;
+}
+
+.canvasNode svg {
+    color: var(--ocean-air-primary);
+    height: 16px;
+    width: 16px;
+}
+
+.canvasNode strong {
+    color: var(--ocean-air-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.canvasNode span {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+}
+
+.candidateRow {
+    align-items: center;
+    background: var(--ocean-glass-subtle);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 12px;
+    display: grid;
+    gap: 4px 12px;
+    grid-template-columns: minmax(110px, 0.4fr) minmax(80px, 0.25fr) minmax(0, 1fr);
+    min-width: 0;
+    padding: 10px 12px;
+}
+
+.candidateRow strong {
+    color: var(--ocean-air-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.candidateRow span,
+.candidateRow small {
+    color: var(--ocean-air-text-muted);
+    font-size: 11px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.candidateRow small {
+    color: var(--ocean-air-text-quiet);
+}
+
+.motionAdapterGrid {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.motionAdapterCard {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 78%, transparent);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 14px;
+    display: grid;
+    gap: 9px;
+    min-width: 0;
+    padding: 11px;
+}
+
+.motionAdapterLabel {
+    display: grid;
+    gap: 2px;
+}
+
+.motionAdapterLabel strong {
+    color: var(--ocean-air-text);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.motionAdapterLabel small,
+.adapterCopy {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+    line-height: 1.45;
+    margin: 0;
+}
+
+.countUpValue {
+    align-items: baseline;
+    color: var(--ocean-air-text);
+    display: flex;
+    font-size: 20px;
+    font-weight: 600;
+    gap: 4px;
+    letter-spacing: -0.03em;
+}
+
+.countUpValue span {
+    color: var(--ocean-air-text-muted);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+.pixelPreview {
+    aspect-ratio: 2.2 / 1;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ocean-air-primary) 78%, transparent), color-mix(in srgb, var(--ocean-air-sky) 62%, var(--ocean-air-surface)));
+}
+
+.pixelLayerFront,
+.pixelLayerBack {
+    align-items: center;
+    color: var(--ocean-air-on-primary);
+    display: flex;
+    font-size: 12px;
+    font-weight: 600;
+    height: 100%;
+    justify-content: center;
+    letter-spacing: 0.12em;
+    width: 100%;
+}
+
+.pixelLayerBack {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ocean-air-deep) 85%, transparent), color-mix(in srgb, var(--ocean-air-primary) 58%, transparent));
+}
+
+.blurScrollDemo {
+    background: color-mix(in srgb, var(--ocean-air-surface) 40%, transparent);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 10px;
+    max-height: 78px;
+    overflow: auto;
+}
+
+.blurScrollContent {
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+}
+
+.blurScrollContent span {
+    background: var(--ocean-glass-subtle);
+    border-radius: 7px;
+    color: var(--ocean-air-text-muted);
+    font-size: 10px;
+    padding: 6px 8px;
+}
+
+.scrollExpandDemo {
+    overflow: hidden;
+}
+
+.scrollExpandArtwork {
+    align-items: center;
+    aspect-ratio: 2.2 / 1;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ocean-air-sky) 54%, var(--ocean-air-surface)), color-mix(in srgb, var(--ocean-air-primary) 70%, var(--ocean-air-deep)));
+    border-radius: 10px;
+    color: var(--ocean-air-on-primary);
+    display: flex;
+    gap: 7px;
+    justify-content: center;
+}
+
+.scrollExpandArtwork svg {
+    height: 15px;
+    width: 15px;
+}
+
+.scrollExpandArtwork span {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+}
+
+.drawerBody {
+    display: grid;
+    gap: 14px;
+}
+
+.drawerBody h4 {
+    color: var(--ocean-air-text);
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.drawerBody p {
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.drawerList {
+    display: grid;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.drawerList li {
+    align-items: center;
+    background: var(--ocean-glass-subtle);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 12px;
+    color: var(--ocean-air-text-muted);
+    display: flex;
+    font-size: 12px;
+    gap: 8px;
+    min-height: 38px;
+    padding: 0 10px;
+}
+
+.drawerList svg {
+    color: var(--ocean-air-primary);
+    height: 15px;
+    width: 15px;
+}
+
+@media (max-width: 860px) {
+    .grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contractGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .contractPanelWide {
+        grid-column: auto;
+    }
+
+    .motionAdapterGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .intro {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .state {
+        white-space: normal;
+    }
+
+    .candidateRow {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .candidateRow small {
+        grid-column: 1 / -1;
+    }
+
+    .motionAdapterGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .candidateRow {
+        background: var(--ocean-air-surface-soft);
+    }
+
+    .motionAdapterCard,
+    .blurScrollDemo {
+        background: var(--ocean-air-surface-soft);
+    }
+}

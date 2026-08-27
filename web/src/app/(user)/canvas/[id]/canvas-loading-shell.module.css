@@ -1,0 +1,309 @@
+.root {
+    isolation: isolate;
+    overflow: hidden;
+    position: relative;
+}
+
+.grid {
+    background-image: radial-gradient(circle, var(--canvas-dot) 1px, transparent 1px);
+    background-size: 28px 28px;
+    inset: 0;
+    opacity: 0.62;
+    pointer-events: none;
+    position: absolute;
+}
+
+.topbar {
+    align-items: center;
+    display: flex;
+    inset: 0 0 auto;
+    justify-content: space-between;
+    min-width: 0;
+    padding: 12px 24px;
+    position: absolute;
+    z-index: 2;
+}
+
+.topbarStart,
+.topbarEnd {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    min-width: 0;
+}
+
+.topbarEnd {
+    gap: 8px;
+}
+
+.skeleton {
+    background: linear-gradient(100deg, color-mix(in srgb, var(--canvas-panel) 42%, transparent), color-mix(in srgb, var(--canvas-panel) 72%, transparent), color-mix(in srgb, var(--canvas-panel) 42%, transparent));
+    background-size: 220% 100%;
+    border: 1px solid color-mix(in srgb, var(--canvas-border) 72%, transparent);
+    display: block;
+    animation: canvas-loading-shimmer 2.4s ease-in-out infinite;
+}
+
+.circle,
+.circleSmall,
+.icon {
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+
+.circle {
+    height: 36px;
+    width: 36px;
+}
+
+.circleSmall {
+    height: 34px;
+    width: 34px;
+}
+
+.title {
+    border-radius: 7px;
+    height: 14px;
+    max-width: 220px;
+    width: min(220px, 24vw);
+}
+
+.divider {
+    background: var(--canvas-border);
+    height: 16px;
+    opacity: 0.7;
+    width: 1px;
+}
+
+.action {
+    border-radius: 10px;
+    height: 34px;
+    width: 54px;
+}
+
+.status {
+    border-radius: 9px;
+    height: 12px;
+    max-width: 118px;
+    width: 9vw;
+}
+
+.center {
+    align-items: center;
+    display: flex;
+    inset: 76px 0 92px;
+    justify-content: center;
+    pointer-events: none;
+    position: absolute;
+}
+
+.statusSurface {
+    align-items: center;
+    background: color-mix(in srgb, var(--canvas-panel) 68%, transparent);
+    border: 1px solid color-mix(in srgb, var(--canvas-border) 84%, transparent);
+    border-radius: 15px;
+    box-shadow: 0 16px 38px var(--ocean-air-shadow-soft);
+    color: var(--canvas-muted);
+    display: inline-flex;
+    font-size: 13px;
+    gap: 9px;
+    padding: 10px 14px;
+    -webkit-backdrop-filter: blur(24px) saturate(112%);
+    backdrop-filter: blur(24px) saturate(112%);
+}
+
+.statusDot {
+    animation: status-pulse 1.8s ease-in-out infinite;
+    background: var(--canvas-item);
+    border-radius: 50%;
+    height: 7px;
+    opacity: 0.72;
+    width: 7px;
+}
+
+.zoomDock {
+    align-items: center;
+    background: color-mix(in srgb, var(--canvas-panel) 68%, transparent);
+    border: 1px solid color-mix(in srgb, var(--canvas-border) 84%, transparent);
+    border-radius: 15px;
+    bottom: 20px;
+    display: flex;
+    gap: 8px;
+    height: 52px;
+    left: 20px;
+    padding: 0 9px;
+    position: absolute;
+    width: 164px;
+    z-index: 3;
+    -webkit-backdrop-filter: blur(24px) saturate(112%);
+    backdrop-filter: blur(24px) saturate(112%);
+}
+
+.icon {
+    height: 28px;
+    width: 28px;
+}
+
+.slider {
+    border-radius: 99px;
+    height: 5px;
+    min-width: 28px;
+    width: 54px;
+}
+
+.percent {
+    border-radius: 5px;
+    height: 10px;
+    margin-left: auto;
+    width: 28px;
+}
+
+.toolbarDock {
+    bottom: 20px;
+    display: flex;
+    justify-content: center;
+    left: 300px;
+    pointer-events: none;
+    position: absolute;
+    right: 16px;
+    z-index: 3;
+}
+
+.toolbarSurface {
+    align-items: center;
+    background: color-mix(in srgb, var(--canvas-panel) 68%, transparent);
+    border: 1px solid color-mix(in srgb, var(--canvas-border) 84%, transparent);
+    border-radius: 15px;
+    display: flex;
+    gap: 7px;
+    height: 52px;
+    max-width: min(640px, 100%);
+    overflow: hidden;
+    padding: 0 10px;
+    width: max-content;
+    -webkit-backdrop-filter: blur(24px) saturate(112%);
+    backdrop-filter: blur(24px) saturate(112%);
+}
+
+.tool {
+    border-radius: 9px;
+    height: 30px;
+    min-width: 30px;
+    width: 30px;
+}
+
+@keyframes canvas-loading-shimmer {
+    from {
+        background-position: 100% 0;
+    }
+
+    to {
+        background-position: -100% 0;
+    }
+}
+
+@keyframes status-pulse {
+    0%,
+    100% {
+        opacity: 0.42;
+        transform: scale(0.92);
+    }
+
+    50% {
+        opacity: 0.9;
+        transform: scale(1);
+    }
+}
+
+@media (max-width: 768px) {
+    .topbar {
+        padding-left: max(10px, env(safe-area-inset-left));
+        padding-right: max(10px, env(safe-area-inset-right));
+    }
+
+    .topbarStart,
+    .topbarEnd {
+        gap: 6px;
+    }
+
+    .circle,
+    .circleSmall {
+        height: 34px;
+        width: 34px;
+    }
+
+    .title {
+        max-width: min(180px, 38vw);
+        width: min(180px, 38vw);
+    }
+
+    .status {
+        display: none;
+    }
+
+    .center {
+        bottom: 126px;
+        top: 62px;
+    }
+
+    .zoomDock {
+        bottom: calc(env(safe-area-inset-bottom) + 74px);
+        left: max(12px, env(safe-area-inset-left));
+        right: max(12px, env(safe-area-inset-right));
+        margin-inline: auto;
+        width: min(292px, calc(100% - 24px));
+    }
+
+    .toolbarDock {
+        bottom: calc(env(safe-area-inset-bottom) + 12px);
+        left: max(12px, env(safe-area-inset-left));
+        right: max(12px, env(safe-area-inset-right));
+    }
+
+    .toolbarSurface {
+        justify-content: space-between;
+        max-width: none;
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+    .skeleton,
+    .statusDot {
+        animation: none;
+    }
+
+    .statusSurface,
+    .zoomDock,
+    .toolbarSurface {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .skeleton,
+    .statusDot {
+        animation: none;
+    }
+
+    .statusSurface,
+    .zoomDock,
+    .toolbarSurface {
+        background: var(--canvas-backdrop);
+        box-shadow: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .skeleton {
+        background: Canvas;
+        border-color: CanvasText;
+    }
+
+    .divider,
+    .statusDot {
+        background: CanvasText;
+    }
+}

@@ -1,25 +1,13 @@
 @layer utilities {
     .workspace-shell-home {
-        background-color: #f5f7fb;
-        background-image: radial-gradient(circle at 78% 72%, rgba(177, 215, 239, 0.44), transparent 36%), radial-gradient(circle at 42% 68%, rgba(211, 219, 247, 0.38), transparent 42%), linear-gradient(135deg, #f7f9fc 0%, #eaf4fb 50%, #eef2fa 100%);
-        background-position: center;
-        background-repeat: no-repeat;
-        background-size: cover;
+        /* The ambient aurora is the only page-wide background source. */
+        background-color: var(--ocean-air-background);
+        background-image: none;
         isolation: isolate;
         position: relative;
     }
 
-    .workspace-shell-home::before {
-        background: url("/oceanway-workspace/particle-wave.webp") center / cover no-repeat;
-        content: "";
-        filter: saturate(0.72) contrast(0.88);
-        inset: 0;
-        opacity: 0.17;
-        pointer-events: none;
-        position: absolute;
-        z-index: 0;
-    }
-
+    .ocean-ambient-background,
     .ocean-particle-background {
         inset: 0;
         overflow: hidden;
@@ -28,11 +16,64 @@
         z-index: 0;
     }
 
+    .ocean-ambient-background canvas,
     .ocean-particle-background canvas {
         display: block;
-        filter: saturate(1.08) contrast(1.04);
         height: 100%;
         width: 100%;
+    }
+
+    .ocean-glass-surface {
+        --ocean-glass-elastic-x: 0px;
+        --ocean-glass-elastic-y: 0px;
+        corner-shape: round;
+        position: relative;
+        translate: var(--ocean-glass-elastic-x) var(--ocean-glass-elastic-y);
+    }
+
+    /* macOS uses quiet separators that fade into the material rather than
+       hard full-width rules. Keep structural dividers separate from the
+       adaptive outer hairline. */
+    .workspace-shell-home .ocean-sidebar-divider,
+    .workspace-shell-home .ocean-sidebar-account {
+        border-top: 0;
+    }
+
+    .workspace-shell-home .ocean-sidebar-divider {
+        position: relative;
+    }
+
+    .workspace-shell-home .ocean-sidebar-divider::before,
+    .workspace-shell-home .ocean-sidebar-account::before {
+        background: linear-gradient(90deg, transparent, var(--ocean-glass-divider) 10%, var(--ocean-glass-divider) 90%, transparent);
+        content: "";
+        height: 1px;
+        left: 10px;
+        pointer-events: none;
+        position: absolute;
+        right: 10px;
+        top: 0;
+    }
+
+    .workspace-shell-home .ocean-sidebar-link-active {
+        background: color-mix(in srgb, var(--ocean-air-surface) 26%, transparent) !important;
+        border-color: transparent !important;
+        box-shadow: 0 6px 16px var(--ocean-air-shadow-soft) !important;
+    }
+
+    .workspace-shell-home .ocean-sidebar-link:not(.ocean-sidebar-link-active):hover,
+    .workspace-shell-home .ocean-sidebar-link:not(.ocean-sidebar-link-active):focus-visible {
+        background: color-mix(in srgb, var(--ocean-air-surface) 14%, transparent);
+    }
+
+    .dark .workspace-shell-home .ocean-sidebar-link-active {
+        background: color-mix(in srgb, var(--ocean-air-surface) 28%, transparent) !important;
+        box-shadow: 0 8px 20px var(--ocean-air-shadow-soft) !important;
+    }
+
+    .dark .workspace-shell-home .ocean-sidebar-link:not(.ocean-sidebar-link-active):hover,
+    .dark .workspace-shell-home .ocean-sidebar-link:not(.ocean-sidebar-link-active):focus-visible {
+        background: color-mix(in srgb, var(--ocean-air-surface) 16%, transparent);
     }
 
     .workspace-shell-home .app-user-status-actions a,
@@ -41,47 +82,33 @@
     }
 
     .dark .workspace-shell-home {
-        background-color: #101620;
-        background-image: linear-gradient(135deg, #101620 0%, #121b29 54%, #15192a 100%);
-    }
-
-    .dark .workspace-shell-home::before {
-        background-image: url("/oceanway-workspace/particle-wave-premium.webp");
-        filter: none;
-        opacity: 0.72;
+        background-color: var(--ocean-air-background);
+        background-image: none;
     }
 
     .liquid-glass {
-        background: var(--ocean-glass-sheen), var(--ocean-glass);
+        background: var(--ocean-glass);
         border: 1px solid var(--ocean-glass-edge);
-        box-shadow:
-            var(--ocean-glass-shadow),
-            inset 0 1px 0 var(--ocean-glass-rim),
-            inset 0 -1px 0 rgba(17, 24, 39, 0.09),
-            inset 1px 0 0 rgba(255, 255, 255, 0.2);
-        backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturate)) brightness(var(--ocean-glass-brightness));
-        -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturate)) brightness(var(--ocean-glass-brightness));
+        /* One quiet macOS-like hairline and one depth shadow. Inset rims
+           create the old double-border/upper-left highlight on translucent
+           panels, especially when several cards are adjacent. */
+        box-shadow: var(--ocean-glass-shadow);
+        backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+        -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
         contain: layout style;
-        isolation: isolate;
     }
 
     .dark .liquid-glass {
-        box-shadow:
-            var(--ocean-glass-shadow),
-            inset 0 1px 0 var(--ocean-glass-rim),
-            inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+        box-shadow: var(--ocean-glass-shadow);
     }
 
     .liquid-glass-control {
-        background: var(--ocean-glass-sheen), color-mix(in srgb, var(--ocean-glass-strong) 92%, transparent);
+        background: var(--ocean-glass);
         border: 1px solid var(--ocean-glass-edge);
-        box-shadow:
-            0 12px 32px rgba(24, 37, 56, 0.1),
-            inset 0 1px 0 var(--ocean-glass-rim),
-            inset 0 -1px 0 rgba(17, 24, 39, 0.06);
+        box-shadow: var(--ocean-glass-control-shadow);
         color: var(--ocean-air-text);
-        backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturate)) brightness(var(--ocean-glass-brightness));
-        -webkit-backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturate)) brightness(var(--ocean-glass-brightness));
+        backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+        -webkit-backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
         transition:
             color 160ms ease,
             border-color 160ms ease,
@@ -106,15 +133,14 @@
     }
 
     .dark .liquid-glass-control {
-        box-shadow:
-            0 12px 30px rgba(0, 0, 0, 0.28),
-            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        box-shadow: var(--ocean-glass-control-shadow);
     }
 
     @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
         .liquid-glass,
         .liquid-glass-control {
-            background: color-mix(in srgb, var(--ocean-air-surface) 94%, transparent);
+            background: var(--ocean-glass-solid);
+            background-color: var(--ocean-glass-solid);
         }
     }
 
@@ -126,19 +152,40 @@
             background: var(--ocean-air-surface-strong);
         }
 
-        [data-liquid-glass] > div:first-child {
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-            background: var(--ocean-air-surface-strong) !important;
+        .ocean-glass-surface {
+            box-shadow: none;
+            translate: none;
         }
 
-        [data-liquid-glass] > .liquid-glass-border,
-        [data-liquid-glass] > svg {
-            opacity: 0;
+        .workspace-shell-home .ocean-glass-surface {
+            background: var(--ocean-air-surface-strong) !important;
+            background-color: var(--ocean-air-surface-strong) !important;
+            border: 1px solid var(--ocean-air-border) !important;
+            box-shadow: none !important;
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+            translate: none !important;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .liquid-glass,
+        .liquid-glass-control,
+        .ocean-glass-surface {
+            background: Canvas;
+            border: 1px solid CanvasText;
+            box-shadow: none;
+            forced-color-adjust: auto;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
+        .ocean-glass-surface {
+            translate: none;
+        }
+
         .liquid-glass-control {
             transition:
                 color 80ms linear,

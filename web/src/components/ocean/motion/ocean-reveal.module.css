@@ -1,0 +1,45 @@
+.root {
+    --ocean-reveal-distance: 18px;
+    --ocean-reveal-scale: 0.985;
+    --ocean-reveal-delay: 0ms;
+    --ocean-reveal-axis: y;
+    opacity: 1;
+    transform: none;
+    transition:
+        opacity 620ms cubic-bezier(0.16, 1, 0.3, 1) var(--ocean-reveal-delay),
+        transform 720ms cubic-bezier(0.16, 1, 0.3, 1) var(--ocean-reveal-delay);
+}
+
+/* JS progressively opts the element into the hidden phase. Keeping the
+ * default visible makes the component safe when scripts or observers fail. */
+.root[data-ocean-reveal-ready="true"][data-ocean-reveal-state="pending"] {
+    opacity: 0;
+    transform: translate3d(0, var(--ocean-reveal-distance), 0) scale(var(--ocean-reveal-scale));
+}
+
+.root:not([data-ocean-reveal-state="pending"]),
+.visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+.root[data-ocean-reveal-axis="x"] {
+    transform: none;
+}
+
+.root[data-ocean-reveal-ready="true"][data-ocean-reveal-state="pending"][data-ocean-reveal-axis="x"] {
+    transform: translate3d(var(--ocean-reveal-distance), 0, 0) scale(var(--ocean-reveal-scale));
+}
+
+.root[data-ocean-reveal-axis="x"].visible {
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+    .root,
+    .root.visible {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}

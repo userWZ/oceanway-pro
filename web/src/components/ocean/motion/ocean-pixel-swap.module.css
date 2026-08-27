@@ -1,0 +1,115 @@
+.root {
+    --ocean-pixel-swap-duration: 520ms;
+    border-radius: inherit;
+    display: block;
+    isolation: isolate;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.layer {
+    inset: 0;
+    position: absolute;
+    transition:
+        opacity var(--ocean-pixel-swap-duration) cubic-bezier(0.16, 1, 0.3, 1),
+        transform var(--ocean-pixel-swap-duration) cubic-bezier(0.16, 1, 0.3, 1),
+        filter var(--ocean-pixel-swap-duration) cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.front {
+    opacity: 1;
+    inset: auto;
+    position: relative;
+    transform: scale(1);
+    width: 100%;
+}
+
+.front > * {
+    display: block;
+    max-width: 100%;
+}
+
+.back {
+    opacity: 0;
+    transform: scale(1.05);
+    filter: saturate(0.8) blur(2px);
+}
+
+.root:hover .front,
+.root:focus-within .front {
+    opacity: 0;
+    transform: scale(0.96);
+}
+
+.root:hover .back,
+.root:focus-within .back {
+    opacity: 1;
+    transform: scale(1);
+    filter: none;
+}
+
+.root::after {
+    background-image: linear-gradient(
+        90deg,
+        transparent 0 24%,
+        color-mix(in srgb, var(--ocean-air-on-primary) 14%, transparent) 25% 26%,
+        transparent 27% 49%,
+        color-mix(in srgb, var(--ocean-air-on-primary) 10%, transparent) 50% 51%,
+        transparent 52% 74%,
+        color-mix(in srgb, var(--ocean-air-on-primary) 9%, transparent) 75% 76%,
+        transparent 77%
+    );
+    background-size: 12px 12px;
+    content: "";
+    inset: 0;
+    mix-blend-mode: soft-light;
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    transition: opacity var(--ocean-pixel-swap-duration) ease;
+    z-index: 2;
+}
+
+.root:hover::after,
+.root:focus-within::after {
+    opacity: 0.42;
+}
+
+.srOnly {
+    border: 0;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    padding: 0;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .layer {
+        filter: none;
+        transition: none;
+    }
+
+    .back,
+    .root:hover .back,
+    .root:focus-within .back {
+        opacity: 0;
+    }
+
+    .front,
+    .root:hover .front,
+    .root:focus-within .front {
+        opacity: 1;
+        transform: none;
+    }
+
+    .root::after {
+        display: none;
+    }
+}

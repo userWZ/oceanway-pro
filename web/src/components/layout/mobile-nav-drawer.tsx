@@ -1,16 +1,18 @@
 "use client";
 
-import { Drawer } from "antd";
-import { CircleHelp, Home, Settings } from "lucide-react";
+import { CircleHelp, Home, Moon, Settings, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 import { SiteLogo } from "@/components/layout/site-logo";
+import { OceanMobileDrawer } from "@/components/ocean";
+import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { navigationGroups, navigationTools, type NavigationToolSlug } from "@/constant/navigation-tools";
 import { cn } from "@/lib/utils";
 import { DEFAULT_SITE_TITLE, resolveSiteTitle } from "@/lib/site-brand";
 import { usePublicSessionStore } from "@/stores/use-public-session-store";
+import { useThemeStore } from "@/stores/use-theme-store";
 import { useUserStore } from "@/stores/use-user-store";
 
 type MobileNavDrawerProps = {
@@ -26,6 +28,8 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
     const site = usePublicSessionStore((state) => state.payload?.settings?.site) || { title: DEFAULT_SITE_TITLE, logoUrl: "/logo.svg" };
     const siteTitle = resolveSiteTitle(site.title);
     const user = useUserStore((state) => state.user);
+    const theme = useThemeStore((state) => state.theme);
+    const setTheme = useThemeStore((state) => state.setTheme);
     const homeActive = pathname === "/";
     const helpActive = pathname.startsWith("/help");
     const adminActive = pathname.startsWith("/admin");
@@ -37,7 +41,7 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
     }, [onClose, pathname]);
 
     return (
-        <Drawer
+        <OceanMobileDrawer
             title={
                 <Link href="/" onClick={onClose} className="inline-flex min-w-0 items-center gap-2.5 text-base font-semibold leading-none" style={{ color: "var(--ocean-air-text)" }}>
                     <SiteLogo logoUrl={site.logoUrl} className="size-8" />
@@ -138,7 +142,20 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
                     </span>
                     <span className={cn("size-1.5 rounded-full", helpActive ? "bg-[var(--ocean-air-primary)]" : "bg-transparent")} />
                 </Link>
+                <AnimatedThemeToggler
+                    theme={theme}
+                    onThemeChange={setTheme}
+                    className="mt-1 flex min-h-11 w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-sm text-[var(--ocean-air-text-muted)] transition hover:bg-[var(--ocean-air-surface-soft)] hover:text-[var(--ocean-air-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--ocean-air-focus)_30%,transparent)]"
+                    aria-label={theme === "dark" ? "切换到浅色主题" : "切换到深色主题"}
+                    title={theme === "dark" ? "切换到浅色主题" : "切换到深色主题"}
+                    data-mobile-theme-toggle="true"
+                >
+                    {theme === "dark" ? <Sun className="size-[18px] shrink-0" aria-hidden="true" /> : <Moon className="size-[18px] shrink-0" aria-hidden="true" />}
+                    <span className="min-w-0 flex-1 text-left" style={{ color: "inherit" }}>
+                        {theme === "dark" ? "浅色模式" : "深色模式"}
+                    </span>
+                </AnimatedThemeToggler>
             </div>
-        </Drawer>
+        </OceanMobileDrawer>
     );
 }

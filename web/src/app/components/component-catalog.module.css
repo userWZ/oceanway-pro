@@ -1,0 +1,641 @@
+.root {
+    display: grid;
+    gap: 34px;
+    margin-top: 34px;
+}
+
+.introReveal {
+    min-width: 0;
+}
+
+.catalogIntro {
+    align-items: flex-end;
+    background: color-mix(in srgb, var(--ocean-air-surface) 30%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 24px;
+    display: flex;
+    gap: 28px;
+    justify-content: space-between;
+    padding: 22px 24px;
+}
+
+.catalogIntro > div:first-child {
+    min-width: 0;
+}
+
+.eyebrow {
+    align-items: center;
+    color: var(--ocean-air-text-quiet);
+    display: inline-flex;
+    font-size: 10px;
+    font-weight: 600;
+    gap: 7px;
+    letter-spacing: 0.14em;
+}
+
+.eyebrow svg {
+    color: var(--ocean-air-primary);
+    height: 14px;
+    width: 14px;
+}
+
+.catalogIntro h2,
+.sectionHeading h2 {
+    color: var(--ocean-air-text);
+    font-size: clamp(19px, 2.2vw, 24px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    margin: 8px 0 0;
+}
+
+.catalogIntro p {
+    color: var(--ocean-air-text-muted);
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 8px 0 0;
+    max-width: 680px;
+}
+
+.freezeStatus {
+    background: color-mix(in srgb, var(--ocean-air-text-quiet) 9%, transparent);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 999px;
+    color: var(--ocean-air-text-quiet);
+    display: inline-flex;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    margin-top: 11px;
+    padding: 5px 8px;
+}
+
+.catalogSummary {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 22px;
+}
+
+.catalogSummary span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 52px;
+}
+
+.catalogSummary strong {
+    color: var(--ocean-air-text);
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+}
+
+.catalogSummary small,
+.sectionMeta,
+.groupHeading span {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+}
+
+.previewSection,
+.foundationLabSection,
+.catalogSection {
+    min-width: 0;
+}
+
+.sectionHeading {
+    align-items: flex-end;
+    display: flex;
+    gap: 20px;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.previewGrid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.previewCard {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+    padding: 17px;
+}
+
+.patternSection {
+    min-width: 0;
+}
+
+.patternGrid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.patternCard,
+.patternCardWide,
+.patternCardSmall {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+    padding: 17px;
+}
+
+.patternCardWide {
+    grid-column: span 7;
+}
+
+.patternCard {
+    grid-column: span 5;
+}
+
+.patternCardSmall {
+    grid-column: span 3;
+}
+
+.cardTitle {
+    align-items: center;
+    display: grid;
+    gap: 3px 8px;
+    grid-template-columns: 18px minmax(0, 1fr);
+}
+
+.cardTitle svg {
+    color: var(--ocean-air-primary);
+    grid-row: span 2;
+    height: 16px;
+    width: 16px;
+}
+
+.cardTitle strong {
+    color: var(--ocean-air-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.cardTitle small {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.buttonRow,
+.badgeRow,
+.loadingRow {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.previewCard :global([data-ui="field"] + [data-ui="field"]) {
+    margin-top: 2px;
+}
+
+.statusStack {
+    display: grid;
+    gap: 10px;
+}
+
+.loadingRow {
+    border-top: 1px solid var(--ocean-glass-divider);
+    padding-top: 12px;
+}
+
+.loadingRow > :first-child {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+}
+
+.mediaMock {
+    align-items: center;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ocean-air-primary) 72%, transparent), color-mix(in srgb, var(--ocean-air-sky) 26%, transparent) 48%, color-mix(in srgb, var(--ocean-air-on-primary) 45%, transparent));
+    display: flex;
+    inset: 0;
+    justify-content: center;
+    position: absolute;
+}
+
+.wavesGlyph {
+    align-items: flex-end;
+    display: inline-flex;
+    gap: 3px;
+    height: 26px;
+}
+
+.wavesGlyph i {
+    animation: wave-bar 1.2s ease-in-out infinite alternate;
+    background: color-mix(in srgb, var(--ocean-air-on-primary) 82%, transparent);
+    border-radius: 999px;
+    display: block;
+    height: 12px;
+    width: 4px;
+}
+
+.wavesGlyph i:nth-child(2) {
+    animation-delay: -0.2s;
+    height: 22px;
+}
+
+.wavesGlyph i:nth-child(3) {
+    animation-delay: -0.42s;
+    height: 17px;
+}
+
+.wavesGlyph i:nth-child(4) {
+    animation-delay: -0.65s;
+    height: 24px;
+}
+
+@keyframes wave-bar {
+    from {
+        transform: scaleY(0.55);
+    }
+    to {
+        transform: scaleY(1);
+    }
+}
+
+.metricGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.catalogToolbar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.searchField {
+    flex: 1 1 260px;
+    min-width: 220px;
+}
+
+.searchField input {
+    height: 36px;
+}
+
+.filterRow {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.filterButton,
+.filterActive {
+    align-items: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--ocean-air-text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 11px;
+    gap: 5px;
+    min-height: 30px;
+    padding: 0 10px;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease;
+}
+
+.filterButton:hover,
+.filterButton:focus-visible,
+.filterActive {
+    background: var(--ocean-glass-subtle);
+    border-color: var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text);
+    outline: none;
+}
+
+.filterActive {
+    box-shadow: 0 2px 8px var(--ocean-air-shadow-soft);
+}
+
+.filterButton span,
+.filterActive span {
+    color: var(--ocean-air-text-quiet);
+    font-variant-numeric: tabular-nums;
+}
+
+.catalogGroups {
+    display: grid;
+    gap: 22px;
+}
+
+.catalogGroup {
+    min-width: 0;
+}
+
+.groupHeading {
+    align-items: baseline;
+    display: flex;
+    gap: 8px;
+    margin-bottom: 9px;
+}
+
+.groupHeading h3 {
+    color: var(--ocean-air-text);
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.entryGrid {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.entry {
+    background: color-mix(in srgb, var(--ocean-air-surface) 30%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 15px;
+    display: grid;
+    gap: 7px;
+    height: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    content-visibility: auto;
+    contain-intrinsic-size: 0 112px;
+}
+
+.entry:hover {
+    background: color-mix(in srgb, var(--ocean-air-surface) 52%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    transform: translateY(-1px);
+}
+
+.entryPreview {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-air-surface) 24%, transparent);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 10px;
+    display: flex;
+    gap: 8px;
+    min-height: 34px;
+    overflow: hidden;
+    padding: 7px 8px;
+    position: relative;
+}
+
+.previewAccent {
+    background: var(--ocean-air-primary);
+    border-radius: 999px;
+    display: block;
+    flex: 0 0 auto;
+    height: 20px;
+    opacity: 0.7;
+    width: 4px;
+}
+
+.previewLines {
+    display: grid;
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
+}
+
+.previewLines i,
+.previewSignals i {
+    background: color-mix(in srgb, var(--ocean-air-text) 22%, transparent);
+    border-radius: 999px;
+    display: block;
+    height: 4px;
+}
+
+.previewLineWide {
+    width: 82%;
+}
+
+.previewLine {
+    opacity: 0.7;
+    width: 62%;
+}
+
+.previewLineShort {
+    opacity: 0.45;
+    width: 40%;
+}
+
+.previewSignals {
+    align-items: flex-end;
+    display: flex;
+    flex: 0 0 auto;
+    gap: 3px;
+    height: 20px;
+}
+
+.previewSignals i {
+    background: var(--ocean-air-primary);
+    height: 8px;
+    opacity: 0.56;
+    width: 3px;
+}
+
+.previewSignals i:nth-child(2) {
+    height: 14px;
+}
+
+.previewSignals i:nth-child(3) {
+    height: 11px;
+}
+
+.entryPreview[data-component-preview="motion"] .previewSignals i {
+    animation: catalog-signal 1.45s ease-in-out infinite alternate;
+}
+
+.entryPreview[data-component-preview="motion"] .previewSignals i:nth-child(2) {
+    animation-delay: -0.35s;
+}
+
+.entryPreview[data-component-preview="motion"] .previewSignals i:nth-child(3) {
+    animation-delay: -0.7s;
+}
+
+.entryPreview[data-component-preview="controller"] .previewSignals i {
+    background: var(--ocean-air-success);
+    border-radius: 50%;
+    height: 6px;
+    width: 6px;
+}
+
+.entryPreview[data-component-preview="domain"] .previewAccent,
+.entryPreview[data-component-preview="planned"] .previewAccent {
+    background: var(--ocean-air-text-quiet);
+}
+
+.entryPreview[data-component-preview="planned"] {
+    border-style: dashed;
+}
+
+.entryPreview[data-component-preview="planned"] .previewSignals i {
+    background: var(--ocean-air-text-quiet);
+    opacity: 0.4;
+}
+
+.entryPreview[data-component-preview="legacy"] {
+    opacity: 0.74;
+}
+
+.entryPreview[data-component-preview="legacy"] .previewAccent,
+.entryPreview[data-component-preview="legacy"] .previewSignals i {
+    background: var(--ocean-air-danger-text);
+}
+
+@keyframes catalog-signal {
+    from {
+        transform: scaleY(0.65);
+    }
+
+    to {
+        transform: scaleY(1.1);
+    }
+}
+
+.entryTopline {
+    align-items: center;
+    display: flex;
+    gap: 7px;
+    min-width: 0;
+}
+
+.entryTopline strong {
+    color: var(--ocean-air-text);
+    flex: 1;
+    font-size: 11px;
+    font-weight: 600;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.entryIcon {
+    align-items: center;
+    color: var(--ocean-air-primary);
+    display: inline-flex;
+    flex: 0 0 auto;
+    justify-content: center;
+}
+
+.entryIcon svg {
+    height: 13px;
+    width: 13px;
+}
+
+.entry[data-component-readiness="legacy"] .entryIcon {
+    color: var(--ocean-air-danger-text);
+}
+
+.entry p {
+    color: var(--ocean-air-text-muted);
+    font-size: 10px;
+    line-height: 1.45;
+    margin: 0;
+}
+
+.entry code {
+    color: var(--ocean-air-text-quiet);
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 9px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 1120px) {
+    .previewGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .entryGrid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .patternCardWide {
+        grid-column: span 12;
+    }
+
+    .patternCard {
+        grid-column: span 6;
+    }
+
+    .patternCardSmall {
+        grid-column: span 6;
+    }
+}
+
+@media (max-width: 760px) {
+    .catalogIntro {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 18px;
+    }
+
+    .catalogSummary {
+        gap: 26px;
+    }
+
+    .previewGrid,
+    .entryGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .patternGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .patternCardWide,
+    .patternCard,
+    .patternCardSmall {
+        grid-column: auto;
+    }
+
+    .sectionHeading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .catalogToolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .searchField {
+        flex-basis: auto;
+        min-width: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .wavesGlyph i {
+        animation: none;
+    }
+
+    .entryPreview[data-component-preview="motion"] .previewSignals i {
+        animation: none;
+    }
+
+    .filterButton,
+    .filterActive,
+    .entry {
+        transition: none;
+    }
+
+    .entry:hover {
+        transform: none;
+    }
+}

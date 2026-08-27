@@ -7,7 +7,10 @@ const oceanAir = {
     light: {
         primary: oceanAirPalette.light.primary,
         primaryHover: oceanAirPalette.light.primaryHover,
-        primaryText: oceanAirPalette.light.primaryText,
+        primaryText: oceanAirPalette.light.onPrimary,
+        success: oceanAirPalette.light.success,
+        warning: oceanAirPalette.light.warning,
+        danger: oceanAirPalette.light.danger,
         menuBg: oceanAirPalette.light.surfaceSoft,
         menuText: oceanAirPalette.light.deep,
         selectActiveBg: oceanAirPalette.light.surfaceSoft,
@@ -27,7 +30,10 @@ const oceanAir = {
     dark: {
         primary: oceanAirPalette.dark.primary,
         primaryHover: oceanAirPalette.dark.primaryHover,
-        primaryText: oceanAirPalette.dark.primaryText,
+        primaryText: oceanAirPalette.dark.onPrimary,
+        success: oceanAirPalette.dark.success,
+        warning: oceanAirPalette.dark.warning,
+        danger: oceanAirPalette.dark.danger,
         menuBg: oceanAirPalette.dark.surfaceSoft,
         menuText: oceanAirPalette.dark.text,
         selectActiveBg: oceanAirPalette.dark.surfaceSoft,
@@ -55,9 +61,14 @@ export function getAntThemeConfig(dark: boolean): ThemeConfig {
         token: {
             colorPrimary: color.primary,
             colorInfo: color.primary,
-            colorLink: color.primary,
+            colorSuccess: color.success,
+            colorWarning: color.warning,
+            colorError: color.danger,
+            // Links stay neutral in Ocean Air; action blue is reserved for
+            // hover/focus and explicit controls rather than body copy.
+            colorLink: color.text,
             colorLinkHover: color.primaryHover,
-            colorLinkActive: color.primary,
+            colorLinkActive: color.text,
             colorTextLightSolid: color.primaryText,
             colorBgLayout: color.layoutBg,
             colorBgContainer: color.containerBg,
