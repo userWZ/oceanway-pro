@@ -430,73 +430,8 @@
     width: 100%;
 }
 
-.switchRow {
-    align-items: center;
-    cursor: pointer;
-    display: flex;
-    gap: 12px;
+.materialSwitch {
     margin-top: 22px;
-    position: relative;
-}
-
-.switchRow > span:first-child {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 3px;
-}
-
-.switchRow strong {
-    font-size: 12px;
-    font-weight: 500;
-}
-
-.switchRow small {
-    color: var(--ocean-air-text-quiet);
-    font-size: 10px;
-}
-
-.switchRow input {
-    height: 1px;
-    opacity: 0;
-    position: absolute;
-    width: 1px;
-}
-
-.switchVisual {
-    background: color-mix(in srgb, var(--ocean-air-text-muted) 22%, transparent);
-    border: 1px solid var(--ocean-glass-control-edge);
-    border-radius: 999px;
-    height: 22px;
-    position: relative;
-    transition: background-color 180ms ease;
-    width: 38px;
-}
-
-.switchVisual::after {
-    background: var(--ocean-air-surface);
-    border: 1px solid var(--ocean-glass-control-edge);
-    border-radius: 50%;
-    content: "";
-    height: 16px;
-    left: 2px;
-    position: absolute;
-    top: 2px;
-    transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
-    width: 16px;
-}
-
-.switchRow input:checked + .switchVisual {
-    background: var(--ocean-air-primary);
-}
-
-.switchRow input:checked + .switchVisual::after {
-    transform: translateX(16px);
-}
-
-.switchRow input:focus-visible + .switchVisual {
-    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 34%, transparent);
-    outline-offset: 3px;
 }
 
 .motionGrid {
@@ -757,9 +692,7 @@
 @media (prefers-reduced-motion: reduce) {
     .backLink,
     .resetButton,
-    .motionReplay,
-    .switchVisual,
-    .switchVisual::after {
+    .motionReplay {
         transition: none;
     }
 }

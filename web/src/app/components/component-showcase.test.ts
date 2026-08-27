@@ -16,6 +16,7 @@ describe("component showcase", () => {
         expect(source).toContain("chromaticAberration");
         expect(source).toContain("elasticity");
         expect(source).toContain("OceanAgentComposer");
+        expect(source).toContain("OceanSwitch");
         expect(source).not.toContain("<OceanAmbientBackground");
         expect(source).toContain("OceanSpotlight");
         expect(source).toContain("OceanTilt");
@@ -57,5 +58,8 @@ describe("component showcase", () => {
         expect(markup).toContain('aria-label="重播动效"');
         expect(markup).toContain('data-ocean-candidate-preview="true"');
         expect(markup).toContain("SlicedWaves");
+        for (const atom of ["notice", "tooltip", "switch", "checkbox"]) {
+            expect(markup).toContain(`data-ocean-component="${atom}"`);
+        }
     });
 });

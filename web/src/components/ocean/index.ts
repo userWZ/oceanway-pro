@@ -26,6 +26,7 @@ export { OceanWorkspaceShell, type OceanWorkspaceShellProps } from "./layout/oce
 export { OceanCanvasStage, type OceanCanvasStageProps } from "./foundation/ocean-canvas-stage";
 export { OceanContentCard, type OceanContentCardProps } from "./foundation/ocean-content-card";
 export { OceanContextRail, type OceanContextRailProps } from "./foundation/ocean-context-rail";
+export { OceanCheckbox, OceanNotice, OceanSwitch, OceanTooltip, type OceanCheckboxProps, type OceanNoticeProps, type OceanNoticeTone, type OceanSwitchProps, type OceanTooltipProps, type OceanTooltipSide } from "./foundation/ocean-feedback";
 export { OceanLoadingShell, type OceanLoadingShellProps } from "./foundation/ocean-loading-shell";
 export { OceanStatusCluster, type OceanStatusClusterProps, type OceanStatusItem, type OceanStatusTone } from "./foundation/ocean-status-cluster";
 export { OceanUtilityControl, type OceanUtilityControlProps } from "./foundation/ocean-utility-control";

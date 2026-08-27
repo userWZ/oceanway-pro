@@ -1,0 +1,456 @@
+.notice {
+    align-items: flex-start;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 86%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text);
+    display: grid;
+    gap: 10px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-width: 0;
+    padding: 12px 14px;
+}
+
+.notice[data-tone="info"] {
+    background: color-mix(in srgb, var(--ocean-air-primary) 8%, var(--ocean-glass-subtle));
+    border-color: color-mix(in srgb, var(--ocean-air-primary) 22%, var(--ocean-glass-control-edge));
+}
+
+.notice[data-tone="success"] {
+    background: color-mix(in srgb, var(--ocean-air-success) 8%, var(--ocean-glass-subtle));
+    border-color: color-mix(in srgb, var(--ocean-air-success) 22%, var(--ocean-glass-control-edge));
+}
+
+.notice[data-tone="warning"] {
+    background: color-mix(in srgb, var(--ocean-air-warning) 9%, var(--ocean-glass-subtle));
+    border-color: color-mix(in srgb, var(--ocean-air-warning) 24%, var(--ocean-glass-control-edge));
+}
+
+.notice[data-tone="danger"] {
+    background: color-mix(in srgb, var(--ocean-air-danger) 8%, var(--ocean-glass-subtle));
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 24%, var(--ocean-glass-control-edge));
+}
+
+.noticeIcon {
+    align-items: center;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    height: 20px;
+    justify-content: center;
+    width: 20px;
+}
+
+.notice[data-tone="info"] .noticeIcon {
+    color: var(--ocean-air-primary);
+}
+
+.notice[data-tone="success"] .noticeIcon {
+    color: var(--ocean-air-success-text);
+}
+
+.notice[data-tone="warning"] .noticeIcon {
+    color: var(--ocean-air-warning-text);
+}
+
+.notice[data-tone="danger"] .noticeIcon {
+    color: var(--ocean-air-danger-text);
+}
+
+.noticeIcon svg {
+    height: 16px;
+    width: 16px;
+}
+
+.noticeBody {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.noticeTitle {
+    color: var(--ocean-air-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.noticeDescription {
+    color: var(--ocean-air-text-muted);
+    font-size: 11px;
+    line-height: 1.55;
+    margin: 0;
+}
+
+.noticeAction {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+.dismiss {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    color: var(--ocean-air-text-quiet);
+    cursor: pointer;
+    display: inline-flex;
+    height: 28px;
+    justify-content: center;
+    padding: 0;
+    transition:
+        background-color 160ms ease,
+        color 160ms ease;
+    width: 28px;
+}
+
+.dismiss:hover,
+.dismiss:focus-visible {
+    background: var(--ocean-glass-subtle);
+    color: var(--ocean-air-text);
+}
+
+.dismiss:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 34%, transparent);
+    outline-offset: 2px;
+}
+
+.dismiss svg {
+    height: 15px;
+    width: 15px;
+}
+
+.tooltipRoot {
+    --ocean-tooltip-delay: 120ms;
+    display: inline-flex;
+    max-width: 100%;
+    position: relative;
+    vertical-align: middle;
+}
+
+.tooltipTrigger {
+    display: inline-flex;
+    min-width: 0;
+}
+
+.tooltipBubble {
+    background: color-mix(in srgb, var(--ocean-air-deep) 92%, var(--ocean-air-text));
+    border: 1px solid color-mix(in srgb, var(--ocean-air-on-primary) 16%, transparent);
+    border-radius: 10px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-on-primary);
+    font-size: 11px;
+    line-height: 1.4;
+    max-width: min(280px, calc(100vw - 24px));
+    opacity: 0;
+    padding: 7px 9px;
+    pointer-events: none;
+    position: absolute;
+    text-align: left;
+    transform: translateY(4px) scale(0.98);
+    transform-origin: center bottom;
+    transition:
+        opacity 140ms ease var(--ocean-tooltip-delay),
+        transform 180ms cubic-bezier(0.16, 1, 0.3, 1) var(--ocean-tooltip-delay),
+        visibility 0s linear calc(var(--ocean-tooltip-delay) + 180ms);
+    visibility: hidden;
+    white-space: normal;
+    width: max-content;
+    z-index: 40;
+}
+
+.tooltipBubble[data-side="top"] {
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translate(-50%, 4px) scale(0.98);
+}
+
+.tooltipBubble[data-side="bottom"] {
+    left: 50%;
+    top: calc(100% + 8px);
+    transform: translate(-50%, -4px) scale(0.98);
+}
+
+.tooltipBubble[data-side="left"] {
+    right: calc(100% + 8px);
+    top: 50%;
+    transform: translate(4px, -50%) scale(0.98);
+}
+
+.tooltipBubble[data-side="right"] {
+    left: calc(100% + 8px);
+    top: 50%;
+    transform: translate(-4px, -50%) scale(0.98);
+}
+
+.tooltipRoot:hover .tooltipBubble,
+.tooltipRoot:focus-within .tooltipBubble {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    transition-delay: var(--ocean-tooltip-delay), var(--ocean-tooltip-delay), 0s;
+    visibility: visible;
+}
+
+.tooltipRoot:hover .tooltipBubble[data-side="top"],
+.tooltipRoot:focus-within .tooltipBubble[data-side="top"] {
+    transform: translate(-50%, 0) scale(1);
+}
+
+.tooltipRoot:hover .tooltipBubble[data-side="bottom"],
+.tooltipRoot:focus-within .tooltipBubble[data-side="bottom"] {
+    transform: translate(-50%, 0) scale(1);
+}
+
+.tooltipRoot:hover .tooltipBubble[data-side="left"],
+.tooltipRoot:focus-within .tooltipBubble[data-side="left"] {
+    transform: translate(0, -50%) scale(1);
+}
+
+.tooltipRoot:hover .tooltipBubble[data-side="right"],
+.tooltipRoot:focus-within .tooltipBubble[data-side="right"] {
+    transform: translate(0, -50%) scale(1);
+}
+
+.tooltipRoot[data-disabled="true"] .tooltipBubble {
+    display: none;
+}
+
+.switch {
+    align-items: flex-start;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    color: var(--ocean-air-text);
+    cursor: pointer;
+    display: grid;
+    gap: 10px;
+    grid-template-columns: auto minmax(0, 1fr);
+    min-width: 0;
+    padding: 8px;
+    text-align: left;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease;
+    width: 100%;
+}
+
+.switch:hover {
+    background: var(--ocean-glass-subtle);
+    border-color: var(--ocean-glass-divider);
+}
+
+.switch:focus-visible {
+    border-color: var(--ocean-air-focus);
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 28%, transparent);
+    outline-offset: 2px;
+}
+
+.switch[data-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.switchTrack {
+    background: var(--ocean-air-surface-soft);
+    border: 1px solid var(--ocean-glass-control-edge-strong);
+    border-radius: 999px;
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 22px;
+    padding: 2px;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease;
+    width: 38px;
+}
+
+.switch[data-size="md"] .switchTrack {
+    height: 26px;
+    width: 44px;
+}
+
+.switch[data-checked="true"] .switchTrack {
+    background: var(--ocean-air-action-fill);
+    border-color: var(--ocean-air-action-fill);
+}
+
+.switchThumb {
+    background: var(--ocean-air-surface);
+    border-radius: 50%;
+    box-shadow: 0 1px 4px var(--ocean-air-shadow-soft);
+    display: block;
+    height: 16px;
+    transform: translateX(0);
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    width: 16px;
+}
+
+.switch[data-size="md"] .switchThumb {
+    height: 20px;
+    width: 20px;
+}
+
+.switch[data-checked="true"] .switchThumb {
+    transform: translateX(16px);
+}
+
+.switch[data-size="md"][data-checked="true"] .switchThumb {
+    transform: translateX(18px);
+}
+
+.switchCopy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.switchLabel {
+    color: var(--ocean-air-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.switchDescription {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.checkbox {
+    align-items: flex-start;
+    border-radius: 12px;
+    color: var(--ocean-air-text);
+    cursor: pointer;
+    display: grid;
+    gap: 9px;
+    grid-template-columns: auto minmax(0, 1fr);
+    min-width: 0;
+    padding: 6px;
+    position: relative;
+    transition: background-color 160ms ease;
+}
+
+.checkbox:hover {
+    background: var(--ocean-glass-subtle);
+}
+
+.checkbox[data-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.checkboxInput {
+    height: 1px;
+    opacity: 0;
+    position: absolute;
+    width: 1px;
+}
+
+.checkboxBox {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-air-surface) 54%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge-strong);
+    border-radius: 6px;
+    color: var(--ocean-air-on-primary);
+    display: inline-flex;
+    height: 18px;
+    justify-content: center;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease;
+    width: 18px;
+}
+
+.checkboxInput:checked + .checkboxBox,
+.checkbox[data-indeterminate="true"] .checkboxBox {
+    background: var(--ocean-air-action-fill);
+    border-color: var(--ocean-air-action-fill);
+}
+
+.checkboxInput:focus-visible + .checkboxBox {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 32%, transparent);
+    outline-offset: 2px;
+}
+
+.checkboxBox svg {
+    height: 12px;
+    opacity: 0;
+    transform: scale(0.75);
+    transition:
+        opacity 140ms ease,
+        transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    width: 12px;
+}
+
+.checkboxInput:checked + .checkboxBox svg,
+.checkbox[data-indeterminate="true"] .checkboxBox svg {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.checkboxCopy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.checkboxLabel {
+    color: var(--ocean-air-text);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.checkboxDescription {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+    .dismiss,
+    .tooltipBubble,
+    .switch,
+    .switchTrack,
+    .switchThumb,
+    .checkbox,
+    .checkboxBox,
+    .checkboxBox svg {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .notice,
+    .tooltipBubble,
+    .switch,
+    .checkboxBox {
+        background: Canvas;
+        border-color: CanvasText;
+        box-shadow: none;
+        color: CanvasText;
+        forced-color-adjust: auto;
+    }
+
+    .switchTrack,
+    .switch[data-checked="true"] .switchTrack,
+    .checkboxInput:checked + .checkboxBox,
+    .checkbox[data-indeterminate="true"] .checkboxBox {
+        background: Highlight;
+        border-color: CanvasText;
+    }
+
+    .switchThumb,
+    .noticeTitle,
+    .noticeDescription,
+    .switchLabel,
+    .switchDescription,
+    .checkboxLabel,
+    .checkboxDescription {
+        color: CanvasText;
+    }
+}

@@ -11,7 +11,8 @@ Foundation 包基线: codex/oceanway-bootstrap / d0037e9
 ```
 
 本候选包从完整基线 SHA `d0037e99bbbec29f59e320d5ee6ba3fc8daeb6fe` 以显式白名单
-拆分；包含本文件的 commit 即可复现该组件候选。Manifest 当前共 231 项：`built 85`、
+拆分；包含本文件的 commit 即可复现该组件候选。Foundation R1 在此基础上新增四个
+反馈/设置原子（Notice、Tooltip、Switch、Checkbox），Manifest 当前共 235 项：`built 89`、
 `candidate 41`、`domain 94`、`controller 9`、`legacy 2`、`planned 0`。其中 React Bits
 登记 27 项（`extract 15`、`reference 12`、`direct 0`）；这些条目均通过 OceanWay
 适配层承载固定快照，不把上游示例直接作为业务运行时依赖。
@@ -86,7 +87,8 @@ Admin 11、Drama 1、Works 1。它们也进入 manifest 和实验室，但统一
 入口为 `web/src/components/ui/index.ts`：
 
 `Button`、`IconButton`、`Input`、`Textarea`、`Field`、`Badge`、`StatusDot`、
-`StatusBadge`、`Tabs`、`Progress`、`Skeleton`、`LoadingState`、`EmptyState`、
+`StatusBadge`、`OceanNotice`、`OceanTooltip`、`OceanSwitch`、`OceanCheckbox`、`Tabs`、
+`Progress`、`Skeleton`、`LoadingState`、`EmptyState`、
 `MediaFrame`、`Avatar`、`Section`、`SectionHeader`、`Surface/GlassSurface`，以及原有
 `Select`、`DiaTextReveal`、`AnimatedThemeToggler`。
 
@@ -216,7 +218,8 @@ Prompts：`prompt-card`、`prompt-detail-dialog`、`prompt-select-dialog`、
 
 `/components` 是本阶段唯一的组件审查入口：
 
-1. Foundation 区展示 Button、IconButton、Input、Textarea、Field、Badge、Status、Tabs、
+1. Foundation 区展示 Button、IconButton、Input、Textarea、Field、Badge、Status、Notice、
+   Tooltip、Switch、Checkbox、Tabs、
    Progress、Skeleton、Loading、Empty、MediaFrame、Avatar、Surface 的 default/disabled/
    loading/error 等状态。
 2. Ocean 区展示材质四参数、React Bits MoltenMetal 动态背景、GlassSurface、Agent

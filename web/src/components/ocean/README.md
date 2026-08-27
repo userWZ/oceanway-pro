@@ -10,7 +10,7 @@ data, routes, and model/credit behavior.
 OceanAmbientBackground  one page-wide OGL SoftAurora-inspired field + CSS fallback
 MoltenMetal              React Bits OGL snapshot adapted for the component lab
 OceanAgentComposer      reusable multimodal prompt surface (Agent/image/video/audio)
-OceanGlassCard          static glass surface for panels, cards and controls
+OceanGlassCard          static CSS-only glass surface for panels, cards and controls (optional material overrides)
 OceanGlassSurface       active React Bits GlassSurface adapter for one focal surface
 OceanWorkspaceShell     slot-based viewport/background/sidebar/content frame
 OceanSidebar             desktop destination shell + neutral sidebar link
@@ -22,6 +22,10 @@ OceanUtilityControl     icon/segment/secondary action control
 OceanContentCard        recent canvas/project/media content card
 OceanContextRail        bounded project/asset/notice auxiliary rail
 OceanStatusCluster      text-backed health and operation summary
+OceanNotice             inline success/warning/error/permission notice
+OceanTooltip            CSS-first hover/focus contextual hint
+OceanSwitch             accessible setting toggle
+OceanCheckbox           native checkbox with indeterminate fallback
 OceanLoadingShell       final-geometry loading placeholder
 OceanCanvasStage        visual canvas viewport/toolbar contract
 OceanCanvasKit           stage + node shell + control dock view-model composition

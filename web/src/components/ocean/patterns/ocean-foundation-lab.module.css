@@ -110,6 +110,12 @@
     font-size: 11px;
 }
 
+.feedbackStack {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+
 .tableWrap {
     min-width: 0;
     overflow-x: auto;

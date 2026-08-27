@@ -21,6 +21,7 @@ import { OceanMobileDrawer } from "../layout/ocean-mobile-drawer";
 import { OceanCanvasStage } from "../foundation/ocean-canvas-stage";
 import { OceanContentCard } from "../foundation/ocean-content-card";
 import { OceanContextRail } from "../foundation/ocean-context-rail";
+import { OceanCheckbox, OceanNotice, OceanSwitch, OceanTooltip } from "../foundation/ocean-feedback";
 import { OceanLoadingShell } from "../foundation/ocean-loading-shell";
 import { OceanStatusCluster } from "../foundation/ocean-status-cluster";
 import { OceanUtilityControl } from "../foundation/ocean-utility-control";
@@ -60,6 +61,9 @@ export function OceanFoundationLab() {
     const [filter, setFilter] = useState("all");
     const [tableState, setTableState] = useState<"ready" | "loading" | "empty" | "error">("ready");
     const [event, setEvent] = useState("等待交互");
+    const [settingsEnabled, setSettingsEnabled] = useState(true);
+    const [termsAccepted, setTermsAccepted] = useState(false);
+    const [noticeVisible, setNoticeVisible] = useState(true);
 
     const filteredRows = filter === "all" ? DEMO_ROWS : DEMO_ROWS.filter((row) => row.state === filter);
 
@@ -134,6 +138,38 @@ export function OceanFoundationLab() {
                         ]}
                     />
                     <p className={styles.note}>活动项使用中性材质填充；蓝色只保留给图形动作、焦点和实心操作。</p>
+                </OceanGlassCard>
+
+                <OceanGlassCard as="section" variant="card" className={styles.panel}>
+                    <div className={styles.panelTitle}>
+                        <Info aria-hidden="true" />
+                        <strong>反馈与设置原子</strong>
+                        <small>Notice · Tooltip · Switch · Checkbox</small>
+                    </div>
+                    <div className={styles.feedbackStack}>
+                        {noticeVisible ? (
+                            <OceanNotice
+                                tone="info"
+                                title="组件状态已同步"
+                                description="这是内联提示，不拥有全局 toast 或定时器。"
+                                dismissible
+                                onDismiss={() => setNoticeVisible(false)}
+                                action={
+                                    <OceanTooltip content="只演示回调边界" side="bottom">
+                                        <Button size="sm" variant="ghost" onClick={() => setEvent("Notice action 已触发")}>
+                                            查看说明
+                                        </Button>
+                                    </OceanTooltip>
+                                }
+                            />
+                        ) : (
+                            <Button size="sm" variant="ghost" onClick={() => setNoticeVisible(true)}>
+                                恢复提示
+                            </Button>
+                        )}
+                        <OceanSwitch label="启用动态反馈" description="保留轻量过渡；reduced-motion 时自动静态化。" checked={settingsEnabled} onCheckedChange={setSettingsEnabled} />
+                        <OceanCheckbox label="接受组件使用规范" description="原子组件只接 props 和回调，不读取页面业务状态。" checked={termsAccepted} onCheckedChange={setTermsAccepted} />
+                    </div>
                 </OceanGlassCard>
             </div>
 

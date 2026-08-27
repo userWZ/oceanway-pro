@@ -17,6 +17,7 @@ import {
     OceanRotatingText,
     OceanShinyText,
     OceanSpotlight,
+    OceanSwitch,
     OceanTilt,
     type OceanAgentMode,
     type OceanGlassMaterial,
@@ -167,14 +168,7 @@ export function ComponentShowcase() {
                                 </label>
                             ))}
                         </div>
-                        <label className={styles.switchRow}>
-                            <span>
-                                <strong>SVG channel split</strong>
-                                <small>仅用于局部焦点表面</small>
-                            </span>
-                            <input type="checkbox" checked={distortion} onChange={(event) => setDistortion(event.target.checked)} />
-                            <span className={styles.switchVisual} aria-hidden="true" />
-                        </label>
+                        <OceanSwitch className={styles.materialSwitch} label="SVG channel split" description="仅用于局部焦点表面" checked={distortion} onCheckedChange={setDistortion} />
                     </OceanGlassCard>
 
                     <OceanGlassCard as="section" variant="panel" className={styles.motionCard}>

@@ -23,8 +23,8 @@ describe("VOZEB component manifest", () => {
     it("counts foundation, planned and source entries from one list", () => {
         expect(componentManifestStats.total).toBe(componentManifest.length);
         expect(componentManifestStats).toMatchObject({
-            total: 231,
-            built: 85,
+            total: 235,
+            built: 89,
             candidate: 41,
             domain: 94,
             controller: 9,
