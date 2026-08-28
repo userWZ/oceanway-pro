@@ -1,15 +1,17 @@
 "use client";
 
-import { App, Button, Modal, Pagination, Spin } from "antd";
+import { App, Button, Modal, Pagination } from "antd";
 import { Ban, Heart, UserMinus, Video } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { CompactEmptyState } from "@/components/compact-empty-state";
 import { LazyMediaImage } from "@/components/media/lazy-media-image";
+import { OceanLoadingShell } from "@/components/ocean";
 import { imagePreviewUrl } from "@/lib/media-image-url";
 import { userAvatarFallback } from "@/lib/user-avatar";
 import { listCommunityActivity, setPublicCreatorFollow, setPublicUserBlock, setWorkLike, type CommunityActivityPage, type CommunityActivitySummary, type CommunityUser } from "@/services/api/work-community";
 import type { PublicGalleryItem } from "@/services/api/work-governance";
+import styles from "./me-profile-page.module.css";
 
 const PAGE_SIZE = 12;
 
@@ -117,13 +119,9 @@ export function CommunityActivityModal({ view, onClose, onChanged, onOpenCreator
     };
 
     return (
-        <Modal open={Boolean(view)} title={view ? MODAL_META[view].title : "社区记录"} width={640} centered footer={null} destroyOnHidden onCancel={onClose} styles={{ body: { maxHeight: "min(64vh, 620px)", overflowY: "auto", padding: "12px 0 0" } }}>
-            <div className="min-h-40">
-                {loading && !activityPage ? (
-                    <div className="grid min-h-40 place-items-center">
-                        <Spin size="small" />
-                    </div>
-                ) : null}
+        <Modal open={Boolean(view)} title={view ? MODAL_META[view].title : "社区记录"} width={640} centered footer={null} destroyOnHidden onCancel={onClose} className={styles.activityDialog} rootClassName={styles.activityDialogRoot}>
+            <div className={styles.activityDialogBody}>
+                {loading && !activityPage ? <OceanLoadingShell className={styles.activityLoading} label="正在加载社区记录" /> : null}
                 {view && activityPage?.view === view && activityPage.items.length ? (
                     view === "likes" ? (
                         <LikedWorkList items={activityPage.items as Array<PublicGalleryItem & { likedAt: string }>} actionKey={actionKey} onOpen={openWork} onUnlike={unlike} />
