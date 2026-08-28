@@ -1,0 +1,300 @@
+.card {
+    height: 100%;
+}
+
+.media {
+    aspect-ratio: 16 / 10;
+    background: color-mix(in srgb, var(--ocean-air-surface-soft) 78%, transparent);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 14px;
+    min-width: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.mediaImage {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    transition:
+        transform 360ms cubic-bezier(0.16, 1, 0.3, 1),
+        filter 240ms ease;
+    width: 100%;
+}
+
+.card:hover .mediaImage {
+    filter: saturate(1.03);
+    transform: scale(1.025);
+}
+
+.mediaPlaceholder {
+    align-items: center;
+    color: var(--ocean-air-text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    justify-content: center;
+    padding: 18px;
+    text-align: center;
+}
+
+.placeholderIcon {
+    align-items: center;
+    background: var(--ocean-glass-subtle);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 13px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    height: 38px;
+    justify-content: center;
+    width: 38px;
+}
+
+.placeholderCopy {
+    display: -webkit-box;
+    font-size: 11px;
+    line-height: 1.5;
+    max-width: 220px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.kindBadge {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-air-deep) 72%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ocean-air-on-primary) 22%, transparent);
+    border-radius: 999px;
+    bottom: 9px;
+    color: var(--ocean-air-on-primary);
+    display: inline-flex;
+    font-size: 10px;
+    font-weight: 500;
+    gap: 5px;
+    left: 9px;
+    line-height: 1.3;
+    padding: 5px 8px;
+    position: absolute;
+}
+
+.meta {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 8px;
+    min-width: 0;
+}
+
+.source {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tags {
+    align-items: center;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+}
+
+.tag {
+    background: var(--ocean-glass-subtle);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 999px;
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+    line-height: 1.3;
+    max-width: 92px;
+    overflow: hidden;
+    padding: 2px 6px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tagMore {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.actions {
+    align-items: center;
+    border-top: 1px solid var(--ocean-glass-divider);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: flex-end;
+    padding-top: 10px;
+}
+
+.previewBody {
+    max-height: 72vh;
+    min-width: 0;
+    overflow-y: auto;
+    padding-right: 2px;
+    scrollbar-width: none;
+}
+
+.previewBody::-webkit-scrollbar {
+    display: none;
+}
+
+.previewImage {
+    display: block;
+    max-width: 100%;
+}
+
+.previewImage :global(.ant-image-img) {
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    display: block;
+    max-height: 54vh;
+    object-fit: contain;
+    width: 100%;
+}
+
+.previewText {
+    background: color-mix(in srgb, var(--ocean-air-surface-soft) 64%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    color: var(--ocean-air-text-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    padding: 16px;
+    white-space: pre-wrap;
+}
+
+.previewHeading {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+    min-width: 0;
+}
+
+.previewTags {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.previewTag {
+    background: var(--ocean-glass-subtle);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 999px;
+    color: var(--ocean-air-text-muted);
+    font-size: 11px;
+    line-height: 1.3;
+    padding: 4px 8px;
+}
+
+.previewPanel {
+    background: color-mix(in srgb, var(--ocean-air-surface) 30%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    margin-top: 14px;
+    padding: 14px;
+}
+
+.previewLabel {
+    color: var(--ocean-air-text-quiet);
+    display: block;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.previewVideo {
+    background: var(--ocean-air-deep);
+    border-radius: 10px;
+    display: block;
+    margin-top: 8px;
+    max-height: 52vh;
+    width: 100%;
+}
+
+.previewAudio {
+    display: block;
+    margin-top: 10px;
+    max-width: 100%;
+    width: 100%;
+}
+
+.previewMeta {
+    color: var(--ocean-air-text-muted);
+    display: block;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 8px;
+}
+
+.previewNote {
+    margin-top: 14px;
+}
+
+.previewNoteText {
+    color: var(--ocean-air-text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 4px 0 0;
+    white-space: pre-wrap;
+}
+
+.previewActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+@media (max-width: 560px) {
+    .actions {
+        justify-content: flex-start;
+    }
+
+    .previewBody {
+        max-height: 68vh;
+    }
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+    .mediaImage {
+        transition: none;
+    }
+
+    .card:hover .mediaImage {
+        filter: none;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .media,
+    .placeholderIcon,
+    .previewText,
+    .previewPanel,
+    .tag,
+    .previewTag {
+        background: var(--ocean-air-surface);
+        box-shadow: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .media,
+    .kindBadge,
+    .placeholderIcon,
+    .previewText,
+    .previewPanel,
+    .tag,
+    .previewTag {
+        border-color: CanvasText;
+        color: CanvasText;
+    }
+
+    .kindBadge {
+        background: Canvas;
+    }
+}

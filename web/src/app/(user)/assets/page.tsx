@@ -1,13 +1,14 @@
 "use client";
 
-import { FileAudio, FileDown, FileUp, Film, Plus, Search, Upload } from "lucide-react";
+import { FileAudio, FileDown, FileUp, Film, FolderOpen, Plus, Search, Upload } from "lucide-react";
 import { useRef, useState, type DragEvent as ReactDragEvent } from "react";
-import { App, Button, Form, Input, Modal, Pagination, Segmented, Select, Space, Spin, Tag, Tooltip, Typography } from "antd";
+import { App, Button as AntButton, Form, Input, Pagination, Segmented, Select, Space, Typography } from "antd";
 import { saveAs } from "file-saver";
 import { useRouter } from "next/navigation";
 
+import { OceanDialog, OceanGlassCard, OceanLoadingShell, OceanReveal, OceanStatusCluster } from "@/components/ocean";
+import { Button, EmptyState } from "@/components/ui";
 import { useCopyText } from "@/hooks/use-copy-text";
-import { CompactEmptyState } from "@/components/compact-empty-state";
 import { droppedFiles, leftDropTarget, preventFileDragEvent } from "@/lib/file-drop";
 import { formatBytes } from "@/lib/image-utils";
 import { mediaDownloadFileName } from "@/lib/media-file";
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { useAssetStore, type Asset, type AssetKind, type AudioAsset, type ImageAsset, type VideoAsset } from "@/stores/use-asset-store";
 import { useUserStore } from "@/stores/use-user-store";
 import { exportAssets, readAssetPackage } from "./asset-transfer";
+import styles from "./assets-page.module.css";
 
 type AssetFormValues = {
     kind: AssetKind;
@@ -258,34 +260,62 @@ export default function AssetsPage() {
     };
 
     return (
-        <div className="h-full min-h-0 overflow-hidden bg-background text-foreground">
-            <main className="h-full min-h-0 overflow-y-auto px-3 py-3 sm:px-6 sm:py-6">
-                <div className="mx-auto max-w-[1560px]">
-                    <header className="border-b border-border pb-3 sm:pb-4">
-                        <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                                <h1 className="text-lg font-semibold sm:text-xl">我的素材</h1>
-                                <p className="mt-0.5 text-xs text-muted-foreground">{total ? `${total} 项素材` : "集中管理创作中复用的内容"}</p>
+        <main className={styles.page} data-ocean-page="assets">
+            <div className={styles.container}>
+                <OceanReveal>
+                    <header className={styles.header}>
+                        <div className="min-w-0">
+                            <div className={styles.eyebrow}>
+                                <span className={styles.eyebrowIcon}>
+                                    <FolderOpen className="size-4" aria-hidden="true" />
+                                </span>
+                                创作空间
                             </div>
-                            <div className="flex shrink-0 items-center gap-1">
-                                <Tooltip title="导出素材">
-                                    <Button type="text" shape="circle" icon={<FileDown className="size-4" />} aria-label="导出素材" onClick={() => void exportAllAssets()} />
-                                </Tooltip>
-                                <Tooltip title={importing ? "正在导入" : "导入素材"}>
-                                    <Button type="text" shape="circle" icon={<FileUp className="size-4" />} aria-label="导入素材" disabled={!ready || importing} loading={importing} onClick={() => assetInputRef.current?.click()} />
-                                </Tooltip>
-                                <Tooltip title="新增素材">
-                                    <Button type="primary" shape="circle" icon={<Plus className="size-4" />} aria-label="新增素材" disabled={!ready} onClick={openCreate} />
-                                </Tooltip>
+                            <h1 className={styles.title}>我的素材</h1>
+                            <p className={styles.description}>{total ? `${total} 项素材可复用` : "集中管理创作中复用的文本、图片、视频和音频。"}</p>
+                        </div>
+                        <OceanStatusCluster
+                            className="shrink-0"
+                            label="素材库状态"
+                            items={[
+                                {
+                                    id: "sync",
+                                    label: "同步状态",
+                                    detail: !ready ? "等待登录" : loading ? "同步中" : error ? "需要重试" : `${total} 项素材`,
+                                    tone: !ready ? "neutral" : error ? "danger" : loading ? "info" : "success",
+                                    loading: ready && loading,
+                                },
+                                { id: "types", label: "支持类型", detail: "文本 · 图片 · 视频 · 音频", tone: "neutral" },
+                            ]}
+                        />
+                    </header>
+                </OceanReveal>
+
+                <OceanReveal delay={60}>
+                    <OceanGlassCard as="section" variant="panel" className={styles.toolbar} aria-label="素材库工具栏">
+                        <div className={styles.toolbarTop}>
+                            <div className={styles.toolbarCopy}>
+                                <p className={styles.toolbarLabel}>内容资产</p>
+                                <p className={styles.toolbarHint}>上传、整理并在创作流程中继续引用；原有归属和媒体地址保持不变。</p>
+                            </div>
+                            <div className={styles.toolbarActions}>
+                                <Button variant="secondary" size="sm" leadingIcon={<FileDown aria-hidden="true" />} onClick={() => void exportAllAssets()}>
+                                    导出
+                                </Button>
+                                <Button variant="secondary" size="sm" disabled={!ready || importing} loading={importing} leadingIcon={<FileUp aria-hidden="true" />} onClick={() => assetInputRef.current?.click()}>
+                                    {importing ? "导入中" : "导入"}
+                                </Button>
+                                <Button variant="primary" size="sm" disabled={!ready} leadingIcon={<Plus aria-hidden="true" />} onClick={openCreate}>
+                                    新增素材
+                                </Button>
                             </div>
                         </div>
-
-                        <div className="mt-3 grid gap-2 lg:grid-cols-[minmax(260px,520px)_auto] lg:items-center lg:justify-between">
+                        <div className={styles.filters}>
                             <Input.Search
-                                className="w-full"
+                                className={styles.search}
                                 size="middle"
                                 allowClear
-                                prefix={<Search className="size-4 text-stone-400" />}
+                                prefix={<Search className="size-4" aria-hidden="true" />}
                                 value={keyword}
                                 placeholder="搜索标题、内容、标签或来源"
                                 onChange={(event) => {
@@ -296,9 +326,11 @@ export default function AssetsPage() {
                                     setPage(1);
                                     setKeyword(value);
                                 }}
+                                aria-label="搜索素材"
                             />
-                            <div className="min-w-0 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                            <div className={styles.segmentedWrap}>
                                 <Segmented
+                                    className={styles.segmented}
                                     block
                                     value={kindFilter}
                                     options={kindOptions}
@@ -306,43 +338,70 @@ export default function AssetsPage() {
                                         setPage(1);
                                         setKindFilter(value as AssetKind | "all");
                                     }}
+                                    aria-label="素材类型筛选"
                                 />
                             </div>
                         </div>
-                    </header>
+                    </OceanGlassCard>
+                </OceanReveal>
 
-                    <div className="flex flex-col gap-3 pt-3 sm:gap-5 sm:pt-5">
-                        <div className={cn("grid grid-cols-1 gap-3 transition-opacity sm:grid-cols-[repeat(auto-fill,minmax(240px,280px))] sm:justify-start", loading && assets.length && "opacity-60")} aria-busy={loading}>
-                            {assets.map((asset) => (
-                                <AssetCard
-                                    key={asset.id}
-                                    asset={asset}
-                                    onOpen={() => setPreviewAsset(asset)}
-                                    onEdit={() => openEdit(asset)}
-                                    onCopy={copyAssetText}
-                                    onDownload={downloadImage}
-                                    onDelete={() => setDeletingAsset(asset)}
-                                    onPublish={asset.kind === "text" ? undefined : () => router.push(`/works?sourceType=media&sourceId=${encodeURIComponent(asset.id)}`)}
-                                />
+                <section className={styles.collection} aria-live="polite" aria-labelledby="assets-list-title">
+                    <div className={styles.sectionHeading}>
+                        <div>
+                            <p className={styles.sectionLabel}>已保存素材</p>
+                            <h2 id="assets-list-title" className={styles.sectionTitle}>
+                                继续使用你的内容
+                            </h2>
+                        </div>
+                        {total ? <span className={styles.sectionMeta}>{total} 项</span> : null}
+                    </div>
+
+                    {assets.length ? (
+                        <div className={cn(styles.grid, loading && styles.refreshing)} aria-busy={loading || undefined} data-ocean-collection-state={loading ? "refreshing" : "ready"}>
+                            {assets.map((asset, index) => (
+                                <OceanReveal key={asset.id} className={styles.cardReveal} delay={Math.min(index * 35, 210)}>
+                                    <AssetCard
+                                        asset={asset}
+                                        onOpen={() => setPreviewAsset(asset)}
+                                        onEdit={() => openEdit(asset)}
+                                        onCopy={copyAssetText}
+                                        onDownload={downloadImage}
+                                        onDelete={() => setDeletingAsset(asset)}
+                                        onPublish={asset.kind === "text" ? undefined : () => router.push(`/works?sourceType=media&sourceId=${encodeURIComponent(asset.id)}`)}
+                                    />
+                                </OceanReveal>
                             ))}
                         </div>
+                    ) : null}
 
-                        {loading && !assets.length ? (
-                            <section className="flex min-h-32 items-center justify-center sm:min-h-56">
-                                <Spin description="正在加载素材" />
-                            </section>
-                        ) : error ? (
-                            <section className="flex min-h-32 flex-col items-center justify-center gap-3 border-y border-border px-4 text-center sm:min-h-56">
-                                <p className="text-sm text-stone-500 dark:text-stone-400">{error}</p>
-                                <Button size="small" onClick={reload}>
-                                    重新加载
+                    {loading && !assets.length ? (
+                        <OceanGlassCard as="section" variant="panel" className={styles.stateCard} aria-busy="true" data-ocean-page-state="loading">
+                            <OceanLoadingShell label="正在读取素材" />
+                        </OceanGlassCard>
+                    ) : error ? (
+                        <OceanGlassCard as="section" variant="panel" className={styles.errorCard} role="alert" data-ocean-page-state="error">
+                            <p className={styles.errorCopy}>{error}</p>
+                            <Button variant="secondary" size="sm" className="mt-4" onClick={reload}>
+                                重新加载
+                            </Button>
+                        </OceanGlassCard>
+                    ) : !assets.length ? (
+                        <OceanGlassCard as="section" variant="panel" className={styles.emptyCard} data-ocean-page-state="empty">
+                            <span className={styles.emptyIcon}>
+                                <FolderOpen className="size-5" aria-hidden="true" />
+                            </span>
+                            <h2 className={styles.emptyTitle}>{keyword || kindFilter !== "all" ? "没有匹配素材" : "还没有素材"}</h2>
+                            <p className={styles.emptyDescription}>{keyword || kindFilter !== "all" ? "调整筛选条件，或新增一条常用素材。" : "新增一条素材后，它会出现在这里并可在创作流程中引用。"}</p>
+                            {ready ? (
+                                <Button variant="primary" size="sm" className="mt-5" leadingIcon={<Plus aria-hidden="true" />} onClick={openCreate}>
+                                    新增素材
                                 </Button>
-                            </section>
-                        ) : !assets.length ? (
-                            <CompactEmptyState title="没有找到素材" description="调整筛选条件，或新增一条常用素材。" />
-                        ) : null}
+                            ) : null}
+                        </OceanGlassCard>
+                    ) : null}
 
-                        <div className="flex justify-center overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                    {total > 0 ? (
+                        <div className={styles.pagination} aria-label="素材分页">
                             <Pagination
                                 current={page}
                                 pageSize={pageSize}
@@ -355,13 +414,25 @@ export default function AssetsPage() {
                                 }}
                             />
                         </div>
-                    </div>
-                </div>
-            </main>
+                    ) : null}
+                </section>
+            </div>
 
-            <Modal title={editingAsset ? "编辑素材" : "新增素材"} open={isAssetOpen} width={980} onCancel={() => setIsAssetOpen(false)} onOk={() => void saveAsset()} confirmLoading={saving} okText="保存" cancelText="取消" destroyOnHidden>
-                <div className="grid gap-3 pt-1 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-                    <Form form={form} layout="vertical" requiredMark={false} initialValues={{ kind: "text", tags: [] }}>
+            <OceanDialog
+                title={editingAsset ? "编辑素材" : "新增素材"}
+                open={isAssetOpen}
+                width={980}
+                onCancel={() => setIsAssetOpen(false)}
+                onOk={() => void saveAsset()}
+                confirmLoading={saving}
+                okText="保存"
+                cancelText="取消"
+                destroyOnHidden
+                className={styles.dialog}
+                rootClassName={styles.dialogRoot}
+            >
+                <div className={styles.formGrid}>
+                    <Form form={form} className={styles.formColumn} layout="vertical" requiredMark={false} initialValues={{ kind: "text", tags: [] }}>
                         <Form.Item name="kind" label="类型">
                             <Select
                                 options={[
@@ -380,20 +451,14 @@ export default function AssetsPage() {
                             <Input size="large" placeholder="给素材起一个容易检索的名字" />
                         </Form.Item>
                         <Form.Item label="封面 URL">
-                            <div
-                                className={cn("rounded-md transition", isCoverDragActive && "ring-2 ring-cyan-300 ring-offset-2 ring-offset-white dark:ring-cyan-500 dark:ring-offset-stone-950")}
-                                onDragEnter={handleCoverDragOver}
-                                onDragOver={handleCoverDragOver}
-                                onDragLeave={handleCoverDragLeave}
-                                onDrop={handleCoverDrop}
-                            >
+                            <div className={cn(styles.dropZone, isCoverDragActive && styles.dropZoneActive)} onDragEnter={handleCoverDragOver} onDragOver={handleCoverDragOver} onDragLeave={handleCoverDragLeave} onDrop={handleCoverDrop}>
                                 <Space.Compact className="w-full">
                                     <Form.Item name="coverUrl" noStyle>
                                         <Input placeholder="可粘贴图片 URL，也可以上传本地封面" />
                                     </Form.Item>
-                                    <Button icon={<Upload className="size-3.5" />} onClick={() => coverInputRef.current?.click()}>
+                                    <AntButton icon={<Upload className="size-3.5" />} onClick={() => coverInputRef.current?.click()}>
                                         上传
-                                    </Button>
+                                    </AntButton>
                                 </Space.Compact>
                             </div>
                         </Form.Item>
@@ -414,26 +479,17 @@ export default function AssetsPage() {
                             </Form.Item>
                         ) : (
                             <Form.Item label={`${formKind === "image" ? "图片" : formKind === "video" ? "视频" : "音频"}内容`} required>
-                                <div
-                                    className={cn(
-                                        "rounded-lg border border-dashed border-stone-300 p-4 transition dark:border-stone-700",
-                                        isImageDragActive && "border-cyan-400 bg-cyan-50/60 ring-1 ring-cyan-200 dark:border-cyan-400 dark:bg-cyan-500/10 dark:ring-cyan-400/25",
-                                    )}
-                                    onDragEnter={handleImageDragOver}
-                                    onDragOver={handleImageDragOver}
-                                    onDragLeave={handleImageDragLeave}
-                                    onDrop={handleImageDrop}
-                                >
-                                    <Button icon={<Upload className="size-4" />} onClick={() => imageInputRef.current?.click()}>
+                                <div className={cn(styles.dropZone, isImageDragActive && styles.dropZoneActive)} onDragEnter={handleImageDragOver} onDragOver={handleImageDragOver} onDragLeave={handleImageDragLeave} onDrop={handleImageDrop}>
+                                    <AntButton icon={<Upload className="size-4" />} onClick={() => imageInputRef.current?.click()}>
                                         选择{formKind === "image" ? "图片" : formKind === "video" ? "视频" : "音频"}文件
-                                    </Button>
+                                    </AntButton>
                                     {mediaDraft ? (
-                                        <Typography.Text type="secondary" className="ml-3 text-xs">
+                                        <Typography.Text type="secondary" className={styles.mediaDropCopy}>
                                             {"width" in mediaDraft ? `${mediaDraft.width}x${mediaDraft.height} · ` : ""}
                                             {formatBytes(mediaDraft.bytes)}
                                         </Typography.Text>
                                     ) : (
-                                        <Typography.Text type="secondary" className="ml-3 text-xs">
+                                        <Typography.Text type="secondary" className={styles.mediaDropCopy}>
                                             未选择文件
                                         </Typography.Text>
                                     )}
@@ -441,40 +497,40 @@ export default function AssetsPage() {
                             </Form.Item>
                         )}
                     </Form>
-                    <div className="rounded-xl border border-stone-200 bg-stone-50 p-4 dark:border-stone-800 dark:bg-stone-950">
-                        <Typography.Text strong>预览</Typography.Text>
-                        <div className="mt-3 overflow-hidden rounded-lg border border-stone-200 bg-background dark:border-stone-800">
+                    <aside className={styles.formAside} aria-label="素材预览">
+                        <p className={styles.formAsideTitle}>预览</p>
+                        <div className={styles.formPreview}>
                             {coverUrl || (mediaDraft && "dataUrl" in mediaDraft ? mediaDraft.dataUrl : "") ? (
-                                <img src={imagePreviewUrl(coverUrl || (mediaDraft && "dataUrl" in mediaDraft ? mediaDraft.dataUrl : ""), 960)} alt="" className="aspect-[4/3] w-full object-cover" />
+                                <div className={styles.formPreviewMedia}>
+                                    <img src={imagePreviewUrl(coverUrl || (mediaDraft && "dataUrl" in mediaDraft ? mediaDraft.dataUrl : ""), 960)} alt="" />
+                                </div>
                             ) : formKind === "video" && mediaDraft && "url" in mediaDraft ? (
-                                <div className="flex aspect-[4/3] items-center justify-center bg-stone-900 text-white">
-                                    <Film className="size-10" />
+                                <div className={cn(styles.formPreviewMedia, styles.formPreviewMediaVideo)}>
+                                    <Film className="size-10" aria-hidden="true" />
                                 </div>
                             ) : formKind === "audio" && mediaDraft && "url" in mediaDraft ? (
-                                <div className="flex aspect-[4/3] items-center justify-center bg-stone-100 text-stone-500 dark:bg-stone-900">
-                                    <FileAudio className="size-10" />
+                                <div className={cn(styles.formPreviewMedia, styles.formPreviewMediaAudio)}>
+                                    <FileAudio className="size-10" aria-hidden="true" />
                                 </div>
                             ) : (
-                                <div className="flex aspect-[4/3] items-center justify-center bg-stone-100 p-5 text-center text-sm text-stone-500 dark:bg-stone-900">{content || "暂无封面"}</div>
+                                <div className={styles.formPreviewMedia}>{content || "暂无封面"}</div>
                             )}
-                            <div className="p-4">
-                                <Typography.Text strong ellipsis className="block">
-                                    {title || "未命名素材"}
-                                </Typography.Text>
-                                <div className="mt-2 flex flex-wrap gap-1.5">
+                            <div className={styles.formPreviewCopy}>
+                                <p className={styles.formPreviewTitle}>{title || "未命名素材"}</p>
+                                <div className={styles.tagList}>
                                     {tags.length ? (
                                         tags.map((tag) => (
-                                            <Tag key={tag} className="m-0">
+                                            <span key={tag} className={styles.tag}>
                                                 {tag}
-                                            </Tag>
+                                            </span>
                                         ))
                                     ) : (
-                                        <Tag className="m-0">未打标签</Tag>
+                                        <span className={styles.tag}>未打标签</span>
                                     )}
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </aside>
                 </div>
                 <input
                     ref={coverInputRef}
@@ -496,15 +552,26 @@ export default function AssetsPage() {
                         event.target.value = "";
                     }}
                 />
-            </Modal>
+            </OceanDialog>
 
             <AssetPreviewModal asset={previewAsset} onClose={() => setPreviewAsset(null)} onCopy={copyAssetText} onDownload={downloadImage} />
 
             <input ref={assetInputRef} type="file" accept="application/zip,.zip" className="hidden" onChange={(event) => void importAssetZip(event.target.files?.[0])} />
 
-            <Modal title="删除素材" open={Boolean(deletingAsset)} onCancel={() => setDeletingAsset(null)} onOk={() => void confirmDelete()} confirmLoading={deleting} okText="删除" okButtonProps={{ danger: true }} cancelText="取消">
+            <OceanDialog
+                title="删除素材"
+                open={Boolean(deletingAsset)}
+                onCancel={() => setDeletingAsset(null)}
+                onOk={() => void confirmDelete()}
+                confirmLoading={deleting}
+                okText="删除"
+                okButtonProps={{ danger: true }}
+                cancelText="取消"
+                className={styles.dialog}
+                rootClassName={styles.dialogRoot}
+            >
                 确定删除「{deletingAsset?.title}」吗？删除后会从我的素材中移除。
-            </Modal>
-        </div>
+            </OceanDialog>
+        </main>
     );
 }
