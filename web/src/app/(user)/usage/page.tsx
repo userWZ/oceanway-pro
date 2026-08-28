@@ -4,9 +4,8 @@ import { Activity, ChevronLeft, ChevronRight, ExternalLink, RefreshCw, Search } 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { OceanGlassCard, OceanStatusCluster } from "@/components/ocean";
+import { OceanFilterBar, OceanGlassCard, OceanGlassSurface, OceanReveal, OceanStatusCluster } from "@/components/ocean";
 import { Button, EmptyState, Input, StatusBadge } from "@/components/ui";
-import { cn } from "@/lib/utils";
 import { listRetailUsage, RetailApiError } from "@/services/api/retail";
 import type { RetailEntitlementUnit, RetailUsageItem, RetailUsageListQuery, RetailUsageReport, RetailUsageStatus } from "@/integrations/retail/contracts";
 
@@ -65,32 +64,36 @@ export default function UsagePage() {
 
     return (
         <main className="h-full min-h-0 overflow-y-auto px-3 py-4 text-[var(--ocean-air-text)] sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-            <div className="mx-auto w-full max-w-[1440px]">
-                <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                    <div>
-                        <div className="flex items-center gap-2 text-xs font-medium text-[var(--ocean-air-text-muted)]">
-                            <Activity className="size-4" aria-hidden="true" />
-                            开发者接入
+            <div className="mx-auto w-full max-w-[1440px] pb-4">
+                <OceanReveal>
+                    <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                        <div className="min-w-0">
+                            <div className="flex items-center gap-2 text-xs font-medium text-[var(--ocean-air-text-muted)]">
+                                <Activity className="size-4" aria-hidden="true" />
+                                开发者接入
+                            </div>
+                            <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">用量中心</h1>
+                            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--ocean-air-text-muted)]">查看网页创作与 API 请求的零售用量。页面按图片次数、积分和实际单位展示；“核对中”不会被误报为最终消费。</p>
                         </div>
-                        <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">用量中心</h1>
-                        <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--ocean-air-text-muted)]">查看网页创作与 API 请求的零售用量。页面按图片次数、积分和实际单位展示；“核对中”不会被误报为最终消费。</p>
+                        <Button className="self-start lg:self-auto" variant="ghost" size="icon" aria-label="刷新用量" title="刷新用量" onClick={() => void loadUsage()}>
+                            <RefreshCw />
+                        </Button>
+                    </header>
+                </OceanReveal>
+
+                <OceanReveal delay={55}>
+                    <div className="mt-6 grid gap-4 sm:grid-cols-3">
+                        <SummaryCard label="当前页计量记录" value={report ? `${report.items.length} 条` : "—"} loading={loading && !report} />
+                        <SummaryCard label="当前页待核对" value={report ? String(report.items.filter((item) => item.status === "reconciliation_required").length) : "—"} loading={loading && !report} />
+                        <SummaryCard label="数据范围" value={report ? `${formatDate(report.from)} – ${formatDate(report.to)}` : "—"} loading={loading && !report} />
                     </div>
-                    <Button variant="ghost" size="icon" aria-label="刷新用量" title="刷新用量" onClick={() => void loadUsage()}>
-                        <RefreshCw />
-                    </Button>
-                </header>
+                </OceanReveal>
 
-                <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                    <SummaryCard label="当前页计量记录" value={report ? `${report.items.length} 条` : "—"} loading={loading && !report} />
-                    <SummaryCard label="当前页待核对" value={report ? String(report.items.filter((item) => item.status === "reconciliation_required").length) : "—"} loading={loading && !report} />
-                    <SummaryCard label="数据范围" value={report ? `${formatDate(report.from)} – ${formatDate(report.to)}` : "—"} loading={loading && !report} />
-                </div>
-
-                <OceanGlassCard as="section" variant="panel" className="mt-4 p-3 sm:p-4">
+                <OceanGlassSurface surfaceId="usage-toolbar" borderRadius={24} className="mt-4 p-3 sm:p-4" aria-label="用量筛选工具栏">
                     <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-                        <div className="flex flex-1 flex-col gap-2 sm:flex-row">
+                        <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row">
                             <Input
-                                className="sm:max-w-[320px]"
+                                className="min-w-0 sm:max-w-[320px]"
                                 leading={<Search />}
                                 placeholder="搜索请求 ID、模型或 Key 名称"
                                 value={query}
@@ -104,44 +107,39 @@ export default function UsagePage() {
                                 搜索
                             </Button>
                         </div>
-                        <div className="flex flex-wrap gap-2">
-                            <label className="sr-only" htmlFor="usage-status">
-                                状态
-                            </label>
-                            <select
-                                id="usage-status"
-                                className="liquid-glass-control h-10 rounded-[14px] px-3 text-xs outline-none"
-                                value={status}
-                                onChange={(event) => {
-                                    setStatus(event.target.value as typeof status);
-                                    setOffset(0);
-                                }}
-                            >
-                                {statusOptions.map((item) => (
-                                    <option key={item.value} value={item.value}>
-                                        {item.label}
-                                    </option>
-                                ))}
-                            </select>
-                            <label className="sr-only" htmlFor="usage-source">
-                                来源
-                            </label>
-                            <select
-                                id="usage-source"
-                                className="liquid-glass-control h-10 rounded-[14px] px-3 text-xs outline-none"
-                                value={source}
-                                onChange={(event) => {
-                                    setSource(event.target.value as typeof source);
-                                    setOffset(0);
-                                }}
-                            >
-                                <option value="all">全部来源</option>
-                                <option value="web">网页创作</option>
-                                <option value="api">API</option>
-                            </select>
+                        <div className="flex min-w-0 flex-col gap-2 xl:items-end">
+                            <div className="flex flex-wrap gap-2">
+                                <label className="sr-only" htmlFor="usage-source">
+                                    来源
+                                </label>
+                                <select
+                                    id="usage-source"
+                                    className="liquid-glass-control h-10 max-w-full rounded-[14px] px-3 text-xs outline-none"
+                                    value={source}
+                                    onChange={(event) => {
+                                        setSource(event.target.value as typeof source);
+                                        setOffset(0);
+                                    }}
+                                >
+                                    <option value="all">全部来源</option>
+                                    <option value="web">网页创作</option>
+                                    <option value="api">API</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
-                </OceanGlassCard>
+                    <div className="mt-3 border-t border-[var(--ocean-glass-divider)] pt-3">
+                        <OceanFilterBar
+                            options={statusOptions.map((item) => ({ value: item.value, label: item.label }))}
+                            value={status}
+                            onValueChange={(value) => {
+                                setStatus(value as typeof status);
+                                setOffset(0);
+                            }}
+                            label="用量状态"
+                        />
+                    </div>
+                </OceanGlassSurface>
 
                 {error ? (
                     <div
@@ -156,16 +154,20 @@ export default function UsagePage() {
                 ) : null}
                 <OceanStatusCluster
                     className="mt-4"
+                    label="用量状态摘要"
                     items={[
                         { id: "accounting", label: "零售账本", detail: "网页与 API 共用同一用量事实", tone: "neutral" },
                         { id: "precision", label: "精确计量", detail: "Decimal 字符串原样展示", tone: "neutral" },
+                        { id: "reconciliation", label: "对账语义", detail: "核对中不等于最终消费", tone: "warning" },
                     ]}
                 />
                 <section className="mt-4" aria-live="polite">
                     {loading && !report ? (
-                        <div className="h-[360px] animate-pulse rounded-[22px] bg-[var(--ocean-glass-subtle)]" />
+                        <div className="h-[360px] rounded-[22px] bg-[var(--ocean-glass-subtle)] motion-safe:animate-pulse" aria-busy="true" aria-label="正在加载用量" />
                     ) : items.length ? (
-                        <UsageTable items={items} />
+                        <OceanReveal>
+                            <UsageTable items={items} />
+                        </OceanReveal>
                     ) : (
                         <EmptyState title="暂无用量记录" description={search || status !== "all" || source !== "all" ? "换一个筛选条件后再试。" : "完成一次创作或 API 请求后，用量会显示在这里。"} />
                     )}
@@ -193,7 +195,7 @@ function SummaryCard({ label, value, loading }: { label: string; value: string; 
         <OceanGlassCard as="section" variant="card" className="p-4">
             <p className="text-xs text-[var(--ocean-air-text-muted)]">{label}</p>
             {loading ? (
-                <div className="mt-3 h-6 w-2/3 animate-pulse rounded bg-[var(--ocean-glass-subtle)]" />
+                <div className="mt-3 h-6 w-2/3 rounded bg-[var(--ocean-glass-subtle)] motion-safe:animate-pulse" />
             ) : (
                 <p className="mt-2 truncate text-lg font-semibold tracking-[-0.02em]" title={value}>
                     {value}

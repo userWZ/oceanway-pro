@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { OceanGlassCard, OceanStatusCluster } from "@/components/ocean";
+import { OceanGlassCard, OceanReveal, OceanStatusCluster } from "@/components/ocean";
 import { Button, EmptyState, StatusBadge } from "@/components/ui";
 import { getRetailUsageDetail, RetailApiError } from "@/services/api/retail";
 import type { RetailEntitlementUnit, RetailUsageDetail, RetailUsageStatus } from "@/integrations/retail/contracts";
@@ -41,20 +41,22 @@ export default function UsageDetailPage() {
 
     return (
         <main className="h-full min-h-0 overflow-y-auto px-3 py-4 text-[var(--ocean-air-text)] sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-            <div className="mx-auto w-full max-w-[1120px]">
-                <Link href="/usage" className="inline-flex items-center gap-1.5 text-xs text-[var(--ocean-air-text-muted)] hover:text-[var(--ocean-air-text)]">
-                    <ArrowLeft className="size-3.5" />
-                    返回用量中心
-                </Link>
-                <header className="mt-5">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <span className="grid size-9 place-items-center rounded-[13px] bg-[var(--ocean-glass-subtle)] text-[var(--ocean-air-text-muted)]">
-                            <ActivityIcon />
-                        </span>
-                        <h1 className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">请求详情</h1>
-                    </div>
-                    <p className="mt-2 break-all font-mono text-xs text-[var(--ocean-air-text-muted)]">{requestId}</p>
-                </header>
+            <div className="mx-auto w-full max-w-[1120px] pb-4">
+                <OceanReveal>
+                    <Link href="/usage" className="inline-flex items-center gap-1.5 text-xs text-[var(--ocean-air-text-muted)] hover:text-[var(--ocean-air-text)]">
+                        <ArrowLeft className="size-3.5" />
+                        返回用量中心
+                    </Link>
+                    <header className="mt-5">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="grid size-9 place-items-center rounded-[13px] bg-[var(--ocean-glass-subtle)] text-[var(--ocean-air-text-muted)]">
+                                <ActivityIcon />
+                            </span>
+                            <h1 className="text-xl font-semibold tracking-[-0.02em] sm:text-2xl">请求详情</h1>
+                        </div>
+                        <p className="mt-2 break-all font-mono text-xs text-[var(--ocean-air-text-muted)]">{requestId}</p>
+                    </header>
+                </OceanReveal>
                 {error ? (
                     <div
                         className="mt-5 flex items-center justify-between gap-3 rounded-[16px] border border-[color-mix(in_srgb,var(--ocean-air-danger)_28%,transparent)] bg-[color-mix(in_srgb,var(--ocean-air-danger)_8%,transparent)] px-3 py-2.5 text-xs text-[var(--ocean-air-danger-text)]"
@@ -68,8 +70,8 @@ export default function UsageDetailPage() {
                 ) : null}
                 {loading ? (
                     <div className="mt-5 grid gap-4">
-                        <div className="h-44 animate-pulse rounded-[22px] bg-[var(--ocean-glass-subtle)]" />
-                        <div className="h-64 animate-pulse rounded-[22px] bg-[var(--ocean-glass-subtle)]" />
+                        <div className="h-44 rounded-[22px] bg-[var(--ocean-glass-subtle)] motion-safe:animate-pulse" aria-busy="true" />
+                        <div className="h-64 rounded-[22px] bg-[var(--ocean-glass-subtle)] motion-safe:animate-pulse" aria-busy="true" />
                     </div>
                 ) : detail ? (
                     <DetailContent detail={detail} />
@@ -95,105 +97,116 @@ function DetailContent({ detail }: { detail: RetailUsageDetail }) {
     const final = detail.final_consumption;
     const reconciliation = detail.reconciliation;
     return (
-        <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
-            <div className="grid gap-4">
-                <OceanGlassCard as="section" variant="panel" className="p-4 sm:p-5">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                        <div>
-                            <p className="text-xs text-[var(--ocean-air-text-muted)]">公开模型</p>
-                            <h2 className="mt-1 text-lg font-semibold">{detail.model}</h2>
-                            <p className="mt-1 text-xs text-[var(--ocean-air-text-muted)]">
-                                {detail.capability} · {detail.source === "api" ? "API" : "网页创作"}
-                            </p>
-                        </div>
-                        <StatusBadge tone={detail.status === "settled" ? "success" : detail.status === "reconciliation_required" ? "warning" : "neutral"}>{statusLabel(detail.status)}</StatusBadge>
-                    </div>
-                    <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                        <Metric label="Key" value={detail.key_name || "网页创作"} />
-                        <Metric label="发生时间" value={formatDate(detail.occurred_at)} />
-                        <Metric label="最终分配" value={reconciliation?.state === "pending" || detail.status === "reconciliation_required" ? "核对中" : formatFinalConsumption(final)} />
-                    </div>
-                </OceanGlassCard>
-                <OceanGlassCard as="section" variant="card" className="p-4 sm:p-5">
-                    <h2 className="text-sm font-semibold">请求生命周期</h2>
-                    <div className="mt-4 grid gap-3 sm:grid-cols-4">
-                        {[
-                            ["created_at", "已创建"],
-                            ["reserved_at", "已预留"],
-                            ["dispatched_at", "已发送"],
-                            ["completed_at", "已完成"],
-                        ].map(([key, label]) => (
-                            <div key={key} className="flex items-start gap-2">
-                                <span className="mt-0.5 grid size-6 place-items-center rounded-full bg-[var(--ocean-glass-subtle)] text-[var(--ocean-air-text-muted)]">
-                                    <Clock3 className="size-3.5" />
-                                </span>
-                                <div>
-                                    <p className="text-xs font-medium">{label}</p>
-                                    <p className="mt-1 text-[11px] text-[var(--ocean-air-text-muted)]">
-                                        {formatDate(
-                                            key === "created_at"
-                                                ? detail.lifecycle.created_at
-                                                : key === "reserved_at"
-                                                  ? detail.lifecycle.reserved_at || "—"
-                                                  : key === "dispatched_at"
-                                                    ? detail.lifecycle.dispatched_at || "—"
-                                                    : detail.lifecycle.completed_at || "—",
-                                        )}
-                                    </p>
-                                </div>
+        <OceanReveal className="mt-5">
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(280px,360px)]">
+                <div className="grid gap-4">
+                    <OceanGlassCard as="section" variant="panel" className="p-4 sm:p-5">
+                        <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                                <p className="text-xs text-[var(--ocean-air-text-muted)]">公开模型</p>
+                                <h2 className="mt-1 text-lg font-semibold">{detail.model}</h2>
+                                <p className="mt-1 text-xs text-[var(--ocean-air-text-muted)]">
+                                    {detail.capability} · {detail.source === "api" ? "API" : "网页创作"}
+                                </p>
                             </div>
-                        ))}
-                    </div>
-                </OceanGlassCard>
-                <OceanGlassCard as="section" variant="card" className="p-4 sm:p-5">
-                    <h2 className="text-sm font-semibold">计量明细</h2>
-                    <div className="mt-3 divide-y divide-[var(--ocean-glass-divider)]">
-                        {detail.meter_items.length ? (
-                            detail.meter_items.map((item) => (
-                                <div key={`${item.meter}-${item.unit}`} className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
-                                    <span className="text-[var(--ocean-air-text-muted)]">{item.meter}</span>
-                                    <span>
-                                        {formatUnitAmount(item.quantity, item.unit)} · {formatUnitAmount(item.amount, item.unit)}
+                            <StatusBadge tone={detail.status === "settled" ? "success" : detail.status === "reconciliation_required" ? "warning" : "neutral"}>{statusLabel(detail.status)}</StatusBadge>
+                        </div>
+                        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                            <Metric label="Key" value={detail.key_name || "网页创作"} />
+                            <Metric label="发生时间" value={formatDate(detail.occurred_at)} />
+                            <Metric label="最终分配" value={formatFinalConsumption(final, detail.status, reconciliation?.state)} />
+                        </div>
+                        <div className="mt-4 grid gap-3 border-t border-[var(--ocean-glass-divider)] pt-4 sm:grid-cols-2">
+                            <Metric label="请求用量" value={formatUsageQuantity(detail.requested_usage)} />
+                            <Metric label="实际用量" value={formatUsageQuantity(detail.actual_usage)} />
+                        </div>
+                    </OceanGlassCard>
+                    <OceanGlassCard as="section" variant="card" className="p-4 sm:p-5">
+                        <h2 className="text-sm font-semibold">请求生命周期</h2>
+                        <div className="mt-4 grid gap-3 sm:grid-cols-4">
+                            {[
+                                ["created_at", "已创建"],
+                                ["reserved_at", "已预留"],
+                                ["dispatched_at", "已发送"],
+                                ["completed_at", "已完成"],
+                            ].map(([key, label]) => (
+                                <div key={key} className="flex items-start gap-2">
+                                    <span className="mt-0.5 grid size-6 place-items-center rounded-full bg-[var(--ocean-glass-subtle)] text-[var(--ocean-air-text-muted)]">
+                                        <Clock3 className="size-3.5" />
                                     </span>
+                                    <div>
+                                        <p className="text-xs font-medium">{label}</p>
+                                        <p className="mt-1 text-[11px] text-[var(--ocean-air-text-muted)]">
+                                            {formatDate(
+                                                key === "created_at"
+                                                    ? detail.lifecycle.created_at
+                                                    : key === "reserved_at"
+                                                      ? detail.lifecycle.reserved_at || "—"
+                                                      : key === "dispatched_at"
+                                                        ? detail.lifecycle.dispatched_at || "—"
+                                                        : detail.lifecycle.completed_at || "—",
+                                            )}
+                                        </p>
+                                    </div>
                                 </div>
-                            ))
+                            ))}
+                        </div>
+                    </OceanGlassCard>
+                    <OceanGlassCard as="section" variant="card" className="p-4 sm:p-5">
+                        <h2 className="text-sm font-semibold">计量明细</h2>
+                        <div className="mt-3 divide-y divide-[var(--ocean-glass-divider)]">
+                            {detail.meter_items.length ? (
+                                detail.meter_items.map((item) => (
+                                    <div key={`${item.meter}-${item.unit}`} className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+                                        <span className="text-[var(--ocean-air-text-muted)]">{item.meter}</span>
+                                        <span>{formatUnitAmount(item.quantity, item.unit)}</span>
+                                    </div>
+                                ))
+                            ) : (
+                                <p className="py-2 text-xs text-[var(--ocean-air-text-muted)]">暂无计量明细</p>
+                            )}
+                        </div>
+                        <p className="mt-3 text-[11px] leading-5 text-[var(--ocean-air-text-quiet)]">计量明细展示服务端原始数量；最终分配以结算或对账状态为准。</p>
+                    </OceanGlassCard>
+                </div>
+                <aside className="grid content-start gap-4">
+                    <OceanGlassCard as="section" variant="card" className="p-4 sm:p-5">
+                        <h2 className="text-sm font-semibold">资金分摊</h2>
+                        <div className="mt-3 grid gap-3">
+                            <Funding title="预留" items={detail.funding.reserved} />
+                            <Funding title="已结算" items={detail.funding.settled} />
+                            <Funding title="已释放" items={detail.funding.released} />
+                        </div>
+                    </OceanGlassCard>
+                    <OceanGlassCard as="section" variant="card" className="p-4 sm:p-5">
+                        {reconciliation?.state === "pending" || detail.status === "reconciliation_required" ? (
+                            <div className="flex items-start gap-3">
+                                <ShieldAlert className="mt-0.5 size-4 text-[var(--ocean-air-warning-text)]" />
+                                <div>
+                                    <h2 className="text-sm font-semibold">正在核对</h2>
+                                    <p className="mt-1 text-xs leading-5 text-[var(--ocean-air-text-muted)]">该请求的最终消费尚未确认。请等待服务端核对，不要重复执行或手动退款。</p>
+                                </div>
+                            </div>
                         ) : (
-                            <p className="py-2 text-xs text-[var(--ocean-air-text-muted)]">暂无计量明细</p>
+                            <div className="flex items-start gap-3">
+                                <CheckCircle2 className="mt-0.5 size-4 text-[var(--ocean-air-success-text)]" />
+                                <div>
+                                    <h2 className="text-sm font-semibold">状态已记录</h2>
+                                    <p className="mt-1 text-xs leading-5 text-[var(--ocean-air-text-muted)]">此页面只读展示服务端事实，不会触发重试或扣费。</p>
+                                </div>
+                            </div>
                         )}
-                    </div>
-                </OceanGlassCard>
+                    </OceanGlassCard>
+                    <OceanStatusCluster
+                        label="请求详情状态"
+                        items={[
+                            { id: "lifecycle", label: "当前状态", detail: statusLabel(detail.status), tone: detail.status === "settled" ? "success" : detail.status === "reconciliation_required" ? "warning" : "neutral" },
+                            { id: "privacy", label: "仅当前账号可见", detail: "详情接口按用户范围返回", tone: "neutral" },
+                        ]}
+                    />
+                </aside>
             </div>
-            <aside className="grid content-start gap-4">
-                <OceanGlassCard as="section" variant="card" className="p-4 sm:p-5">
-                    <h2 className="text-sm font-semibold">资金分摊</h2>
-                    <div className="mt-3 grid gap-3">
-                        <Funding title="预留" items={detail.funding.reserved} />
-                        <Funding title="已结算" items={detail.funding.settled} />
-                        <Funding title="已释放" items={detail.funding.released} />
-                    </div>
-                </OceanGlassCard>
-                <OceanGlassCard as="section" variant="card" className="p-4 sm:p-5">
-                    {reconciliation?.state === "pending" || detail.status === "reconciliation_required" ? (
-                        <div className="flex items-start gap-3">
-                            <ShieldAlert className="mt-0.5 size-4 text-[var(--ocean-air-warning-text)]" />
-                            <div>
-                                <h2 className="text-sm font-semibold">正在核对</h2>
-                                <p className="mt-1 text-xs leading-5 text-[var(--ocean-air-text-muted)]">该请求的最终消费尚未确认。请等待服务端核对，不要重复执行或手动退款。</p>
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="flex items-start gap-3">
-                            <CheckCircle2 className="mt-0.5 size-4 text-[var(--ocean-air-success-text)]" />
-                            <div>
-                                <h2 className="text-sm font-semibold">状态已记录</h2>
-                                <p className="mt-1 text-xs leading-5 text-[var(--ocean-air-text-muted)]">此页面只读展示服务端事实，不会触发重试或扣费。</p>
-                            </div>
-                        </div>
-                    )}
-                </OceanGlassCard>
-                <OceanStatusCluster items={[{ id: "privacy", label: "仅当前账号可见", detail: "详情接口按用户范围返回", tone: "neutral" }]} />
-            </aside>
-        </div>
+        </OceanReveal>
     );
 }
 function Metric({ label, value }: { label: string; value: string }) {
@@ -214,7 +227,7 @@ function Funding({ title, items }: { title: string; items: Array<{ source_class:
                 <div className="mt-1 grid gap-1">
                     {items.map((item) => (
                         <div key={`${item.source_class}-${item.unit}`} className="flex justify-between gap-2 text-xs">
-                            <span className="truncate">{item.source_class}</span>
+                            <span className="truncate">{fundingSourceLabel(item.source_class)}</span>
                             <span className="shrink-0">{formatUnitAmount(item.amount, item.unit as RetailEntitlementUnit)}</span>
                         </div>
                     ))}
@@ -233,9 +246,15 @@ function formatDate(value: string) {
     return value === "—" || Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
-function formatFinalConsumption(value: { currency: string; amount: string } | null) {
+function formatFinalConsumption(value: { currency: string; amount: string } | null, status: RetailUsageStatus, reconciliationState?: "none" | "pending" | "resolved") {
+    if (status === "reconciliation_required" || reconciliationState === "pending") return "核对中";
+    if (status === "released") return "已释放 · 未形成最终消费";
     if (!value) return "未形成";
     return value.currency === "USD_CREDIT" ? `${value.amount} 积分` : "已记录";
+}
+
+function formatUsageQuantity(value: { quantity: string; unit: RetailEntitlementUnit } | null) {
+    return value ? formatUnitAmount(value.quantity, value.unit) : "未提供";
 }
 
 function formatUnitAmount(amount: string, unit: RetailEntitlementUnit | string) {
@@ -259,6 +278,25 @@ function unitLabel(unit: RetailEntitlementUnit | string) {
         default:
             return unit;
     }
+}
+
+function fundingSourceLabel(sourceClass: string) {
+    return (
+        (
+            {
+                subscription_image: "订阅图片额度",
+                add_on_image: "加购图片额度",
+                campaign_image: "活动图片额度",
+                subscription_points: "订阅积分",
+                add_on_points: "加购积分",
+                gift_points: "赠送积分",
+                promo_points: "活动积分",
+                account_points: "账户积分",
+                top_up_points: "充值积分",
+                other: "其他额度",
+            } as Record<string, string>
+        )[sourceClass] || "其他额度"
+    );
 }
 function ActivityIcon() {
     return (
