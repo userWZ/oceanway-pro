@@ -1,0 +1,362 @@
+.page {
+    --admin-bg: var(--ocean-air-bg);
+    --admin-surface: color-mix(in srgb, var(--ocean-air-surface) 78%, transparent);
+    --admin-surface-strong: color-mix(in srgb, var(--ocean-air-surface) 90%, transparent);
+    --admin-border: color-mix(in srgb, var(--ocean-air-border) 62%, transparent);
+    --admin-text: var(--ocean-air-text);
+    --admin-muted: var(--ocean-air-text-muted);
+    --admin-quiet: var(--ocean-air-text-quiet);
+    --admin-accent: var(--ocean-air-primary);
+    min-height: 100%;
+    color: var(--admin-text);
+    background: var(--admin-bg);
+}
+
+.page :global(.admin-console-page) {
+    color: inherit;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid var(--admin-border);
+    background: color-mix(in srgb, var(--admin-bg) 72%, transparent);
+    backdrop-filter: blur(24px) saturate(1.12);
+    -webkit-backdrop-filter: blur(24px) saturate(1.12);
+}
+
+.topbarInner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: min(1440px, 100%);
+    min-width: 0;
+    min-height: 64px;
+    margin: 0 auto;
+    padding: 12px 24px;
+}
+
+.backLink,
+.backAction {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: var(--admin-text);
+    font-size: 15px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.backIcon,
+.heroIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    color: var(--admin-accent);
+    border: 1px solid color-mix(in srgb, var(--admin-accent) 28%, var(--admin-border));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--admin-accent) 10%, transparent);
+}
+
+.backLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.topbarActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    min-width: 0;
+}
+.status {
+    max-width: min(460px, 56vw);
+}
+
+.container {
+    width: min(1440px, 100%);
+    min-width: 0;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.heroReveal,
+.operationsReveal {
+    min-width: 0;
+}
+.heroSurface,
+.operationsSurface {
+    border: 1px solid var(--admin-border);
+    border-radius: 26px;
+    background: var(--admin-surface);
+    box-shadow:
+        0 20px 56px color-mix(in srgb, var(--ocean-air-shadow) 11%, transparent),
+        inset 0 1px color-mix(in srgb, white 52%, transparent);
+    backdrop-filter: blur(30px) saturate(1.13);
+    -webkit-backdrop-filter: blur(30px) saturate(1.13);
+}
+
+.heroSurface {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 28px;
+}
+.heroContent {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+}
+.heroIcon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+}
+.heroText {
+    min-width: 0;
+}
+.title {
+    margin: 0;
+    color: var(--admin-text);
+    font-size: clamp(22px, 2.6vw, 30px);
+    font-weight: 720;
+    letter-spacing: -0.025em;
+}
+.description {
+    max-width: 720px;
+    margin: 7px 0 0;
+    color: var(--admin-muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+.backAction {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 14px;
+    color: var(--admin-muted);
+    border: 1px solid var(--admin-border);
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--admin-surface-strong) 78%, transparent);
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+.backAction:hover {
+    border-color: color-mix(in srgb, var(--admin-accent) 36%, var(--admin-border));
+    background: color-mix(in srgb, var(--admin-accent) 8%, var(--admin-surface-strong));
+    transform: translateY(-1px);
+}
+.operationsReveal {
+    margin-top: 20px;
+}
+.operationsSurface {
+    padding: 10px;
+}
+
+/* BillingOperations retains its business-owned markup; this route scopes only the presentation. */
+.operationsSurface :global(.ant-card),
+.operationsSurface :global(.ant-table-wrapper),
+.operationsSurface :global(.ant-tabs-nav),
+.operationsSurface :global(.ant-segmented) {
+    color: var(--admin-text);
+    border-color: var(--admin-border);
+}
+.operationsSurface :global(.ant-card),
+.operationsSurface :global(.ant-table),
+.operationsSurface :global(.ant-table-container),
+.operationsSurface :global(.ant-tabs-content-holder) {
+    background: transparent;
+}
+.operationsSurface :global(.ant-card) {
+    border-radius: 20px;
+    box-shadow: none;
+}
+.operationsSurface :global(.ant-card-head),
+.operationsSurface :global(.ant-table-thead > tr > th) {
+    color: var(--admin-text);
+    border-color: var(--admin-border);
+    background: color-mix(in srgb, var(--admin-surface-strong) 55%, transparent);
+}
+.operationsSurface :global(.ant-card-body),
+.operationsSurface :global(.ant-table-tbody > tr > td) {
+    color: var(--admin-muted);
+    border-color: var(--admin-border);
+}
+.operationsSurface :global(.ant-table-tbody > tr > td) {
+    background: transparent;
+}
+.operationsSurface :global(.ant-table-tbody > tr:hover > td) {
+    background: color-mix(in srgb, var(--admin-accent) 6%, transparent);
+}
+.operationsSurface :global(.ant-typography),
+.operationsSurface :global(.ant-form-item-label > label),
+.operationsSurface :global(.ant-tabs-tab-btn) {
+    color: var(--admin-text);
+}
+.operationsSurface :global(.ant-typography-secondary),
+.operationsSurface :global(.ant-form-item-explain),
+.operationsSurface :global(.ant-empty-description) {
+    color: var(--admin-muted);
+}
+.operationsSurface :global(.ant-input),
+.operationsSurface :global(.ant-input-number),
+.operationsSurface :global(.ant-select-selector),
+.operationsSurface :global(.ant-picker),
+.operationsSurface :global(.ant-segmented) {
+    color: var(--admin-text);
+    border-color: var(--admin-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--admin-surface-strong) 72%, transparent);
+}
+.operationsSurface :global(.ant-input::placeholder),
+.operationsSurface :global(.ant-picker-input > input::placeholder) {
+    color: var(--admin-quiet);
+}
+.operationsSurface :global(.ant-btn) {
+    border-radius: 12px;
+    border-color: var(--admin-border);
+}
+.operationsSurface :global(.ant-btn-primary) {
+    color: var(--ocean-air-on-primary, white);
+    border-color: var(--admin-accent);
+    background: var(--admin-accent);
+}
+.operationsSurface :global(.ant-tabs-ink-bar) {
+    background: var(--admin-accent);
+}
+.operationsSurface :global(.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn) {
+    color: var(--admin-text);
+}
+.operationsSurface :global(.ant-progress-bg) {
+    background: var(--admin-accent);
+}
+.operationsSurface :global(.ant-tag) {
+    border-color: var(--admin-border);
+    color: var(--admin-muted);
+    background: color-mix(in srgb, var(--admin-surface-strong) 75%, transparent);
+}
+.operationsSurface :global(.text-blue-600),
+.operationsSurface :global(.text-blue-500),
+.operationsSurface :global(.text-emerald-600),
+.operationsSurface :global(.text-amber-600),
+.operationsSurface :global(.text-rose-600),
+.operationsSurface :global(.text-violet-600) {
+    color: var(--admin-muted) !important;
+}
+
+@media (max-width: 1023px) {
+    .topbarInner,
+    .container {
+        padding-right: 18px;
+        padding-left: 18px;
+    }
+    .status {
+        max-width: 48vw;
+    }
+    .heroSurface {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 640px) {
+    .topbarInner {
+        min-height: 56px;
+        padding: 10px 14px;
+    }
+    .status {
+        display: none;
+    }
+    .container {
+        padding: 14px;
+    }
+    .heroSurface {
+        gap: 16px;
+        padding: 18px;
+        border-radius: 22px;
+    }
+    .heroIcon {
+        width: 38px;
+        height: 38px;
+    }
+    .title {
+        font-size: 22px;
+    }
+    .description {
+        font-size: 13px;
+    }
+    .backAction {
+        width: 100%;
+        justify-content: center;
+    }
+    .operationsSurface {
+        padding: 4px;
+        border-radius: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backAction {
+        transition: none;
+    }
+    .backAction:hover {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .topbar,
+    .heroSurface,
+    .operationsSurface {
+        background: var(--admin-surface-strong);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .page,
+    .topbar,
+    .heroSurface,
+    .operationsSurface,
+    .backAction,
+    .backIcon,
+    .heroIcon {
+        forced-color-adjust: none;
+        border-color: CanvasText;
+        background: Canvas;
+        color: CanvasText;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+    .backAction,
+    .backLink {
+        color: LinkText;
+    }
+    .operationsSurface :global(.ant-input),
+    .operationsSurface :global(.ant-input-number),
+    .operationsSurface :global(.ant-select-selector),
+    .operationsSurface :global(.ant-picker) {
+        border-color: CanvasText;
+        background: Canvas;
+        color: CanvasText;
+    }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+    .topbar,
+    .heroSurface,
+    .operationsSurface {
+        background: var(--admin-surface-strong);
+    }
+}
