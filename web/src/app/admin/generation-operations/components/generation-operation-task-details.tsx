@@ -7,13 +7,13 @@ export function AgentPlannerAuditSummary({ task }: { task: AdminGenerationTask }
     const audit = task.plannerAudit;
     if (!audit) return null;
     return (
-        <div className="mt-1.5 space-y-1 text-[11px] leading-4 text-zinc-500 dark:text-zinc-400">
-            <div className="truncate">
+        <div className="generation-operation-planner mt-1.5 space-y-1 text-[11px] leading-4" data-ocean-generation-detail="planner">
+            <div className="generation-operation-muted-text truncate">
                 计划 Schema v{audit.schemaVersion} · {audit.mode === "direct" ? "用户直选模型" : planningProtocolLabel(audit.protocol)}
             </div>
             {audit.channelId || audit.upstreamModel ? (
                 <Tooltip title={[audit.channelId, audit.upstreamModel].filter(Boolean).join(" → ")}>
-                    <div className="truncate">{[audit.channelId, audit.upstreamModel].filter(Boolean).join(" → ")}</div>
+                    <div className="generation-operation-quiet-text truncate">{[audit.channelId, audit.upstreamModel].filter(Boolean).join(" → ")}</div>
                 </Tooltip>
             ) : null}
             {audit.skills.length ? (
@@ -31,12 +31,12 @@ export function AgentPlannerAuditSummary({ task }: { task: AdminGenerationTask }
 
 export function GenerationTaskRuntimeSummary({ task, compact = false }: { task: AdminGenerationTask; compact?: boolean }) {
     return (
-        <div className={compact ? "mt-3 border-t border-zinc-100 pt-3 dark:border-zinc-900" : "space-y-1 text-xs text-zinc-500 dark:text-zinc-400"}>
+        <div className={compact ? "generation-operation-runtime mt-3 border-t pt-3" : "generation-operation-runtime space-y-1 text-xs"} data-ocean-generation-detail="runtime">
             <div className="flex flex-wrap items-center gap-1.5">
                 <Tag className={generationOperationThemeClasses.neutralTag}>{executionPhaseLabel(task.executionPhase)}</Tag>
                 {task.leaseExpired ? <Tag className={generationOperationThemeClasses.reviewTag}>Worker 租约已过期</Tag> : null}
             </div>
-            <div className={compact ? "mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-xs" : "mt-1 space-y-1"}>
+            <div className={compact ? "generation-operation-runtime-facts mt-2 grid grid-cols-2 gap-x-3 gap-y-2 text-xs" : "generation-operation-runtime-facts mt-1 space-y-1"}>
                 <RuntimeFact label="Worker" value={task.workerId || "未认领"} />
                 <RuntimeFact label="心跳" value={operationTimeLabel(task.lastHeartbeatAt)} />
                 <RuntimeFact label="租约" value={operationTimeLabel(task.leaseUntil)} />
@@ -69,7 +69,7 @@ function RuntimeFact({ label, value }: { label: string; value: string }) {
     return (
         <Tooltip title={value}>
             <div className="min-w-0 truncate">
-                <span className="text-zinc-400 dark:text-zinc-500">{label}：</span>
+                <span className="generation-operation-quiet-text">{label}：</span>
                 {value}
             </div>
         </Tooltip>

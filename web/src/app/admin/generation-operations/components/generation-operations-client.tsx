@@ -122,7 +122,7 @@ export function GenerationOperationsClient() {
                             {task.canReview ? <ReviewTag /> : <StatusTag status={task.status} />}
                         </div>
                         <Tooltip title={task.id}>
-                            <div className="mt-2 truncate font-mono text-xs text-zinc-500 dark:text-zinc-400">{task.id}</div>
+                            <div className="generation-operation-quiet-text mt-2 truncate font-mono text-xs">{task.id}</div>
                         </Tooltip>
                     </div>
                 ),
@@ -138,7 +138,7 @@ export function GenerationOperationsClient() {
                 render: (_, task) => (
                     <div>
                         <div className="truncate text-sm">{task.model || "未记录"}</div>
-                        <div className="mt-1 text-xs text-zinc-500">
+                        <div className="generation-operation-muted-text mt-1 text-xs">
                             {surfaceLabel(task.surface)}
                             {task.channelId ? ` · 渠道 ${task.channelId}` : ""}
                             {task.projectId ? ` · 项目 ${task.projectId.slice(0, 8)}` : ""}
@@ -152,7 +152,7 @@ export function GenerationOperationsClient() {
                 render: (_, task) => (
                     <div>
                         <div className="line-clamp-2 text-sm leading-5">{task.prompt || task.error || "无请求摘要"}</div>
-                        <div className="mt-1 text-xs text-zinc-500">
+                        <div className="generation-operation-muted-text mt-1 text-xs">
                             {formatDuration(task.durationMs)} · {generationTaskPointsLabel(task)}
                             {task.attempts && task.attempts.length > 1 ? ` · ${task.attempts.length} 次渠道尝试` : ""}
                         </div>
@@ -182,7 +182,7 @@ export function GenerationOperationsClient() {
                         ) : null}
                         {task.canReview ? (
                             <Tooltip title="接管待确认任务">
-                                <Button aria-label="接管待确认任务" type="text" shape="circle" icon={<ShieldAlert className="size-4 text-amber-600 dark:text-amber-300" />} onClick={() => openReview(task)} />
+                                <Button aria-label="接管待确认任务" type="text" shape="circle" icon={<ShieldAlert className={`${generationOperationThemeClasses.warningIcon} size-4`} />} onClick={() => openReview(task)} />
                             </Tooltip>
                         ) : null}
                     </div>
@@ -195,128 +195,134 @@ export function GenerationOperationsClient() {
     const summary = data?.summary;
     return (
         <>
-            <div className="space-y-3 sm:space-y-4">
-                <Panel>
-                    <PanelHeader
-                        title="运行概览"
-                        description="快速查看任务吞吐、成功率、耗时与积分消耗。"
-                        actions={
-                            <Button aria-label="刷新生成运维数据" icon={<RefreshCw className="size-4" />} loading={loading} onClick={() => void load()}>
-                                刷新
-                            </Button>
-                        }
-                    />
-                    <section className="grid grid-cols-2 gap-px bg-zinc-200 dark:bg-zinc-800 sm:grid-cols-3 xl:grid-cols-6">
-                        <SummaryMetric icon={<Activity />} label="任务总数" value={summary?.total || 0} detail="全部生成记录" />
-                        <SummaryMetric icon={<Route />} label="执行中" value={summary?.active || 0} detail="排队与运行任务" />
-                        <SummaryMetric icon={<CircleCheckBig />} label="成功" value={summary?.success || 0} detail="已完成任务" />
-                        <SummaryMetric icon={<CircleStop />} label="失败" value={summary?.failed || 0} detail="需要关注" tone="danger" />
-                        <SummaryMetric icon={<Clock3 />} label="平均耗时" value={formatDuration(summary?.averageDurationMs || 0)} detail="全部任务平均" />
-                        <SummaryMetric icon={<Coins />} label="积分消耗" value={summary?.totalPointsCost || 0} detail="累计扣减" />
-                    </section>
-                </Panel>
-
-                {data?.agentPerformance.sampleSize ? (
+            <div className="generation-operations space-y-3 sm:space-y-4" data-ocean-section="generation-operations" data-ocean-pattern="admin-generation-operations">
+                <div data-ocean-generation-surface="overview">
                     <Panel>
                         <PanelHeader
-                            title="Agent 分阶段性能"
-                            description="拆分规划、首个结果、排队、上游保存与复盘耗时，定位实际瓶颈。"
-                            actions={<Tag className={generationOperationThemeClasses.neutralTag}>{data.agentPerformance.sampleSize} 次样本</Tag>}
+                            title="运行概览"
+                            description="快速查看任务吞吐、成功率、耗时与积分消耗。"
+                            actions={
+                                <Button aria-label="刷新生成运维数据" icon={<RefreshCw className="size-4" />} loading={loading} onClick={() => void load()}>
+                                    刷新
+                                </Button>
+                            }
                         />
-                        <section className="grid grid-cols-2 gap-px bg-zinc-200 dark:bg-zinc-800 sm:grid-cols-4 xl:grid-cols-7">
-                            <PerformanceValue label="规划 P50" value={data.agentPerformance.planningP50Ms} detail="典型规划耗时" />
-                            <PerformanceValue label="规划 P95" value={data.agentPerformance.planningP95Ms} detail="慢请求边界" />
-                            <PerformanceValue label="首结果 P50" value={data.agentPerformance.firstResultP50Ms} detail="典型首屏等待" />
-                            <PerformanceValue label="首结果 P95" value={data.agentPerformance.firstResultP95Ms} detail="长尾首屏等待" />
-                            <PerformanceValue label="排队平均" value={data.agentPerformance.queueAverageMs} detail="调度等待" />
-                            <PerformanceValue label="上游及保存" value={data.agentPerformance.upstreamAverageMs} detail="生成与落盘" />
-                            <PerformanceValue className="col-span-2 sm:col-span-1" label="复盘平均" value={data.agentPerformance.reviewAverageMs} detail="后台质量复盘" />
+                        <section className="generation-operation-metric-grid grid grid-cols-2 gap-px sm:grid-cols-3 xl:grid-cols-6" data-ocean-generation-metrics="overview">
+                            <SummaryMetric icon={<Activity />} label="任务总数" value={summary?.total || 0} detail="全部生成记录" />
+                            <SummaryMetric icon={<Route />} label="执行中" value={summary?.active || 0} detail="排队与运行任务" />
+                            <SummaryMetric icon={<CircleCheckBig />} label="成功" value={summary?.success || 0} detail="已完成任务" />
+                            <SummaryMetric icon={<CircleStop />} label="失败" value={summary?.failed || 0} detail="需要关注" tone="danger" />
+                            <SummaryMetric icon={<Clock3 />} label="平均耗时" value={formatDuration(summary?.averageDurationMs || 0)} detail="全部任务平均" />
+                            <SummaryMetric icon={<Coins />} label="积分消耗" value={summary?.totalPointsCost || 0} detail="累计扣减" />
                         </section>
                     </Panel>
+                </div>
+
+                {data?.agentPerformance.sampleSize ? (
+                    <div data-ocean-generation-surface="performance">
+                        <Panel>
+                            <PanelHeader
+                                title="Agent 分阶段性能"
+                                description="拆分规划、首个结果、排队、上游保存与复盘耗时，定位实际瓶颈。"
+                                actions={<Tag className={generationOperationThemeClasses.neutralTag}>{data.agentPerformance.sampleSize} 次样本</Tag>}
+                            />
+                            <section className="generation-operation-metric-grid grid grid-cols-2 gap-px sm:grid-cols-4 xl:grid-cols-7" data-ocean-generation-metrics="performance">
+                                <PerformanceValue label="规划 P50" value={data.agentPerformance.planningP50Ms} detail="典型规划耗时" />
+                                <PerformanceValue label="规划 P95" value={data.agentPerformance.planningP95Ms} detail="慢请求边界" />
+                                <PerformanceValue label="首结果 P50" value={data.agentPerformance.firstResultP50Ms} detail="典型首屏等待" />
+                                <PerformanceValue label="首结果 P95" value={data.agentPerformance.firstResultP95Ms} detail="长尾首屏等待" />
+                                <PerformanceValue label="排队平均" value={data.agentPerformance.queueAverageMs} detail="调度等待" />
+                                <PerformanceValue label="上游及保存" value={data.agentPerformance.upstreamAverageMs} detail="生成与落盘" />
+                                <PerformanceValue className="col-span-2 sm:col-span-1" label="复盘平均" value={data.agentPerformance.reviewAverageMs} detail="后台质量复盘" />
+                            </section>
+                        </Panel>
+                    </div>
                 ) : null}
 
-                <Panel>
-                    <PanelHeader title="任务队列" description={`共 ${data?.total || 0} 条记录，可按任务、用户、模型、状态和创作入口定位问题。`} />
-                    <section className="border-b border-zinc-200 bg-zinc-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-900/40 sm:p-4">
-                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-[minmax(280px,1fr)_repeat(3,minmax(140px,180px))] xl:gap-3">
-                            <Input.Search
-                                className="col-span-2 sm:col-span-3 xl:col-span-1"
-                                value={search}
-                                allowClear
-                                aria-label="搜索生成任务"
-                                placeholder="任务、用户 ID、模型、会话或项目"
-                                enterButton="查询"
-                                onChange={(event) => setSearch(event.target.value)}
-                                onSearch={(value) => {
-                                    setPage(1);
-                                    setSubmittedSearch(value.trim());
-                                }}
-                            />
-                            <div className="min-w-0">
-                                <Select
-                                    className="w-full"
-                                    aria-label="按任务类型筛选"
-                                    value={type || undefined}
+                <div data-ocean-generation-surface="queue">
+                    <Panel>
+                        <PanelHeader title="任务队列" description={`共 ${data?.total || 0} 条记录，可按任务、用户、模型、状态和创作入口定位问题。`} />
+                        <section className="generation-operation-filter border-b p-3 sm:p-4" data-ocean-generation-filter="queue">
+                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-[minmax(280px,1fr)_repeat(3,minmax(140px,180px))] xl:gap-3">
+                                <Input.Search
+                                    className="col-span-2 sm:col-span-3 xl:col-span-1"
+                                    value={search}
                                     allowClear
-                                    placeholder="任务类型"
-                                    options={["agent", "text", "image", "video", "audio", "render"].map((value) => ({ value, label: taskTypeLabel(value) }))}
-                                    onChange={(value) => {
+                                    aria-label="搜索生成任务"
+                                    placeholder="任务、用户 ID、模型、会话或项目"
+                                    enterButton="查询"
+                                    onChange={(event) => setSearch(event.target.value)}
+                                    onSearch={(value) => {
                                         setPage(1);
-                                        setType(value || "");
+                                        setSubmittedSearch(value.trim());
                                     }}
                                 />
+                                <div className="min-w-0">
+                                    <Select
+                                        className="w-full"
+                                        aria-label="按任务类型筛选"
+                                        value={type || undefined}
+                                        allowClear
+                                        placeholder="任务类型"
+                                        options={["agent", "text", "image", "video", "audio", "render"].map((value) => ({ value, label: taskTypeLabel(value) }))}
+                                        onChange={(value) => {
+                                            setPage(1);
+                                            setType(value || "");
+                                        }}
+                                    />
+                                </div>
+                                <div className="min-w-0">
+                                    <Select
+                                        className="w-full"
+                                        aria-label="按任务状态筛选"
+                                        value={status || undefined}
+                                        allowClear
+                                        placeholder="任务状态"
+                                        options={["pending", "running", "paused", "success", "error", "cancelled"].map((value) => ({ value, label: statusLabel(value) }))}
+                                        onChange={(value) => {
+                                            setPage(1);
+                                            setStatus(value || "");
+                                        }}
+                                    />
+                                </div>
+                                <div className="col-span-2 min-w-0 sm:col-span-1">
+                                    <Select
+                                        className="w-full"
+                                        aria-label="按创作入口筛选"
+                                        value={surface || undefined}
+                                        allowClear
+                                        placeholder="创作入口"
+                                        options={[
+                                            { value: "chat", label: "创作对话" },
+                                            { value: "canvas", label: "Canvas" },
+                                            { value: "drama", label: "短剧" },
+                                        ]}
+                                        onChange={(value) => {
+                                            setPage(1);
+                                            setSurface(value || "");
+                                        }}
+                                    />
+                                </div>
                             </div>
-                            <div className="min-w-0">
-                                <Select
-                                    className="w-full"
-                                    aria-label="按任务状态筛选"
-                                    value={status || undefined}
-                                    allowClear
-                                    placeholder="任务状态"
-                                    options={["pending", "running", "paused", "success", "error", "cancelled"].map((value) => ({ value, label: statusLabel(value) }))}
-                                    onChange={(value) => {
-                                        setPage(1);
-                                        setStatus(value || "");
-                                    }}
-                                />
-                            </div>
-                            <div className="col-span-2 min-w-0 sm:col-span-1">
-                                <Select
-                                    className="w-full"
-                                    aria-label="按创作入口筛选"
-                                    value={surface || undefined}
-                                    allowClear
-                                    placeholder="创作入口"
-                                    options={[
-                                        { value: "chat", label: "创作对话" },
-                                        { value: "canvas", label: "Canvas" },
-                                        { value: "drama", label: "短剧" },
-                                    ]}
-                                    onChange={(value) => {
-                                        setPage(1);
-                                        setSurface(value || "");
-                                    }}
-                                />
-                            </div>
-                        </div>
-                    </section>
+                        </section>
 
-                    <section className="min-w-0 p-3 sm:p-4">
-                        <div className="hidden overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-800 md:block">
-                            <Table rowKey="id" size="middle" loading={loading} columns={columns} dataSource={data?.items || []} pagination={false} scroll={{ x: 1200 }} />
-                        </div>
-                        <div className="space-y-3 md:hidden">
-                            {(data?.items || []).map((task) => (
-                                <TaskCard key={task.id} task={task} actingId={actingId} onAction={runAction} onReview={openReview} />
-                            ))}
-                            {loading ? <div className="py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">正在加载任务…</div> : null}
-                            {!loading && !data?.items.length ? <div className="py-8 text-center text-sm text-zinc-500 dark:text-zinc-400">没有匹配任务</div> : null}
-                        </div>
-                        <div className="mt-4 flex justify-end border-t border-zinc-100 pt-4 dark:border-zinc-900">
-                            <Pagination current={page} pageSize={PAGE_SIZE} total={data?.total || 0} showSizeChanger={false} responsive onChange={setPage} />
-                        </div>
-                    </section>
-                </Panel>
+                        <section className="min-w-0 p-3 sm:p-4">
+                            <div className="generation-operation-table hidden overflow-hidden rounded-[18px] border md:block" data-ocean-generation-table>
+                                <Table rowKey="id" size="middle" loading={loading} columns={columns} dataSource={data?.items || []} pagination={false} scroll={{ x: 1200 }} />
+                            </div>
+                            <div className="space-y-3 md:hidden">
+                                {(data?.items || []).map((task) => (
+                                    <TaskCard key={task.id} task={task} actingId={actingId} onAction={runAction} onReview={openReview} />
+                                ))}
+                                {loading ? <div className="generation-operation-muted-text py-8 text-center text-sm">正在加载任务…</div> : null}
+                                {!loading && !data?.items.length ? <div className="generation-operation-muted-text py-8 text-center text-sm">没有匹配任务</div> : null}
+                            </div>
+                            <div className="generation-operation-pagination mt-4 flex justify-end border-t pt-4">
+                                <Pagination current={page} pageSize={PAGE_SIZE} total={data?.total || 0} showSizeChanger={false} responsive onChange={setPage} />
+                            </div>
+                        </section>
+                    </Panel>
+                </div>
 
                 <GenerationChannelStatus channels={data?.channels || []} loading={loading} />
             </div>
@@ -362,7 +368,7 @@ export function GenerationOperationsClient() {
                         placeholder={reviewAction === "resume_upstream" ? "粘贴上游任务 ID" : reviewAction === "provide_result" ? (reviewingTask?.type === "text" ? "粘贴上游返回的最终文本" : "粘贴上游成品 URL 或站内媒体地址") : "可选：填写确认失败原因"}
                         onChange={(event) => setReviewValue(event.target.value)}
                     />
-                    <div className="text-xs leading-5 text-zinc-500 dark:text-zinc-400">
+                    <div className="generation-operation-muted-text text-xs leading-5">
                         任务 {reviewingTask?.id} · {taskTypeLabel(reviewingTask?.type || "")} · 当前阶段 {executionPhaseLabel(reviewingTask?.executionPhase)}
                     </div>
                 </div>
@@ -373,14 +379,14 @@ export function GenerationOperationsClient() {
 
 function SummaryMetric({ icon, label, value, detail, tone = "default" }: { icon: React.ReactNode; label: string; value: string | number; detail: string; tone?: "default" | "danger" }) {
     return (
-        <div className="flex min-h-[94px] min-w-0 flex-col justify-between bg-white p-3 dark:bg-zinc-950 sm:min-h-28 sm:p-4">
+        <div className="generation-operation-metric flex min-h-[94px] min-w-0 flex-col justify-between p-3 sm:min-h-28 sm:p-4" data-ocean-generation-metric>
             <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 sm:text-xs">{label}</span>
-                <span className={`[&>svg]:size-4 ${tone === "danger" ? "text-red-600 dark:text-red-300" : "text-zinc-400 dark:text-zinc-500"}`}>{icon}</span>
+                <span className="generation-operation-muted-text text-[11px] font-medium sm:text-xs">{label}</span>
+                <span className={`generation-operation-metric-icon [&>svg]:size-4 ${tone === "danger" ? "generation-operation-danger-icon" : "generation-operation-quiet-text"}`}>{icon}</span>
             </div>
             <div>
-                <div className="truncate text-xl font-semibold leading-none tabular-nums text-zinc-950 dark:text-zinc-100 sm:text-2xl">{value}</div>
-                <div className="mt-1.5 truncate text-[10px] text-zinc-400 dark:text-zinc-500 sm:text-[11px]">{detail}</div>
+                <div className="generation-operation-title-text truncate text-xl font-semibold leading-none tabular-nums sm:text-2xl">{value}</div>
+                <div className="generation-operation-quiet-text mt-1.5 truncate text-[10px] sm:text-[11px]">{detail}</div>
             </div>
         </div>
     );
@@ -388,17 +394,17 @@ function SummaryMetric({ icon, label, value, detail, tone = "default" }: { icon:
 
 function PerformanceValue({ label, value, detail, className = "" }: { label: string; value: number; detail: string; className?: string }) {
     return (
-        <div className={`min-h-[82px] min-w-0 bg-white p-3 dark:bg-zinc-950 sm:min-h-24 sm:p-4 ${className}`}>
-            <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">{label}</div>
-            <div className="mt-2 truncate text-base font-semibold tabular-nums text-zinc-950 dark:text-zinc-100 sm:text-lg">{formatDuration(value)}</div>
-            <div className="mt-1 truncate text-[10px] text-zinc-400 dark:text-zinc-500">{detail}</div>
+        <div className={`generation-operation-metric min-h-[82px] min-w-0 p-3 sm:min-h-24 sm:p-4 ${className}`} data-ocean-generation-metric>
+            <div className="generation-operation-muted-text text-[11px] font-medium">{label}</div>
+            <div className="generation-operation-title-text mt-2 truncate text-base font-semibold tabular-nums sm:text-lg">{formatDuration(value)}</div>
+            <div className="generation-operation-quiet-text mt-1 truncate text-[10px]">{detail}</div>
         </div>
     );
 }
 
 function TaskCard({ task, actingId, onAction, onReview }: { task: AdminGenerationTask; actingId: string; onAction: (task: AdminGenerationTask, action: "cancel" | "retry") => Promise<void>; onReview: (task: AdminGenerationTask) => void }) {
     return (
-        <article className="min-w-0 rounded-lg border border-zinc-200 bg-white p-3.5 dark:border-zinc-800 dark:bg-zinc-950">
+        <article className="generation-operation-task-card min-w-0 rounded-[20px] border p-3.5" data-ocean-generation-task-card>
             <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 flex-wrap gap-1.5">
                     <TaskTypeTag type={task.type} />
@@ -417,18 +423,18 @@ function TaskCard({ task, actingId, onAction, onReview }: { task: AdminGeneratio
                     ) : null}
                     {task.canReview ? (
                         <Tooltip title="接管待确认任务">
-                            <Button aria-label="接管待确认任务" type="text" shape="circle" icon={<ShieldAlert className="size-4 text-amber-600 dark:text-amber-300" />} onClick={() => onReview(task)} />
+                            <Button aria-label="接管待确认任务" type="text" shape="circle" icon={<ShieldAlert className={`${generationOperationThemeClasses.warningIcon} size-4`} />} onClick={() => onReview(task)} />
                         </Tooltip>
                     ) : null}
                 </div>
             </div>
             <Tooltip title={task.id}>
-                <div className="mt-2 truncate font-mono text-[11px] text-zinc-400 dark:text-zinc-500">{task.id}</div>
+                <div className="generation-operation-quiet-text mt-2 truncate font-mono text-[11px]">{task.id}</div>
             </Tooltip>
-            <div className="mt-3 border-t border-zinc-100 pt-3 dark:border-zinc-900">
+            <div className="generation-operation-task-divider mt-3 border-t pt-3">
                 <AdminUserIdentity displayName={task.displayName} username={task.username} accountId={task.accountId} fallback="用户信息不可用" />
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-y border-zinc-100 py-3 text-xs dark:border-zinc-900">
+            <div className="generation-operation-task-facts mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-y py-3 text-xs">
                 <TaskCardFact label="模型" value={task.model || "未记录"} />
                 <TaskCardFact label="入口" value={surfaceLabel(task.surface)} />
                 <TaskCardFact label="耗时" value={formatDuration(task.durationMs)} />
@@ -437,8 +443,8 @@ function TaskCard({ task, actingId, onAction, onReview }: { task: AdminGeneratio
             <AgentPlannerAuditSummary task={task} />
             <GenerationTaskRuntimeSummary task={task} compact />
             <div className="mt-3">
-                <div className="text-[11px] font-medium text-zinc-400 dark:text-zinc-500">请求摘要</div>
-                <p className="mt-1 line-clamp-3 text-sm leading-5 text-zinc-700 dark:text-zinc-300">{task.prompt || task.error || "无请求摘要"}</p>
+                <div className="generation-operation-quiet-text text-[11px] font-medium">请求摘要</div>
+                <p className="generation-operation-muted-text mt-1 line-clamp-3 text-sm leading-5">{task.prompt || task.error || "无请求摘要"}</p>
             </div>
         </article>
     );
@@ -447,8 +453,8 @@ function TaskCard({ task, actingId, onAction, onReview }: { task: AdminGeneratio
 function TaskCardFact({ label, value }: { label: string; value: string }) {
     return (
         <div className="min-w-0">
-            <div className="text-[10px] text-zinc-400 dark:text-zinc-500">{label}</div>
-            <div className="mt-0.5 truncate text-zinc-700 dark:text-zinc-300">{value}</div>
+            <div className="generation-operation-quiet-text text-[10px]">{label}</div>
+            <div className="generation-operation-muted-text mt-0.5 truncate">{value}</div>
         </div>
     );
 }

@@ -646,3 +646,382 @@
         background: var(--ocean-glass-solid) !important;
     }
 }
+
+/*
+ * Generation operations inner surfaces. The page keeps its existing admin
+ * data and action components; this scoped layer only translates their
+ * presentation to the Ocean Air material so task diagnostics remain quiet
+ * and readable in both themes.
+ */
+.page :global([data-ocean-section="generation-operations"]) {
+    --generation-operation-surface: color-mix(in srgb, var(--ocean-air-surface) 32%, transparent);
+    --generation-operation-surface-soft: color-mix(in srgb, var(--ocean-air-surface-soft) 42%, transparent);
+    --generation-operation-surface-strong: color-mix(in srgb, var(--ocean-air-surface-strong) 62%, transparent);
+    color: var(--ocean-air-text);
+}
+
+.page :global([data-ocean-section="generation-operations"] [data-ocean-generation-surface] > .admin-panel-surface) {
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 26px !important;
+    background: var(--generation-operation-surface) !important;
+    box-shadow: var(--ocean-glass-shadow) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness)) !important;
+    backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness)) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-title-text) {
+    color: var(--ocean-air-text) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-muted-text) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-quiet-text) {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-metric-grid) {
+    background: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-metric) {
+    min-width: 0;
+    background: var(--generation-operation-surface-soft) !important;
+    color: var(--ocean-air-text);
+    -webkit-backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-metric-icon) {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-danger-icon) {
+    color: var(--ocean-air-danger-text) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-warning-icon) {
+    color: var(--ocean-air-warning-text) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-filter) {
+    border-bottom-color: var(--ocean-glass-divider) !important;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 72%, transparent) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-filter .ant-input-affix-wrapper),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-filter .ant-input),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-filter .ant-select-selector) {
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 14px !important;
+    background: color-mix(in srgb, var(--ocean-air-surface) 44%, transparent) !important;
+    box-shadow: var(--ocean-glass-control-shadow) !important;
+    color: var(--ocean-air-text) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-filter .ant-input::placeholder),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-filter .ant-select-selection-placeholder) {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-filter .ant-input-affix-wrapper:hover),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-filter .ant-input-affix-wrapper-focused),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-filter .ant-input:hover),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-filter .ant-select-focused .ant-select-selector) {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 12%, transparent) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-table) {
+    border-color: var(--ocean-glass-control-edge) !important;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 48%, transparent) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-table .ant-table),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-table .ant-table-container),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-table .ant-table-content) {
+    background: transparent !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-table .ant-table-thead > tr > th) {
+    border-bottom-color: var(--ocean-glass-divider) !important;
+    background: color-mix(in srgb, var(--ocean-air-surface-soft) 48%, transparent) !important;
+    color: var(--ocean-air-text-muted) !important;
+    font-size: 11px;
+    font-weight: 650;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-table .ant-table-tbody > tr > td) {
+    border-bottom-color: var(--ocean-glass-divider) !important;
+    background: transparent !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-table .ant-table-tbody > tr:hover > td) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 24%, transparent) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-pagination) {
+    border-top-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-task-card),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-channel-card) {
+    border-color: var(--ocean-glass-control-edge) !important;
+    background: var(--generation-operation-surface-soft) !important;
+    box-shadow: var(--ocean-glass-shadow-compact) !important;
+    color: var(--ocean-air-text);
+    -webkit-backdrop-filter: blur(22px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(22px) saturate(var(--ocean-glass-saturation));
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-task-divider),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-task-facts),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-runtime),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-binding-list) {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-runtime-facts) {
+    color: var(--ocean-air-text-muted);
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-channel-error) {
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--ocean-air-warning) 10%, var(--ocean-glass-subtle));
+    border: 1px solid color-mix(in srgb, var(--ocean-air-warning) 28%, var(--ocean-glass-control-edge));
+    color: var(--ocean-air-warning-text);
+    padding: 8px 10px;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-tag) {
+    border-radius: 999px !important;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 20px;
+    padding-inline: 8px;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-tag-neutral) {
+    border-color: var(--ocean-glass-control-edge) !important;
+    background: color-mix(in srgb, var(--ocean-air-surface) 48%, transparent) !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-tag-review) {
+    border-color: color-mix(in srgb, var(--ocean-air-warning) 30%, var(--ocean-glass-control-edge)) !important;
+    background: color-mix(in srgb, var(--ocean-air-warning) 10%, var(--ocean-air-surface)) !important;
+    color: var(--ocean-air-warning-text) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-tag-running) {
+    border-color: color-mix(in srgb, var(--ocean-air-warning) 34%, var(--ocean-glass-control-edge)) !important;
+    background: color-mix(in srgb, var(--ocean-air-warning) 12%, var(--ocean-air-surface)) !important;
+    color: var(--ocean-air-warning-text) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-tag-success) {
+    border-color: color-mix(in srgb, var(--ocean-air-success) 32%, var(--ocean-glass-control-edge)) !important;
+    background: color-mix(in srgb, var(--ocean-air-success) 10%, var(--ocean-air-surface)) !important;
+    color: var(--ocean-air-success-text) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-tag-error) {
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 34%, var(--ocean-glass-control-edge)) !important;
+    background: color-mix(in srgb, var(--ocean-air-danger) 10%, var(--ocean-air-surface)) !important;
+    color: var(--ocean-air-danger-text) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-review-panel) {
+    border: 1px solid var(--ocean-glass-control-edge);
+    background: color-mix(in srgb, var(--ocean-air-warning) 8%, var(--ocean-glass-subtle));
+    color: var(--ocean-air-text-muted);
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-action) {
+    min-height: 40px;
+    border-width: 1px;
+    border-radius: 14px;
+    color: var(--ocean-air-text-muted);
+    font-weight: 600;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease,
+        transform 180ms ease;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-action-idle) {
+    border-color: var(--ocean-glass-control-edge);
+    background: color-mix(in srgb, var(--ocean-air-surface) 46%, transparent);
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-action-idle:hover),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-action-idle:focus-visible) {
+    border-color: var(--ocean-glass-control-edge-strong);
+    background: var(--ocean-glass-strong);
+    color: var(--ocean-air-text);
+    transform: translateY(-1px);
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-action-selected) {
+    border-color: color-mix(in srgb, var(--ocean-air-primary) 34%, var(--ocean-glass-control-edge));
+    background: color-mix(in srgb, var(--ocean-air-primary) 10%, var(--ocean-air-surface));
+    color: var(--ocean-air-text);
+    box-shadow: 0 8px 20px var(--ocean-air-shadow-soft);
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-textarea) {
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 16px !important;
+    background: color-mix(in srgb, var(--ocean-air-surface) 54%, transparent) !important;
+    color: var(--ocean-air-text) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(16px) saturate(var(--ocean-glass-saturation));
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-textarea::placeholder) {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-textarea:hover),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-textarea:focus) {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 12%, transparent) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-primary-button),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-secondary-button) {
+    border-radius: 13px !important;
+    font-weight: 600;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-primary-button) {
+    border-color: var(--ocean-air-action-fill) !important;
+    background: var(--ocean-air-action-fill) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-primary-button:hover),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-primary-button:focus-visible) {
+    border-color: var(--ocean-air-action-hover) !important;
+    background: var(--ocean-air-action-hover) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-secondary-button) {
+    border-color: var(--ocean-glass-control-edge) !important;
+    background: color-mix(in srgb, var(--ocean-air-surface) 52%, transparent) !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.page :global([data-ocean-section="generation-operations"] .generation-operation-secondary-button:hover),
+.page :global([data-ocean-section="generation-operations"] .generation-operation-secondary-button:focus-visible) {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    background: var(--ocean-glass-strong) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+@media (max-width: 640px) {
+    .page :global([data-ocean-section="generation-operations"] [data-ocean-generation-surface] > .admin-panel-surface) {
+        border-radius: 22px !important;
+    }
+
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-task-card),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-channel-card) {
+        border-radius: 18px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-action),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-primary-button),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-secondary-button) {
+        transition: none !important;
+    }
+
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-action:hover),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-action:focus-visible) {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .page :global([data-ocean-section="generation-operations"] [data-ocean-generation-surface] > .admin-panel-surface),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-metric),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-filter),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-filter .ant-input-affix-wrapper),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-filter .ant-input),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-filter .ant-select-selector),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-table),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-task-card),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-channel-card),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-channel-error),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-review-panel),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-tag),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-action),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-secondary-button),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-textarea) {
+        background: var(--ocean-air-surface-strong) !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .page :global([data-ocean-section="generation-operations"] [data-ocean-generation-surface] > .admin-panel-surface),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-metric),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-filter),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-table),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-task-card),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-channel-card),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-review-panel),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-textarea) {
+        background: Canvas !important;
+        border: 1px solid CanvasText !important;
+        box-shadow: none !important;
+        color: CanvasText !important;
+        forced-color-adjust: auto;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-tag),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-action),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-primary-button),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-secondary-button) {
+        border-color: CanvasText !important;
+        background: Canvas !important;
+        color: CanvasText !important;
+    }
+
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-title-text),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-muted-text),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-quiet-text),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-metric-icon),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-danger-icon),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-warning-icon),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-channel-error) {
+        color: CanvasText !important;
+    }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .page :global([data-ocean-section="generation-operations"] [data-ocean-generation-surface] > .admin-panel-surface),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-metric),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-filter),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-table),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-task-card),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-channel-card),
+    .page :global([data-ocean-section="generation-operations"] .generation-operation-textarea) {
+        background: var(--ocean-glass-solid) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+}
