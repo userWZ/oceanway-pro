@@ -116,9 +116,7 @@ export default function ModelsPage() {
                                 <Button variant="secondary" onClick={applySearch} leadingIcon={<SlidersHorizontal aria-hidden="true" />}>
                                     应用搜索
                                 </Button>
-                                <Button variant="ghost" size="icon" aria-label="刷新模型目录" title="刷新模型目录" onClick={() => void loadModels()}>
-                                    <RefreshCw aria-hidden="true" />
-                                </Button>
+                                <Button variant="ghost" size="icon" leadingIcon={<RefreshCw aria-hidden="true" />} aria-label="刷新模型目录" title="刷新模型目录" onClick={() => void loadModels()} />
                             </div>
                             <p className="max-w-sm text-[11px] leading-5 text-[var(--ocean-air-text-quiet)]">搜索仅作用于当前已加载页；切换能力后会重新读取对应目录。</p>
                         </div>

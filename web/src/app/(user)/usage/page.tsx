@@ -75,9 +75,7 @@ export default function UsagePage() {
                             <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">用量中心</h1>
                             <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--ocean-air-text-muted)]">查看网页创作与 API 请求的零售用量。页面按图片次数、积分和实际单位展示；“核对中”不会被误报为最终消费。</p>
                         </div>
-                        <Button className="self-start lg:self-auto" variant="ghost" size="icon" aria-label="刷新用量" title="刷新用量" onClick={() => void loadUsage()}>
-                            <RefreshCw />
-                        </Button>
+                        <Button className="self-start lg:self-auto" variant="ghost" size="icon" leadingIcon={<RefreshCw />} aria-label="刷新用量" title="刷新用量" onClick={() => void loadUsage()} />
                     </header>
                 </OceanReveal>
 
