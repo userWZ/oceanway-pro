@@ -88,6 +88,65 @@
     box-shadow: var(--ocean-glass-control-shadow);
 }
 
+/* Editor side surfaces intentionally share one material. The canvas itself
+ * keeps its document/theme backdrop; only the chrome gets the neutral glass
+ * treatment so controls remain legible over any node artwork. */
+.page :global([data-testid="canvas-assets-panel"]),
+.page :global(.canvas-agent-panel) {
+    background: var(--ocean-glass) !important;
+    border-color: var(--ocean-glass-edge) !important;
+    box-shadow: var(--ocean-glass-shadow);
+    color: var(--ocean-air-text);
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+}
+
+.page :global([data-testid="canvas-assets-panel"] > header),
+.page :global(.canvas-agent-panel > header) {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-testid="canvas-assets-panel"] aside) {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-testid="canvas-assets-panel"] button:hover),
+.page :global([data-testid="canvas-assets-panel"] button:focus-visible),
+.page :global(.canvas-agent-panel button:hover),
+.page :global(.canvas-agent-panel button:focus-visible) {
+    outline-color: color-mix(in srgb, var(--ocean-air-focus) 44%, transparent);
+}
+
+.page :global([data-canvas-agent-welcome]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 58%, transparent) !important;
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-canvas-agent-suggestions] button) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 72%, transparent) !important;
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-canvas-agent-suggestions] button:hover),
+.page :global([data-canvas-agent-suggestions] button:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 70%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+}
+
+/* Drawer content is portalled outside .page on narrow screens. */
+:global(.canvas-assets-drawer .ant-drawer-content),
+:global(.canvas-assets-drawer .ant-drawer-body) {
+    background: var(--ocean-glass) !important;
+    color: var(--ocean-air-text);
+}
+
+:global(.canvas-assets-drawer .ant-drawer-content) {
+    border-right: 1px solid var(--ocean-glass-edge);
+    box-shadow: var(--ocean-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+}
+
 @media (max-width: 768px) {
     .topbarGroup {
         padding: 3px;
@@ -115,10 +174,19 @@
     .topbarGroup,
     .toolbarSurface,
     .zoomSurface,
-    .appearancePanel {
+    .appearancePanel,
+    .page :global([data-testid="canvas-assets-panel"]),
+    .page :global(.canvas-agent-panel),
+    :global(.canvas-assets-drawer .ant-drawer-content) {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
+        background: var(--ocean-air-surface-strong) !important;
         box-shadow: none;
+    }
+
+    .page :global([data-canvas-agent-welcome]),
+    .page :global([data-canvas-agent-suggestions] button) {
+        background: var(--ocean-air-surface) !important;
     }
 }
 
@@ -134,7 +202,10 @@
     .topbarGroup,
     .toolbarSurface,
     .zoomSurface,
-    .appearancePanel {
+    .appearancePanel,
+    .page :global([data-testid="canvas-assets-panel"]),
+    .page :global(.canvas-agent-panel),
+    :global(.canvas-assets-drawer .ant-drawer-content) {
         background: Canvas;
         border-color: CanvasText;
         box-shadow: none;
@@ -145,5 +216,11 @@
     .toolbarDock,
     .zoomDock {
         background: transparent !important;
+    }
+
+    .page :global([data-canvas-agent-welcome]),
+    .page :global([data-canvas-agent-suggestions] button) {
+        background: Canvas !important;
+        border-color: CanvasText !important;
     }
 }
