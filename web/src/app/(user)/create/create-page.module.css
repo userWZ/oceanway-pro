@@ -1,0 +1,74 @@
+.root {
+    isolation: isolate;
+    position: relative;
+    background:
+        radial-gradient(ellipse at 78% 12%, color-mix(in srgb, var(--ocean-air-sky) 9%, transparent), transparent 42%), radial-gradient(ellipse at 18% 86%, color-mix(in srgb, var(--ocean-air-spotlight) 52%, transparent), transparent 44%),
+        linear-gradient(145deg, color-mix(in srgb, var(--ocean-air-background) 94%, var(--ocean-air-surface)), var(--ocean-air-background));
+    color: var(--ocean-air-text);
+}
+
+.root::before {
+    position: absolute;
+    z-index: 0;
+    inset: -18%;
+    pointer-events: none;
+    content: "";
+    background: radial-gradient(circle at 24% 28%, color-mix(in srgb, var(--ocean-air-sky) 10%, transparent), transparent 24%), radial-gradient(circle at 74% 66%, color-mix(in srgb, var(--ocean-air-primary) 7%, transparent), transparent 28%);
+    filter: blur(46px);
+    opacity: 0.58;
+    animation: ocean-create-drift 24s ease-in-out infinite alternate;
+}
+
+.root > * {
+    position: relative;
+    z-index: 1;
+}
+
+.composer {
+    color: var(--ocean-air-text);
+}
+
+.composer :global(.creative-composer-input) {
+    color: var(--ocean-air-text);
+}
+
+.composer :global(.creative-composer-input)::placeholder {
+    color: var(--ocean-air-text-quiet);
+}
+
+@keyframes ocean-create-drift {
+    0% {
+        transform: translate3d(-2%, -1%, 0) scale(0.98);
+    }
+
+    100% {
+        transform: translate3d(2%, 1%, 0) scale(1.02);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .root::before {
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .root {
+        background: var(--ocean-air-background);
+    }
+
+    .root::before {
+        display: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .root {
+        background: Canvas;
+        color: CanvasText;
+    }
+
+    .root::before {
+        display: none;
+    }
+}

@@ -14,12 +14,14 @@ import { cn } from "@/lib/utils";
 
 import { creativeComposerPopoverOverflow, useCreativeComposerPopoverPlacement } from "@/components/creative-composer-popover";
 import { creativeComposerToolButtonClass } from "@/components/creative-composer-styles";
+import { OceanGlassSurface } from "@/components/ocean";
 import { shouldShowVideoFrameControls } from "./creative-composer-video-mode";
 import { creativeAssetMentionAtCursor, creativeAssetMentionCandidates, creativeAssetMentionDeletionAtKey, creativeAssetMentionSegments, replaceCreativeAssetMention, type CreativeAssetMentionSegment } from "./creative-asset-mention";
 import { CreativeAssetMentionPicker } from "./creative-asset-mention-picker";
 import { CreativeGenerationControls, type CreativeModelOption } from "./creative-generation-controls";
 import { CreativeModeIcon, creativeModeOptions } from "@/components/creative-generation-preferences";
 import { CreativeVideoFrameControls } from "./creative-video-frame-controls";
+import styles from "../create-page.module.css";
 
 type SkillOption = {
     id: string;
@@ -271,80 +273,88 @@ export function CreativeComposer({
     if (compact) {
         return (
             <div data-testid="creative-composer-compact-shell" className="pointer-events-auto mx-auto w-full max-w-[1036px] px-3 pb-3 transition-[max-width,padding] duration-200 sm:px-6 sm:pb-4">
-                <div
+                <OceanGlassSurface
+                    surfaceId="create-agent-compact"
+                    borderRadius={20}
+                    material={{ blurAmount: 0.55, saturation: 112, chromaticAberration: 0.06, elasticity: 0.04 }}
                     data-ready={ready}
                     data-compact="true"
-                    className="creative-composer flex min-h-[60px] items-center gap-2 rounded-[20px] border border-[#e2e6ea] bg-white p-2 shadow-[0_10px_35px_rgba(15,23,42,0.055)] transition-[border-radius,padding,box-shadow] duration-200 dark:border-[#30363e] dark:bg-[#181b20] dark:shadow-black/24"
+                    className={cn("creative-composer flex min-h-[60px] items-center gap-2 p-2 transition-[padding] duration-200", styles.composer)}
                     onClick={onExpand}
                 >
-                    <div className="hide-scrollbar flex max-w-[42%] shrink-0 items-center gap-1.5 overflow-x-auto overflow-y-hidden pl-1">
-                        {allMediaAttachments.map((asset) => (
-                            <ComposerMediaThumbnail key={asset.id} asset={asset} compact onRemove={onRemoveAttachment} />
-                        ))}
-                        <Tooltip title={allMediaAttachments.length ? "继续添加参考素材" : "添加素材"}>
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                        <div className="hide-scrollbar flex max-w-[42%] shrink-0 items-center gap-1.5 overflow-x-auto overflow-y-hidden pl-1">
+                            {allMediaAttachments.map((asset) => (
+                                <ComposerMediaThumbnail key={asset.id} asset={asset} compact onRemove={onRemoveAttachment} />
+                            ))}
+                            <Tooltip title={allMediaAttachments.length ? "继续添加参考素材" : "添加素材"}>
+                                <Button
+                                    type="text"
+                                    className="!size-11 !min-w-11 !shrink-0 !rounded-xl !border !border-[#dedcff] !bg-[#f8f7ff] !text-[#5f61d8] hover:!border-[#cbc7ff] hover:!bg-[#f1efff] hover:!text-[#4f52c4] dark:!border-[#45416d] dark:!bg-[#29263d] dark:!text-[#aaa6ff] dark:hover:!border-[#5b558c] dark:hover:!bg-[#302d47] dark:hover:!text-white"
+                                    icon={<Plus className="size-4" />}
+                                    onClick={(event) => {
+                                        event.stopPropagation();
+                                        onAttachment();
+                                    }}
+                                    loading={uploading}
+                                    aria-label={allMediaAttachments.length ? "继续添加参考素材" : "添加素材"}
+                                />
+                            </Tooltip>
+                        </div>
+                        {composerInput(true)}
+                        <Tooltip title="引用当前对话资产">
                             <Button
                                 type="text"
-                                className="!size-11 !min-w-11 !shrink-0 !rounded-xl !border !border-[#dedcff] !bg-[#f8f7ff] !text-[#5f61d8] hover:!border-[#cbc7ff] hover:!bg-[#f1efff] hover:!text-[#4f52c4] dark:!border-[#45416d] dark:!bg-[#29263d] dark:!text-[#aaa6ff] dark:hover:!border-[#5b558c] dark:hover:!bg-[#302d47] dark:hover:!text-white"
-                                icon={<Plus className="size-4" />}
+                                className="!size-11 !min-w-11 !shrink-0 !rounded-xl !text-[#66717e] hover:!bg-[#f2f4f6] hover:!text-[#20242a] dark:!text-[#a3acb7] dark:hover:!bg-[#292f37] dark:hover:!text-white"
+                                icon={<AtSign className="size-4" />}
+                                onMouseDown={(event) => event.preventDefault()}
                                 onClick={(event) => {
                                     event.stopPropagation();
-                                    onAttachment();
+                                    openAssetMention();
                                 }}
-                                loading={uploading}
-                                aria-label={allMediaAttachments.length ? "继续添加参考素材" : "添加素材"}
+                                aria-label="引用当前对话资产"
+                            />
+                        </Tooltip>
+                        <Tooltip title="优化提示词">
+                            <Button
+                                type="text"
+                                className="!size-11 !min-w-11 !shrink-0 !rounded-xl !text-[#66717e] hover:!bg-[#f2f4f6] hover:!text-[#20242a] disabled:!bg-transparent disabled:!text-[#b3bac4] dark:!text-[#a3acb7] dark:hover:!bg-[#292f37] dark:hover:!text-white dark:disabled:!text-[#5f6873]"
+                                icon={<WandSparkles className="size-4" />}
+                                loading={optimizing}
+                                disabled={busy || !value.trim()}
+                                onClick={(event) => {
+                                    event.stopPropagation();
+                                    onOptimize();
+                                }}
+                                aria-label={optimizing ? "正在优化提示词" : "优化提示词"}
+                            />
+                        </Tooltip>
+                        <Tooltip title={busy ? "停止生成" : "发送"}>
+                            <Button
+                                type="primary"
+                                shape="circle"
+                                className="!size-11 !min-w-11 !shrink-0 !border-0 !bg-[linear-gradient(135deg,#5968ff,#604dff)] !text-white !shadow-[0_6px_16px_rgba(89,104,255,0.22)] hover:!bg-[linear-gradient(135deg,#5261f3,#5846ee)] disabled:!bg-none disabled:!bg-[#e2e5e8] disabled:!text-[#aeb5bd] disabled:!shadow-none dark:disabled:!bg-[#30353c] dark:disabled:!text-[#68717d]"
+                                icon={busy ? <Square className="size-3.5 fill-current" /> : <ArrowUp className="size-4" />}
+                                disabled={!busy && !value.trim()}
+                                onClick={busy ? onCancel : onSubmit}
+                                aria-label={busy ? "停止生成" : "发送"}
                             />
                         </Tooltip>
                     </div>
-                    {composerInput(true)}
-                    <Tooltip title="引用当前对话资产">
-                        <Button
-                            type="text"
-                            className="!size-11 !min-w-11 !shrink-0 !rounded-xl !text-[#66717e] hover:!bg-[#f2f4f6] hover:!text-[#20242a] dark:!text-[#a3acb7] dark:hover:!bg-[#292f37] dark:hover:!text-white"
-                            icon={<AtSign className="size-4" />}
-                            onMouseDown={(event) => event.preventDefault()}
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                openAssetMention();
-                            }}
-                            aria-label="引用当前对话资产"
-                        />
-                    </Tooltip>
-                    <Tooltip title="优化提示词">
-                        <Button
-                            type="text"
-                            className="!size-11 !min-w-11 !shrink-0 !rounded-xl !text-[#66717e] hover:!bg-[#f2f4f6] hover:!text-[#20242a] disabled:!bg-transparent disabled:!text-[#b3bac4] dark:!text-[#a3acb7] dark:hover:!bg-[#292f37] dark:hover:!text-white dark:disabled:!text-[#5f6873]"
-                            icon={<WandSparkles className="size-4" />}
-                            loading={optimizing}
-                            disabled={busy || !value.trim()}
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                onOptimize();
-                            }}
-                            aria-label={optimizing ? "正在优化提示词" : "优化提示词"}
-                        />
-                    </Tooltip>
-                    <Tooltip title={busy ? "停止生成" : "发送"}>
-                        <Button
-                            type="primary"
-                            shape="circle"
-                            className="!size-11 !min-w-11 !shrink-0 !border-0 !bg-[linear-gradient(135deg,#5968ff,#604dff)] !text-white !shadow-[0_6px_16px_rgba(89,104,255,0.22)] hover:!bg-[linear-gradient(135deg,#5261f3,#5846ee)] disabled:!bg-none disabled:!bg-[#e2e5e8] disabled:!text-[#aeb5bd] disabled:!shadow-none dark:disabled:!bg-[#30353c] dark:disabled:!text-[#68717d]"
-                            icon={busy ? <Square className="size-3.5 fill-current" /> : <ArrowUp className="size-4" />}
-                            disabled={!busy && !value.trim()}
-                            onClick={busy ? onCancel : onSubmit}
-                            aria-label={busy ? "停止生成" : "发送"}
-                        />
-                    </Tooltip>
-                </div>
+                </OceanGlassSurface>
             </div>
         );
     }
 
     return (
         <div className={cn("mx-auto w-full", centered ? "max-w-[1080px]" : "max-w-[1120px] px-3 pb-3 sm:px-6 sm:pb-5")}>
-            <div
+            <OceanGlassSurface
+                surfaceId="create-agent"
+                borderRadius={centered ? 24 : 20}
+                material={{ blurAmount: 0.55, saturation: 112, chromaticAberration: 0.06, elasticity: centered ? 0.04 : 0 }}
                 data-ready={ready}
                 data-compact="false"
-                className={cn("creative-composer border border-[#e2e6ea] bg-white shadow-[0_10px_32px_rgba(32,36,42,0.06)] dark:border-[#30363e] dark:bg-[#181b20] dark:shadow-black/24", centered ? "rounded-[22px] p-3 sm:p-4" : "rounded-2xl p-2.5")}
+                className={cn("creative-composer", centered ? "p-3 sm:p-4" : "p-2.5", styles.composer)}
             >
                 {selectedSkill || otherAttachments.length ? (
                     <div className="flex gap-2 overflow-x-auto px-2 pb-1 pt-1">
@@ -630,7 +640,7 @@ export function CreativeComposer({
                         />
                     </Tooltip>
                 </div>
-            </div>
+            </OceanGlassSurface>
         </div>
     );
 }

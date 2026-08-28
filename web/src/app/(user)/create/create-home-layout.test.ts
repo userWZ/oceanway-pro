@@ -48,6 +48,10 @@ describe("create Agent home layout", () => {
         expect(page.indexOf("<CreateWorkbenchOverview")).toBeLessThan(page.indexOf("<CreateInspirationGallery"));
         expect(page).toContain("usePublicImage");
         expect(composer).toContain('centered ? "max-w-[1080px]"');
+        expect(composer).toContain("<OceanGlassSurface");
+        expect(composer).toContain('surfaceId="create-agent"');
+        expect(composer).toContain('surfaceId="create-agent-compact"');
+        expect(composer).toContain('className="flex min-w-0 flex-1 items-center gap-2"');
         expect(composer).toContain('data-compact="true"');
         expect(composer).toContain('data-compact="false"');
         expect(composer).toContain("allMediaAttachments.map");
