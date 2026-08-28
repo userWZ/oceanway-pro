@@ -9,9 +9,12 @@ import { useEffect, useMemo, useRef } from "react";
 import { getPublicWorkPublication, recordPublicWorkPublicationView, type PublicWorkPublication } from "@/services/api/work-publications";
 import { createAgentPromptHref } from "@/lib/create-agent-prompt";
 import { userAvatarFallback } from "@/lib/user-avatar";
+import { cn } from "@/lib/utils";
 import { PublicWorkCommunityActions } from "./public-work-community-actions";
 import { PublicWorkMediaBrowser } from "./public-work-media-browser";
 import { PublicWorkReportButton } from "./public-work-report-button";
+
+import styles from "./public-work-surfaces.module.css";
 
 export function PublicWorkPreviewModal({
     slug,
@@ -73,7 +76,7 @@ export function PublicWorkPreviewModal({
     const authorUsername = work?.authorUsername;
     const authorIdentity = work ? (
         <>
-            <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-foreground text-[11px] font-semibold text-background" aria-hidden="true">
+            <span className={cn("grid size-8 shrink-0 place-items-center overflow-hidden rounded-full text-[11px] font-semibold", styles.previewAuthorAvatar)} aria-hidden="true">
                 {work.authorAvatarUrl ? <img src={work.authorAvatarUrl} alt="" className="size-full object-cover" /> : userAvatarFallback(work.authorName || "匿名作者")}
             </span>
             <span className="flex h-8 min-w-0 flex-1 items-center truncate text-sm font-semibold leading-none">{work.authorName || "匿名作者"}</span>
@@ -81,14 +84,26 @@ export function PublicWorkPreviewModal({
     ) : null;
 
     return (
-        <Modal centered open={Boolean(slug)} width="min(1280px, calc(100vw - 16px))" footer={null} closable={false} destroyOnHidden title={null} onCancel={onClose} styles={{ container: { padding: 0, overflow: "hidden" }, body: { padding: 0 } }}>
-            <div className="max-h-[92dvh] min-w-0 overflow-y-auto bg-background text-foreground lg:h-[min(82dvh,780px)] lg:overflow-hidden">
+        <Modal
+            className={styles.previewDialog}
+            rootClassName={styles.previewDialogRoot}
+            centered
+            open={Boolean(slug)}
+            width="min(1280px, calc(100vw - 16px))"
+            footer={null}
+            closable={false}
+            destroyOnHidden
+            title={null}
+            onCancel={onClose}
+            styles={{ container: { padding: 0, overflow: "hidden" }, body: { padding: 0 } }}
+        >
+            <div className={cn("max-h-[92dvh] min-w-0 overflow-y-auto bg-background text-foreground lg:h-[min(82dvh,780px)] lg:overflow-hidden", styles.previewDialogBody)} data-ocean-public-work-preview>
                 {query.isLoading ? (
-                    <div className="flex min-h-[420px] items-center justify-center gap-2 text-sm text-muted-foreground">
+                    <div className={cn("flex min-h-[420px] items-center justify-center gap-2 text-sm text-muted-foreground", styles.previewLoading)}>
                         <LoaderCircle className="size-4 animate-spin" /> 正在加载作品
                     </div>
                 ) : query.error || !work ? (
-                    <div className="grid min-h-[360px] place-items-center px-5 text-center">
+                    <div className={cn("grid min-h-[360px] place-items-center px-5 text-center", styles.previewError)}>
                         <div>
                             <p className="text-sm font-semibold">作品暂时无法打开</p>
                             <p className="mt-2 text-xs text-muted-foreground">{query.error instanceof Error ? query.error.message : "作品不存在或已停止公开"}</p>
@@ -98,17 +113,17 @@ export function PublicWorkPreviewModal({
                         </div>
                     </div>
                 ) : (
-                    <div className="grid min-w-0 lg:h-full lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px]">
-                        <div className="min-w-0 border-b border-border bg-muted/20 p-2.5 sm:p-3 lg:h-full lg:border-b-0 lg:border-r">
+                    <div className={cn("grid min-w-0 lg:h-full lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px]", styles.previewLayout)}>
+                        <div className={cn("min-w-0 border-b border-border bg-muted/20 p-2.5 sm:p-3 lg:h-full lg:border-b-0 lg:border-r", styles.previewMediaPane)}>
                             <PublicWorkMediaBrowser assets={contentAssets} title={work.title} compact />
                         </div>
-                        <aside className="min-w-0 p-3.5 sm:p-4 lg:h-full lg:overflow-y-auto" aria-label="作品详情">
-                            <header className="border-b border-border pb-3">
+                        <aside className={cn("min-w-0 p-3.5 sm:p-4 lg:h-full lg:overflow-y-auto", styles.previewDetails)} aria-label="作品详情">
+                            <header className={cn("border-b border-border pb-3", styles.previewHeader)}>
                                 <div className="flex min-w-0 items-center gap-2">
                                     {authorUsername && onOpenCreator ? (
                                         <button
                                             type="button"
-                                            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md text-left hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            className={cn("flex min-w-0 flex-1 items-center gap-2.5 rounded-md text-left hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", styles.previewAuthorLink)}
                                             aria-label={`查看 ${work.authorName || authorUsername} 的主页`}
                                             aria-haspopup="dialog"
                                             onClick={() => {
@@ -121,7 +136,7 @@ export function PublicWorkPreviewModal({
                                     ) : authorUsername ? (
                                         <Link
                                             href={`/u/${encodeURIComponent(authorUsername)}`}
-                                            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                            className={cn("flex min-w-0 flex-1 items-center gap-2.5 rounded-md hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", styles.previewAuthorLink)}
                                             onClick={onClose}
                                         >
                                             {authorIdentity}
@@ -129,7 +144,7 @@ export function PublicWorkPreviewModal({
                                     ) : (
                                         <div className="flex min-w-0 flex-1 items-center gap-2.5">{authorIdentity}</div>
                                     )}
-                                    <div className="ml-auto flex shrink-0 items-center gap-0.5">
+                                    <div className={cn("ml-auto flex shrink-0 items-center gap-0.5", styles.previewToolbar)}>
                                         <span className="inline-flex h-7 items-center gap-1 px-1 text-[11px] text-muted-foreground" aria-label="作品浏览量" title="浏览量">
                                             <Eye className="size-3.5" /> <span className="tabular-nums">{work.viewCount}</span>
                                         </span>
@@ -165,10 +180,12 @@ export function PublicWorkPreviewModal({
 
                             <section className="mt-3.5">
                                 <h3 className="text-xs font-semibold">作品提示词</h3>
-                                <pre className="mt-1.5 max-h-44 overflow-y-auto whitespace-pre-wrap break-words rounded-md bg-muted p-2.5 font-sans text-[13px] leading-5 text-foreground">{work.publicPrompt || "该作品暂无可公开提示词。"}</pre>
+                                <pre className={cn("mt-1.5 max-h-44 overflow-y-auto whitespace-pre-wrap break-words rounded-md bg-muted p-2.5 font-sans text-[13px] leading-5 text-foreground", styles.previewPrompt)}>
+                                    {work.publicPrompt || "该作品暂无可公开提示词。"}
+                                </pre>
                                 {work.publicPrompt ? (
                                     <div className="mt-2.5">
-                                        <div className="flex justify-end gap-1">
+                                        <div className={cn("flex justify-end gap-1", styles.previewToolbar)}>
                                             <Tooltip title="复制提示词">
                                                 <Button size="small" shape="circle" icon={<Copy className="size-3.5" />} onClick={() => void copyPrompt()} aria-label="复制提示词" />
                                             </Tooltip>
@@ -201,7 +218,11 @@ export function PublicWorkPreviewModal({
                                             ) : null}
                                         </div>
                                         {!onUsePrompt ? (
-                                            <Link href={remixHref} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md !bg-foreground px-4 text-sm font-semibold !text-background transition hover:opacity-80">
+                                            <Link
+                                                href={remixHref}
+                                                className="mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-md !bg-foreground px-4 text-sm font-semibold !text-background transition hover:opacity-80"
+                                                data-ocean-public-work-remix
+                                            >
                                                 <Sparkles className="size-4" /> 做同款
                                             </Link>
                                         ) : null}
@@ -210,9 +231,9 @@ export function PublicWorkPreviewModal({
                             </section>
 
                             {work.tags.length ? (
-                                <div className="mt-4 flex min-w-0 flex-wrap gap-1">
+                                <div className="mt-4 flex min-w-0 flex-wrap gap-1" data-ocean-public-work-tags>
                                     {work.tags.map((tag) => (
-                                        <span key={tag} className="max-w-36 truncate rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                                        <span key={tag} className="max-w-36 truncate rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground" data-ocean-public-work-tag>
                                             #{tag}
                                         </span>
                                     ))}

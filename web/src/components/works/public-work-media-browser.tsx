@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { imagePreviewUrl } from "@/lib/media-image-url";
 import { LazyMediaImage } from "@/components/media/lazy-media-image";
 import type { PublicWorkPublication } from "@/services/api/work-publications";
+import styles from "./public-work-surfaces.module.css";
 
 type PublicWorkAsset = PublicWorkPublication["assets"][number];
 
@@ -17,13 +18,14 @@ export function PublicWorkMediaBrowser({ assets, title, compact = false }: { ass
 
     useEffect(() => setActiveId(ordered[0]?.id || ""), [ordered]);
 
-    if (!active) return <div className="grid min-h-56 place-items-center border-y border-dashed border-border text-sm text-muted-foreground">作品没有可展示的媒体</div>;
+    if (!active) return <div className={cn("grid min-h-56 place-items-center border-y border-dashed border-border text-sm text-muted-foreground", styles.mediaEmpty)}>作品没有可展示的媒体</div>;
 
     return (
-        <section className={cn("grid min-w-0 gap-3", compact ? "md:grid-cols-[64px_minmax(0,1fr)]" : "lg:grid-cols-[72px_minmax(0,1fr)]")} aria-label="作品媒体">
+        <section className={cn("grid min-w-0 gap-3", styles.mediaBrowser, compact ? "md:grid-cols-[64px_minmax(0,1fr)]" : "lg:grid-cols-[72px_minmax(0,1fr)]")} aria-label="作品媒体">
             <div
                 className={cn(
                     "order-2 flex min-w-0 gap-2 overflow-x-auto pb-1",
+                    styles.thumbnailRail,
                     compact ? "md:order-1 md:max-h-[min(68dvh,680px)] md:flex-col md:overflow-x-hidden md:overflow-y-auto md:pr-1" : "lg:order-1 lg:max-h-[min(74dvh,800px)] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:pr-1",
                 )}
             >
@@ -34,8 +36,10 @@ export function PublicWorkMediaBrowser({ assets, title, compact = false }: { ass
                         onClick={() => setActiveId(asset.id)}
                         className={cn(
                             "relative size-16 shrink-0 overflow-hidden rounded-md border bg-muted transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                            styles.thumbnailButton,
                             asset.id === active.id ? "border-foreground ring-1 ring-foreground" : "border-border hover:border-foreground/40",
                         )}
+                        data-active={asset.id === active.id ? "true" : "false"}
                         aria-label={`查看${mediaLabel(asset.mediaType)} ${index + 1}`}
                         aria-pressed={asset.id === active.id}
                     >
@@ -44,7 +48,7 @@ export function PublicWorkMediaBrowser({ assets, title, compact = false }: { ass
                         ) : asset.mediaType === "video" ? (
                             <video src={asset.url} muted playsInline preload="metadata" className="size-full object-cover" aria-hidden="true" />
                         ) : null}
-                        <span className="absolute bottom-1 right-1 grid size-4 place-items-center rounded bg-black/65 text-white" aria-hidden="true">
+                        <span className={cn("absolute bottom-1 right-1", styles.thumbnailBadge)} aria-hidden="true">
                             {asset.mediaType === "image" ? <ImageIcon className="size-2.5" /> : <Film className="size-2.5" />}
                         </span>
                     </button>
@@ -54,6 +58,7 @@ export function PublicWorkMediaBrowser({ assets, title, compact = false }: { ass
             <div
                 className={cn(
                     "order-1 flex min-h-56 min-w-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/45",
+                    styles.mediaFrame,
                     compact ? "h-[min(52dvh,540px)] md:order-2 md:h-[min(68dvh,680px)]" : "h-[min(58dvh,560px)] lg:order-2 lg:h-[min(76dvh,860px)]",
                 )}
             >

@@ -11,6 +11,8 @@ import { getWorkCommunity, setWorkAuthorFollow, type WorkCommunitySummary } from
 import { useUserStore } from "@/stores/use-user-store";
 import { PublicWorkLikeButton } from "./public-work-like-button";
 
+import styles from "./public-work-surfaces.module.css";
+
 export function PublicWorkCommunityActions({ slug, className, compact = false, compactFollowIcon = false }: { slug: string; className?: string; compact?: boolean; compactFollowIcon?: boolean }) {
     const router = useRouter();
     const queryClient = useQueryClient();
@@ -44,10 +46,11 @@ export function PublicWorkCommunityActions({ slug, className, compact = false, c
     };
 
     return (
-        <div className={cn("flex min-w-0 flex-wrap items-center gap-2", className)} aria-label="作品互动">
+        <div className={cn("flex min-w-0 flex-wrap items-center gap-2", styles.communityActions, className)} aria-label="作品互动">
             <PublicWorkLikeButton slug={slug} initialCount={summary?.likeCount} compact={compact} />
             {summary?.canFollow ? (
                 <Button
+                    className={styles.followButton}
                     size={compact ? "small" : "middle"}
                     type={summary.followingAuthor ? "default" : "primary"}
                     shape={compact && compactFollowIcon ? "circle" : "default"}
