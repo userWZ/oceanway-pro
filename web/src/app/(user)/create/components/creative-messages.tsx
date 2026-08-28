@@ -22,6 +22,7 @@ import { DEFAULT_SITE_TITLE } from "@/lib/site-brand";
 import type { MaterializedCreativeProject } from "@/services/creative-project-handoff";
 import { getCreativeAgentRun, type CreativeAgentRun } from "@/services/api/creative";
 import { usePublicSessionStore } from "@/stores/use-public-session-store";
+import { OceanLoadingShell, OceanReveal } from "@/components/ocean";
 
 import { creativeAssetLayout } from "./creative-asset-layout";
 import { creativeConversationEntries, isMediaCreativeRound, type CreativeConversationEntry } from "./creative-conversation-rounds";
@@ -30,6 +31,7 @@ import { CreativeMediaResult } from "./creative-media-result";
 import { formatCreativeMessageTime } from "./creative-result-presentation";
 import { creativeRunDuration, creativeRunMode, creativeRunPresentation } from "./creative-run-presentation";
 import { CreativeVideoResult } from "./creative-video-result";
+import styles from "./create-messages.module.css";
 
 export function CreativeMessages({
     messages,
@@ -108,94 +110,109 @@ export function CreativeMessages({
         if (followLatest) endRef.current?.scrollIntoView({ behavior: "auto", block: "end" });
     }, [assets.length, followLatest, lastMessageId, loading]);
 
-    if (loading) return <div className="grid flex-1 place-items-center text-sm text-stone-400">正在读取会话...</div>;
+    if (loading) {
+        return (
+            <div className={styles.loading} data-testid="creative-message-loading">
+                <OceanLoadingShell label="正在读取会话..." />
+            </div>
+        );
+    }
 
     return (
-        <div className="mx-auto w-full max-w-[1120px] space-y-3 px-3 pb-3 pt-5 sm:space-y-8 sm:px-8 sm:pt-7" data-testid="creative-message-list">
-            {hasOlder ? (
-                <div className="flex justify-center">
-                    <Button type="text" loading={olderLoading} onClick={onLoadOlder}>
-                        加载更早消息
-                    </Button>
-                </div>
-            ) : null}
-            {messages.map((item) => {
-                const mediaRound = mediaRounds.byUserMessage.get(item.id);
-                if (mediaRound) {
-                    const referencedAssets = messageAssetIds(mediaRound.user).flatMap((id) => assetById.get(id) || []);
-                    const outputAssets = assetsForAssistant(mediaRound.assistant, assetsByMessage);
-                    return (
-                        <CreativeMediaRound
-                            key={mediaRound.id}
-                            userMessage={mediaRound.user}
-                            assistantMessage={mediaRound.assistant}
-                            referencedAssets={referencedAssets}
-                            outputAssets={outputAssets}
-                            run={mediaRound.run}
-                            modelNames={modelNames}
-                            projectLinks={projectLinks}
-                            projectErrors={projectErrors}
-                            materializingProjectId={materializingProjectId}
-                            onMaterializeProject={onMaterializeProject}
-                            onRetryMessage={onRetryMessage}
-                            selectedAssetIds={selectedAssetIds}
-                            onToggleAsset={onToggleAsset}
-                        />
+        <OceanReveal className={styles.reveal} disabled={!messages.length}>
+            <div className={cn("mx-auto w-full max-w-[1120px] space-y-3 px-3 pb-3 pt-5 sm:space-y-8 sm:px-8 sm:pt-7", styles.list)} data-testid="creative-message-list" data-ocean-pattern="agent-conversation">
+                {hasOlder ? (
+                    <div className="flex justify-center">
+                        <Button type="text" loading={olderLoading} onClick={onLoadOlder}>
+                            加载更早消息
+                        </Button>
+                    </div>
+                ) : null}
+                {messages.map((item) => {
+                    const mediaRound = mediaRounds.byUserMessage.get(item.id);
+                    if (mediaRound) {
+                        const referencedAssets = messageAssetIds(mediaRound.user).flatMap((id) => assetById.get(id) || []);
+                        const outputAssets = assetsForAssistant(mediaRound.assistant, assetsByMessage);
+                        return (
+                            <CreativeMediaRound
+                                key={mediaRound.id}
+                                userMessage={mediaRound.user}
+                                assistantMessage={mediaRound.assistant}
+                                referencedAssets={referencedAssets}
+                                outputAssets={outputAssets}
+                                run={mediaRound.run}
+                                modelNames={modelNames}
+                                projectLinks={projectLinks}
+                                projectErrors={projectErrors}
+                                materializingProjectId={materializingProjectId}
+                                onMaterializeProject={onMaterializeProject}
+                                onRetryMessage={onRetryMessage}
+                                selectedAssetIds={selectedAssetIds}
+                                onToggleAsset={onToggleAsset}
+                            />
+                        );
+                    }
+                    if (mediaRounds.assistantMessageIds.has(item.id)) return null;
+                    const referencedAssets = item.role === "user" ? messageAssetIds(item).flatMap((id) => assetById.get(id) || []) : [];
+                    const itemAssets = [...referencedAssets, ...(assetsByMessage.get(item.id) || []), ...(item.runId ? assetsByMessage.get(item.runId) || [] : [])].filter(
+                        (asset, index, list) => list.findIndex((current) => current.id === asset.id) === index,
                     );
-                }
-                if (mediaRounds.assistantMessageIds.has(item.id)) return null;
-                const referencedAssets = item.role === "user" ? messageAssetIds(item).flatMap((id) => assetById.get(id) || []) : [];
-                const itemAssets = [...referencedAssets, ...(assetsByMessage.get(item.id) || []), ...(item.runId ? assetsByMessage.get(item.runId) || [] : [])].filter((asset, index, list) => list.findIndex((current) => current.id === asset.id) === index);
-                const handoff = isCreativeProjectHandoff(item.metadata.projectHandoff) ? item.metadata.projectHandoff : null;
-                const displayContent = item.status === "failed" ? friendlyAgentError(item.content) : formatAgentMessageText(item.content);
-                const textAssetContent = itemAssets
-                    .filter((asset) => asset.type === "text" && asset.status === "ready" && asset.textContent?.trim())
-                    .map((asset) => formatAgentArtifactText(asset.textContent!))
-                    .join("\n\n");
-                const downloads = agentAssetDownloads(itemAssets);
-                const run = item.runId ? runDetails[item.runId] : undefined;
-                const failedTasks = run?.tasks.filter((task) => task.status === "failed") || [];
-                const failedRound = failedRoundsByAssistantId.get(item.id);
-                return (
-                    <article key={item.id} className={cn("group/message flex min-w-0 items-start gap-4 sm:gap-5", item.role === "user" ? "justify-end" : "justify-start")}>
-                        {item.role === "assistant" ? <CreativeAssistantAvatar className="mt-0" logoUrl={site.logoUrl} /> : null}
-                        <div className={cn("min-w-0", item.role === "user" ? "max-w-[520px] text-right" : "min-w-0 flex-1")}>
-                            {item.role === "user" && itemAssets.length ? <CreativeRoundReferenceStrip assets={itemAssets} /> : null}
-                            {item.role === "assistant" && item.status === "running" ? (
-                                <CreativeGenerationWaiting run={run} message={item} />
-                            ) : textAssetContent && item.role === "assistant" && item.status === "completed" ? null : (
-                                <div
-                                    className={cn(
-                                        "break-words text-[15px] leading-7",
-                                        item.role === "user" &&
-                                            "rounded-[14px] bg-[linear-gradient(135deg,#f3f1ff_0%,#ebeaff_100%)] px-[18px] py-3 text-left leading-6 text-[#111827] dark:bg-[linear-gradient(135deg,#2d2a46_0%,#26243a_100%)] dark:text-[#f3f5f7]",
-                                        item.status === "failed" && "text-red-600 dark:text-red-300",
-                                        item.status === "cancelled" && "text-stone-400",
-                                    )}
-                                >
-                                    {item.role === "assistant" && item.status === "completed" ? <AgentMarkdown>{displayContent}</AgentMarkdown> : <span className="whitespace-pre-wrap">{displayContent}</span>}
-                                </div>
-                            )}
-                            {item.role === "user" ? <CreativeUserMessageMeta message={item} /> : null}
-                            {item.role !== "user" && itemAssets.length ? <CreativeAssetResults assets={itemAssets} messageText={displayContent} selectedAssetIds={selectedAssetIds} onToggleAsset={onToggleAsset} /> : null}
-                            {handoff ? (
-                                <ProjectHandoffAction
-                                    handoff={handoff}
-                                    project={projectLinks[handoff.id]}
-                                    error={projectErrors[handoff.id]}
-                                    loading={materializingProjectId === handoff.id}
-                                    onMaterialize={() => void onMaterializeProject(handoff).catch(() => undefined)}
-                                />
-                            ) : null}
-                            {item.role === "assistant" && failedRound ? <RetryAction onRetry={() => onRetryMessage(failedRound.assistant, failedRound.run)} detail={failedTasks.length ? `${failedTasks.length} 项生成失败` : undefined} /> : null}
-                            {item.role !== "user" && item.status !== "running" ? <AgentMessageActions text={textAssetContent || (downloads.length ? "" : displayContent)} downloads={downloads.length ? [] : downloads} /> : null}
-                        </div>
-                        {item.role === "user" ? <CreativeUserAvatar className="mt-2 !size-8" avatarUrl={avatarUrl} fallback={avatarFallback} label={user?.displayName || user?.username || "用户"} /> : null}
-                    </article>
-                );
-            })}
-            <div ref={endRef} data-testid="creative-message-end" className="!mt-0 h-px" aria-hidden="true" />
-        </div>
+                    const handoff = isCreativeProjectHandoff(item.metadata.projectHandoff) ? item.metadata.projectHandoff : null;
+                    const displayContent = item.status === "failed" ? friendlyAgentError(item.content) : formatAgentMessageText(item.content);
+                    const textAssetContent = itemAssets
+                        .filter((asset) => asset.type === "text" && asset.status === "ready" && asset.textContent?.trim())
+                        .map((asset) => formatAgentArtifactText(asset.textContent!))
+                        .join("\n\n");
+                    const downloads = agentAssetDownloads(itemAssets);
+                    const run = item.runId ? runDetails[item.runId] : undefined;
+                    const failedTasks = run?.tasks.filter((task) => task.status === "failed") || [];
+                    const failedRound = failedRoundsByAssistantId.get(item.id);
+                    return (
+                        <article
+                            key={item.id}
+                            className={cn("group/message flex min-w-0 items-start gap-4 sm:gap-5", item.role === "user" ? "justify-end" : "justify-start", styles.entry)}
+                            data-ocean-message-role={item.role}
+                            data-ocean-message-status={item.status}
+                        >
+                            {item.role === "assistant" ? <CreativeAssistantAvatar className="mt-0" logoUrl={site.logoUrl} /> : null}
+                            <div className={cn("min-w-0", item.role === "user" ? "max-w-[520px] text-right" : "min-w-0 flex-1")}>
+                                {item.role === "user" && itemAssets.length ? <CreativeRoundReferenceStrip assets={itemAssets} /> : null}
+                                {item.role === "assistant" && item.status === "running" ? (
+                                    <CreativeGenerationWaiting run={run} message={item} />
+                                ) : textAssetContent && item.role === "assistant" && item.status === "completed" ? null : (
+                                    <div
+                                        className={cn(
+                                            "break-words text-[15px] leading-7",
+                                            item.role === "user" && "rounded-[18px] px-[18px] py-3 text-left leading-6",
+                                            item.role === "user" && styles.userBubble,
+                                            item.status === "failed" && "text-red-600 dark:text-red-300",
+                                            item.status === "cancelled" && "text-stone-400",
+                                        )}
+                                    >
+                                        {item.role === "assistant" && item.status === "completed" ? <AgentMarkdown>{displayContent}</AgentMarkdown> : <span className="whitespace-pre-wrap">{displayContent}</span>}
+                                    </div>
+                                )}
+                                {item.role === "user" ? <CreativeUserMessageMeta message={item} /> : null}
+                                {item.role !== "user" && itemAssets.length ? <CreativeAssetResults assets={itemAssets} messageText={displayContent} selectedAssetIds={selectedAssetIds} onToggleAsset={onToggleAsset} /> : null}
+                                {handoff ? (
+                                    <ProjectHandoffAction
+                                        handoff={handoff}
+                                        project={projectLinks[handoff.id]}
+                                        error={projectErrors[handoff.id]}
+                                        loading={materializingProjectId === handoff.id}
+                                        onMaterialize={() => void onMaterializeProject(handoff).catch(() => undefined)}
+                                    />
+                                ) : null}
+                                {item.role === "assistant" && failedRound ? <RetryAction onRetry={() => onRetryMessage(failedRound.assistant, failedRound.run)} detail={failedTasks.length ? `${failedTasks.length} 项生成失败` : undefined} /> : null}
+                                {item.role !== "user" && item.status !== "running" ? <AgentMessageActions text={textAssetContent || (downloads.length ? "" : displayContent)} downloads={downloads.length ? [] : downloads} /> : null}
+                            </div>
+                            {item.role === "user" ? <CreativeUserAvatar className="mt-2 !size-8" avatarUrl={avatarUrl} fallback={avatarFallback} label={user?.displayName || user?.username || "用户"} /> : null}
+                        </article>
+                    );
+                })}
+                <div ref={endRef} data-testid="creative-message-end" className="!mt-0 h-px" aria-hidden="true" />
+            </div>
+        </OceanReveal>
     );
 }
 
@@ -251,7 +268,7 @@ function CreativeMediaRound({
                     <div className="flex items-start justify-end gap-3">
                         <div className="min-w-0 max-w-[520px]">
                             {referencedAssets.length ? <CreativeRoundReferenceStrip assets={referencedAssets} /> : null}
-                            <p className="whitespace-pre-wrap break-words rounded-[14px] bg-[linear-gradient(135deg,#f3f1ff_0%,#ebeaff_100%)] px-[18px] py-3 text-left text-[15px] leading-6 text-[#111827] dark:bg-[linear-gradient(135deg,#2d2a46_0%,#26243a_100%)] dark:text-[#f3f5f7]">
+                            <p className={cn("whitespace-pre-wrap break-words rounded-[18px] px-[18px] py-3 text-left text-[15px] leading-6", styles.userBubble)} data-ocean-message-role="user">
                                 {userMessage.content}
                             </p>
                             <CreativeUserMessageMeta message={userMessage} />
@@ -336,11 +353,7 @@ function CreativeRoundReferenceStrip({ assets }: { assets: CreativeAsset[] }) {
                 if (!url || asset.type === "text") return null;
                 const label = asset.type === "image" ? imageReferenceLabel(imageIndex++) : asset.type === "video" ? "视频" : "音频";
                 return (
-                    <div
-                        key={asset.id}
-                        className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-md border border-[#dde2e7] bg-[#eef1f4] text-[#697582] dark:border-[#3b424b] dark:bg-[#252a31] dark:text-[#aab2bc]"
-                        title={asset.title}
-                    >
+                    <div key={asset.id} className={cn("relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-md", styles.referenceTile)} title={asset.title}>
                         {asset.type === "image" ? <img src={imagePreviewUrl(url, 192)} alt={asset.title || "参考图"} loading="lazy" className="size-full object-cover" /> : null}
                         {asset.type === "video" ? <Film className="size-5" aria-hidden /> : null}
                         {asset.type === "audio" ? <FileAudio2 className="size-5" aria-hidden /> : null}
@@ -362,7 +375,7 @@ function CreativeUserAvatar({ avatarUrl, fallback, label, className }: { avatarU
             {resolvedAvatarUrl ? (
                 <img src={resolvedAvatarUrl} alt="" className="size-full object-cover" referrerPolicy="no-referrer" />
             ) : (
-                <span aria-hidden="true" className="grid size-full place-items-center rounded-full bg-[#66758e] text-[10px] font-semibold leading-none text-white ring-1 ring-black/5 dark:bg-[#d8dee8] dark:text-[#252b33] dark:ring-white/10">
+                <span aria-hidden="true" className={cn("grid size-full place-items-center rounded-full text-[10px] font-semibold leading-none", styles.userFallback)}>
                     {resolvedFallback}
                 </span>
             )}
@@ -373,17 +386,12 @@ function CreativeUserAvatar({ avatarUrl, fallback, label, className }: { avatarU
 function CreativeUserMessageMeta({ message }: { message: CreativeMessage }) {
     const copyText = useCopyText();
     return (
-        <div className="mt-1 flex min-h-6 items-center justify-end gap-1 pr-0.5 text-[#98a2b3] dark:text-[#7f8996]">
+        <div className={cn("mt-1 flex min-h-6 items-center justify-end gap-1 pr-0.5", styles.meta)}>
             <time className="text-[11px] leading-4" dateTime={new Date(message.createdAt).toISOString()}>
                 {formatCreativeMessageTime(message.createdAt)}
             </time>
             <Tooltip title="复制输入内容">
-                <button
-                    type="button"
-                    className="grid size-6 place-items-center rounded-md text-current transition-colors hover:bg-[#f3f4f6] hover:text-[#475467] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 dark:hover:bg-[#252a31] dark:hover:text-[#d0d5dd]"
-                    onClick={() => copyText(message.content, "输入内容已复制")}
-                    aria-label="复制输入内容"
-                >
+                <button type="button" className={cn("grid size-6 place-items-center text-current focus-visible:outline-none", styles.metaButton)} onClick={() => copyText(message.content, "输入内容已复制")} aria-label="复制输入内容">
                     <Copy className="size-3" />
                 </button>
             </Tooltip>
@@ -393,11 +401,7 @@ function CreativeUserMessageMeta({ message }: { message: CreativeMessage }) {
 
 function CreativeAssistantAvatar({ logoUrl, className }: { logoUrl?: string; className?: string }) {
     return (
-        <span
-            data-testid="creative-assistant-avatar"
-            className={cn("grid size-11 shrink-0 place-items-center rounded-full border border-[#b9b5ff] bg-white text-[#615cff] shadow-[0_4px_14px_rgba(97,92,255,0.08)] dark:border-[#514b81] dark:bg-[#1d2025]", className)}
-            aria-label="创作助手"
-        >
+        <span data-testid="creative-assistant-avatar" className={cn("grid size-11 shrink-0 place-items-center rounded-full", styles.assistantAvatar, className)} aria-label="创作助手">
             <SiteLogo logoUrl={logoUrl || "/logo.svg"} className="size-6" />
         </span>
     );
@@ -409,14 +413,10 @@ function CreativeRunSummary({ run, modelNames }: { run?: CreativeAgentRun; model
     const summaryItems = items.filter((item) => item.key !== "mode" && item.key !== "status");
     const duration = creativeRunDuration(run);
     return (
-        <div className="w-fit max-w-full text-[#667085] dark:text-[#a0a9b4]" aria-label="本轮创作参数">
+        <div className={cn("w-fit max-w-full", styles.runSummary)} aria-label="本轮创作参数">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                 {summaryItems.map((item) => (
-                    <span
-                        key={item.key}
-                        title={`${item.label}：${item.value}`}
-                        className="inline-flex h-6 max-w-[180px] items-center truncate rounded-md border border-[#e9ecf0] bg-white px-2 text-[11px] leading-none dark:border-[#343a43] dark:bg-[#1b1f24]"
-                    >
+                    <span key={item.key} title={`${item.label}：${item.value}`} className={cn("inline-flex h-6 max-w-[180px] items-center truncate rounded-md px-2 text-[11px] leading-none", styles.runChip)}>
                         {item.value}
                     </span>
                 ))}
@@ -444,11 +444,7 @@ function CreativeRunSummary({ run, modelNames }: { run?: CreativeAgentRun; model
                         </div>
                     }
                 >
-                    <button
-                        type="button"
-                        className="inline-flex size-6 items-center justify-center rounded-md text-[#98a2b3] transition-colors duration-150 hover:bg-[#f4f5f7] hover:text-[#344054] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#615cff]/30 dark:text-[#7f8996] dark:hover:bg-[#252a31] dark:hover:text-white"
-                        aria-label="查看本轮创作详细信息"
-                    >
+                    <button type="button" className={cn("inline-flex size-6 items-center justify-center rounded-md focus-visible:outline-none", styles.infoButton)} aria-label="查看本轮创作详细信息">
                         <Info className="size-3.5" />
                     </button>
                 </Popover>
@@ -629,19 +625,16 @@ function ProjectHandoffAction({ handoff, project, error, loading, onMaterialize 
     const Icon = handoff.surface === "canvas" ? PanelsTopLeft : Clapperboard;
     const label = handoff.surface === "canvas" ? "画布项目" : "短剧项目";
     return (
-        <div className="mt-4 flex min-h-14 items-center gap-3 rounded-md border border-stone-200 bg-stone-50 px-3 py-2.5 dark:border-stone-700 dark:bg-stone-900">
-            <span className="grid size-9 shrink-0 place-items-center rounded-md bg-white text-stone-700 dark:bg-stone-800 dark:text-stone-200">
+        <div className={cn("mt-4 flex min-h-14 items-center gap-3 px-3 py-2.5", styles.handoff)}>
+            <span className={cn("grid size-9 shrink-0 place-items-center rounded-md", styles.handoffIcon)}>
                 <Icon className="size-4" />
             </span>
             <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{handoff.title}</span>
-                <span className={cn("mt-0.5 block text-xs text-stone-500 dark:text-stone-400", error && "text-red-600 dark:text-red-300")}>{error || `${handoff.assets.length} 份资产已交接到${label}`}</span>
+                <span className={cn("mt-0.5 block text-xs", styles.handoffDetail, error && "text-red-600 dark:text-red-300")}>{error || `${handoff.assets.length} 份资产已交接到${label}`}</span>
             </span>
             {project ? (
-                <Link
-                    href={project.href}
-                    className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 text-sm font-medium text-stone-800 transition hover:border-stone-400 hover:bg-stone-100 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-100 dark:hover:border-stone-500 dark:hover:bg-stone-700"
-                >
+                <Link href={project.href} className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition", styles.handoffLink)}>
                     打开 <ExternalLink className="size-3.5" />
                 </Link>
             ) : (

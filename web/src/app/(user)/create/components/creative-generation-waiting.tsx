@@ -4,9 +4,11 @@ import { Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import type { CreativeMessage } from "@/lib/creative-runtime-contract";
+import { cn } from "@/lib/utils";
 import type { CreativeAgentRun } from "@/services/api/creative";
 
 import { creativeRunMode } from "./creative-run-presentation";
+import styles from "./create-messages.module.css";
 
 const LONG_WAIT_MESSAGES = ["主人，久等了，辛苦你再陪我一会儿，我一直在这里守着这次创作。", "主人，别担心，创作还在继续，不用重复发送，先放松一下，这里交给我守着吧。", "主人，作品正在慢慢雕琢，可能比平时久一点，但我没有离开。"] as const;
 
@@ -25,14 +27,14 @@ export function CreativeGenerationWaiting({ run, message }: { run?: CreativeAgen
     const copy = creativeGenerationWaitingCopy({ mode: creativeRunMode(run), runStatus: run?.status, progressText: message.content, elapsedSeconds });
 
     return (
-        <div data-testid="creative-generation-waiting" className="mb-3 max-w-[520px] py-1 text-[#667085] dark:text-[#a0a9b4]">
+        <div data-testid="creative-generation-waiting" className={cn("mb-3 max-w-[520px] py-1", styles.waiting)}>
             <div className="flex items-start gap-2.5">
-                <Sparkles className="mt-1 size-4 shrink-0 animate-pulse text-primary/75" aria-hidden />
+                <Sparkles className={cn("mt-1 size-4 shrink-0", styles.waitingIcon)} aria-hidden />
                 <div className="min-w-0">
-                    <p className="text-sm leading-6 text-[#596474] dark:text-[#b0b8c2]" aria-live="polite">
+                    <p className={cn("text-sm leading-6", styles.waitingCopy)} aria-live="polite">
                         {copy}
                     </p>
-                    <p data-testid="creative-generation-elapsed" className="mt-0.5 text-[11px] tabular-nums leading-4 text-[#98a2b3] dark:text-[#7f8996]">
+                    <p data-testid="creative-generation-elapsed" className={cn("mt-0.5 text-[11px] tabular-nums leading-4", styles.elapsed)}>
                         已等待 {formatCreativeWaitingTime(elapsedSeconds)}
                     </p>
                 </div>
