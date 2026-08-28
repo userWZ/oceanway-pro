@@ -1,15 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { App, Button, Input, InputNumber, Modal, Segmented } from "antd";
-import { Clapperboard, Plus } from "lucide-react";
+import { App, Input, InputNumber, Segmented } from "antd";
+import { Activity, Archive, Clapperboard, Film, Layers3, Plus, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useUserStore } from "@/stores/use-user-store";
-import { CompactEmptyState } from "@/components/compact-empty-state";
+import { OceanContentCard, OceanDialog, OceanGlassCard, OceanLoadingShell, OceanReveal, OceanStatusCluster } from "@/components/ocean";
+import { Button } from "@/components/ui";
 import { normalizeDramaImageSize } from "@/lib/drama-image-size";
 
 import { DramaProjectCard } from "./components/drama-project-card";
 import { useDramaStore } from "./stores/use-drama-store";
+
+import styles from "./drama-list.module.css";
 
 export default function DramaPage() {
     const router = useRouter();
@@ -53,57 +56,137 @@ export default function DramaPage() {
             setCreating(false);
         }
     };
+    const activeCount = projects.filter((project) => project.status === "active").length;
+    const archivedCount = projects.filter((project) => project.status === "archived").length;
+
     return (
-        <main className="h-full overflow-y-auto bg-background text-foreground">
-            <div className="mx-auto w-full max-w-7xl px-2 py-2 sm:px-6 sm:py-8">
-                <header className="flex items-end justify-between gap-3 border-b border-border pb-3 sm:gap-5 sm:pb-6">
-                    <div className="min-w-0">
-                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                            <Clapperboard className="size-4" />
-                            短剧生产线
+        <main className={styles.page} data-ocean-page="drama-list">
+            <div className={styles.container}>
+                <OceanReveal>
+                    <header className={styles.header}>
+                        <div className="min-w-0">
+                            <div className={styles.eyebrow}>
+                                <span className={styles.eyebrowIcon}>
+                                    <Clapperboard className="size-4" aria-hidden="true" />
+                                </span>
+                                内容工作室
+                            </div>
+                            <h1 className={styles.title}>短剧项目</h1>
+                            <p className={styles.description}>从故事结构、角色与场景开始，集中管理每条短剧生产线。打开项目后继续编辑脚本、分镜和生成任务。</p>
                         </div>
-                        <h1 className="mt-1.5 text-xl font-semibold sm:mt-2 sm:text-2xl">短剧项目</h1>
-                        <p className="mt-1.5 text-xs leading-5 text-muted-foreground sm:mt-2 sm:text-sm">
-                            共 {projectTotal} 个项目 · 已加载 {projects.length} 个 / {episodeCount} 集 · {pendingCount} 个执行中任务
-                        </p>
+                        <OceanStatusCluster
+                            label="短剧项目状态"
+                            items={[
+                                { id: "sync", label: "同步状态", detail: hydrated ? "已同步" : syncError ? "需要重试" : "同步中", tone: hydrated ? "success" : syncError ? "danger" : "info", loading: !hydrated && !syncError },
+                                { id: "active", label: "进行中", detail: `${activeCount} 个项目`, tone: "neutral" },
+                                { id: "tasks", label: "执行任务", detail: `${pendingCount} 个待处理`, tone: pendingCount ? "warning" : "neutral" },
+                            ]}
+                        />
+                    </header>
+                </OceanReveal>
+
+                <OceanReveal delay={60}>
+                    <section className={styles.overview} aria-label="短剧项目概览">
+                        <OceanContentCard
+                            className={styles.metricCard}
+                            title={<span className={styles.metricValue}>{projectTotal}</span>}
+                            description="全部项目"
+                            meta={<span className={styles.metricMeta}>{projects.length} 个已加载</span>}
+                            media={
+                                <span className={styles.metricMedia}>
+                                    <Layers3 className="size-4" aria-hidden="true" />
+                                </span>
+                            }
+                        />
+                        <OceanContentCard
+                            className={styles.metricCard}
+                            title={<span className={styles.metricValue}>{episodeCount}</span>}
+                            description="已规划集数"
+                            meta={<span className={styles.metricMeta}>按当前页项目汇总</span>}
+                            media={
+                                <span className={styles.metricMedia}>
+                                    <Film className="size-4" aria-hidden="true" />
+                                </span>
+                            }
+                        />
+                        <OceanContentCard
+                            className={styles.metricCard}
+                            title={<span className={styles.metricValue}>{pendingCount}</span>}
+                            description="执行中任务"
+                            meta={<span className={styles.metricMeta}>{pendingCount ? "需要继续关注" : "当前没有排队任务"}</span>}
+                            media={
+                                <span className={styles.metricMedia}>
+                                    <Activity className="size-4" aria-hidden="true" />
+                                </span>
+                            }
+                        />
+                        <OceanGlassCard as="section" variant="panel" className={styles.actionPanel} aria-label="短剧项目操作">
+                            <div className={styles.actionCopy}>
+                                <p className={styles.actionLabel}>短剧生产线</p>
+                                <p className={styles.actionHint}>{archivedCount ? `${archivedCount} 个项目已归档 · ` : ""}创建项目后即可进入脚本与分镜工作区。</p>
+                            </div>
+                            <Button variant="primary" size="sm" leadingIcon={<Plus aria-hidden="true" />} disabled={!hydrated} onClick={() => setOpen(true)}>
+                                新建短剧
+                            </Button>
+                        </OceanGlassCard>
+                    </section>
+                </OceanReveal>
+
+                {syncError ? (
+                    <div className={styles.syncError} role="alert">
+                        <TriangleAlert className={styles.syncIcon} size={15} aria-hidden="true" />
+                        <span>项目服务暂不可用：{syncError}</span>
                     </div>
-                    <Button type="primary" className="!h-9 !shrink-0 !px-3 sm:!px-4" icon={<Plus className="size-4" />} disabled={!hydrated} onClick={() => setOpen(true)}>
-                        新建短剧
-                    </Button>
-                </header>
-                {syncError ? <div className="mt-4 border-l-2 border-amber-400 pl-3 text-sm text-amber-700 dark:text-amber-200">项目服务暂不可用：{syncError}</div> : null}
+                ) : null}
+
                 {!hydrated ? (
-                    <div className="grid min-h-16 place-items-center text-sm text-muted-foreground sm:min-h-32">正在加载短剧项目…</div>
+                    <OceanGlassCard as="section" variant="panel" className={styles.stateCard} aria-live="polite">
+                        <OceanLoadingShell label="正在加载短剧项目…" />
+                    </OceanGlassCard>
                 ) : projects.length ? (
                     <>
-                        <section className="grid gap-1.5 py-1 sm:grid-cols-2 sm:gap-4 sm:py-6 xl:grid-cols-3">
-                            {projects.map((project) => (
-                                <DramaProjectCard key={project.id} project={project} />
-                            ))}
+                        <section className={styles.projectSection} aria-labelledby="drama-list-title">
+                            <div className={styles.sectionHeading}>
+                                <div>
+                                    <p className={styles.sectionLabel}>项目列表</p>
+                                    <h2 id="drama-list-title" className={styles.sectionTitle}>
+                                        继续你的短剧创作
+                                    </h2>
+                                </div>
+                                <span className={styles.sectionMeta}>
+                                    {projects.length} / {projectTotal} 个项目
+                                </span>
+                            </div>
+                            <div className={styles.grid}>
+                                {projects.map((project, index) => (
+                                    <OceanReveal key={project.id} className={styles.cardReveal} delay={Math.min(index * 35, 210)}>
+                                        <DramaProjectCard project={project} />
+                                    </OceanReveal>
+                                ))}
+                            </div>
                         </section>
                         {projects.length < projectTotal ? (
-                            <div className="flex justify-center pb-4 sm:pb-8">
-                                <Button loading={loadingMore} onClick={() => void loadMore()}>
+                            <div className={styles.pagination}>
+                                <Button variant="secondary" loading={loadingMore} onClick={() => void loadMore()}>
                                     加载更多
                                 </Button>
                             </div>
                         ) : null}
                     </>
                 ) : (
-                    <CompactEmptyState
-                        title="还没有短剧项目"
-                        description="从剧本结构开始创建第一条短剧生产线。"
-                        icon={<Clapperboard className="size-4" />}
-                        className="mt-3 min-h-24 sm:mt-6 sm:min-h-40"
-                        action={
-                            <Button type="primary" onClick={() => setOpen(true)}>
-                                新建第一个项目
-                            </Button>
-                        }
-                    />
+                    <OceanGlassCard as="section" variant="panel" className={styles.emptyCard}>
+                        <span className={styles.emptyIcon}>
+                            <Archive className="size-5" aria-hidden="true" />
+                        </span>
+                        <h2 className={styles.emptyTitle}>还没有短剧项目</h2>
+                        <p className={styles.emptyDescription}>从剧本结构开始创建第一条短剧生产线，角色、场景和分镜会在项目内继续展开。</p>
+                        <Button variant="primary" size="sm" className="mt-5" leadingIcon={<Plus aria-hidden="true" />} onClick={() => setOpen(true)}>
+                            新建第一个项目
+                        </Button>
+                    </OceanGlassCard>
                 )}
             </div>
-            <Modal
+            <OceanDialog
                 title="新建短剧项目"
                 open={open}
                 width={520}
@@ -118,27 +201,27 @@ export default function DramaPage() {
                 okButtonProps={{ className: "!h-9" }}
                 cancelButtonProps={{ className: "!h-9" }}
             >
-                <div className="grid gap-3 pt-1">
-                    <div className="grid gap-1.5">
-                        <label htmlFor="drama-project-title" className="text-sm font-medium leading-5">
+                <div className={styles.form}>
+                    <div className={styles.field}>
+                        <label htmlFor="drama-project-title" className={styles.fieldLabel}>
                             项目名称
                         </label>
                         <Input id="drama-project-title" className="!h-9" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="例如：月影长安" />
                     </div>
-                    <div className="grid gap-1.5">
-                        <label htmlFor="drama-project-summary" className="text-sm font-medium leading-5">
+                    <div className={styles.field}>
+                        <label htmlFor="drama-project-summary" className={styles.fieldLabel}>
                             故事简介
                         </label>
                         <Input.TextArea id="drama-project-summary" value={summary} onChange={(event) => setSummary(event.target.value)} autoSize={{ minRows: 2, maxRows: 3 }} placeholder="一句话说明人物、冲突和目标" />
                     </div>
-                    <div className="grid gap-1.5">
-                        <label htmlFor="drama-project-style" className="text-sm font-medium leading-5">
+                    <div className={styles.field}>
+                        <label htmlFor="drama-project-style" className={styles.fieldLabel}>
                             视觉风格
                         </label>
                         <Input id="drama-project-style" className="!h-9" value={style} onChange={(event) => setStyle(event.target.value)} />
                     </div>
-                    <div className="grid min-w-0 gap-1.5">
-                        <span className="text-sm font-medium leading-5">生成尺寸</span>
+                    <div className={styles.field}>
+                        <span className={styles.fieldLabel}>生成尺寸</span>
                         <div className="min-w-0">
                             <Segmented
                                 block
@@ -153,7 +236,7 @@ export default function DramaPage() {
                             />
                         </div>
                         {ratio.includes("x") ? (
-                            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+                            <div className={styles.customSize}>
                                 <InputNumber
                                     className="!w-full"
                                     min={256}
@@ -165,7 +248,7 @@ export default function DramaPage() {
                                         setRatio(`${width}x${customHeight}`);
                                     }}
                                 />
-                                <span className="text-muted-foreground">×</span>
+                                <span className={styles.sizeSeparator}>×</span>
                                 <InputNumber
                                     className="!w-full"
                                     min={256}
@@ -181,7 +264,7 @@ export default function DramaPage() {
                         ) : null}
                     </div>
                 </div>
-            </Modal>
+            </OceanDialog>
         </main>
     );
 }
