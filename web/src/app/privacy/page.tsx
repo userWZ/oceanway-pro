@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Database, Eye, FileDown, MailCheck, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
 
+import { OceanGlassCard, OceanReveal, OceanStatusCluster } from "@/components/ocean";
 import { getPublicSiteSettings } from "@/lib/server/site-metadata";
+
+import styles from "../public-info-page.module.css";
 
 const UPDATED_AT = "2026 年 8 月 13 日";
 
@@ -81,68 +84,76 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PrivacyPage() {
     const site = await getPublicSiteSettings();
     return (
-        <main className="app-scroll-page bg-[#f7f8fa] text-stone-800 dark:bg-[#0f1114] dark:text-stone-200">
-            <div className="mx-auto w-full max-w-5xl px-4 py-5 sm:px-8 sm:py-8">
-                <Link
-                    href="/"
-                    className="inline-flex h-9 items-center gap-2 rounded-full border border-stone-200 bg-white px-3.5 text-sm font-medium text-stone-700 transition hover:border-emerald-300 hover:text-emerald-700 dark:border-white/10 dark:bg-white/5 dark:text-stone-200 dark:hover:border-emerald-500/50 dark:hover:text-emerald-200"
-                >
-                    <ArrowLeft className="size-4" />
+        <main className={`${styles.page} app-scroll-page`} data-ocean-page="privacy">
+            <div className={styles.container}>
+                <Link href="/" className={styles.backLink}>
+                    <ArrowLeft className="size-4" aria-hidden="true" />
                     返回首页
                 </Link>
 
-                <article className="mt-5 overflow-hidden rounded-xl border border-stone-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,.08)] dark:border-white/10 dark:bg-[#15181c] dark:shadow-black/30">
-                    <header className="bg-[#101211] px-5 py-8 text-white sm:px-9 sm:py-10">
-                        <div className="inline-flex items-center gap-2 text-sm font-medium text-emerald-200">
-                            <ShieldCheck className="size-4" />
-                            隐私与数据保护
-                        </div>
-                        <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">隐私政策</h1>
-                        <p className="mt-4 max-w-3xl text-sm leading-7 text-stone-300 sm:text-base">本政策面向 {site.title} 用户，说明我们在你注册、创作、购买和管理账户时如何处理信息，以及你可以如何控制自己的数据。</p>
-                        <p className="mt-5 text-xs text-stone-400">生效及最近更新：{UPDATED_AT}</p>
-                    </header>
-
-                    <div className="grid gap-3 border-b border-stone-200 p-4 sm:grid-cols-3 sm:p-6 dark:border-white/10">
-                        {highlights.map(({ title, body, icon: Icon }) => (
-                            <section key={title} className="rounded-lg border border-stone-200 bg-stone-50 p-4 dark:border-white/10 dark:bg-white/[0.035]">
-                                <Icon className="size-5 text-emerald-600 dark:text-emerald-300" />
-                                <h2 className="mt-3 text-sm font-semibold text-stone-950 dark:text-white">{title}</h2>
-                                <p className="mt-1.5 text-xs leading-5 text-stone-600 dark:text-stone-400">{body}</p>
-                            </section>
-                        ))}
-                    </div>
-
-                    <div className="divide-y divide-stone-200 px-5 sm:px-9 dark:divide-white/10">
-                        {sections.map((section, index) => (
-                            <section key={section.title} className="grid gap-3 py-6 sm:grid-cols-[44px_minmax(0,1fr)] sm:py-8">
-                                <span className="grid size-8 place-items-center rounded-full bg-emerald-50 text-xs font-semibold text-emerald-700 dark:bg-emerald-300/10 dark:text-emerald-300">{String(index + 1).padStart(2, "0")}</span>
-                                <div>
-                                    <h2 className="text-lg font-semibold text-stone-950 dark:text-white">{section.title}</h2>
-                                    <div className="mt-3 space-y-3 text-sm leading-7 text-stone-600 dark:text-stone-400">
-                                        {section.paragraphs.map((paragraph) => (
-                                            <p key={paragraph}>{paragraph}</p>
-                                        ))}
-                                    </div>
+                <OceanReveal className={styles.reveal} disabled>
+                    <OceanGlassCard as="section" role="article" variant="hero" className={`${styles.surface} ${styles.hero}`} aria-labelledby="privacy-title">
+                        <div className={styles.heroHeader}>
+                            <div className={styles.heroCopy}>
+                                <div className={styles.eyebrow}>
+                                    <span className={styles.eyebrowIcon} aria-hidden="true">
+                                        <ShieldCheck className="size-4" />
+                                    </span>
+                                    <span>隐私与数据保护</span>
                                 </div>
-                            </section>
-                        ))}
-                    </div>
+                                <h1 id="privacy-title" className={styles.title}>
+                                    隐私政策
+                                </h1>
+                                <p className={styles.description}>本政策面向 {site.title} 用户，说明我们在你注册、创作、购买和管理账户时如何处理信息，以及你可以如何控制自己的数据。</p>
+                                <p className={styles.updatedAt}>生效及最近更新：{UPDATED_AT}</p>
+                            </div>
+                            <OceanStatusCluster className={styles.status} label="隐私政策状态" items={[{ id: "policy", label: "数据处理", detail: "按功能最小化使用", tone: "success", icon: <ShieldCheck className="size-4" /> }]} />
+                        </div>
 
-                    <footer className="grid gap-3 border-t border-stone-200 bg-stone-50 px-5 py-5 text-xs leading-5 text-stone-600 sm:grid-cols-3 sm:px-9 dark:border-white/10 dark:bg-white/[0.025] dark:text-stone-400">
-                        <span className="flex items-start gap-2">
-                            <Database className="mt-0.5 size-4 shrink-0" />
-                            业务数据按账号和具体功能范围读取。
-                        </span>
-                        <span className="flex items-start gap-2">
-                            <MailCheck className="mt-0.5 size-4 shrink-0" />
-                            验证码只用于验证当前操作并在有效期后失效。
-                        </span>
-                        <span className="flex items-start gap-2">
-                            <Trash2 className="mt-0.5 size-4 shrink-0" />
-                            删除与注销按引用和法定保留边界执行。
-                        </span>
-                    </footer>
-                </article>
+                        <div className={styles.highlights}>
+                            {highlights.map(({ title, body, icon: Icon }) => (
+                                <section key={title} className={styles.highlight}>
+                                    <span className={styles.highlightIcon} aria-hidden="true">
+                                        <Icon className="size-4" />
+                                    </span>
+                                    <h2 className={styles.highlightTitle}>{title}</h2>
+                                    <p className={styles.highlightBody}>{body}</p>
+                                </section>
+                            ))}
+                        </div>
+
+                        <div className={styles.sectionList}>
+                            {sections.map((section, index) => (
+                                <section key={section.title} className={styles.section}>
+                                    <span className={styles.sectionIndex}>{String(index + 1).padStart(2, "0")}</span>
+                                    <div>
+                                        <h2 className={styles.sectionTitle}>{section.title}</h2>
+                                        <div className={styles.paragraphs}>
+                                            {section.paragraphs.map((paragraph) => (
+                                                <p key={paragraph}>{paragraph}</p>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </section>
+                            ))}
+                        </div>
+
+                        <footer className={styles.footer}>
+                            <span className={styles.footerItem}>
+                                <Database className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                业务数据按账号和具体功能范围读取。
+                            </span>
+                            <span className={styles.footerItem}>
+                                <MailCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                验证码只用于验证当前操作并在有效期后失效。
+                            </span>
+                            <span className={styles.footerItem}>
+                                <Trash2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                                删除与注销按引用和法定保留边界执行。
+                            </span>
+                        </footer>
+                    </OceanGlassCard>
+                </OceanReveal>
             </div>
         </main>
     );
