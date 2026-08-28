@@ -277,10 +277,13 @@
     border: 0;
     background: transparent;
     color: var(--ocean-air-text);
+    cursor: pointer;
 }
 
 .frameRemove::before {
     position: absolute;
+    top: 50%;
+    left: 50%;
     width: 20px;
     height: 20px;
     border: 1px solid var(--ocean-glass-edge);
@@ -288,6 +291,7 @@
     background: color-mix(in srgb, var(--ocean-glass-solid) 94%, transparent);
     box-shadow: 0 2px 7px var(--ocean-air-shadow-soft);
     content: "";
+    transform: translate(-50%, -50%);
     transition:
         background-color 160ms ease,
         border-color 160ms ease,
