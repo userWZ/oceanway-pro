@@ -13,6 +13,8 @@ import { CanvasPanoramaViewer } from "./canvas-panorama-viewer";
 import { CanvasNodeType, type CanvasNodeData } from "../types";
 import type { CanvasResourceReference } from "../utils/canvas-resource-references";
 
+import styles from "./canvas-editor-chrome.module.css";
+
 export type ResizeCorner = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 export type NodeContentRendererProps = {
     node: CanvasNodeData;
@@ -244,7 +246,7 @@ export function TextContent({ node, theme, isEditingContent, textareaRef, mentio
         <div className="flex h-full w-full flex-col overflow-hidden pt-8">
             <button
                 type="button"
-                className="absolute right-3 top-3 z-20 inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-medium opacity-85 backdrop-blur-md transition hover:scale-[1.02] hover:opacity-100"
+                className={`absolute right-3 top-3 z-20 inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-xs font-medium opacity-85 backdrop-blur-md transition hover:scale-[1.02] hover:opacity-100 ${styles.nodeInlineAction}`}
                 style={{ background: `${theme.toolbar.panel}dd`, borderColor: theme.node.stroke, color: theme.node.text }}
                 onClick={(event) => {
                     event.stopPropagation();
@@ -285,8 +287,16 @@ export function TextContent({ node, theme, isEditingContent, textareaRef, mentio
 }
 
 export function ResourceLabelBadge({ reference }: { reference: CanvasResourceReference }) {
+    const theme = canvasThemes[useThemeStore((state) => state.theme)];
     return (
-        <span className={`pointer-events-none absolute right-2 top-0 z-[80] -translate-y-[calc(100%+6px)] rounded-md px-1.5 py-0.5 text-[10px] font-medium ${reference.active ? "bg-[#2f80ff] text-white shadow-sm" : "bg-black/35 text-white/75"}`}>
+        <span
+            className={`pointer-events-none absolute right-2 top-0 z-[80] -translate-y-[calc(100%+6px)] rounded-md px-1.5 py-0.5 text-[10px] font-medium ${styles.nodeResourceBadge}`}
+            style={{
+                background: reference.active ? theme.node.action : theme.node.subtleSurface,
+                borderColor: reference.active ? theme.node.activeStroke : theme.node.subtleBorder,
+                color: reference.active ? theme.node.actionText : theme.node.subtleText,
+            }}
+        >
             {reference.label}
         </span>
     );
@@ -353,7 +363,7 @@ export function VideoNodeContent({ node, theme }: NodeContentRendererProps) {
                 <span className="text-sm">空视频节点</span>
             </div>
         );
-    return <video src={node.metadata.content} controls className="h-full w-full rounded-[18px] bg-black object-contain" data-canvas-no-zoom />;
+    return <video src={node.metadata.content} controls className={`h-full w-full rounded-[inherit] object-contain ${styles.nodeMedia}`} style={{ background: theme.node.fill }} data-canvas-no-zoom />;
 }
 
 export function PanoramaNodeContent({ node, theme }: NodeContentRendererProps) {
@@ -425,7 +435,7 @@ export function ImageContent({
 
     return (
         <BatchFrame batchCount={isBatchRoot ? batchCount : 0} batchExpanded={batchExpanded} batchOpening={batchOpening} batchRecovering={batchRecovering} onToggleBatch={onToggleBatch}>
-            <div className="h-full w-full overflow-hidden rounded-3xl">
+            <div className={`h-full w-full overflow-hidden rounded-[inherit] ${styles.nodeMediaFrame}`}>
                 <img
                     ref={imageRef}
                     src={imagePreviewUrl(node.metadata!.content!, 1920)}
@@ -439,7 +449,7 @@ export function ImageContent({
             {isBatchRoot ? (
                 <button
                     type="button"
-                    className="absolute right-2.5 top-2.5 z-30 flex h-8 items-center justify-center gap-1 rounded-full border px-2.5 text-xs font-semibold shadow-[0_6px_18px_rgba(15,23,42,.10)] backdrop-blur-md transition hover:scale-[1.02]"
+                    className={`absolute right-2.5 top-2.5 z-30 flex h-8 items-center justify-center gap-1 rounded-full border px-2.5 text-xs font-semibold backdrop-blur-md transition hover:scale-[1.02] ${styles.nodeBatchControl}`}
                     style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.node.text }}
                     aria-label={batchExpanded ? "图片组已展开" : "图片组已收起"}
                     onClick={(event) => {
@@ -456,7 +466,7 @@ export function ImageContent({
             {isBatchChild ? (
                 <button
                     type="button"
-                    className="absolute right-3 top-3 z-30 flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium opacity-0 shadow-[0_8px_20px_rgba(68,64,60,.13)] backdrop-blur-md transition group-hover/batch:opacity-100 hover:scale-[1.02]"
+                    className={`absolute right-3 top-3 z-30 flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium opacity-0 backdrop-blur-md transition group-hover/batch:opacity-100 hover:scale-[1.02] ${styles.nodeBatchPrimary}`}
                     style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.node.text }}
                     onClick={(event) => {
                         event.stopPropagation();
@@ -465,7 +475,7 @@ export function ImageContent({
                     onMouseDown={(event) => event.stopPropagation()}
                     onPointerDown={(event) => event.stopPropagation()}
                 >
-                    <Star className="size-3.5 text-[#2f80ff]" />
+                    <Star className="size-3.5" />
                     设为主图
                 </button>
             ) : null}
@@ -478,8 +488,8 @@ export function ImageInfoBar({ node }: { node: CanvasNodeData }) {
     const height = Math.round(node.metadata?.naturalHeight || node.height);
     const size = formatBytes(node.metadata?.bytes || 0);
     return (
-        <div className="pointer-events-none absolute bottom-3 right-3 z-40 max-w-[calc(100%-24px)]">
-            <span className="max-w-full truncate rounded-md bg-black/55 px-2 py-1 text-[11px] font-medium leading-none text-white backdrop-blur-sm">
+        <div className={`pointer-events-none absolute bottom-3 right-3 z-40 max-w-[calc(100%-24px)] ${styles.nodeImageInfo}`}>
+            <span className="max-w-full truncate rounded-md px-2 py-1 text-[11px] font-medium leading-none backdrop-blur-sm">
                 {width} x {height}
                 {size ? ` · ${size}` : ""}
             </span>
@@ -521,7 +531,7 @@ export function BatchFrame({
                     {Array.from({ length: Math.min(batchCount - 1, 5) }).map((_, index) => (
                         <div
                             key={index}
-                            className="absolute rounded-[inherit] border shadow-[0_14px_34px_rgba(68,64,60,.16)] transition-all duration-300 group-hover/batch:translate-x-2"
+                            className={`absolute rounded-[inherit] border transition-all duration-300 group-hover/batch:translate-x-2 ${styles.nodeBatchStack}`}
                             style={{
                                 inset: 0,
                                 background: `linear-gradient(135deg, ${theme.node.panel}, ${theme.node.fill})`,

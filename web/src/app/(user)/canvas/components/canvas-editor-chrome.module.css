@@ -5,14 +5,19 @@
 }
 
 .topbarGroup {
-    --ocean-card-radius: 18px;
-    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
-    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
-    border-color: var(--ocean-glass-edge);
-    box-shadow: var(--ocean-glass-control-shadow);
+    /* Canvas top-bar chrome stays flat: controls float over the document
+       backdrop instead of forming a second pill-shaped glass panel. */
+    --ocean-card-radius: 0;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     max-width: 100%;
     min-width: 0;
-    padding: 4px;
+    overflow: visible !important;
+    padding: 0;
 }
 
 .topbarActions {
@@ -58,6 +63,173 @@
 
 .divider {
     background: var(--ocean-glass-divider);
+}
+
+.compactAgentStatus {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.compactAgentStatus:hover,
+.compactAgentStatus:focus-visible {
+    background: color-mix(in srgb, var(--ocean-air-surface) 16%, transparent) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.shortcutKey {
+    background: color-mix(in srgb, var(--ocean-air-surface) 38%, transparent);
+    border-color: var(--ocean-glass-control-edge);
+    box-shadow:
+        inset 0 -1px 0 var(--ocean-glass-inset-shadow),
+        var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text-muted);
+}
+
+.toolbarButton {
+    border-radius: 10px !important;
+    color: var(--ocean-air-text-muted);
+    transition:
+        background-color 160ms ease,
+        color 160ms ease,
+        transform 160ms ease;
+}
+
+.toolbarButton:hover:not(:disabled),
+.toolbarButton:focus-visible:not(:disabled) {
+    background: color-mix(in srgb, var(--ocean-air-surface-strong) 48%, transparent) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.toolbarButton:active:not(:disabled) {
+    transform: scale(0.96);
+}
+
+.toolbarTip {
+    box-shadow: var(--ocean-glass-shadow-compact);
+    white-space: nowrap;
+}
+
+.nodeToolbar {
+    --ocean-card-radius: 16px;
+    background: var(--ocean-glass) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: var(--ocean-card-radius);
+    box-shadow: var(--ocean-glass-control-shadow);
+    color: var(--ocean-air-text);
+    padding: 3px;
+    scrollbar-width: none;
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+}
+
+.nodeToolbar::-webkit-scrollbar {
+    display: none;
+}
+
+.nodeToolbarAction {
+    border-radius: 11px;
+    color: var(--ocean-air-text-muted);
+    transition:
+        color 160ms ease,
+        transform 160ms ease;
+}
+
+.nodeToolbarAction:hover,
+.nodeToolbarAction:focus-visible {
+    color: var(--ocean-air-text) !important;
+}
+
+.nodeToolbarAction:active {
+    transform: scale(0.95);
+}
+
+.nodeToolbarActionIcon {
+    transition:
+        background-color 160ms ease,
+        color 160ms ease;
+}
+
+.nodeToolbarAction:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 40%, transparent);
+    outline-offset: -1px;
+}
+
+.nodeInlineAction,
+.nodeBatchControl,
+.nodeBatchPrimary {
+    background: var(--ocean-glass) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text) !important;
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+}
+
+.nodeInlineAction:hover,
+.nodeInlineAction:focus-visible,
+.nodeBatchControl:hover,
+.nodeBatchControl:focus-visible,
+.nodeBatchPrimary:hover,
+.nodeBatchPrimary:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+}
+
+.nodeResourceBadge {
+    border: 1px solid var(--ocean-glass-control-edge);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    white-space: nowrap;
+}
+
+.nodeMedia,
+.nodeMediaFrame {
+    background: var(--ocean-air-background);
+    background: color-mix(in srgb, var(--ocean-air-deep) 7%, var(--ocean-air-background));
+}
+
+.nodeImageInfo {
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 78%, transparent);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text);
+    -webkit-backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+}
+
+.nodeBatchStack {
+    box-shadow: var(--ocean-glass-shadow-compact);
+}
+
+.nodeInfoModal :global(.ant-modal-content) {
+    background: var(--ocean-glass-strong) !important;
+    border: 1px solid var(--ocean-glass-edge);
+    border-radius: 24px;
+    box-shadow: var(--ocean-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+}
+
+.nodeInfoModal :global(.ant-modal-header),
+.nodeInfoModal :global(.ant-modal-footer) {
+    background: transparent !important;
+}
+
+.nodeInfoModal :global(.ant-modal-close) {
+    color: var(--ocean-air-text-muted);
+}
+
+.nodeInfoModal :global(.ant-segmented) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 36%, transparent);
+}
+
+.nodeInfoModal :global(.ant-segmented-item-selected) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 76%, transparent);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text);
+}
+
+.nodeErrorDetail {
+    background: color-mix(in srgb, var(--ocean-air-danger) 8%, transparent);
 }
 
 .toolbarSurface,
@@ -334,7 +506,7 @@
 
 @media (max-width: 768px) {
     .topbarGroup {
-        padding: 3px;
+        padding: 0;
     }
 
     .toolbarSurface {
@@ -360,6 +532,12 @@
     .toolbarSurface,
     .zoomSurface,
     .appearancePanel,
+    .nodeToolbar,
+    .nodeInlineAction,
+    .nodeBatchControl,
+    .nodeBatchPrimary,
+    .nodeImageInfo,
+    .nodeInfoModal :global(.ant-modal-content),
     .page :global([data-testid="canvas-assets-panel"]),
     .page :global(.canvas-agent-panel),
     .page :global([data-canvas-surface="agent-panel"]),
@@ -387,7 +565,8 @@
     .page :global(.canvas-assets-kind-switch),
     .page :global(.canvas-asset-preview),
     .page :global(.canvas-config-node-panel),
-    .page :global([data-canvas-surface="config-details"]) {
+    .page :global([data-canvas-surface="config-details"]),
+    .nodeInfoModal :global(.ant-segmented) {
         background: var(--ocean-air-surface) !important;
     }
 }
@@ -396,6 +575,12 @@
     .iconButton,
     .assetButton,
     .agentButton,
+    .toolbarButton,
+    .nodeToolbarAction,
+    .nodeToolbarActionIcon,
+    .nodeInlineAction,
+    .nodeBatchControl,
+    .nodeBatchPrimary,
     .page :global(.canvas-agent-message-body),
     .page :global(.canvas-agent-tool-card),
     .page :global(.canvas-agent-working-card),
@@ -415,6 +600,12 @@
     .toolbarSurface,
     .zoomSurface,
     .appearancePanel,
+    .nodeToolbar,
+    .nodeInlineAction,
+    .nodeBatchControl,
+    .nodeBatchPrimary,
+    .nodeImageInfo,
+    .nodeInfoModal :global(.ant-modal-content),
     .page :global([data-testid="canvas-assets-panel"]),
     .page :global(.canvas-agent-panel),
     .page :global([data-canvas-surface="agent-panel"]),
@@ -462,7 +653,21 @@
     .page :global(.canvas-agent-composer-surface) *,
     .page :global(.canvas-assets-panel-surface) *,
     .page :global(.canvas-config-node-panel) *,
+    .nodeInfoModal :global(.ant-modal-content) *,
     .portalSurface * {
         color: CanvasText !important;
+    }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .nodeToolbar,
+    .nodeInlineAction,
+    .nodeBatchControl,
+    .nodeBatchPrimary,
+    .nodeImageInfo,
+    .nodeInfoModal :global(.ant-modal-content) {
+        background: var(--ocean-glass-solid) !important;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
     }
 }

@@ -206,11 +206,11 @@ function CompactAgentStatus({ status, onClick }: { status: { connected: boolean;
     const colorTheme = useThemeStore((state) => state.theme);
     const theme = canvasThemes[colorTheme];
     const label = status.connected ? "已连接到本地 Codex" : status.enabled ? status.activity || "连接中" : "正在连接本地 Codex";
-    const dotColor = status.connected ? "#22c55e" : status.enabled ? "#f59e0b" : theme.node.muted;
+    const dotColor = status.connected ? theme.node.successText : status.enabled ? theme.node.warningText : theme.node.muted;
     return (
         <button
             type="button"
-            className="flex h-9 min-w-0 items-center gap-2 rounded-lg px-2 text-sm font-medium transition hover:bg-black/5 dark:hover:bg-white/10"
+            className={cn("flex h-9 min-w-0 items-center gap-2 rounded-lg px-2 text-sm font-medium transition", styles.compactAgentStatus)}
             style={{ background: "transparent", color: theme.node.text }}
             onClick={onClick}
             title="打开本地 Codex 面板"
@@ -228,10 +228,7 @@ function Shortcut({ keys, value, theme }: { keys: string[]; value: string; theme
                 {keys.map((key, index) => (
                     <span key={`${key}-${index}`} className="flex items-center gap-1">
                         {index ? <span className="text-xs opacity-35">+</span> : null}
-                        <kbd
-                            className="min-w-9 rounded-md border px-2 py-1 text-center text-xs font-medium leading-4 shadow-[inset_0_-1px_0_rgba(0,0,0,.08),0_1px_2px_rgba(0,0,0,.06)]"
-                            style={{ borderColor: theme.toolbar.border, background: theme.toolbar.itemHover, color: theme.toolbar.item }}
-                        >
+                        <kbd className={cn("min-w-9 rounded-md border px-2 py-1 text-center text-xs font-medium leading-4", styles.shortcutKey)} style={{ borderColor: theme.toolbar.border, background: theme.toolbar.itemHover, color: theme.toolbar.item }}>
                             {key}
                         </kbd>
                     </span>
