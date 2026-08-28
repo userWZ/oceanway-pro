@@ -30,6 +30,9 @@ describe("VOZEB component manifest", () => {
             "ocean-suggested-positive-integer-field",
             "ocean-positive-number-field",
             "ocean-switch-preference",
+            "ocean-prompt-card",
+            "ocean-prompt-detail",
+            "ocean-media-browser",
         ]) {
             expect(componentManifest.find((entry) => entry.id === id)?.readiness).toBe("built");
         }
@@ -38,8 +41,8 @@ describe("VOZEB component manifest", () => {
     it("counts foundation, planned and source entries from one list", () => {
         expect(componentManifestStats.total).toBe(componentManifest.length);
         expect(componentManifestStats).toMatchObject({
-            total: 242,
-            built: 96,
+            total: 245,
+            built: 99,
             candidate: 41,
             domain: 94,
             controller: 9,

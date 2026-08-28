@@ -33,6 +33,9 @@ OceanVideoQualityField  preset/custom quality preference field
 OceanSuggestedPositiveIntegerField  preset/custom positive integer field
 OceanPositiveNumberField open positive number preference field
 OceanSwitchPreference   compact preference row built on OceanSwitch
+OceanPromptCard         prompt view-model card with explicit open/preview/action callbacks
+OceanPromptDetail       prompt detail surface; modal, clipboard and persistence stay outside
+OceanMediaBrowser       responsive image/video/audio/document rail with controlled selection
 OceanLoadingShell       final-geometry loading placeholder
 OceanCanvasStage        visual canvas viewport/toolbar contract
 OceanCanvasKit           stage + node shell + control dock view-model composition
@@ -118,6 +121,16 @@ use that kind rather than guessing from a URL, so audio and document entries
 keep a truthful thumbnail/label and video entries do not become broken images.
 `OceanAssetPicker` can receive `selectedItems` for selections that are on a
 different page; IDs remain the authoritative selection contract.
+
+`OceanPromptCard`, `OceanPromptDetail`, and `OceanMediaBrowser` are the first
+low-level Prompt/Media view-model surfaces. Their props contain only
+serializable display data and callbacks: date formatting, signed URL creation,
+permission checks, clipboard, save/insert actions, downloads, and persistence
+remain in a page adapter. `OceanPromptCard` uses a keyboard-operable body
+action instead of nesting buttons; `OceanPromptDetail` is deliberately not a
+dialog; `OceanMediaBrowser` exposes an explicit media kind and active item,
+uses poster/thumbnail sources without starting video thumbnails, and keeps
+selection controlled or local without mutating external state.
 
 Each inventory entry also renders a non-functional contract preview generated
 from its layer/readiness. It shows the expected visual boundary without

@@ -1,0 +1,233 @@
+.root {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 78%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    display: grid;
+    min-width: 0;
+    overflow: hidden;
+    position: relative;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 240ms ease,
+        transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.root:not([data-disabled="true"]):hover {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    transform: translateY(-1px);
+}
+
+.root[data-selected="true"] {
+    border-color: color-mix(in srgb, var(--ocean-air-primary) 44%, var(--ocean-glass-control-edge));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ocean-air-primary) 12%, transparent);
+}
+
+.root[data-disabled="true"] {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.body {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    display: grid;
+    gap: 11px;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+    width: 100%;
+}
+
+.bodyStatic {
+    cursor: default;
+}
+
+.body:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--ocean-air-focus) 30%, transparent);
+    outline-offset: -3px;
+}
+
+.mediaWrap {
+    min-width: 0;
+    width: 100%;
+}
+
+.mediaFrame {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.coverFallback {
+    align-items: center;
+    aspect-ratio: 16 / 10;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ocean-air-sky) 28%, transparent), color-mix(in srgb, var(--ocean-air-primary) 18%, transparent), var(--ocean-glass-subtle));
+    color: var(--ocean-air-text-muted);
+    display: grid;
+    gap: 7px;
+    justify-items: center;
+    padding: 18px;
+    text-align: center;
+}
+
+.coverFallback svg {
+    color: var(--ocean-air-primary);
+    height: 22px;
+    width: 22px;
+}
+
+.coverFallback span {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.copy {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    padding: 0 13px;
+}
+
+.heading {
+    align-items: start;
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.title {
+    color: var(--ocean-air-text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.updated {
+    color: var(--ocean-air-text-quiet);
+    flex: 0 0 auto;
+    font-size: 10px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.content {
+    color: var(--ocean-air-text-muted);
+    display: -webkit-box;
+    font-size: 11px;
+    line-height: 1.55;
+    margin: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+}
+
+.actions {
+    align-items: center;
+    border-top: 1px solid var(--ocean-glass-divider);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    justify-content: flex-end;
+    padding: 9px 13px 11px;
+}
+
+.actionButton {
+    min-width: 0;
+}
+
+.compact {
+    grid-template-columns: 88px minmax(0, 1fr);
+}
+
+.compact .body {
+    align-items: stretch;
+    column-gap: 10px;
+    grid-template-columns: 88px minmax(0, 1fr);
+    grid-column: 1 / -1;
+}
+
+.compact .mediaWrap {
+    grid-row: 1 / span 2;
+    height: 100%;
+}
+
+.compact .mediaFrame,
+.compact .coverFallback {
+    height: 100%;
+    min-height: 82px;
+}
+
+.compact .copy {
+    padding: 11px 10px 9px 0;
+}
+
+.compact .actions {
+    grid-column: 1 / -1;
+    padding: 7px 10px 8px;
+}
+
+.compact .content {
+    -webkit-line-clamp: 2;
+}
+
+@media (max-width: 560px) {
+    .root {
+        border-radius: 16px;
+    }
+
+    .compact {
+        grid-template-columns: 76px minmax(0, 1fr);
+    }
+
+    .compact .body {
+        grid-template-columns: 76px minmax(0, 1fr);
+    }
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+    .root,
+    .root:hover {
+        box-shadow: none;
+        transform: none;
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .root {
+        background: var(--ocean-air-surface);
+        box-shadow: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .root,
+    .actions {
+        border-color: CanvasText;
+    }
+
+    .coverFallback {
+        background: Canvas;
+        color: CanvasText;
+    }
+}

@@ -14,6 +14,9 @@ import {
     OceanDramaEditor,
     OceanInstallWizardKit,
     OceanMediaGenerationPanel,
+    OceanMediaBrowser,
+    OceanPromptCard,
+    OceanPromptDetail,
     OceanPromptBrowser,
     OceanWorkCard,
     OceanWorkGallery,
@@ -29,6 +32,9 @@ describe("Ocean reusable product kits", () => {
                 <OceanAssetBrowser assets={[{ id: "asset", title: "参考", type: "image" }]} />
                 <OceanAssetPicker assets={[{ id: "asset", title: "参考", type: "image" }]} selectedIds={["asset"]} onConfirm={() => undefined} />
                 <OceanPromptBrowser prompts={[{ id: "prompt", title: "提示词", content: "清透海岸" }]} />
+                <OceanPromptCard item={{ id: "prompt-card", title: "提示卡", content: "清透海岸" }} />
+                <OceanPromptDetail prompt={{ id: "prompt-detail", title: "提示详情", content: "清透海岸" }} />
+                <OceanMediaBrowser items={[{ id: "media", kind: "image", label: "海浪" }]} />
                 <OceanWorkCard title="作品" />
                 <OceanWorkGallery works={[{ id: "work", title: "作品" }]} />
                 <OceanAdminKit metrics={[{ label: "任务", value: 1, detail: "刚刚", icon: <Database />, tone: "cyan" }]} />
@@ -47,6 +53,9 @@ describe("Ocean reusable product kits", () => {
             "asset-browser",
             "asset-picker",
             "prompt-browser",
+            "prompt-card",
+            "prompt-detail",
+            "media-browser",
             "work-card",
             "work-gallery",
             "admin-kit",

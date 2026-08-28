@@ -108,6 +108,9 @@ export {
     type OceanInstallWizardProps,
 } from "./patterns/ocean-auth-kit";
 export { OceanMediaGenerationPanel, type OceanGenerationField, type OceanMediaGenerationPanelProps } from "./patterns/ocean-media-generation-panel";
+export { OCEAN_MEDIA_KIND_ICONS, OceanMediaBrowser, type OceanMediaBrowserItem, type OceanMediaBrowserProps, type OceanMediaBrowserState } from "./patterns/ocean-media-browser";
+export { OceanPromptCard, type OceanPromptCardCover, type OceanPromptCardItem, type OceanPromptCardProps } from "./patterns/ocean-prompt-card";
+export { OceanPromptDetail, type OceanPromptDetailItem, type OceanPromptDetailProps } from "./patterns/ocean-prompt-detail";
 export { OceanPromptBrowser, type OceanPromptBrowserProps, type OceanPromptBrowserState, type OceanPromptFacet, type OceanPromptItem } from "./patterns/ocean-prompt-browser";
 export { OceanWorkGallery, type OceanWorkGalleryItem, type OceanWorkGalleryProps, type OceanWorkGalleryState } from "./patterns/ocean-work-gallery";
 export { OceanWorkCard, type OceanWorkCardProps } from "./patterns/ocean-work-card";

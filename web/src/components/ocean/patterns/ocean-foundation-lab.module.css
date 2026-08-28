@@ -62,6 +62,24 @@
     padding: 16px;
 }
 
+.panelWide {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+}
+
+.collectionPreviewGrid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-width: 0;
+}
+
+.collectionPreviewGrid > * {
+    min-width: 0;
+}
+
 .panelTitle {
     align-items: center;
     display: flex;
@@ -417,6 +435,10 @@
 }
 
 @media (max-width: 860px) {
+    .collectionPreviewGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .grid {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -457,6 +479,10 @@
     }
 
     .controlPreviewGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .collectionPreviewGrid {
         grid-template-columns: minmax(0, 1fr);
     }
 }

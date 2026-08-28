@@ -93,6 +93,9 @@ const foundationComponents = [
     { id: "ocean-status-cluster", name: "OceanStatusCluster", source: "oceanway", domain: "Ocean", layer: "foundation", readiness: "built", reuse: "new", note: "文字承载健康、加载、成功和错误摘要" },
     { id: "ocean-loading-shell", name: "OceanLoadingShell", source: "oceanway", domain: "Ocean", layer: "foundation", readiness: "built", reuse: "new", note: "与最终几何一致的加载占位，不闪现旧块" },
     { id: "ocean-canvas-stage", name: "OceanCanvasStage", source: "oceanway", domain: "Canvas", layer: "pattern", readiness: "built", reuse: "extract", note: "仅视觉 viewport/toolbar 壳，几何与持久化留 Canvas 域" },
+    { id: "ocean-prompt-card", name: "OceanPromptCard", source: "oceanway", domain: "Prompts", layer: "pattern", readiness: "built", reuse: "extract", note: "纯提示词 view model 卡片；日期、URL、复制和插入动作由 adapter 注入" },
+    { id: "ocean-prompt-detail", name: "OceanPromptDetail", source: "oceanway", domain: "Prompts", layer: "pattern", readiness: "built", reuse: "extract", note: "纯详情 surface；Modal 生命周期、保存与剪贴板动作留外层" },
+    { id: "ocean-media-browser", name: "OceanMediaBrowser", source: "oceanway", domain: "Media", layer: "pattern", readiness: "built", reuse: "extract", note: "响应式多模态媒体轨道；不猜类型、不拥有 URL 归属或下载行为" },
 ] as const satisfies readonly ComponentManifestEntry[];
 
 const reactBitsCandidateComponents = [
