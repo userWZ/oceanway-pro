@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { App, Button, DatePicker, Form, Input, InputNumber, Modal, Pagination, Select, Switch, Tag } from "antd";
+import { App, Button, DatePicker, Form, Input, InputNumber, Pagination, Select, Switch, Tag } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { BadgePercent, CalendarClock, Pencil, Plus, RefreshCw, Save, Trash2 } from "lucide-react";
 
 import type { BillingProduct } from "@/services/api/billing";
 import { adminProductLabel, createAdminPromotion, deleteAdminPromotion, listAdminPromotions, type PromotionCampaign, type PromotionCampaignInput, updateAdminPromotion } from "@/services/api/admin-billing-commerce";
+import { OceanDialog, OceanGlassCard } from "@/components/ocean";
 
 const PAGE_SIZE = 12;
 
@@ -99,6 +100,7 @@ export function PromotionCampaignPanel({ products, productsLoading }: { products
         modal.confirm({
             title: `删除“${campaign.name}”？`,
             content: "已被订单引用的活动会受到保护；需要停止活动时请改为停用。",
+            rootClassName: "admin-billing-dialog",
             okText: "确认删除",
             cancelText: "取消",
             okButtonProps: { danger: true },
@@ -120,7 +122,7 @@ export function PromotionCampaignPanel({ products, productsLoading }: { products
     };
 
     return (
-        <section className="overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm shadow-stone-200/40 dark:border-stone-800 dark:bg-stone-950 dark:shadow-black/20">
+        <OceanGlassCard as="section" variant="panel" className="overflow-hidden" data-ocean-billing-surface="promotion-panel">
             <div className="flex items-start justify-between gap-3 border-b border-stone-200 p-3 sm:items-center sm:p-4 dark:border-stone-800">
                 <div className="min-w-0">
                     <h2 className="text-base font-semibold text-stone-950 dark:text-stone-100">促销活动</h2>
@@ -142,19 +144,24 @@ export function PromotionCampaignPanel({ products, productsLoading }: { products
                     campaigns.map((campaign) => {
                         const state = campaignState(campaign);
                         return (
-                            <article key={campaign.id} className="min-w-0 rounded-lg border border-stone-200 bg-stone-50/70 p-3 dark:border-stone-800 dark:bg-stone-900/40 sm:p-4">
+                            <article
+                                key={campaign.id}
+                                className="min-w-0 rounded-lg border border-stone-200 bg-stone-50/70 p-3 dark:border-stone-800 dark:bg-stone-900/40 sm:p-4"
+                                data-ocean-billing-surface="promotion-card"
+                                data-ocean-state={campaign.enabled ? "enabled" : "disabled"}
+                            >
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0">
                                         <div className="flex min-w-0 flex-wrap items-center gap-2">
                                             <BadgePercent className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                                             <h3 className="truncate text-sm font-semibold text-stone-950 dark:text-stone-100">{campaign.name}</h3>
-                                            <Tag className="m-0" color={state.color}>
+                                            <Tag className="m-0" data-ocean-tone={state.tone}>
                                                 {state.label}
                                             </Tag>
                                         </div>
                                         <p className="mt-2 text-xs text-stone-500 dark:text-stone-400">标签：{campaign.label}</p>
                                     </div>
-                                    <Tag className="m-0 shrink-0" color={campaign.enabled ? "green" : "default"}>
+                                    <Tag className="m-0 shrink-0" data-ocean-tone={campaign.enabled ? "success" : "neutral"}>
                                         {campaign.enabled ? "启用" : "停用"}
                                     </Tag>
                                 </div>
@@ -187,13 +194,14 @@ export function PromotionCampaignPanel({ products, productsLoading }: { products
             </div>
             {total > PAGE_SIZE ? <Pagination className="px-3 pb-4 sm:px-4" size="small" current={page} pageSize={PAGE_SIZE} total={total} showSizeChanger={false} onChange={setPage} /> : null}
 
-            <Modal
+            <OceanDialog
                 title={editing ? "编辑促销活动" : "创建促销活动"}
                 open={open}
                 width={760}
                 centered
                 destroyOnHidden
                 onCancel={() => (saving ? undefined : setOpen(false))}
+                rootClassName="admin-billing-dialog"
                 styles={{ body: { maxHeight: "min(70dvh, 680px)", overflowY: "auto", paddingTop: 8 } }}
                 footer={[
                     <Button key="cancel" disabled={saving} onClick={() => setOpen(false)}>
@@ -220,7 +228,7 @@ export function PromotionCampaignPanel({ products, productsLoading }: { products
                         <Select mode="multiple" optionFilterProp="label" placeholder="选择已配置日常价的商品" options={products.map((product) => ({ value: product.id, label: `${product.name} · ¥${formatYuan(product.amountCents)}` }))} />
                     </Form.Item>
                     {productIds.length ? (
-                        <div className="grid gap-x-3 rounded-lg border border-stone-200 bg-stone-50/70 p-3 sm:grid-cols-2 dark:border-stone-800 dark:bg-stone-900/45">
+                        <div className="grid gap-x-3 rounded-lg border border-stone-200 bg-stone-50/70 p-3 sm:grid-cols-2 dark:border-stone-800 dark:bg-stone-900/45" data-ocean-billing-surface="promotion-prices">
                             {productIds.map((productId) => {
                                 const product = products.find((item) => item.id === productId);
                                 return (
@@ -235,17 +243,17 @@ export function PromotionCampaignPanel({ products, productsLoading }: { products
                         <Switch checkedChildren="启用" unCheckedChildren="停用" />
                     </Form.Item>
                 </Form>
-            </Modal>
-        </section>
+            </OceanDialog>
+        </OceanGlassCard>
     );
 }
 
 function campaignState(campaign: PromotionCampaign) {
     const now = Date.now();
-    if (!campaign.enabled) return { label: "已停用", color: "default" };
-    if (Date.parse(campaign.startsAt) > now) return { label: "待生效", color: "blue" };
-    if (Date.parse(campaign.endsAt) <= now) return { label: "已结束", color: "default" };
-    return { label: "进行中", color: "green" };
+    if (!campaign.enabled) return { label: "已停用", tone: "neutral" };
+    if (Date.parse(campaign.startsAt) > now) return { label: "待生效", tone: "info" };
+    if (Date.parse(campaign.endsAt) <= now) return { label: "已结束", tone: "neutral" };
+    return { label: "进行中", tone: "success" };
 }
 
 function formatRange(startsAt: string, endsAt: string) {
@@ -259,12 +267,16 @@ function formatYuan(amountCents: number) {
 
 function Loading({ label }: { label: string }) {
     return (
-        <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-stone-200 px-3 py-10 text-sm text-stone-500 lg:col-span-2 dark:border-stone-800 dark:text-stone-400">
+        <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-stone-200 px-3 py-10 text-sm text-stone-500 lg:col-span-2 dark:border-stone-800 dark:text-stone-400" data-ocean-billing-surface="promotion-loading">
             <RefreshCw className="size-4 animate-spin" /> {label}
         </div>
     );
 }
 
 function Empty({ label }: { label: string }) {
-    return <div className="rounded-lg border border-dashed border-stone-200 px-3 py-10 text-center text-sm text-stone-500 lg:col-span-2 dark:border-stone-800 dark:text-stone-400">{label}</div>;
+    return (
+        <div className="rounded-lg border border-dashed border-stone-200 px-3 py-10 text-center text-sm text-stone-500 lg:col-span-2 dark:border-stone-800 dark:text-stone-400" data-ocean-billing-surface="promotion-empty">
+            {label}
+        </div>
+    );
 }
