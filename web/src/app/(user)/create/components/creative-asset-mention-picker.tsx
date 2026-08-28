@@ -46,7 +46,7 @@ export function CreativeAssetMentionPicker({ assets, selectedAssetIds, onSelect 
         };
     }, [visibleAssets.length, visibleType]);
 
-    if (!visibleType) return <p className={cn("w-64 px-3 py-5 text-center text-xs", styles.quietText)}>没有匹配的图片或视频</p>;
+    if (!visibleType) return <p className={cn("w-[min(20rem,calc(100vw-24px))] rounded-2xl px-3 py-5 text-center text-xs", styles.popoverSurface, styles.quietText)}>没有匹配的图片或视频</p>;
     return (
         <div className={cn("flex w-[min(20rem,calc(100vw-24px))] min-w-0 flex-col overflow-hidden rounded-2xl p-1.5", styles.popoverSurface)} data-testid="creative-asset-mention-picker">
             {showTypeSwitcher ? (
