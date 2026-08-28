@@ -143,6 +143,15 @@ describe("OceanWay reusable component kit", () => {
         expect(glassStyles).not.toContain("inset 1px 0 0 var(--ocean-glass-rim)");
     });
 
+    it("targets the Ant Design 6 modal container while retaining the legacy selector", async () => {
+        const overlayStyles = await readFile(resolve(componentRoot, "overlays/ocean-overlays.module.css"), "utf8");
+
+        expect(overlayStyles).toContain(".dialog.dialog :global(.ant-modal-container)");
+        expect(overlayStyles).toContain(".dialog.dialog :global(.ant-modal-content)");
+        expect(overlayStyles).toContain("prefers-reduced-transparency: reduce");
+        expect(overlayStyles).toContain("forced-colors: active");
+    });
+
     it("keeps product kits presentation-only at the import boundary", async () => {
         const patternFiles = [
             "patterns/ocean-asset-browser.tsx",
