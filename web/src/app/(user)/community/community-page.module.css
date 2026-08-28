@@ -1,0 +1,251 @@
+.page {
+    box-sizing: border-box;
+    color: var(--ocean-air-text);
+    scrollbar-width: none;
+}
+
+.page::-webkit-scrollbar {
+    display: none;
+}
+
+.container {
+    margin: 0 auto;
+    max-width: 1400px;
+    min-width: 0;
+    padding: 24px 28px 40px;
+    width: 100%;
+}
+
+.header {
+    align-items: flex-end;
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.headingCopy {
+    min-width: 0;
+}
+
+.eyebrow {
+    align-items: center;
+    color: var(--ocean-air-text-muted);
+    display: flex;
+    font-size: 12px;
+    font-weight: 500;
+    gap: 9px;
+    line-height: 1.35;
+}
+
+.eyebrowIcon {
+    align-items: center;
+    background: var(--ocean-glass-subtle);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 11px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    height: 30px;
+    justify-content: center;
+    width: 30px;
+}
+
+.title {
+    color: var(--ocean-air-text);
+    font-size: clamp(24px, 2.6vw, 32px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.25;
+    margin: 12px 0 0;
+}
+
+.description {
+    color: var(--ocean-air-text-muted);
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 8px 0 0;
+    max-width: 620px;
+}
+
+.status {
+    flex: 0 0 auto;
+}
+
+.galleryReveal {
+    min-width: 0;
+    margin-top: 22px;
+}
+
+.gallerySurface {
+    min-width: 0;
+    padding: 4px;
+}
+
+.galleryViewport {
+    min-width: 0;
+}
+
+/* GalleryView remains the behavior owner. These local selectors only tune its
+   nested presentation for the community surface without changing /gallery. */
+.galleryViewport > div {
+    max-width: none;
+    padding: 8px 10px 14px;
+}
+
+.galleryViewport > div > section:first-child {
+    border-bottom-color: var(--ocean-glass-divider);
+    padding-bottom: 14px;
+}
+
+.galleryViewport > div > section:first-child h1 {
+    color: var(--ocean-air-text);
+    font-size: 18px;
+    letter-spacing: -0.02em;
+}
+
+.galleryViewport > div > nav {
+    border-bottom-color: var(--ocean-glass-divider);
+    padding-bottom: 8px;
+}
+
+.galleryViewport > div > form {
+    border-bottom-color: var(--ocean-glass-divider);
+    padding-bottom: 14px;
+    padding-top: 14px;
+}
+
+.galleryViewport :global(.border-border) {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.galleryViewport :global(.text-foreground) {
+    color: var(--ocean-air-text) !important;
+}
+
+.galleryViewport :global(.text-muted-foreground) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.galleryViewport :global(.bg-card) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 42%, transparent) !important;
+}
+
+.galleryViewport :global(.bg-muted) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 88%, transparent) !important;
+}
+
+.galleryViewport :global(.hover\:bg-muted:hover) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 60%, transparent) !important;
+}
+
+.galleryViewport input:not([type="checkbox"]) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 46%, transparent);
+    border-color: var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    color: var(--ocean-air-text);
+}
+
+.galleryViewport input:not([type="checkbox"]):focus {
+    border-color: var(--ocean-glass-control-edge-strong);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 14%, transparent);
+    outline: none;
+}
+
+.galleryViewport input:not([type="checkbox"])::placeholder {
+    color: var(--ocean-air-text-quiet);
+}
+
+.galleryViewport [aria-label="作品列表"] > div > div > article {
+    background: color-mix(in srgb, var(--ocean-air-surface) 34%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    padding: 8px 8px 10px;
+    transition:
+        border-color 180ms ease,
+        background-color 180ms ease,
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.galleryViewport [aria-label="作品列表"] > div > div > article:hover {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 54%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    transform: translateY(-2px);
+}
+
+.galleryViewport [aria-label="作品列表"] > div > div > article > button {
+    border-radius: 14px;
+}
+
+.galleryViewport [aria-label="作品列表"] > div > div > article > div {
+    padding-bottom: 0;
+}
+
+.galleryViewport [aria-label="作品列表"] > div > div > article > div button,
+.galleryViewport [aria-label="作品列表"] > div > div > article > div a {
+    color: var(--ocean-air-text-muted);
+}
+
+.galleryViewport [aria-label="作品列表"] > div > div > article > div button:hover,
+.galleryViewport [aria-label="作品列表"] > div > div > article > div a:hover {
+    color: var(--ocean-air-text);
+}
+
+.galleryViewport > div > section[role="alert"],
+.galleryViewport > div > section:last-of-type {
+    border-color: var(--ocean-glass-divider);
+}
+
+@media (max-width: 760px) {
+    .container {
+        padding: 18px 12px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .status {
+        width: 100%;
+    }
+
+    .galleryReveal {
+        margin-top: 16px;
+    }
+
+    .gallerySurface {
+        padding: 2px;
+    }
+
+    .galleryViewport > div {
+        padding: 6px 6px 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .galleryViewport [aria-label="作品列表"] > div > div > article,
+    .galleryViewport [aria-label="作品列表"] > div > div > article:hover {
+        transform: none;
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .gallerySurface,
+    .galleryViewport [aria-label="作品列表"] > div > div > article {
+        background: var(--ocean-air-surface-strong) !important;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .eyebrowIcon,
+    .gallerySurface,
+    .galleryViewport [aria-label="作品列表"] > div > div > article {
+        background: Canvas;
+        border: 1px solid CanvasText;
+        forced-color-adjust: auto;
+    }
+}
