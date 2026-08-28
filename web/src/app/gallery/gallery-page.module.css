@@ -1,0 +1,446 @@
+.page {
+    box-sizing: border-box;
+    color: var(--ocean-air-text);
+    min-height: 100%;
+    scrollbar-width: none;
+}
+
+.page::-webkit-scrollbar,
+.galleryViewport :global(::-webkit-scrollbar) {
+    display: none;
+}
+
+.topbar {
+    background: color-mix(in srgb, var(--ocean-air-background) 72%, transparent);
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    backdrop-filter: blur(24px) saturate(112%);
+    -webkit-backdrop-filter: blur(24px) saturate(112%);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.topbarInner {
+    align-items: center;
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    margin: 0 auto;
+    max-width: 1440px;
+    min-height: 64px;
+    padding: 10px 32px;
+    width: 100%;
+}
+
+.brand {
+    align-items: center;
+    color: var(--ocean-air-text);
+    display: inline-flex;
+    gap: 10px;
+    min-width: 0;
+    text-decoration: none;
+    transition: opacity 160ms ease;
+}
+
+.brand:hover {
+    color: var(--ocean-air-text);
+    opacity: 0.78;
+}
+
+.brand:focus-visible,
+.homeLink:focus-visible,
+.publishLink:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 58%, transparent);
+    outline-offset: 3px;
+}
+
+.brandName {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.headerActions {
+    align-items: center;
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+}
+
+.homeLink,
+.publishLink {
+    align-items: center;
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 500;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 12px;
+    text-decoration: none;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.homeLink:hover,
+.publishLink:hover {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 64%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+    transform: translateY(-1px);
+}
+
+.publishLink {
+    background: var(--ocean-air-text);
+    border-color: var(--ocean-air-text);
+    color: var(--ocean-air-background);
+}
+
+.publishLink:hover {
+    background: var(--ocean-air-text);
+    border-color: var(--ocean-air-text);
+    color: var(--ocean-air-background);
+    opacity: 0.84;
+}
+
+.container {
+    margin: 0 auto;
+    max-width: 1440px;
+    min-width: 0;
+    padding: 28px 32px 56px;
+    width: 100%;
+}
+
+.intro {
+    align-items: flex-end;
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.introCopy {
+    min-width: 0;
+}
+
+.eyebrow {
+    align-items: center;
+    color: var(--ocean-air-text-muted);
+    display: flex;
+    font-size: 12px;
+    font-weight: 500;
+    gap: 9px;
+    line-height: 1.35;
+}
+
+.eyebrowIcon {
+    align-items: center;
+    background: var(--ocean-glass-subtle);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 11px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    height: 30px;
+    justify-content: center;
+    width: 30px;
+}
+
+.description {
+    color: var(--ocean-air-text-muted);
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 10px 0 0;
+    max-width: 640px;
+}
+
+.status {
+    flex: 0 0 auto;
+}
+
+.galleryReveal {
+    min-width: 0;
+    margin-top: 22px;
+}
+
+.gallerySurface {
+    min-width: 0;
+    padding: 5px;
+}
+
+.galleryViewport {
+    min-width: 0;
+    position: relative;
+}
+
+.galleryViewport > div {
+    max-width: none;
+    padding: 8px 14px 18px;
+}
+
+.galleryViewport > div > section:first-child {
+    align-items: flex-end;
+    border-bottom-color: var(--ocean-glass-divider);
+    padding-bottom: 14px;
+}
+
+.galleryViewport > div > section:first-child h1 {
+    color: var(--ocean-air-text);
+    font-size: clamp(20px, 2vw, 24px);
+    letter-spacing: -0.03em;
+    line-height: 1.3;
+}
+
+.galleryViewport > div > nav {
+    border-bottom-color: var(--ocean-glass-divider);
+    padding-bottom: 8px;
+    padding-top: 10px;
+}
+
+.galleryViewport > div > nav a {
+    border-radius: 999px;
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.galleryViewport > div > nav a:hover {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 88%, transparent);
+    color: var(--ocean-air-text);
+}
+
+.galleryViewport > div > nav :global(.bg-muted) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.galleryViewport > div > form {
+    border-bottom-color: var(--ocean-glass-divider);
+    gap: 8px;
+    padding-bottom: 14px;
+    padding-top: 14px;
+}
+
+.galleryViewport input:not([type="checkbox"]) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 44%, transparent);
+    border-color: var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    color: var(--ocean-air-text);
+    min-width: 0;
+}
+
+.galleryViewport input:not([type="checkbox"]):hover,
+.galleryViewport input:not([type="checkbox"]):focus {
+    border-color: var(--ocean-glass-control-edge-strong);
+}
+
+.galleryViewport input:not([type="checkbox"]):focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 14%, transparent);
+    outline: none;
+}
+
+.galleryViewport input:not([type="checkbox"])::placeholder {
+    color: var(--ocean-air-text-quiet);
+}
+
+.galleryViewport label {
+    color: var(--ocean-air-text-muted);
+}
+
+.galleryViewport label:hover {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 52%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+}
+
+.galleryViewport :global(.ant-select) {
+    min-width: 0;
+}
+
+.galleryViewport :global(.ant-select-selector) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 44%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 14px !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.galleryViewport :global(.ant-select:hover .ant-select-selector),
+.galleryViewport :global(.ant-select-focused .ant-select-selector) {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 14%, transparent) !important;
+}
+
+.galleryViewport :global(.ant-select-selection-item),
+.galleryViewport :global(.ant-select-arrow) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.galleryViewport > div > form button[type="submit"] {
+    border-radius: 14px;
+    min-width: 88px;
+}
+
+.galleryViewport > div > form a {
+    border-radius: 14px;
+}
+
+.galleryViewport [aria-label="作品列表"] {
+    padding: 12px 2px 4px !important;
+}
+
+.galleryViewport [aria-label="作品列表"] > div > div > article {
+    background: color-mix(in srgb, var(--ocean-air-surface) 30%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    padding: 7px 7px 8px;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.galleryViewport [aria-label="作品列表"] > div > div > article:hover {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 54%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    transform: translateY(-2px);
+}
+
+.galleryViewport [aria-label="作品列表"] > div > div > article > button {
+    border-radius: 14px;
+}
+
+.galleryViewport [aria-label="作品列表"] > div > div > article > div {
+    padding: 7px 1px 0;
+}
+
+.galleryViewport [aria-label="作品列表"] :global(.text-muted-foreground) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.galleryViewport > div > section:last-of-type {
+    border-color: var(--ocean-glass-divider);
+}
+
+.resetForm {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    padding: 8px 0 2px;
+}
+
+@media (max-width: 920px) {
+    .topbarInner,
+    .container {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    .intro {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .status {
+        width: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+    .topbarInner {
+        min-height: 58px;
+        padding: 8px 14px;
+    }
+
+    .brandName {
+        max-width: 34vw;
+    }
+
+    .headerActions {
+        gap: 4px;
+    }
+
+    .homeLink,
+    .publishLink {
+        min-height: 34px;
+        padding: 0 9px;
+    }
+
+    .homeLink span,
+    .publishLink span {
+        display: none;
+    }
+
+    .container {
+        padding: 18px 12px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .galleryReveal {
+        margin-top: 16px;
+    }
+
+    .gallerySurface {
+        padding: 2px;
+    }
+
+    .galleryViewport > div {
+        padding: 6px 6px 12px;
+    }
+
+    .galleryViewport > div > section:first-child {
+        padding-bottom: 12px;
+    }
+
+    .galleryViewport > div > form {
+        padding-bottom: 12px;
+        padding-top: 12px;
+    }
+
+    .galleryViewport [aria-label="作品列表"] > div > div > article {
+        border-radius: 16px;
+        padding: 5px 5px 7px;
+    }
+
+    .galleryViewport [aria-label="作品列表"] > div > div > article > div {
+        padding-top: 6px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brand,
+    .homeLink,
+    .publishLink,
+    .galleryViewport [aria-label="作品列表"] > div > div > article,
+    .galleryViewport [aria-label="作品列表"] > div > div > article:hover {
+        transform: none;
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .topbar,
+    .galleryViewport [aria-label="作品列表"] > div > div > article {
+        background: var(--ocean-air-surface-strong);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .topbar,
+    .eyebrowIcon,
+    .gallerySurface,
+    .homeLink,
+    .publishLink,
+    .galleryViewport [aria-label="作品列表"] > div > div > article {
+        background: Canvas;
+        border: 1px solid CanvasText;
+        forced-color-adjust: auto;
+    }
+}

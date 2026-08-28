@@ -17,6 +17,14 @@ describe("gallery surfaces", () => {
 
         expect(publicPage).toContain('basePath="/gallery"');
         expect(publicPage).toContain("<GalleryView");
+        expect(publicPage).toContain('data-ocean-page="gallery"');
+        expect(publicPage).toContain("OceanGlassCard");
+        expect(publicPage).toContain("OceanReveal");
+        expect(publicPage).toContain("OceanStatusCluster");
+        expect(publicPage).toContain("OceanUtilityControl");
+        expect(publicPage).toContain("gallery-page.module.css");
+        expect(publicPage).not.toContain("OceanAmbientBackground");
+        expect(publicPage).not.toContain("<canvas");
         expect(publicPage.match(/<GalleryPublishLink/g)).toHaveLength(1);
         expect(publicPage).not.toContain('href="/works"');
         expect(publicPage).not.toContain("WORK_CATEGORY_OPTIONS.map");
