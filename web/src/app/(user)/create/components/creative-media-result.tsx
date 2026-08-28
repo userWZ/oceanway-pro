@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { creativeAssetLayout } from "./creative-asset-layout";
 import { CreativeResultSwitcher, useSelectedCreativeResult } from "./creative-result-switcher";
+import styles from "../create-page.module.css";
 
 const ACTIONS_MIN_WIDTH = 352;
 
@@ -34,7 +35,7 @@ export function CreativeMediaResult({ assets, fallbackRatio, renderActions }: { 
             style={resultStyle}
         >
             {activeAsset.type === "audio" ? (
-                <figure className="col-start-1 row-start-1 w-[352px] max-w-full rounded-xl border border-[#e7e9ee] bg-white p-4 dark:border-[#303640] dark:bg-[#181b20]">
+                <figure className={cn("col-start-1 row-start-1 w-[352px] max-w-full rounded-2xl border p-4", styles.resultFrame)}>
                     <AgentMediaPreview type="audio" url={url} title={activeAsset.title || "生成音频"} />
                 </figure>
             ) : (
@@ -43,7 +44,7 @@ export function CreativeMediaResult({ assets, fallbackRatio, renderActions }: { 
                     data-rendered-width={layout?.width}
                     data-rendered-height={layout?.height}
                     style={layout?.container}
-                    className="relative col-start-1 row-start-1 max-w-full flex-none overflow-hidden rounded-xl border border-[#e4e7ec] bg-[#f8f9fb] shadow-[0_4px_18px_rgba(15,23,42,0.035)] dark:border-[#303640] dark:bg-[#15181c] dark:shadow-black/15"
+                    className={cn("relative col-start-1 row-start-1 max-w-full flex-none overflow-hidden rounded-2xl border", styles.resultFrame)}
                 >
                     <AgentMediaPreview
                         type={activeAsset.type}
@@ -75,12 +76,12 @@ export function CreativeMediaResult({ assets, fallbackRatio, renderActions }: { 
                         return coverUrl ? (
                             <img src={imagePreviewUrl(coverUrl, 240)} alt={asset.title || `生成视频 ${index + 1}`} loading="lazy" className="size-full object-cover" />
                         ) : (
-                            <span className="grid size-full place-items-center text-[#667085] dark:text-[#a4adb8]" aria-label={asset.title || `生成视频 ${index + 1}`}>
+                            <span className={cn("grid size-full place-items-center", styles.quietText)} aria-label={asset.title || `生成视频 ${index + 1}`}>
                                 <Film className="size-5" />
                             </span>
                         );
                     }
-                    return <span className="grid size-full place-items-center text-[#667085] dark:text-[#a4adb8]">{asset.type === "audio" ? <FileAudio2 className="size-5" /> : <Film className="size-5" />}</span>;
+                    return <span className={cn("grid size-full place-items-center", styles.quietText)}>{asset.type === "audio" ? <FileAudio2 className="size-5" /> : <Film className="size-5" />}</span>;
                 }}
                 onSelect={selectResult}
             />

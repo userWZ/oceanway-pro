@@ -7,6 +7,8 @@ import { useEffect, useMemo, useState } from "react";
 import type { CreativeConversation } from "@/lib/creative-runtime-contract";
 import { cn } from "@/lib/utils";
 
+import styles from "../create-page.module.css";
+
 type Props = {
     items: CreativeConversation[];
     activeId?: string;
@@ -69,52 +71,38 @@ export function CreativeConversationList({ items, activeId, loading, onNew, onOp
     };
 
     return (
-        <div className="flex h-full min-h-0 flex-col bg-white dark:bg-[#181b20]">
-            <div className="shrink-0 border-b border-[#e6eaee] px-3 py-3 dark:border-[#2b3037]">
-                <button
-                    type="button"
-                    className="flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#20242a] !bg-[#20242a] px-3 text-sm font-medium !text-white transition hover:border-[#343a42] hover:!bg-[#343a42] dark:border-[#f3f5f7] dark:!bg-[#f3f5f7] dark:!text-[#20242a] dark:hover:border-white dark:hover:!bg-white"
-                    onClick={onNew}
-                >
+        <div className={cn("flex h-full min-h-0 flex-col", styles.panelSurface)}>
+            <div className={cn("shrink-0 border-b px-3 py-3", styles.sectionRule)}>
+                <button type="button" className={cn("flex h-9 w-full items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition", styles.primaryControl)} onClick={onNew}>
                     <Plus className="size-4 text-current" /> 新建对话
                 </button>
             </div>
 
-            <div className="flex h-11 shrink-0 items-center justify-between gap-2 border-b border-[#edf0f2] px-3 dark:border-[#252a30]">
+            <div className={cn("flex h-11 shrink-0 items-center justify-between gap-2 border-b px-3", styles.sectionRule)}>
                 {managing ? (
                     <Checkbox checked={allSelected} indeterminate={selectedIds.length > 0 && !allSelected} onChange={(event) => setSelectedIds(event.target.checked ? items.map((item) => item.id) : [])}>
                         全选
                     </Checkbox>
                 ) : (
-                    <span className="text-xs text-[#8b949f] dark:text-[#7f8996]">{items.length} 条对话</span>
+                    <span className={cn("text-xs", styles.quietText)}>{items.length} 条对话</span>
                 )}
-                <button
-                    type="button"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-[#697381] transition hover:bg-[#f1f3f5] hover:text-[#20242a] dark:text-[#a7afb9] dark:hover:bg-[#252a31] dark:hover:text-white"
-                    onClick={() => (managing ? leaveManage() : setManaging(true))}
-                >
+                <button type="button" className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium transition", styles.glassControl)} onClick={() => (managing ? leaveManage() : setManaging(true))}>
                     {managing ? <X className="size-3.5" /> : <CheckSquare2 className="size-3.5" />}
                     {managing ? "退出管理" : "批量管理"}
                 </button>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
-                {loading ? <div className="py-10 text-center text-sm text-stone-400">正在读取...</div> : null}
-                {!loading && !items.length ? <div className="py-10 text-center text-sm text-stone-400">暂无创作会话</div> : null}
+                {loading ? <div className={cn("py-10 text-center text-sm", styles.quietText)}>正在读取...</div> : null}
+                {!loading && !items.length ? <div className={cn("py-10 text-center text-sm", styles.quietText)}>暂无创作会话</div> : null}
                 <div className="space-y-1.5">
                     {items.map((item) => {
                         const checked = selected.has(item.id);
                         return (
-                            <div
-                                key={item.id}
-                                className={cn(
-                                    "group flex min-h-13 items-center gap-1 rounded-lg border px-1 transition",
-                                    activeId === item.id ? "border-[#d5dbe1] bg-[#f0f2f4] dark:border-[#3b424c] dark:bg-[#252a31]" : "border-transparent hover:border-[#e4e8ec] hover:bg-[#f7f8fa] dark:hover:border-[#30363e] dark:hover:bg-[#20242a]",
-                                )}
-                            >
+                            <div key={item.id} className={cn("group flex min-h-13 items-center gap-1 rounded-xl border px-1 transition", activeId === item.id ? styles.assetSelected : cn("border-transparent", styles.glassSubtle))}>
                                 {renaming?.id === item.id ? (
                                     <div className="flex min-w-0 flex-1 items-center gap-2 px-2 py-2">
-                                        <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#eef1f4] text-[#68717c] dark:bg-[#2a3037] dark:text-[#b1b8c2]">
+                                        <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", styles.softIcon)}>
                                             <MessagesSquare className="size-4" />
                                         </span>
                                         <Input
@@ -129,22 +117,10 @@ export function CreativeConversationList({ items, activeId, loading, onNew, onOp
                                                 if (event.key === "Escape") setRenaming(undefined);
                                             }}
                                         />
-                                        <button
-                                            type="button"
-                                            className="grid size-8 shrink-0 place-items-center rounded-md text-[#56616d] transition hover:bg-[#e8ecef] hover:text-[#20242a] dark:text-[#b8c0ca] dark:hover:bg-[#303740] dark:hover:text-white"
-                                            aria-label="保存标题"
-                                            title="保存标题"
-                                            onClick={() => void saveTitle()}
-                                        >
+                                        <button type="button" className={cn("grid size-8 shrink-0 place-items-center rounded-lg transition", styles.glassControl)} aria-label="保存标题" title="保存标题" onClick={() => void saveTitle()}>
                                             <Check className="size-4" />
                                         </button>
-                                        <button
-                                            type="button"
-                                            className="grid size-8 shrink-0 place-items-center rounded-md text-[#8b949f] transition hover:bg-[#e8ecef] hover:text-[#20242a] dark:text-[#8f99a6] dark:hover:bg-[#303740] dark:hover:text-white"
-                                            aria-label="取消修改"
-                                            title="取消修改"
-                                            onClick={() => setRenaming(undefined)}
-                                        >
+                                        <button type="button" className={cn("grid size-8 shrink-0 place-items-center rounded-lg transition", styles.glassControl)} aria-label="取消修改" title="取消修改" onClick={() => setRenaming(undefined)}>
                                             <X className="size-4" />
                                         </button>
                                     </div>
@@ -158,12 +134,12 @@ export function CreativeConversationList({ items, activeId, loading, onNew, onOp
                                             className="flex min-w-0 flex-1 items-center gap-3 px-2 py-2 text-left"
                                             onClick={() => (managing ? setSelectedIds((current) => (checked ? current.filter((id) => id !== item.id) : [...current, item.id])) : onOpen(item.id))}
                                         >
-                                            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#eef1f4] text-[#68717c] dark:bg-[#2a3037] dark:text-[#b1b8c2]">
+                                            <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", styles.softIcon)}>
                                                 <MessagesSquare className="size-4" />
                                             </span>
                                             <span className="min-w-0 flex-1">
-                                                <span className="block truncate text-sm font-medium text-stone-800 dark:text-stone-100">{item.title}</span>
-                                                <span className="mt-0.5 flex items-center gap-1 text-[11px] text-stone-400 dark:text-stone-500">
+                                                <span className={cn("block truncate text-sm font-medium", styles.neutralText)}>{item.title}</span>
+                                                <span className={cn("mt-0.5 flex items-center gap-1 text-[11px]", styles.quietText)}>
                                                     <Clock3 className="size-3" /> {formatConversationTime(item.lastMessageAt)}
                                                 </span>
                                             </span>
@@ -185,7 +161,7 @@ export function CreativeConversationList({ items, activeId, loading, onNew, onOp
                                             >
                                                 <button
                                                     type="button"
-                                                    className="grid size-8 shrink-0 place-items-center rounded-md text-stone-400 opacity-100 transition hover:bg-white hover:text-stone-950 sm:opacity-0 sm:group-hover:opacity-100 dark:text-stone-500 dark:hover:bg-stone-700 dark:hover:text-white"
+                                                    className={cn("grid size-8 shrink-0 place-items-center rounded-lg opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100", styles.glassControl)}
                                                     aria-label={`管理${item.title}`}
                                                     title="管理对话"
                                                 >
@@ -207,9 +183,9 @@ export function CreativeConversationList({ items, activeId, loading, onNew, onOp
             </div>
 
             {managing ? (
-                <div className="flex shrink-0 items-center gap-3 border-t border-[#e6eaee] bg-white px-4 py-3 dark:border-[#2b3037] dark:bg-[#181b20]">
-                    <span className="min-w-0 flex-1 text-xs text-[#8b949f] dark:text-[#7f8996]">已选择 {selectedIds.length} 条</span>
-                    <Button danger icon={<Trash2 className="size-3.5" />} disabled={!selectedIds.length} loading={submitting} onClick={() => setDeleteIds(selectedIds)}>
+                <div className={cn("flex shrink-0 items-center gap-3 border-t px-4 py-3", styles.sectionRule, styles.panelSurface)}>
+                    <span className={cn("min-w-0 flex-1 text-xs", styles.quietText)}>已选择 {selectedIds.length} 条</span>
+                    <Button className={cn(styles.dangerControl)} icon={<Trash2 className="size-3.5" />} disabled={!selectedIds.length} loading={submitting} onClick={() => setDeleteIds(selectedIds)}>
                         批量删除
                     </Button>
                 </div>
@@ -229,7 +205,7 @@ export function CreativeConversationList({ items, activeId, loading, onNew, onOp
                 }
                 onCancel={() => setDeleteIds([])}
             >
-                <p className="text-sm text-[#697381] dark:text-[#a7afb9]">将永久删除消息、生成记录和仅由这些对话使用的媒体；仍被素材库、画布、短剧或作品引用的媒体会保留。</p>
+                <p className={cn("text-sm", styles.mutedText)}>将永久删除消息、生成记录和仅由这些对话使用的媒体；仍被素材库、画布、短剧或作品引用的媒体会保留。</p>
             </Modal>
         </div>
     );

@@ -7,6 +7,22 @@
     color: var(--ocean-air-text);
 }
 
+.neutralText {
+    color: var(--ocean-air-text) !important;
+}
+
+.mutedText {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.quietText {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.sectionRule {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
 .entry {
     min-width: 0;
 }
@@ -129,6 +145,53 @@
     color: var(--ocean-air-text-muted);
 }
 
+.mediaFrame {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 82%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturate));
+    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturate));
+}
+
+.mediaAction {
+    border-radius: 9px;
+    color: var(--ocean-air-text-muted);
+    transition:
+        background-color 160ms ease,
+        color 160ms ease;
+}
+
+.mediaAction:hover,
+.mediaAction:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 62%, transparent);
+    color: var(--ocean-air-text);
+}
+
+.errorCopy {
+    color: var(--ocean-air-danger-text);
+}
+
+.retryButton {
+    background: color-mix(in srgb, var(--ocean-air-danger) 10%, var(--ocean-glass-subtle)) !important;
+    border: 1px solid color-mix(in srgb, var(--ocean-air-danger) 35%, var(--ocean-glass-edge)) !important;
+    color: var(--ocean-air-danger-text) !important;
+}
+
+.retryButton:hover,
+.retryButton:focus-visible {
+    background: color-mix(in srgb, var(--ocean-air-danger) 16%, var(--ocean-glass-strong)) !important;
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 54%, var(--ocean-glass-edge)) !important;
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .mediaFrame {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
 .elapsed {
     color: var(--ocean-air-text-quiet);
 }
@@ -164,7 +227,9 @@
     .runChip,
     .handoff,
     .handoffIcon,
-    .handoffLink {
+    .handoffLink,
+    .mediaFrame,
+    .retryButton {
         background: Canvas;
         border-color: CanvasText;
         box-shadow: none;

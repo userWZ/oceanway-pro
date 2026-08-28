@@ -290,7 +290,7 @@ export function CreativeComposer({
                             <Tooltip title={allMediaAttachments.length ? "继续添加参考素材" : "添加素材"}>
                                 <Button
                                     type="text"
-                                    className="!size-11 !min-w-11 !shrink-0 !rounded-xl !border !border-[#dedcff] !bg-[#f8f7ff] !text-[#5f61d8] hover:!border-[#cbc7ff] hover:!bg-[#f1efff] hover:!text-[#4f52c4] dark:!border-[#45416d] dark:!bg-[#29263d] dark:!text-[#aaa6ff] dark:hover:!border-[#5b558c] dark:hover:!bg-[#302d47] dark:hover:!text-white"
+                                    className={cn("!size-11 !min-w-11 !shrink-0 !rounded-xl", styles.glassControl)}
                                     icon={<Plus className="size-4" />}
                                     onClick={(event) => {
                                         event.stopPropagation();
@@ -305,7 +305,7 @@ export function CreativeComposer({
                         <Tooltip title="引用当前对话资产">
                             <Button
                                 type="text"
-                                className="!size-11 !min-w-11 !shrink-0 !rounded-xl !text-[#66717e] hover:!bg-[#f2f4f6] hover:!text-[#20242a] dark:!text-[#a3acb7] dark:hover:!bg-[#292f37] dark:hover:!text-white"
+                                className={cn("!size-11 !min-w-11 !shrink-0 !rounded-xl", styles.glassControl)}
                                 icon={<AtSign className="size-4" />}
                                 onMouseDown={(event) => event.preventDefault()}
                                 onClick={(event) => {
@@ -318,7 +318,7 @@ export function CreativeComposer({
                         <Tooltip title="优化提示词">
                             <Button
                                 type="text"
-                                className="!size-11 !min-w-11 !shrink-0 !rounded-xl !text-[#66717e] hover:!bg-[#f2f4f6] hover:!text-[#20242a] disabled:!bg-transparent disabled:!text-[#b3bac4] dark:!text-[#a3acb7] dark:hover:!bg-[#292f37] dark:hover:!text-white dark:disabled:!text-[#5f6873]"
+                                className={cn("!size-11 !min-w-11 !shrink-0 !rounded-xl disabled:!bg-transparent", styles.glassControl)}
                                 icon={<WandSparkles className="size-4" />}
                                 loading={optimizing}
                                 disabled={busy || !value.trim()}
@@ -333,7 +333,7 @@ export function CreativeComposer({
                             <Button
                                 type="primary"
                                 shape="circle"
-                                className="!size-11 !min-w-11 !shrink-0 !border-0 !bg-[linear-gradient(135deg,#5968ff,#604dff)] !text-white !shadow-[0_6px_16px_rgba(89,104,255,0.22)] hover:!bg-[linear-gradient(135deg,#5261f3,#5846ee)] disabled:!bg-none disabled:!bg-[#e2e5e8] disabled:!text-[#aeb5bd] disabled:!shadow-none dark:disabled:!bg-[#30353c] dark:disabled:!text-[#68717d]"
+                                className={cn("!size-11 !min-w-11 !shrink-0 !border-0", styles.primaryControl)}
                                 icon={busy ? <Square className="size-3.5 fill-current" /> : <ArrowUp className="size-4" />}
                                 disabled={!busy && !value.trim()}
                                 onClick={busy ? onCancel : onSubmit}
@@ -359,18 +359,12 @@ export function CreativeComposer({
                 {selectedSkill || otherAttachments.length ? (
                     <div className="flex gap-2 overflow-x-auto px-2 pb-1 pt-1">
                         {selectedSkill ? (
-                            <span className="flex h-9 max-w-60 shrink-0 items-center gap-2 rounded-lg border border-[#d6dee8] bg-[#f1f4f8] px-2.5 text-xs font-medium text-[#344152] shadow-[0_2px_8px_rgba(38,49,65,0.07)] dark:border-[#3b4653] dark:bg-[#252b33] dark:text-[#edf1f5] dark:shadow-black/20">
-                                <span className="grid size-5 shrink-0 place-items-center rounded-md bg-[#d3a44f]/16 text-[#95681d] dark:bg-[#e4bb70]/14 dark:text-[#e4bb70]">
+                            <span className={cn("flex h-9 max-w-60 shrink-0 items-center gap-2 rounded-lg px-2.5 text-xs font-medium", styles.glassSubtle)}>
+                                <span className={cn("grid size-5 shrink-0 place-items-center rounded-md", styles.softIcon)}>
                                     <Sparkles className="size-3.5" />
                                 </span>
                                 <span className="truncate">Skill · {selectedSkill.name}</span>
-                                <button
-                                    type="button"
-                                    className="grid size-5 shrink-0 place-items-center rounded-md text-[#7c8795] transition hover:bg-[#dfe5ec] hover:text-[#263141] dark:text-[#aab3bf] dark:hover:bg-[#343c46] dark:hover:text-white"
-                                    onClick={onRemoveSkill}
-                                    aria-label={`移除 Skill ${selectedSkill.name}`}
-                                    title="移除 Skill"
-                                >
+                                <button type="button" className={cn("grid size-5 shrink-0 place-items-center rounded-md transition", styles.glassControl)} onClick={onRemoveSkill} aria-label={`移除 Skill ${selectedSkill.name}`} title="移除 Skill">
                                     <X className="size-3" />
                                 </button>
                             </span>
@@ -378,15 +372,10 @@ export function CreativeComposer({
                         {otherAttachments.map((asset) => {
                             const Icon = asset.type === "image" ? ImageIcon : asset.type === "video" ? FileVideo : FileAudio;
                             return (
-                                <span key={asset.id} className="flex h-9 max-w-52 shrink-0 items-center gap-2 rounded-md border border-stone-200 bg-stone-50 px-2 text-xs text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-200">
+                                <span key={asset.id} className={cn("flex h-9 max-w-52 shrink-0 items-center gap-2 rounded-lg px-2 text-xs", styles.glassSubtle)}>
                                     <Icon className="size-3.5 shrink-0" />
                                     <span className="truncate">{asset.title}</span>
-                                    <button
-                                        type="button"
-                                        className="grid size-5 shrink-0 place-items-center rounded text-stone-400 hover:bg-stone-200 hover:text-stone-800 dark:hover:bg-stone-700 dark:hover:text-white"
-                                        onClick={() => onRemoveAttachment(asset.id)}
-                                        aria-label={`移除${asset.title}`}
-                                    >
+                                    <button type="button" className={cn("grid size-5 shrink-0 place-items-center rounded", styles.glassControl)} onClick={() => onRemoveAttachment(asset.id)} aria-label={`移除${asset.title}`}>
                                         <X className="size-3" />
                                     </button>
                                 </span>
@@ -417,7 +406,8 @@ export function CreativeComposer({
                                     <Button
                                         type="text"
                                         className={cn(
-                                            "mt-0.5 shrink-0 !border !border-[#e5e9ed] !bg-[#f5f7f8] !text-[#87919d] hover:!border-[#d4dae0] hover:!bg-[#eef1f3] hover:!text-[#38424e] dark:!border-[#343a42] dark:!bg-[#24282e] dark:!text-[#9ca6b2] dark:hover:!border-[#49515b] dark:hover:!bg-[#2c3239] dark:hover:!text-white",
+                                            "mt-0.5 shrink-0",
+                                            styles.glassControl,
                                             mediaAttachments.length ? "!size-10 !min-w-10 !rounded-lg sm:!size-12 sm:!min-w-12" : centered ? "!size-12 !min-w-12 !rounded-xl sm:!size-14 sm:!min-w-14" : "!size-11 !min-w-11 !rounded-xl",
                                         )}
                                         icon={<Plus className="size-5" />}
@@ -441,8 +431,8 @@ export function CreativeComposer({
                             open={modePickerOpen}
                             onOpenChange={setModePickerOpen}
                             content={
-                                <div className="hide-scrollbar max-h-[calc(100vh-160px)] w-[calc(100vw-56px)] max-w-[300px] overflow-y-auto py-1 sm:w-72 sm:max-w-none">
-                                    <p className="px-2 pb-2 text-sm font-semibold text-[#20242a] dark:text-[#f3f5f7]">创作类型</p>
+                                <div className={cn("hide-scrollbar max-h-[calc(100vh-160px)] w-[calc(100vw-56px)] max-w-[300px] overflow-y-auto rounded-2xl py-1 sm:w-72 sm:max-w-none", styles.popoverSurface)}>
+                                    <p className={cn("px-2 pb-2 text-sm font-semibold", styles.neutralText)}>创作类型</p>
                                     <div className="space-y-1">
                                         {creativeModeOptions.map((option) => {
                                             const selected = option.value === creationMode;
@@ -450,26 +440,23 @@ export function CreativeComposer({
                                                 <button
                                                     key={option.value}
                                                     type="button"
+                                                    data-active={selected ? "true" : "false"}
                                                     className={cn(
                                                         "flex min-h-12 w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition hover:bg-[#eef3f6] dark:hover:bg-[#29323a]",
                                                         selected ? "text-[#20242a] dark:text-white" : "text-[#4f5a67] dark:text-[#bec6cf]",
+                                                        styles.glassControl,
                                                     )}
                                                     onClick={() => {
                                                         onChangeCreationMode(option.value);
                                                         setModePickerOpen(false);
                                                     }}
                                                 >
-                                                    <span
-                                                        className={cn(
-                                                            "grid size-8 shrink-0 place-items-center rounded-lg",
-                                                            selected ? "bg-white text-[#28738e] shadow-sm dark:bg-[#394550] dark:text-[#8ec7da]" : "bg-[#f2f4f6] text-[#7b8692] dark:bg-[#30363e] dark:text-[#a0aab5]",
-                                                        )}
-                                                    >
+                                                    <span className={cn("grid size-8 shrink-0 place-items-center rounded-lg", styles.softIcon)}>
                                                         <CreativeModeIcon mode={option.value} />
                                                     </span>
                                                     <span className="min-w-0 flex-1">
                                                         <span className="block text-xs font-medium">{option.label}</span>
-                                                        <span className="mt-0.5 block truncate text-[11px] text-[#8b949f] dark:text-[#7f8996]">{option.description}</span>
+                                                        <span className={cn("mt-0.5 block truncate text-[11px]", styles.quietText)}>{option.description}</span>
                                                     </span>
                                                     {selected ? <Check className="size-4 shrink-0" /> : null}
                                                 </button>
@@ -481,7 +468,7 @@ export function CreativeComposer({
                         >
                             <Button
                                 type="text"
-                                className={creativeComposerToolButtonClass(modePickerOpen)}
+                                className={cn(creativeComposerToolButtonClass(modePickerOpen), styles.glassControl)}
                                 icon={<CreativeModeIcon mode={creationMode} />}
                                 aria-label={`当前创作类型：${currentMode.label}`}
                                 aria-haspopup="menu"
@@ -507,7 +494,7 @@ export function CreativeComposer({
                         <Tooltip title="引用当前对话资产">
                             <Button
                                 type="text"
-                                className={creativeComposerToolButtonClass(mentionQuery !== null)}
+                                className={cn(creativeComposerToolButtonClass(mentionQuery !== null), styles.glassControl)}
                                 icon={<AtSign className="size-4" />}
                                 onMouseDown={(event) => event.preventDefault()}
                                 onClick={openAssetMention}
@@ -524,15 +511,15 @@ export function CreativeComposer({
                             open={skillPickerOpen}
                             onOpenChange={setSkillPickerOpen}
                             content={
-                                <div className="w-[calc(100vw-56px)] max-w-[300px] py-1 sm:w-80 sm:max-w-none">
-                                    <p className="px-2 pb-2 text-sm font-semibold text-[#20242a] dark:text-[#f3f5f7]">选择创作 Skill</p>
-                                    {skillsLoading ? <p className="px-2 py-3 text-xs text-[#8b949f] dark:text-[#7f8996]">正在加载...</p> : null}
-                                    {!skillsLoading && !skills.length ? <p className="px-2 py-3 text-xs text-[#8b949f] dark:text-[#7f8996]">暂无可用 Skill</p> : null}
+                                <div className={cn("w-[calc(100vw-56px)] max-w-[300px] rounded-2xl py-1 sm:w-80 sm:max-w-none", styles.popoverSurface)}>
+                                    <p className={cn("px-2 pb-2 text-sm font-semibold", styles.neutralText)}>选择创作 Skill</p>
+                                    {skillsLoading ? <p className={cn("px-2 py-3 text-xs", styles.quietText)}>正在加载...</p> : null}
+                                    {!skillsLoading && !skills.length ? <p className={cn("px-2 py-3 text-xs", styles.quietText)}>暂无可用 Skill</p> : null}
                                     {skills.length ? (
                                         <div className="mb-2 grid grid-cols-[28px_minmax(0,1fr)_28px] items-center gap-1">
                                             <button
                                                 type="button"
-                                                className="grid size-7 place-items-center rounded-md text-[#7c8794] transition hover:bg-[#eef1f4] hover:text-[#20242a] disabled:cursor-default disabled:opacity-30 dark:text-[#929ca8] dark:hover:bg-[#292f37] dark:hover:text-white"
+                                                className={cn("grid size-7 place-items-center rounded-md transition disabled:cursor-default disabled:opacity-30", styles.glassControl)}
                                                 onClick={() => skillCategoryScrollRef.current?.scrollBy({ left: -180, behavior: "smooth" })}
                                                 aria-label="向左查看更多 Skill 分类"
                                             >
@@ -557,6 +544,7 @@ export function CreativeComposer({
                                                             skillCategory === category.id
                                                                 ? "border-[#c9d7e2] bg-[#edf3f7] text-[#315d78] dark:border-[#466175] dark:bg-[#273742] dark:text-[#a8c8dc]"
                                                                 : "border-[#e0e4e8] bg-white text-[#66717e] hover:border-[#cbd2d9] hover:bg-[#f5f7f8] hover:text-[#20242a] dark:border-[#343a42] dark:bg-[#1d2127] dark:text-[#a3acb7] dark:hover:border-[#49515b] dark:hover:bg-[#292f37] dark:hover:text-white",
+                                                            styles.glassControl,
                                                         )}
                                                         onClick={() => setSkillCategory(category.id)}
                                                     >
@@ -566,7 +554,7 @@ export function CreativeComposer({
                                             </div>
                                             <button
                                                 type="button"
-                                                className="grid size-7 place-items-center rounded-md text-[#7c8794] transition hover:bg-[#eef1f4] hover:text-[#20242a] dark:text-[#929ca8] dark:hover:bg-[#292f37] dark:hover:text-white"
+                                                className={cn("grid size-7 place-items-center rounded-md transition", styles.glassControl)}
                                                 onClick={() => skillCategoryScrollRef.current?.scrollBy({ left: 180, behavior: "smooth" })}
                                                 aria-label="向右查看更多 Skill 分类"
                                             >
@@ -576,7 +564,7 @@ export function CreativeComposer({
                                     ) : null}
                                     <div className="relative">
                                         <div className="hide-scrollbar max-h-[142px] space-y-1 overflow-y-auto overscroll-contain [scrollbar-width:none] sm:max-h-[154px] [&::-webkit-scrollbar]:hidden">
-                                            {!skillsLoading && skills.length && !visibleSkills.length ? <p className="px-2 py-5 text-center text-xs text-[#8b949f] dark:text-[#7f8996]">当前分类暂无可用 Skill</p> : null}
+                                            {!skillsLoading && skills.length && !visibleSkills.length ? <p className={cn("px-2 py-5 text-center text-xs", styles.quietText)}>当前分类暂无可用 Skill</p> : null}
                                             {visibleSkills.map((skill) => {
                                                 const selected = selectedSkill?.id === skill.id;
                                                 const visual = skillOptionVisual(skill);
@@ -588,6 +576,7 @@ export function CreativeComposer({
                                                         className={cn(
                                                             "flex w-full items-start gap-2 rounded-lg px-2 py-2 text-left transition",
                                                             selected ? "bg-[#eef1f4] text-[#20242a] dark:bg-[#292f37] dark:text-white" : "text-[#4d5662] hover:bg-[#f4f6f8] dark:text-[#c2c9d1] dark:hover:bg-[#242930]",
+                                                            styles.glassControl,
                                                         )}
                                                         onClick={() => {
                                                             onSelectSkill(skill);
@@ -599,7 +588,7 @@ export function CreativeComposer({
                                                         </span>
                                                         <span className="min-w-0 flex-1">
                                                             <span className="block truncate text-xs font-medium">{skill.name}</span>
-                                                            <span className="mt-0.5 line-clamp-2 block text-[11px] leading-4 text-[#8b949f] dark:text-[#7f8996]">{skill.description}</span>
+                                                            <span className={cn("mt-0.5 line-clamp-2 block text-[11px] leading-4", styles.quietText)}>{skill.description}</span>
                                                         </span>
                                                         {selected ? <Check className="mt-0.5 size-4 shrink-0" /> : null}
                                                     </button>
@@ -610,14 +599,14 @@ export function CreativeComposer({
                                 </div>
                             }
                         >
-                            <Button type="text" className={creativeComposerToolButtonClass(skillPickerOpen)} icon={<Boxes className="size-4" />} aria-label="选择创作 Skill" aria-haspopup="menu" aria-expanded={skillPickerOpen}>
+                            <Button type="text" className={cn(creativeComposerToolButtonClass(skillPickerOpen), styles.glassControl)} icon={<Boxes className="size-4" />} aria-label="选择创作 Skill" aria-haspopup="menu" aria-expanded={skillPickerOpen}>
                                 <span className="hidden text-xs font-medium sm:inline">使用 Skill</span>
                             </Button>
                         </Popover>
                         <Tooltip title="优化提示词">
                             <Button
                                 type="text"
-                                className={creativeComposerToolButtonClass(false)}
+                                className={cn(creativeComposerToolButtonClass(false), styles.glassControl)}
                                 icon={<WandSparkles className="size-4" />}
                                 loading={optimizing}
                                 disabled={busy || !value.trim()}
@@ -632,7 +621,7 @@ export function CreativeComposer({
                         <Button
                             type="primary"
                             shape="circle"
-                            className="shrink-0 !size-11 !min-w-11 !border-0 !bg-[#20242a] !text-white shadow-none hover:!bg-[#343b44] disabled:!bg-[#e2e5e8] disabled:!text-[#aeb5bd] dark:!bg-[#f1f3f5] dark:!text-[#20242a] dark:hover:!bg-white dark:disabled:!bg-[#30353c] dark:disabled:!text-[#68717d]"
+                            className={cn("shrink-0 !size-11 !min-w-11 !border-0 shadow-none", styles.primaryControl)}
                             icon={busy ? <Square className="size-3.5 fill-current" /> : <ArrowUp className="size-4" />}
                             disabled={!busy && !value.trim()}
                             onClick={busy ? onCancel : onSubmit}
@@ -651,7 +640,7 @@ function ComposerMentionPreview({ segments, assetsById, previewRef }: { segments
             ref={previewRef}
             data-testid="creative-composer-mention-preview"
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 overflow-hidden whitespace-pre-wrap break-words px-1 py-1 text-[15px] leading-7 tracking-normal text-[#2f3742] [font-family:inherit] sm:px-2 dark:text-[#e8ecf1]"
+            className={cn("pointer-events-none absolute inset-0 z-0 overflow-hidden whitespace-pre-wrap break-words px-1 py-1 text-[15px] leading-7 tracking-normal [font-family:inherit] sm:px-2", styles.neutralText)}
         >
             {segments.map((segment, index) => {
                 const asset = segment.assetId ? assetsById.get(segment.assetId) : undefined;
@@ -664,9 +653,9 @@ function ComposerMentionPreview({ segments, assetsById, previewRef }: { segments
                         <span data-mention-token-width className="whitespace-pre">
                             {segment.text}
                         </span>
-                        <span className="absolute inset-0 inline-flex min-w-0 items-center gap-0.5 overflow-hidden text-[#536273] dark:text-[#c8d0d9]">
+                        <span className={cn("absolute inset-0 inline-flex min-w-0 items-center gap-0.5 overflow-hidden", styles.mutedText)}>
                             {previewUrl ? <img src={imagePreviewUrl(previewUrl, 96)} alt="" className="size-4 shrink-0 rounded object-cover shadow-[0_1px_2px_rgba(32,36,42,0.16)]" /> : <Icon className="size-3.5 shrink-0" />}
-                            <span data-mention-label className="min-w-0 truncate text-[13px] font-medium">
+                            <span data-mention-label className={cn("min-w-0 truncate text-[13px] font-medium", styles.mutedText)}>
                                 {segment.text.slice(1)}
                             </span>
                         </span>
@@ -680,11 +669,7 @@ function ComposerMentionPreview({ segments, assetsById, previewRef }: { segments
 function ComposerMediaThumbnail({ asset, compact = false, onRemove }: { asset: CreativeAsset; compact?: boolean; onRemove: (id: string) => void }) {
     const previewUrl = asset.serverUrl || asset.remoteUrl || "";
     return (
-        <div
-            className={cn("relative shrink-0 border border-[#dfe4e8] bg-[#f4f6f8] shadow-[0_2px_8px_rgba(38,49,65,0.08)] dark:border-[#3b434d] dark:bg-[#242930] dark:shadow-black/20", compact ? "size-11 rounded-lg" : "size-12 rounded-lg")}
-            aria-label={`已上传${asset.type === "image" ? "图片" : "视频"} ${asset.title}`}
-            title={asset.title}
-        >
+        <div className={cn("relative shrink-0 rounded-lg", styles.mediaTile, compact ? "size-11" : "size-12")} aria-label={`已上传${asset.type === "image" ? "图片" : "视频"} ${asset.title}`} title={asset.title}>
             <div className="size-full overflow-hidden rounded-[7px]">
                 {asset.type === "image" ? (
                     <img src={imagePreviewUrl(previewUrl, 320)} alt={asset.title} className="size-full object-cover" />
@@ -788,8 +773,8 @@ function matchesSkillCategory(skill: SkillOption, category: SkillCategory) {
 }
 
 function skillOptionVisual(skill: SkillOption) {
-    if (skill.action === "edit") return { icon: Sparkles, surfaceClass: "bg-violet-50 dark:bg-violet-400/10", iconClass: "text-violet-600 dark:text-violet-300" };
-    if (skill.workspaces?.includes("video")) return { icon: FileVideo, surfaceClass: "bg-emerald-50 dark:bg-emerald-400/10", iconClass: "text-emerald-600 dark:text-emerald-300" };
-    if (skill.workspaces?.includes("image")) return { icon: ImageIcon, surfaceClass: "bg-sky-50 dark:bg-sky-400/10", iconClass: "text-sky-600 dark:text-sky-300" };
-    return { icon: Boxes, surfaceClass: "bg-slate-100 dark:bg-slate-400/10", iconClass: "text-slate-600 dark:text-slate-300" };
+    if (skill.action === "edit") return { icon: Sparkles, surfaceClass: styles.softIcon, iconClass: styles.warningText };
+    if (skill.workspaces?.includes("video")) return { icon: FileVideo, surfaceClass: styles.softIcon, iconClass: styles.successText };
+    if (skill.workspaces?.includes("image")) return { icon: ImageIcon, surfaceClass: styles.softIcon, iconClass: styles.primaryIcon };
+    return { icon: Boxes, surfaceClass: styles.softIcon, iconClass: styles.mutedText };
 }

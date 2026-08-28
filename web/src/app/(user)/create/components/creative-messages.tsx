@@ -185,8 +185,8 @@ export function CreativeMessages({
                                             "break-words text-[15px] leading-7",
                                             item.role === "user" && "rounded-[18px] px-[18px] py-3 text-left leading-6",
                                             item.role === "user" && styles.userBubble,
-                                            item.status === "failed" && "text-red-600 dark:text-red-300",
-                                            item.status === "cancelled" && "text-stone-400",
+                                            item.status === "failed" && styles.errorCopy,
+                                            item.status === "cancelled" && styles.elapsed,
                                         )}
                                     >
                                         {item.role === "assistant" && item.status === "completed" ? <AgentMarkdown>{displayContent}</AgentMarkdown> : <span className="whitespace-pre-wrap">{displayContent}</span>}
@@ -283,7 +283,7 @@ function CreativeMediaRound({
                         {!isFailedMediaRound && assistantMessage.status !== "running" ? (
                             <>
                                 <div className="mb-2 flex w-fit max-w-full flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                                    <h2 className="truncate text-[17px] font-semibold leading-7 text-[#1f2937] dark:text-[#f3f5f7]">{resultTitle}</h2>
+                                    <h2 className={cn("truncate text-[17px] font-semibold leading-7", styles.neutralText)}>{resultTitle}</h2>
                                     <CreativeRunTiming run={run} time={assistantMessage.createdAt} />
                                 </div>
                                 <CreativeRunSummary run={run} modelNames={modelNames} />
@@ -295,13 +295,7 @@ function CreativeMediaRound({
                             ) : assistantMessage.status === "running" ? (
                                 <CreativeGenerationWaiting run={run} message={assistantMessage} />
                             ) : showAssistantText ? (
-                                <div
-                                    className={cn(
-                                        "mb-3 max-w-[612px] break-words text-sm leading-6 text-[#75808c] dark:text-[#929ca8]",
-                                        assistantMessage.status === "failed" && "text-red-600 dark:text-red-300",
-                                        assistantMessage.status === "cancelled" && "text-[#8b949f] dark:text-[#7f8996]",
-                                    )}
-                                >
+                                <div className={cn("mb-3 max-w-[612px] break-words text-sm leading-6", styles.mutedText, assistantMessage.status === "failed" && styles.errorCopy, assistantMessage.status === "cancelled" && styles.quietText)}>
                                     {assistantMessage.status === "completed" ? <AgentMarkdown>{displayContent}</AgentMarkdown> : <span className="whitespace-pre-wrap">{displayContent}</span>}
                                 </div>
                             ) : null}
@@ -426,18 +420,18 @@ function CreativeRunSummary({ run, modelNames }: { run?: CreativeAgentRun; model
                     arrow={false}
                     content={
                         <div className="w-[min(280px,calc(100vw-56px))] py-1">
-                            <p className="mb-2 text-sm font-semibold text-[#20242a] dark:text-[#f3f5f7]">本轮创作详情</p>
+                            <p className={cn("mb-2 text-sm font-semibold", styles.neutralText)}>本轮创作详情</p>
                             <dl className="space-y-2">
                                 {items.map((item) => (
                                     <div key={item.key} className="grid grid-cols-[64px_minmax(0,1fr)] gap-3 text-xs leading-5">
-                                        <dt className="text-[#8b949f] dark:text-[#7f8996]">{item.label}</dt>
-                                        <dd className="min-w-0 break-words text-[#3c4652] dark:text-[#d5dae0]">{item.value}</dd>
+                                        <dt className={styles.quietText}>{item.label}</dt>
+                                        <dd className={cn("min-w-0 break-words", styles.mutedText)}>{item.value}</dd>
                                     </div>
                                 ))}
                                 {duration ? (
                                     <div className="grid grid-cols-[64px_minmax(0,1fr)] gap-3 text-xs leading-5">
-                                        <dt className="text-[#8b949f] dark:text-[#7f8996]">生成耗时</dt>
-                                        <dd className="text-[#3c4652] dark:text-[#d5dae0]">{duration}</dd>
+                                        <dt className={styles.quietText}>生成耗时</dt>
+                                        <dd className={styles.mutedText}>{duration}</dd>
                                     </div>
                                 ) : null}
                             </dl>
@@ -457,7 +451,7 @@ function CreativeRunTiming({ run, time }: { run?: CreativeAgentRun; time: number
     const duration = creativeRunDuration(run);
     const completedAt = run?.updatedAt || time;
     return (
-        <div data-testid="creative-run-timing" className="inline-flex shrink-0 items-center gap-1 text-[11px] font-normal leading-5 text-[#98a2b3] dark:text-[#7f8996]">
+        <div data-testid="creative-run-timing" className={cn("inline-flex shrink-0 items-center gap-1 text-[11px] font-normal leading-5", styles.quietText)}>
             <Clock3 className="size-3" aria-hidden />
             <time aria-label={`完成时间：${formatCreativeMessageTime(completedAt)}`} dateTime={new Date(completedAt).toISOString()}>
                 {formatCreativeMessageTime(completedAt)}
@@ -488,8 +482,7 @@ function CreativeRoundActions({ outputAssets, activeAsset, run, selectedAssetIds
         ...(primaryDownload ? [{ key: "copy-link", label: "复制链接", icon: <Link2 className="size-4" /> }] : []),
         ...(referenceAction ? [{ key: "reference", label: referenceAction.referenced ? "取消引用" : "引用结果", icon: <Link2 className="size-4" /> }] : []),
     ];
-    const actionClass =
-        "!flex !h-8 !min-w-0 !items-center !justify-center !gap-1.5 !overflow-hidden !whitespace-nowrap !rounded-md !border !border-[#e4e7ec] !bg-white !px-2.5 !text-[11px] !font-medium !text-[#667085] !shadow-none hover:!border-[#d0d5dd] hover:!bg-[#f8f9fb] hover:!text-[#344054] disabled:!border-[#edf0f2] disabled:!bg-[#f8f9fa] disabled:!text-[#b3bac4] dark:!border-[#343a43] dark:!bg-[#181b20] dark:!text-[#aab2bc] dark:hover:!border-[#4a525c] dark:hover:!bg-[#22262c] dark:hover:!text-white dark:disabled:!border-[#2a2f36] dark:disabled:!bg-[#1a1d22] dark:disabled:!text-[#5f6873]";
+    const actionClass = cn("!flex !h-8 !min-w-0 !items-center !justify-center !gap-1.5 !overflow-hidden !whitespace-nowrap !rounded-lg !px-2.5 !text-[11px] !font-medium !shadow-none", styles.mediaAction);
     const downloadButton = (
         <Button className={cn(actionClass, "!w-full")} disabled={!downloads.length} icon={<Download className="size-3.5" />}>
             {mode === "video" ? "下载视频" : "下载"}
@@ -567,10 +560,10 @@ function CreativeGenerationFailure({ message, onRetry }: { message: string; onRe
     return (
         <div data-testid="creative-generation-failure" className="max-w-[620px] py-1">
             <div className="min-w-0">
-                <p className="break-words text-[17px] font-medium leading-7 text-[#ef2b2d] dark:text-[#ff8b8d]">{displayMessage}</p>
+                <p className={cn("break-words text-[17px] font-medium leading-7", styles.errorCopy)}>{displayMessage}</p>
                 <Button
                     type="default"
-                    className="!mt-3 !h-9 !rounded-[10px] !border-[#ffd4d5] !bg-white !px-4 !text-sm !font-medium !text-[#e22b2e] hover:!border-[#ffb7b8] hover:!bg-[#fff8f8] hover:!text-[#c51f22] dark:!border-[#6b3438] dark:!bg-transparent dark:!text-[#ff9a9c] dark:hover:!border-[#9a4a4e] dark:hover:!bg-[#321e20]"
+                    className={cn("!mt-3 !h-9 !rounded-xl !px-4 !text-sm !font-medium", styles.retryButton)}
                     icon={<RotateCw className="size-4" />}
                     loading={retrying}
                     onClick={() => void runRetry(onRetry, setRetrying)}
@@ -592,11 +585,11 @@ function RetryAction({ onRetry, detail }: { onRetry: () => Promise<boolean | voi
     const [retrying, setRetrying] = useState(false);
     return (
         <div className="mt-2 flex max-w-full items-center gap-2">
-            {detail ? <span className="text-xs text-red-600 dark:text-red-300">{detail}</span> : null}
+            {detail ? <span className={cn("text-xs", styles.errorCopy)}>{detail}</span> : null}
             <Button
                 type="text"
                 size="small"
-                className="!h-8 !rounded-md !px-2 !text-xs !font-medium !text-red-700 hover:!bg-red-50 hover:!text-red-800 dark:!text-red-300 dark:hover:!bg-red-950/30 dark:hover:!text-red-200"
+                className={cn("!h-8 !rounded-lg !px-2 !text-xs !font-medium", styles.retryButton)}
                 icon={<RotateCw className="size-3.5" />}
                 loading={retrying}
                 onClick={() => void runRetry(onRetry, setRetrying)}
@@ -631,7 +624,7 @@ function ProjectHandoffAction({ handoff, project, error, loading, onMaterialize 
             </span>
             <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{handoff.title}</span>
-                <span className={cn("mt-0.5 block text-xs", styles.handoffDetail, error && "text-red-600 dark:text-red-300")}>{error || `${handoff.assets.length} 份资产已交接到${label}`}</span>
+                <span className={cn("mt-0.5 block text-xs", styles.handoffDetail, error && styles.errorCopy)}>{error || `${handoff.assets.length} 份资产已交接到${label}`}</span>
             </span>
             {project ? (
                 <Link href={project.href} className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition", styles.handoffLink)}>
@@ -675,8 +668,8 @@ function CreativeAssetResults({
             {textAssets.length ? (
                 <div className="mt-3 w-full max-w-[760px] space-y-5 sm:mt-4">
                     {textAssets.map((asset, index) => (
-                        <section key={asset.id} aria-label={`文本产物：${asset.title || index + 1}`} className="min-w-0 border-l border-stone-200 pl-3.5 text-[15px] leading-7 dark:border-stone-700 sm:pl-4">
-                            <div className="mb-1.5 text-xs font-medium text-stone-500 dark:text-stone-400">{asset.title || `文本结果 ${index + 1}`}</div>
+                        <section key={asset.id} aria-label={`文本产物：${asset.title || index + 1}`} className={cn("min-w-0 border-l pl-3.5 text-[15px] leading-7 sm:pl-4", styles.sectionRule)}>
+                            <div className={cn("mb-1.5 text-xs font-medium", styles.quietText)}>{asset.title || `文本结果 ${index + 1}`}</div>
                             <AgentMarkdown>{formatAgentArtifactText(asset.textContent!)}</AgentMarkdown>
                         </section>
                     ))}
@@ -691,7 +684,7 @@ function CreativeAssetResults({
                         const layout = creativeAssetLayout(loadedDimensions[asset.id] || asset, { variant: featured ? (asset.type === "video" ? "video-result" : "image-result") : "compact" });
                         return (
                             <div key={asset.id} style={layout?.container} className={cn("min-w-0 max-w-full flex-none", !layout && (featured ? "w-fit max-w-full" : "w-[min(100%,200px)]"), media.length > 1 && "max-[480px]:!w-[calc(50%-4px)]")}>
-                                <figure className={cn("relative w-full overflow-hidden rounded-md", asset.type === "audio" && "border border-stone-200 bg-stone-50 dark:border-stone-700 dark:bg-stone-900")}>
+                                <figure className={cn("relative w-full overflow-hidden rounded-2xl", styles.mediaFrame)}>
                                     {asset.type === "audio" ? (
                                         <div className="p-3 sm:p-4">
                                             <AgentMediaPreview type={asset.type} url={url} title={asset.title || "生成音频"} />
@@ -710,7 +703,7 @@ function CreativeAssetResults({
                                     )}
                                 </figure>
                                 {showItemActions && (asset.type === "image" || asset.type === "video") ? (
-                                    <div className="mt-1 flex min-h-8 items-center justify-end gap-0.5 text-stone-500 dark:text-stone-400">
+                                    <div className={cn("mt-1 flex min-h-8 items-center justify-end gap-0.5", styles.mutedText)}>
                                         {asset.status === "ready" ? (
                                             <Tooltip title={selected ? "取消引用" : "引用素材"}>
                                                 <button
@@ -718,8 +711,9 @@ function CreativeAssetResults({
                                                     aria-label={selected ? "取消引用素材" : "引用素材"}
                                                     aria-pressed={selected}
                                                     className={cn(
-                                                        "grid size-8 place-items-center text-current transition hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 dark:hover:text-white sm:size-7",
-                                                        selected && "text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300",
+                                                        "grid size-8 place-items-center text-current transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 sm:size-7",
+                                                        styles.mediaAction,
+                                                        selected && styles.successText,
                                                     )}
                                                     onClick={() => onToggleAsset(asset.id)}
                                                 >
@@ -731,7 +725,7 @@ function CreativeAssetResults({
                                             <button
                                                 type="button"
                                                 aria-label={asset.type === "video" ? "下载视频" : "下载图片"}
-                                                className="grid size-8 place-items-center text-current transition hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 dark:hover:text-white sm:size-7"
+                                                className={cn("grid size-8 place-items-center text-current transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 sm:size-7", styles.mediaAction)}
                                                 onClick={() => downloadAgentMedia([agentAssetDownload(asset)])}
                                             >
                                                 <Download className="size-3.5" />
@@ -742,7 +736,7 @@ function CreativeAssetResults({
                                                 <button
                                                     type="button"
                                                     aria-label="复制消息"
-                                                    className="grid size-8 place-items-center text-current transition hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 dark:hover:text-white sm:size-7"
+                                                    className={cn("grid size-8 place-items-center text-current transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 sm:size-7", styles.mediaAction)}
                                                     onClick={() => copyText(messageText, "消息已复制")}
                                                 >
                                                     <Copy className="size-3.5" />

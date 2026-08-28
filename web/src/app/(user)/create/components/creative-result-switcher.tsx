@@ -7,6 +7,7 @@ import type { CreativeAsset } from "@/lib/creative-runtime-contract";
 import { cn } from "@/lib/utils";
 
 import { CREATIVE_RESULT_VIEWPORT_MAX_HEIGHT } from "./creative-asset-layout";
+import styles from "../create-page.module.css";
 
 export function hasMultipleCreativeResults(results: readonly unknown[]) {
     return results.length > 1;
@@ -113,10 +114,10 @@ export function CreativeResultSwitcher({
             style={style}
         >
             <div className={cn("mb-2 flex h-8 items-center justify-between gap-3 sm:shrink-0 sm:gap-1", scrollState.overflow ? "sm:grid sm:h-10 sm:grid-cols-[minmax(0,1fr)_20px] sm:grid-rows-2 sm:gap-x-1 sm:gap-y-0" : "sm:h-6")}>
-                <span className="whitespace-nowrap text-xs font-medium leading-5 text-[#7b8491] dark:text-[#8f99a6] sm:col-start-1 sm:row-start-1">更多</span>
+                <span className={cn("whitespace-nowrap text-xs font-medium leading-5", styles.mutedText, "sm:col-start-1 sm:row-start-1")}>更多</span>
                 <span
                     data-testid="creative-result-position"
-                    className="mr-auto whitespace-nowrap text-[10px] tabular-nums leading-4 text-[#98a2b3] dark:text-[#7f8996] sm:col-start-1 sm:row-start-2"
+                    className={cn("mr-auto whitespace-nowrap text-[10px] tabular-nums leading-4", styles.quietText, "sm:col-start-1 sm:row-start-2")}
                     aria-label={`第 ${selectedIndex + 1} 项，共 ${results.length} 项`}
                 >
                     {selectedIndex + 1} / {results.length}
@@ -125,7 +126,7 @@ export function CreativeResultSwitcher({
                     <div className="flex items-center gap-1 sm:contents">
                         <button
                             type="button"
-                            className="grid size-8 place-items-center rounded-lg border border-[#e4e7ec] bg-white text-[#667085] transition hover:border-[#cfd4dc] hover:bg-[#f8f9fb] disabled:cursor-not-allowed disabled:opacity-35 dark:border-[#343a43] dark:bg-[#181b20] dark:text-[#aab2bc] dark:hover:bg-[#22262c] sm:col-start-2 sm:row-start-1 sm:size-5 sm:rounded-md"
+                            className={cn("grid size-8 place-items-center rounded-lg transition disabled:cursor-not-allowed disabled:opacity-35 sm:col-start-2 sm:row-start-1 sm:size-5 sm:rounded-md", styles.glassControl)}
                             disabled={!scrollState.previous}
                             onClick={() => scroll(-1)}
                             aria-label="查看上一组生成结果"
@@ -134,7 +135,7 @@ export function CreativeResultSwitcher({
                         </button>
                         <button
                             type="button"
-                            className="grid size-8 place-items-center rounded-lg border border-[#e4e7ec] bg-white text-[#667085] transition hover:border-[#cfd4dc] hover:bg-[#f8f9fb] disabled:cursor-not-allowed disabled:opacity-35 dark:border-[#343a43] dark:bg-[#181b20] dark:text-[#aab2bc] dark:hover:bg-[#22262c] sm:col-start-2 sm:row-start-2 sm:size-5 sm:rounded-md"
+                            className={cn("grid size-8 place-items-center rounded-lg transition disabled:cursor-not-allowed disabled:opacity-35 sm:col-start-2 sm:row-start-2 sm:size-5 sm:rounded-md", styles.glassControl)}
                             disabled={!scrollState.next}
                             onClick={() => scroll(1)}
                             aria-label="查看更多生成结果"
@@ -153,8 +154,9 @@ export function CreativeResultSwitcher({
                             key={result.id}
                             type="button"
                             className={cn(
-                                "relative h-16 w-[var(--creative-result-thumbnail-mobile-width)] shrink-0 overflow-hidden rounded-lg border bg-[#f5f6f8] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 dark:bg-[#22262c] sm:h-12 sm:w-full",
-                                selected ? "border-transparent" : "border-[#e4e7ec] hover:border-[#b8bdc7] dark:border-[#383e47] dark:hover:border-[#59616c]",
+                                "relative h-16 w-[var(--creative-result-thumbnail-mobile-width)] shrink-0 overflow-hidden rounded-xl border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-air-focus)] focus-visible:ring-primary/30 sm:h-12 sm:w-full",
+                                styles.mediaTile,
+                                selected ? "border-transparent" : "border-[var(--ocean-glass-control-edge)] hover:border-[var(--ocean-glass-control-edge-strong)]",
                             )}
                             onClick={() => onSelect(index)}
                             aria-label={`查看生成结果 ${index + 1}`}
@@ -163,7 +165,7 @@ export function CreativeResultSwitcher({
                             <span data-thumbnail-content className={cn("absolute overflow-hidden", selected ? "inset-[2px] rounded-[6px]" : "inset-0 rounded-[inherit]")}>
                                 {renderThumbnail(result, index)}
                             </span>
-                            {selected ? <span data-selected-outline aria-hidden className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] border-2 border-primary" /> : null}
+                            {selected ? <span data-selected-outline aria-hidden className="pointer-events-none absolute inset-0 z-10 rounded-[inherit] border-2 border-[var(--ocean-air-focus)] border-primary" /> : null}
                         </button>
                     );
                 })}

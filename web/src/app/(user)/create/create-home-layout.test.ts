@@ -41,7 +41,7 @@ describe("create Agent home layout", () => {
         expect(pageTools).not.toContain("bg-");
         expect(page).toContain("w-[min(280px,24vw)]");
         expect(page).not.toContain("w-[320px]");
-        expect(conversationList).toContain('className="flex h-9 w-full');
+        expect(conversationList).toContain("flex h-9 w-full");
         expect(conversationList).toContain("group flex min-h-13");
         expect(page).not.toContain("最近创作");
         expect(page).toContain("<CreateInspirationGallery");

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { creativeComposerPopoverOverflow, type CreativeComposerPopoverPlacement } from "@/components/creative-composer-popover";
 import { creativeComposerToolButtonClass } from "@/components/creative-composer-styles";
 import { CreativeGenerationPreferences as GenerationPreferencesControl, mediaCapabilityLabel, type MediaCapability } from "@/components/creative-generation-preferences";
+import styles from "../create-page.module.css";
 
 export type CreativeModelOption = { id: string; name: string; capability: MediaCapability };
 
@@ -55,20 +56,22 @@ export function CreativeGenerationControls({
                 open={modelPickerOpen}
                 onOpenChange={setModelPickerOpen}
                 content={
-                    <div className="hide-scrollbar max-h-[calc(100vh-96px)] w-[calc(100vw-40px)] max-w-[360px] overflow-y-auto py-1">
+                    <div className={cn("hide-scrollbar max-h-[calc(100vh-96px)] w-[calc(100vw-40px)] max-w-[360px] overflow-y-auto rounded-2xl py-1", styles.popoverSurface)}>
                         <div className="flex items-center justify-between gap-3 px-1 pb-3">
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold text-[#20242a] dark:text-[#f3f5f7]">选择模型</p>
-                                <p className="mt-0.5 truncate text-[11px] text-[#8b949f] dark:text-[#7f8996]">{selectedModels.length ? `已选择 ${selectedModels.length} 个，最多 6 个` : smartPlanning ? "默认由智能规划自动匹配" : "请选择至少一个模型"}</p>
+                                <p className={cn("text-sm font-semibold", styles.neutralText)}>选择模型</p>
+                                <p className={cn("mt-0.5 truncate text-[11px]", styles.quietText)}>{selectedModels.length ? `已选择 ${selectedModels.length} 个，最多 6 个` : smartPlanning ? "默认由智能规划自动匹配" : "请选择至少一个模型"}</p>
                             </div>
                             <button
                                 type="button"
                                 role="switch"
                                 aria-checked={smartPlanning}
+                                data-active={smartPlanning ? "true" : "false"}
                                 aria-label={smartPlanning ? "关闭自动智能规划" : "开启自动智能规划"}
                                 className={cn(
                                     "flex shrink-0 items-center gap-2 rounded-lg px-1.5 py-1 text-xs font-medium transition-colors",
                                     smartPlanning ? "bg-[#edf4f9] text-[#315f7d] dark:bg-[#6f9fbd]/12 dark:text-[#8eb8d1]" : "text-[#7f8995] hover:bg-[#f2f4f6] dark:text-[#8b95a1] dark:hover:bg-[#292f37]",
+                                    styles.glassControl,
                                 )}
                                 onClick={onToggleSmartPlanning}
                             >
@@ -84,16 +87,18 @@ export function CreativeGenerationControls({
                             </button>
                         </div>
                         {modelCapabilities.length > 1 ? (
-                            <div className={cn("mb-2 grid gap-1 rounded-xl bg-[#eef1f4] p-1 dark:bg-[#252a31]", modelCapabilities.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
+                            <div className={cn("mb-2 grid gap-1 rounded-xl p-1", styles.glassSubtle, modelCapabilities.length === 2 ? "grid-cols-2" : "grid-cols-3")}>
                                 {modelCapabilities.map((capability) => {
                                     const count = models.filter((model) => model.capability === capability).length;
                                     return (
                                         <button
                                             key={capability}
                                             type="button"
+                                            data-active={activeCapability === capability ? "true" : "false"}
                                             className={cn(
                                                 "h-8 rounded-lg text-xs font-medium transition",
                                                 activeCapability === capability ? "bg-white text-[#20242a] shadow-sm dark:bg-[#343b44] dark:text-white" : "text-[#7b8591] hover:text-[#20242a] dark:text-[#8f99a5] dark:hover:text-white",
+                                                styles.glassControl,
                                             )}
                                             onClick={() => setPreferredCapability(capability)}
                                             aria-pressed={activeCapability === capability}
@@ -105,7 +110,7 @@ export function CreativeGenerationControls({
                             </div>
                         ) : null}
                         <div className="hide-scrollbar max-h-64 space-y-1 overflow-y-auto overscroll-contain">
-                            {!models.some((model) => model.capability === activeCapability) ? <p className="px-2 py-5 text-center text-xs text-[#8b949f] dark:text-[#7f8996]">当前未配置可用的{mediaCapabilityLabel(activeCapability)}模型</p> : null}
+                            {!models.some((model) => model.capability === activeCapability) ? <p className={cn("px-2 py-5 text-center text-xs", styles.quietText)}>当前未配置可用的{mediaCapabilityLabel(activeCapability)}模型</p> : null}
                             {models
                                 .filter((model) => model.capability === activeCapability)
                                 .map((model) => {
@@ -114,18 +119,20 @@ export function CreativeGenerationControls({
                                         <button
                                             key={model.id}
                                             type="button"
+                                            data-active={selected ? "true" : "false"}
                                             className={cn(
                                                 "flex w-full items-start gap-2 rounded-lg px-2 py-2 text-left transition",
                                                 selected ? "bg-[#eef1f4] text-[#20242a] dark:bg-[#292f37] dark:text-white" : "text-[#4d5662] hover:bg-[#f4f6f8] dark:text-[#c2c9d1] dark:hover:bg-[#242930]",
+                                                styles.glassControl,
                                             )}
                                             onClick={() => onToggleModel(model)}
                                         >
-                                            <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg bg-white text-[#465365] shadow-sm dark:bg-[#343b44] dark:text-[#e6eaf0]">
+                                            <span className={cn("mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg", styles.softIcon)}>
                                                 <ModelPlatformIcon model={model} />
                                             </span>
                                             <span className="min-w-0 flex-1">
                                                 <span className="block truncate text-xs font-medium">{model.name}</span>
-                                                <span className="mt-0.5 block text-[11px] leading-4 text-[#8b949f] dark:text-[#7f8996]">{mediaCapabilityLabel(model.capability)}模型 · 可与其他模型同时生成</span>
+                                                <span className={cn("mt-0.5 block text-[11px] leading-4", styles.quietText)}>{mediaCapabilityLabel(model.capability)}模型 · 可与其他模型同时生成</span>
                                             </span>
                                             <span
                                                 className={cn(
@@ -140,18 +147,14 @@ export function CreativeGenerationControls({
                                 })}
                         </div>
                         {!smartPlanning && selectedModels.length ? (
-                            <button
-                                type="button"
-                                className="mt-2 w-full rounded-lg px-2 py-2 text-xs font-medium text-[#6d7784] transition hover:bg-[#f3f5f7] hover:text-[#20242a] dark:text-[#98a2ae] dark:hover:bg-[#252a31] dark:hover:text-white"
-                                onClick={onClearModels}
-                            >
+                            <button type="button" className={cn("mt-2 w-full rounded-lg px-2 py-2 text-xs font-medium transition", styles.glassControl)} onClick={onClearModels}>
                                 清除选择并恢复智能规划
                             </button>
                         ) : null}
                     </div>
                 }
             >
-                <Button type="text" className={creativeComposerToolButtonClass(modelPickerOpen)} icon={<Orbit className="size-4" />} aria-label={`生成模型：${modelSummary}`} aria-haspopup="menu" aria-expanded={modelPickerOpen}>
+                <Button type="text" className={cn(creativeComposerToolButtonClass(modelPickerOpen), styles.glassControl)} icon={<Orbit className="size-4" />} aria-label={`生成模型：${modelSummary}`} aria-haspopup="menu" aria-expanded={modelPickerOpen}>
                     <span className="max-w-[126px] truncate text-xs font-medium sm:max-w-[172px]">{modelSummary}</span>
                 </Button>
             </Popover>
