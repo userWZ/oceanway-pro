@@ -8,6 +8,8 @@ import { FileText, Image as ImageIcon, Music2, Video, X } from "lucide-react";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { imagePreviewUrl } from "@/lib/media-image-url";
 import { useThemeStore } from "@/stores/use-theme-store";
+import { OceanGlassCard } from "@/components/ocean";
+import styles from "./canvas-editor-chrome.module.css";
 import type { NodeGenerationInput } from "./canvas-node-generation";
 import { handleMentionNavigation } from "../utils/canvas-mention-navigation";
 
@@ -117,9 +119,12 @@ export function CanvasConfigComposer({ value, inputs, onChange, onClose }: Canva
     const stopCanvasInteraction = (event: PointerEvent | MouseEvent) => event.stopPropagation();
 
     return (
-        <div
+        <OceanGlassCard
+            as="section"
+            variant="card"
             data-canvas-no-zoom
-            className="rounded-2xl border p-3 shadow-2xl backdrop-blur"
+            data-canvas-surface="config-composer"
+            className="canvas-config-composer-surface !overflow-visible rounded-2xl border p-3"
             style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.node.text }}
             onMouseDown={stopCanvasInteraction}
             onPointerDown={stopCanvasInteraction}
@@ -171,7 +176,7 @@ export function CanvasConfigComposer({ value, inputs, onChange, onClose }: Canva
             {imagePreview ? (
                 <Image src={imagePreviewUrl(imagePreview, 1920)} alt="引用图片预览" style={{ display: "none" }} preview={{ open: true, src: imagePreviewUrl(imagePreview, 1920), onOpenChange: (open) => !open && setImagePreview(null) }} />
             ) : null}
-        </div>
+        </OceanGlassCard>
     );
 }
 
@@ -202,7 +207,11 @@ function MentionMenu({
     };
 
     return (
-        <div className="absolute left-2 top-[calc(100%+6px)] z-[90] max-h-56 w-64 overflow-y-auto rounded-xl border p-1 shadow-2xl" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border }}>
+        <div
+            className={`${styles.portalSurface} canvas-config-mention-menu absolute left-2 top-[calc(100%+6px)] z-[90] max-h-56 w-64 overflow-y-auto rounded-xl border p-1`}
+            data-canvas-surface="config-mention-menu"
+            style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border }}
+        >
             {inputs.map((input, index) => (
                 <button
                     key={input.nodeId}

@@ -9,6 +9,7 @@ import { CreditSymbol, formatCreditAmount, requestCreditCost } from "@/constant/
 import { useConfigStore, useEffectiveConfig, type AiConfig } from "@/stores/use-config-store";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useThemeStore } from "@/stores/use-theme-store";
+import styles from "./canvas-editor-chrome.module.css";
 import { CanvasImageSettingsPopover } from "./canvas-image-settings-popover";
 import { CanvasAudioSettingsPopover } from "./canvas-audio-settings-popover";
 import { CanvasVideoSettingsPopover } from "./canvas-video-settings-popover";
@@ -67,7 +68,7 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, reference
     }, [node.id, node.metadata?.configDetailsOpen]);
 
     return (
-        <div className="flex h-full w-full cursor-move flex-col px-3 pb-2.5 pt-3 text-sm" style={{ color: theme.node.text }} onWheel={(event) => event.stopPropagation()}>
+        <div className="canvas-config-node-panel flex h-full w-full cursor-move flex-col px-3 pb-2.5 pt-3 text-sm" data-canvas-surface="config-node" style={{ color: theme.node.text }} onWheel={(event) => event.stopPropagation()}>
             <div className="mb-1.5 flex min-h-7 items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-2.5">
                     <span className="grid size-7 shrink-0 place-items-center rounded-lg" style={{ background: theme.toolbar.itemHover, color: theme.node.action }}>
@@ -89,7 +90,8 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, reference
                         popupRender={() => (
                             <div
                                 role="menu"
-                                className="min-w-36 rounded-xl border p-1.5 shadow-[0_14px_34px_rgba(15,23,42,.16)]"
+                                className={`${styles.portalSurface} canvas-config-mode-menu min-w-36 rounded-xl border p-1.5`}
+                                data-canvas-surface="config-mode-menu"
                                 style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.node.text }}
                                 onPointerDown={(event) => event.stopPropagation()}
                                 onMouseDown={(event) => event.stopPropagation()}
@@ -102,7 +104,7 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, reference
                                         type="button"
                                         role="menuitem"
                                         aria-label={item.label}
-                                        className="flex h-9 w-full items-center justify-between rounded-lg px-2 text-left text-xs transition-colors hover:bg-black/[.05] dark:hover:bg-white/[.08]"
+                                        className="canvas-config-mode-option flex h-9 w-full items-center justify-between rounded-lg px-2 text-left text-xs transition-colors"
                                         style={{ color: item.value === mode ? theme.node.action : theme.node.text }}
                                         onClick={() => selectMode(item.value)}
                                     >
@@ -173,7 +175,7 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, reference
                 <div className="flex h-9 min-w-0 items-stretch">
                     <button
                         type="button"
-                        className="inline-flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2.5 text-left transition-colors hover:bg-black/[.03] dark:hover:bg-white/[.05]"
+                        className="canvas-config-details-toggle inline-flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2.5 text-left transition-colors"
                         aria-expanded={detailsOpen}
                         aria-controls={`canvas-config-details-${node.id}`}
                         aria-label={detailsOpen ? "收起输入与镜头" : "展开输入与镜头"}
@@ -191,7 +193,7 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, reference
                     <button
                         type="button"
                         data-canvas-no-drag
-                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 border-l px-2.5 text-[11px] font-medium transition-colors hover:bg-black/[.03] dark:hover:bg-white/[.05]"
+                        className="canvas-config-composer-toggle inline-flex shrink-0 cursor-pointer items-center gap-1.5 border-l px-2.5 text-[11px] font-medium transition-colors"
                         style={{ borderColor: theme.node.stroke, color: theme.node.muted }}
                         onClick={onComposerToggle}
                     >
@@ -201,7 +203,7 @@ export function CanvasConfigNodePanel({ node, isRunning, inputSummary, reference
                 </div>
 
                 {detailsOpen ? (
-                    <div id={`canvas-config-details-${node.id}`} data-canvas-config-details className="flex min-w-0 items-center gap-1 border-t px-1.5 py-1.5" style={{ borderColor: theme.node.stroke }}>
+                    <div id={`canvas-config-details-${node.id}`} data-canvas-config-details data-canvas-surface="config-details" className="flex min-w-0 items-center gap-1 border-t px-1.5 py-1.5" style={{ borderColor: theme.node.stroke }}>
                         <div className="flex h-8 min-w-0 flex-1 items-center divide-x overflow-hidden" style={{ color: theme.node.muted }}>
                             <InputCount icon={<MessageSquare className="size-3" />} label="提示词" value={inputSummary.textCount} />
                             <InputCount icon={<ImageIcon className="size-3" />} label="参考图" value={inputSummary.imageCount} />

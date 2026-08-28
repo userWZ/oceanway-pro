@@ -133,14 +133,199 @@
     border-color: var(--ocean-glass-control-edge-strong) !important;
 }
 
-/* Drawer content is portalled outside .page on narrow screens. */
-:global(.canvas-assets-drawer .ant-drawer-content),
-:global(.canvas-assets-drawer .ant-drawer-body) {
+/* M29 inner surfaces. These hooks keep the canvas runtime untouched while
+ * giving Agent, asset and node-config chrome one adaptive Ocean Air material. */
+.page :global([data-canvas-surface="agent-header"]),
+.page :global([data-canvas-surface="agent-tabs"]),
+.page :global([data-canvas-surface="assets-header"]) {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-canvas-surface="agent-panel"]) {
+    background: var(--ocean-glass) !important;
+    border-color: var(--ocean-glass-edge) !important;
+    border-radius: 24px 0 0 24px;
+    box-shadow: var(--ocean-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+}
+
+.page :global(.canvas-agent-message-body) {
+    border-radius: 18px;
+    max-width: 100%;
+}
+
+.page :global([data-canvas-chat-role="assistant"] .canvas-agent-message-body) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 42%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    padding: 10px 13px;
+}
+
+.page :global([data-canvas-chat-role="user"] .canvas-agent-message-body) {
+    background: color-mix(in srgb, var(--ocean-air-surface-strong) 64%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    padding: 9px 12px;
+}
+
+.page :global(.canvas-agent-tool-card),
+.page :global(.canvas-agent-working-card) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 30%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    box-shadow: var(--ocean-glass-shadow-compact);
+}
+
+.page :global(.canvas-agent-composer-surface) {
+    --ocean-card-radius: 22px;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 48%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    box-shadow: var(--ocean-glass-control-shadow);
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+}
+
+.page :global(.canvas-agent-attachment) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 48%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+}
+
+.page :global(.canvas-agent-detail) {
+    background: color-mix(in srgb, var(--ocean-air-background) 42%, transparent) !important;
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-canvas-surface="assets-panel"]) {
+    --ocean-card-radius: 24px;
+    background: var(--ocean-glass) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    box-shadow: var(--ocean-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+}
+
+.page :global(.canvas-assets-panel-dock) {
+    border-right: 0 !important;
+    padding: 12px 0 12px 12px;
+}
+
+.page :global([data-canvas-surface="assets-scroll"]) {
+    background: transparent !important;
+}
+
+.page :global(.canvas-assets-filters) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 34%, transparent);
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    margin-inline: -4px;
+    padding-inline: 4px;
+}
+
+.page :global(.canvas-assets-filters .ant-input-affix-wrapper) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 42%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.page :global(.canvas-assets-filters .ant-input) {
+    background: transparent !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.page :global(.canvas-assets-filters .ant-input::placeholder) {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.page :global(.canvas-assets-grid) {
+    gap: 10px;
+}
+
+.page :global(.canvas-asset-preview) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 38%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 14px !important;
+    box-shadow: var(--ocean-glass-shadow-compact);
+}
+
+.page :global(.canvas-asset-preview:hover),
+.page :global(.canvas-asset-preview:focus-visible) {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    box-shadow: 0 10px 24px var(--ocean-air-shadow-soft);
+}
+
+.page :global(.canvas-asset-action) {
+    color: var(--ocean-air-text-muted) !important;
+    border-radius: 8px;
+}
+
+.page :global(.canvas-asset-action:hover),
+.page :global(.canvas-asset-action:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 58%, transparent) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.page :global(.canvas-assets-kind-switch) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 34%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+}
+
+.page :global(.canvas-assets-kind-switch button[aria-selected="true"]) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 62%, transparent) !important;
+    box-shadow: var(--ocean-glass-shadow-compact);
+}
+
+.page :global(.canvas-config-node-panel) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 48%, transparent);
+    border-radius: 18px;
+}
+
+.page :global(.canvas-config-mode-menu),
+.page :global(.canvas-config-composer-surface) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 64%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    box-shadow: var(--ocean-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+}
+
+.page :global(.canvas-config-mode-option:hover),
+.page :global(.canvas-config-mode-option:focus-visible),
+.page :global(.canvas-config-details-toggle:hover),
+.page :global(.canvas-config-details-toggle:focus-visible),
+.page :global(.canvas-config-composer-toggle:hover),
+.page :global(.canvas-config-composer-toggle:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 66%, transparent) !important;
+}
+
+.page :global([data-canvas-surface="config-details"]) {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.portalSurface {
+    background: var(--ocean-glass-strong) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    box-shadow: var(--ocean-glass-shadow) !important;
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+}
+
+.portalItem:hover,
+.portalItem:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 74%, transparent) !important;
+}
+
+/* Drawer content is portalled outside .page on narrow screens. The local
+ * root hook keeps these selectors valid in CSS Modules while still matching
+ * Ant Design's global internals. */
+.drawerRoot :global(.ant-drawer-content),
+.drawerRoot :global(.ant-drawer-section),
+.drawerRoot :global(.ant-drawer-body) {
     background: var(--ocean-glass) !important;
     color: var(--ocean-air-text);
 }
 
-:global(.canvas-assets-drawer .ant-drawer-content) {
+.drawerRoot :global(.ant-drawer-content),
+.drawerRoot :global(.ant-drawer-section) {
     border-right: 1px solid var(--ocean-glass-edge);
     box-shadow: var(--ocean-glass-shadow);
     -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
@@ -177,7 +362,15 @@
     .appearancePanel,
     .page :global([data-testid="canvas-assets-panel"]),
     .page :global(.canvas-agent-panel),
-    :global(.canvas-assets-drawer .ant-drawer-content) {
+    .page :global([data-canvas-surface="agent-panel"]),
+    .page :global(.canvas-agent-composer-surface),
+    .page :global([data-canvas-surface="assets-panel"]),
+    .page :global(.canvas-config-mode-menu),
+    .page :global(.canvas-config-composer-surface),
+    .portalSurface,
+    .drawerRoot :global(.ant-drawer-content),
+    .drawerRoot :global(.ant-drawer-section),
+    .drawerRoot :global(.ant-drawer-body) {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
         background: var(--ocean-air-surface-strong) !important;
@@ -185,7 +378,16 @@
     }
 
     .page :global([data-canvas-agent-welcome]),
-    .page :global([data-canvas-agent-suggestions] button) {
+    .page :global([data-canvas-agent-suggestions] button),
+    .page :global(.canvas-agent-tool-card),
+    .page :global(.canvas-agent-working-card),
+    .page :global(.canvas-agent-attachment),
+    .page :global(.canvas-agent-detail),
+    .page :global(.canvas-assets-filters),
+    .page :global(.canvas-assets-kind-switch),
+    .page :global(.canvas-asset-preview),
+    .page :global(.canvas-config-node-panel),
+    .page :global([data-canvas-surface="config-details"]) {
         background: var(--ocean-air-surface) !important;
     }
 }
@@ -193,7 +395,17 @@
 @media (prefers-reduced-motion: reduce) {
     .iconButton,
     .assetButton,
-    .agentButton {
+    .agentButton,
+    .page :global(.canvas-agent-message-body),
+    .page :global(.canvas-agent-tool-card),
+    .page :global(.canvas-agent-working-card),
+    .page :global(.canvas-agent-composer-surface),
+    .page :global(.canvas-asset-preview),
+    .page :global(.canvas-asset-action),
+    .page :global(.canvas-config-mode-option),
+    .page :global(.canvas-config-details-toggle),
+    .page :global(.canvas-config-composer-toggle),
+    .portalItem {
         transition: none;
     }
 }
@@ -205,7 +417,15 @@
     .appearancePanel,
     .page :global([data-testid="canvas-assets-panel"]),
     .page :global(.canvas-agent-panel),
-    :global(.canvas-assets-drawer .ant-drawer-content) {
+    .page :global([data-canvas-surface="agent-panel"]),
+    .page :global(.canvas-agent-composer-surface),
+    .page :global([data-canvas-surface="assets-panel"]),
+    .page :global(.canvas-config-mode-menu),
+    .page :global(.canvas-config-composer-surface),
+    .portalSurface,
+    .drawerRoot :global(.ant-drawer-content),
+    .drawerRoot :global(.ant-drawer-section),
+    .drawerRoot :global(.ant-drawer-body) {
         background: Canvas !important;
         border-color: CanvasText !important;
         box-shadow: none;
@@ -220,8 +440,29 @@
     }
 
     .page :global([data-canvas-agent-welcome]),
-    .page :global([data-canvas-agent-suggestions] button) {
+    .page :global([data-canvas-agent-suggestions] button),
+    .page :global(.canvas-agent-message-body),
+    .page :global(.canvas-agent-tool-card),
+    .page :global(.canvas-agent-working-card),
+    .page :global(.canvas-agent-attachment),
+    .page :global(.canvas-agent-detail),
+    .page :global(.canvas-assets-filters),
+    .page :global(.canvas-assets-kind-switch),
+    .page :global(.canvas-asset-preview),
+    .page :global(.canvas-config-node-panel),
+    .page :global([data-canvas-surface="config-details"]) {
         background: Canvas !important;
         border-color: CanvasText !important;
+        color: CanvasText !important;
+    }
+
+    .page :global(.canvas-agent-message-body) *,
+    .page :global(.canvas-agent-tool-card) *,
+    .page :global(.canvas-agent-working-card) *,
+    .page :global(.canvas-agent-composer-surface) *,
+    .page :global(.canvas-assets-panel-surface) *,
+    .page :global(.canvas-config-node-panel) *,
+    .portalSurface * {
+        color: CanvasText !important;
     }
 }

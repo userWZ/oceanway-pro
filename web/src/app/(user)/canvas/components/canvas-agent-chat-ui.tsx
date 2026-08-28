@@ -69,7 +69,7 @@ export function AgentChatMessage({
 }) {
     const isUser = item.role === "user";
     const isSystem = item.role === "system";
-    const color = item.role === "error" ? "#dc2626" : item.role === "tool" ? "#2563eb" : theme.node.text;
+    const color = item.role === "error" ? theme.node.danger : theme.node.text;
     if (isSystem) {
         return (
             <div className="flex justify-center text-xs">
@@ -91,14 +91,14 @@ export function AgentChatMessage({
     }
     if (isUser) {
         return (
-            <div className="canvas-agent-message group/message flex min-w-0 justify-end">
+            <div className="canvas-agent-message group/message flex min-w-0 justify-end" data-canvas-chat-role="user" data-canvas-chat-status={item.role}>
                 <div className="grid min-w-0 max-w-[82%] grid-cols-[minmax(0,1fr)_auto] gap-x-3" style={{ color }}>
                     {item.attachments?.length ? (
                         <div className="col-start-1 row-start-1">
                             <AgentMessageAttachments attachments={item.attachments} align="end" />
                         </div>
                     ) : null}
-                    <div className="col-start-1 row-start-2 min-w-0 text-right text-sm leading-6">
+                    <div className="canvas-agent-message-body col-start-1 row-start-2 min-w-0 text-right text-sm leading-6">
                         <div className="whitespace-pre-wrap break-words text-left">{item.text}</div>
                         {item.meta ? <div className="mt-1 text-[11px] opacity-45">{item.meta}</div> : null}
                         <AgentMessageActions text={item.text} onEdit={onEditMessage} align="end" className="text-current" style={{ color: theme.node.muted }} />
@@ -112,9 +112,9 @@ export function AgentChatMessage({
     }
     const resultNodeIds = objectField(item.detail, "taskType") === "text" ? [] : objectStringArray(item.detail, "nodeIds");
     return (
-        <div className="canvas-agent-message group/message flex min-w-0 items-start justify-start gap-3">
+        <div className="canvas-agent-message group/message flex min-w-0 items-start justify-start gap-3" data-canvas-chat-role={item.role} data-canvas-chat-status={item.role}>
             <AgentAvatar theme={theme} />
-            <div className="min-w-0 max-w-[82%] text-left text-sm leading-6" style={{ color }}>
+            <div className="canvas-agent-message-body min-w-0 max-w-[82%] text-left text-sm leading-6" style={{ color }}>
                 <div className="flex min-w-0 items-start gap-1">
                     <AgentMarkdown className="min-w-0 flex-1 text-left">{item.text}</AgentMarkdown>
                     {resultNodeIds.length ? (
@@ -160,17 +160,20 @@ function AgentPendingToolCard({ summary, detail, theme, onReject, onApprove }: {
     return (
         <div className="flex items-start gap-3">
             <AgentAvatar theme={theme} />
-            <div className="min-w-0 flex-1 rounded-xl border p-4" style={{ borderColor: theme.node.stroke, background: "transparent", color: theme.node.text }}>
+            <div className="canvas-agent-tool-card min-w-0 flex-1 rounded-xl border p-4" data-canvas-tool-state="pending" style={{ borderColor: theme.node.stroke, background: "transparent", color: theme.node.text }}>
                 <details>
                     <summary className="cursor-pointer list-none">
                         <div className="flex items-start gap-3">
-                            <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border" style={{ borderColor: "rgba(217,119,6,.24)", color: "#d97706", background: "rgba(217,119,6,.04)" }}>
+                            <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border" style={{ borderColor: theme.node.warningBorder, color: theme.node.warningText, background: theme.node.warningSurface }}>
                                 <CircleAlert className="size-4" />
                             </span>
                             <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2 text-sm font-semibold leading-5">
                                     <span>确认工具调用</span>
-                                    <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium" style={{ borderColor: "rgba(217,119,6,.22)", color: "#d97706", background: "rgba(217,119,6,.04)" }}>
+                                    <span
+                                        className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium"
+                                        style={{ borderColor: theme.node.warningBorder, color: theme.node.warningText, background: theme.node.warningSurface }}
+                                    >
                                         等待确认
                                     </span>
                                     {detail ? (
@@ -192,7 +195,7 @@ function AgentPendingToolCard({ summary, detail, theme, onReject, onApprove }: {
                         <Button danger className="!h-9" icon={<XCircle className="size-4" />} onClick={() => onReject?.()}>
                             拒绝执行
                         </Button>
-                        <Button className="!h-9" icon={<CheckCircle2 className="size-4" />} style={{ borderColor: "rgba(22,163,74,.42)", color: "#16a34a", background: "transparent" }} onClick={() => onApprove?.()}>
+                        <Button className="!h-9" icon={<CheckCircle2 className="size-4" />} style={{ borderColor: theme.node.successBorder, color: theme.node.successText, background: "transparent" }} onClick={() => onApprove?.()}>
                             批准执行
                         </Button>
                     </div>
@@ -203,9 +206,9 @@ function AgentPendingToolCard({ summary, detail, theme, onReject, onApprove }: {
 }
 
 function AgentToolCard({ title, text, detail, theme }: { title: string; text: string; detail?: unknown; theme: (typeof canvasThemes)[keyof typeof canvasThemes] }) {
-    const state = toolCardState(title, text, detail);
+    const state = toolCardState(title, text, detail, theme);
     return (
-        <details className="min-w-0 flex-1 rounded-xl border px-4 py-3.5 text-left" style={{ borderColor: theme.node.stroke, background: "transparent", color: theme.node.text }}>
+        <details className="canvas-agent-tool-card min-w-0 flex-1 rounded-xl border px-4 py-3.5 text-left" data-canvas-tool-state={state.key} style={{ borderColor: theme.node.stroke, background: "transparent", color: theme.node.text }}>
             <summary className="cursor-pointer list-none">
                 <div className="flex items-start gap-3">
                     <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border" style={{ borderColor: state.softBorder, color: state.color, background: state.softBg }}>
@@ -239,14 +242,14 @@ export function AgentWorkingMessage({ theme, stage }: { theme: (typeof canvasThe
     return (
         <div className="flex items-start gap-3" aria-live="polite">
             <AgentAvatar theme={theme} />
-            <div className="min-w-0 w-[340px] max-w-[86%] rounded-xl border p-4" style={{ borderColor: theme.node.stroke, color: theme.node.text }}>
+            <div className="canvas-agent-working-card min-w-0 w-[340px] max-w-[86%] rounded-xl border p-4" style={{ borderColor: theme.node.stroke, color: theme.node.text }}>
                 <div className="text-sm font-semibold">{stage.text}</div>
                 <div className="mt-3 space-y-2">
                     {steps.map((step) => (
                         <div key={step.key} className="flex items-center gap-2 text-xs" style={{ color: step.status === "pending" ? theme.node.muted : theme.node.text, opacity: step.status === "pending" ? 0.58 : 1 }}>
                             {step.status === "completed" ? <Check className="size-3.5 shrink-0 text-emerald-500" /> : null}
-                            {step.status === "running" ? <LoaderCircle className="size-3.5 shrink-0 animate-spin text-sky-500" /> : null}
-                            {step.status === "paused" ? <Pause className="size-3.5 shrink-0 text-amber-500" /> : null}
+                            {step.status === "running" ? <LoaderCircle className="size-3.5 shrink-0 animate-spin" style={{ color: theme.node.infoText }} /> : null}
+                            {step.status === "paused" ? <Pause className="size-3.5 shrink-0" style={{ color: theme.node.warningText }} /> : null}
                             {step.status === "pending" ? <Circle className="size-3.5 shrink-0" /> : null}
                             <span>{step.label}</span>
                         </div>
@@ -360,10 +363,11 @@ export function AgentChatComposer({
         void onAddFiles(images);
     };
     return (
-        <div data-canvas-agent-composer className="px-3 pb-3 pt-2" onWheelCapture={(event) => event.stopPropagation()}>
+        <div data-canvas-agent-composer className="canvas-agent-composer px-3 pb-3 pt-2" onWheelCapture={(event) => event.stopPropagation()}>
             <div
-                className="rounded-2xl border px-3.5 pb-3.5 pt-3.5 shadow-sm transition"
-                style={{ background: theme.toolbar.panel, borderColor: isDragActive ? "#22d3ee" : theme.node.stroke }}
+                className="canvas-agent-composer-surface rounded-2xl border px-3.5 pb-3.5 pt-3.5 transition"
+                data-canvas-surface="agent-composer"
+                style={{ background: theme.toolbar.panel, borderColor: isDragActive ? theme.node.infoBorder : theme.node.stroke }}
                 onDragEnter={handleDragOver}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
@@ -389,7 +393,7 @@ export function AgentChatComposer({
                             {attachments.map((item) => (
                                 <div
                                     key={item.id}
-                                    className="group relative size-10 shrink-0 overflow-visible rounded-md border"
+                                    className="canvas-agent-attachment group relative size-10 shrink-0 overflow-visible rounded-md border"
                                     style={{ borderColor: item.status === "failed" ? theme.node.danger : theme.node.stroke, background: theme.node.fill }}
                                     title={item.error || item.name}
                                 >
@@ -469,7 +473,7 @@ export function AgentChatComposer({
                         onOpenChange={(open) => {
                             if (!open) setMentionQuery(null);
                         }}
-                        styles={{ container: { padding: 0, borderRadius: 12, overflow: "hidden", background: theme.node.panel, border: `1px solid ${theme.toolbar.border}` } }}
+                        styles={{ container: { padding: 0, borderRadius: 14, overflow: "hidden", background: "var(--ocean-glass-strong)", border: "1px solid var(--ocean-glass-control-edge)", boxShadow: "var(--ocean-glass-control-shadow)" } }}
                         content={<CanvasAgentMentionPicker assets={mentionCandidates} selectedNodeIds={selectedReferenceIds} theme={theme} onSelect={selectMentionAsset} />}
                     >
                         <div className="relative min-w-0 flex-1">
@@ -553,7 +557,7 @@ export function AgentPanelTabs<T extends string>({
     onChange: (value: T) => void;
 }) {
     return (
-        <div className="border-b px-3" style={{ borderColor: theme.node.stroke }}>
+        <div className="canvas-agent-tabs border-b px-3" data-canvas-surface="agent-tabs" style={{ borderColor: theme.node.stroke }}>
             <div className="flex min-h-11 items-center justify-between gap-3">
                 <nav className="thin-scrollbar flex min-w-0 flex-1 items-center gap-3 overflow-x-auto text-sm" role="tablist" aria-label="Agent 面板">
                     {items.map((item) => (
@@ -580,7 +584,7 @@ export function AgentPanelTabs<T extends string>({
 
 function AgentDetailBlock({ detail, theme }: { detail: unknown; theme: (typeof canvasThemes)[keyof typeof canvasThemes] }) {
     return (
-        <pre className="thin-scrollbar mt-3 max-h-64 overflow-auto rounded-lg border p-3 text-[11px] leading-4" style={{ borderColor: theme.node.stroke, background: theme.toolbar.panel, color: theme.node.muted }}>
+        <pre className="canvas-agent-detail thin-scrollbar mt-3 max-h-64 overflow-auto rounded-lg border p-3 text-[11px] leading-4" style={{ borderColor: theme.node.stroke, background: theme.toolbar.panel, color: theme.node.muted }}>
             {JSON.stringify(detail, null, 2)}
         </pre>
     );
@@ -621,17 +625,26 @@ function AgentMessageAttachments({ attachments, align = "start" }: { attachments
     );
 }
 
-function toolCardState(title: string, text: string, detail?: unknown) {
+function toolCardState(title: string, text: string, detail: unknown, theme: (typeof canvasThemes)[keyof typeof canvasThemes]) {
     const raw = `${title} ${text} ${normalizeText(objectField(detail, "error"))}`;
     const lower = raw.toLowerCase();
     const tool = String(objectField(detail, "name") || objectField(detail, "tool") || "");
     if (objectField(detail, "status") === "noop" || /未生效|无需|没有找到|没有.*可|已存在/.test(raw))
-        return { label: "未生效", color: "#d97706", softBorder: "rgba(217,119,6,.22)", softBg: "rgba(217,119,6,.04)", icon: <CircleAlert className="size-4" />, isError: false };
-    if (/拒绝|取消/.test(raw) || lower.includes("rejected")) return { label: "拒绝执行", color: "#dc2626", softBorder: "rgba(220,38,38,.20)", softBg: "rgba(220,38,38,.04)", icon: <XCircle className="size-4" />, isError: true };
-    if (/失败|错误/.test(raw) || lower.includes("failed") || lower.includes("error")) return { label: "执行失败", color: "#dc2626", softBorder: "rgba(220,38,38,.20)", softBg: "rgba(220,38,38,.04)", icon: <XCircle className="size-4" />, isError: true };
+        return { key: "warning", label: "未生效", color: theme.node.warningText, softBorder: theme.node.warningBorder, softBg: theme.node.warningSurface, icon: <CircleAlert className="size-4" />, isError: false };
+    if (/拒绝|取消/.test(raw) || lower.includes("rejected")) return { key: "danger", label: "拒绝执行", color: theme.node.danger, softBorder: theme.node.dangerBorder, softBg: theme.node.dangerSurface, icon: <XCircle className="size-4" />, isError: true };
+    if (/失败|错误/.test(raw) || lower.includes("failed") || lower.includes("error"))
+        return { key: "danger", label: "执行失败", color: theme.node.danger, softBorder: theme.node.dangerBorder, softBg: theme.node.dangerSurface, icon: <XCircle className="size-4" />, isError: true };
     if (/完成|成功/.test(raw) || lower.includes("completed") || lower.includes("succeeded"))
-        return { label: tool === "canvas_apply_ops" || /画布操作/.test(title) ? "已批准执行" : "执行完成", color: "#16a34a", softBorder: "rgba(22,163,74,.20)", softBg: "rgba(22,163,74,.04)", icon: <CheckCircle2 className="size-4" />, isError: false };
-    return { label: "工具调用", color: "#2563eb", softBorder: "rgba(37,99,235,.20)", softBg: "rgba(37,99,235,.04)", icon: <Wrench className="size-4" />, isError: false };
+        return {
+            key: "success",
+            label: tool === "canvas_apply_ops" || /画布操作/.test(title) ? "已批准执行" : "执行完成",
+            color: theme.node.successText,
+            softBorder: theme.node.successBorder,
+            softBg: theme.node.successSurface,
+            icon: <CheckCircle2 className="size-4" />,
+            isError: false,
+        };
+    return { key: "info", label: "工具调用", color: theme.node.infoText, softBorder: theme.node.infoBorder, softBg: theme.node.infoSurface, icon: <Wrench className="size-4" />, isError: false };
 }
 
 function normalizeText(value: unknown) {

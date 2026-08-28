@@ -7,6 +7,7 @@ import { Settings2 } from "lucide-react";
 
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useThemeStore } from "@/stores/use-theme-store";
+import styles from "./canvas-editor-chrome.module.css";
 
 export type CanvasSettingsPopoverPlacement = "topLeft" | "top" | "topRight" | "bottomLeft" | "bottom" | "bottomRight";
 type CanvasTheme = (typeof canvasThemes)[keyof typeof canvasThemes];
@@ -106,14 +107,22 @@ function SettingsPanel({ buttonRect, panelRef, placement, theme, children }: { b
         maxHeight,
         background: theme.toolbar.panel,
         borderRadius: 16,
-        boxShadow: "0 18px 54px rgba(28, 25, 23, 0.16)",
+        boxShadow: "var(--ocean-glass-shadow)",
         padding: 16,
         overflowY: "auto",
         color: theme.node.text,
     } as const;
 
     return (
-        <div ref={panelRef} className="canvas-image-settings-popover" style={style} onPointerDown={(event) => event.stopPropagation()} onMouseDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
+        <div
+            ref={panelRef}
+            className={`${styles.portalSurface} canvas-image-settings-popover canvas-settings-popover-surface liquid-glass`}
+            data-canvas-surface="settings-popover"
+            style={style}
+            onPointerDown={(event) => event.stopPropagation()}
+            onMouseDown={(event) => event.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
+        >
             {children}
         </div>
     );
