@@ -17,6 +17,7 @@ describe("component showcase", () => {
         expect(source).toContain("elasticity");
         expect(source).toContain("OceanAgentComposer");
         expect(source).toContain("OceanSwitch");
+        expect(source).toContain("OceanRangeField");
         expect(source).not.toContain("<OceanAmbientBackground");
         expect(source).toContain("OceanSpotlight");
         expect(source).toContain("OceanTilt");
@@ -60,6 +61,9 @@ describe("component showcase", () => {
         expect(markup).toContain("SlicedWaves");
         for (const atom of ["notice", "tooltip", "switch", "checkbox"]) {
             expect(markup).toContain(`data-ocean-component="${atom}"`);
+        }
+        for (const control of ["range-field", "segmented-control", "pagination", "video-quality-field", "suggested-positive-integer-field", "positive-number-field"]) {
+            expect(markup).toContain(`data-ocean-component="${control}"`);
         }
     });
 });

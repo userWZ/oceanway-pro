@@ -26,6 +26,13 @@ OceanNotice             inline success/warning/error/permission notice
 OceanTooltip            CSS-first hover/focus contextual hint
 OceanSwitch             accessible setting toggle
 OceanCheckbox           native checkbox with indeterminate fallback
+OceanRangeField         token-backed native range with value output
+OceanSegmentedControl   single-select segmented control with roving focus
+OceanPagination         bounded page navigation with explicit current semantics
+OceanVideoQualityField  preset/custom quality preference field
+OceanSuggestedPositiveIntegerField  preset/custom positive integer field
+OceanPositiveNumberField open positive number preference field
+OceanSwitchPreference   compact preference row built on OceanSwitch
 OceanLoadingShell       final-geometry loading placeholder
 OceanCanvasStage        visual canvas viewport/toolbar contract
 OceanCanvasKit           stage + node shell + control dock view-model composition
@@ -73,11 +80,12 @@ role through a CSS variable (or the matching `oceanAirPalette` value for a
 renderer such as OGL).
 
 The live showcase is available at `/components`. It exposes the four material
-controls, the motion playground, the shared Foundation contracts and a no-op
-Agent composer so visual tuning can be done without triggering a real generation
-or billing operation. Source-catalog entries that are not yet safe to share
-remain visible as candidate/domain/controller/legacy/planned records; they are
-not silently replaced by old page UI.
+controls, the input/browsing controls, extracted generation preference fields,
+the motion playground, the shared Foundation contracts and a no-op Agent
+composer so visual tuning can be done without triggering a real generation or
+billing operation. Source-catalog entries that are not yet safe to share remain
+visible as candidate/domain/controller/legacy/planned records; they are not
+silently replaced by old page UI.
 
 The same route also mounts the shared UI foundation and the exhaustive VOZEB
 source catalog. Components that are not yet safe to share are intentionally

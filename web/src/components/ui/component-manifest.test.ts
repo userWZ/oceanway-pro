@@ -15,7 +15,22 @@ describe("VOZEB component manifest", () => {
         expect(vozebSourceManifest.some((entry) => entry.sourcePath === "video-settings-panel.tsx" && entry.readiness === "legacy")).toBe(true);
         expect(componentManifest.some((entry) => entry.sourcePath === "admin/admin-retail-migration-section.tsx" && entry.id === "ocean-admin-operations-boundary" && entry.source === "oceanway")).toBe(true);
         expect(componentManifest.some((entry) => entry.sourcePath === "layout/ocean-particle-background.tsx" && entry.readiness === "legacy")).toBe(true);
-        for (const id of ["pattern-asset-browser", "pattern-prompt-browser", "pattern-work-gallery", "pattern-admin-kit", "pattern-canvas-kit", "pattern-drama-kit", "pattern-auth-kit"]) {
+        for (const id of [
+            "pattern-asset-browser",
+            "pattern-prompt-browser",
+            "pattern-work-gallery",
+            "pattern-admin-kit",
+            "pattern-canvas-kit",
+            "pattern-drama-kit",
+            "pattern-auth-kit",
+            "ocean-range-field",
+            "ocean-segmented-control",
+            "ocean-pagination",
+            "ocean-video-quality-field",
+            "ocean-suggested-positive-integer-field",
+            "ocean-positive-number-field",
+            "ocean-switch-preference",
+        ]) {
             expect(componentManifest.find((entry) => entry.id === id)?.readiness).toBe("built");
         }
     });
@@ -23,8 +38,8 @@ describe("VOZEB component manifest", () => {
     it("counts foundation, planned and source entries from one list", () => {
         expect(componentManifestStats.total).toBe(componentManifest.length);
         expect(componentManifestStats).toMatchObject({
-            total: 235,
-            built: 89,
+            total: 242,
+            built: 96,
             candidate: 41,
             domain: 94,
             controller: 9,

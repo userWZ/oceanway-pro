@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Box, ChevronRight, CircleCheck, Filter, Info, LayoutPanelTop, Maximize2, PanelRight, Plus, RotateCcw, Sparkles, Table2 } from "lucide-react";
+import { Bell, Box, ChevronRight, CircleCheck, Filter, Info, LayoutPanelTop, Maximize2, PanelRight, Plus, RotateCcw, SlidersHorizontal, Sparkles, Table2 } from "lucide-react";
 import { useId, useState } from "react";
 
 import { OceanAnimatedList } from "../motion/ocean-animated-list";
@@ -22,6 +22,8 @@ import { OceanCanvasStage } from "../foundation/ocean-canvas-stage";
 import { OceanContentCard } from "../foundation/ocean-content-card";
 import { OceanContextRail } from "../foundation/ocean-context-rail";
 import { OceanCheckbox, OceanNotice, OceanSwitch, OceanTooltip } from "../foundation/ocean-feedback";
+import { OceanPagination, OceanRangeField, OceanSegmentedControl } from "../foundation/ocean-controls";
+import { OceanPositiveNumberField, OceanSuggestedPositiveIntegerField, OceanSwitchPreference, OceanVideoQualityField } from "../foundation/ocean-preference-fields";
 import { OceanLoadingShell } from "../foundation/ocean-loading-shell";
 import { OceanStatusCluster } from "../foundation/ocean-status-cluster";
 import { OceanUtilityControl } from "../foundation/ocean-utility-control";
@@ -64,6 +66,13 @@ export function OceanFoundationLab() {
     const [settingsEnabled, setSettingsEnabled] = useState(true);
     const [termsAccepted, setTermsAccepted] = useState(false);
     const [noticeVisible, setNoticeVisible] = useState(true);
+    const [rangePreview, setRangePreview] = useState(0.62);
+    const [modePreview, setModePreview] = useState("image");
+    const [pagePreview, setPagePreview] = useState(3);
+    const [qualityPreview, setQualityPreview] = useState("1080p");
+    const [durationPreview, setDurationPreview] = useState(10);
+    const [strengthPreview, setStrengthPreview] = useState(1.25);
+    const [autoEnhance, setAutoEnhance] = useState(true);
 
     const filteredRows = filter === "all" ? DEMO_ROWS : DEMO_ROWS.filter((row) => row.state === filter);
 
@@ -170,6 +179,51 @@ export function OceanFoundationLab() {
                         <OceanSwitch label="启用动态反馈" description="保留轻量过渡；reduced-motion 时自动静态化。" checked={settingsEnabled} onCheckedChange={setSettingsEnabled} />
                         <OceanCheckbox label="接受组件使用规范" description="原子组件只接 props 和回调，不读取页面业务状态。" checked={termsAccepted} onCheckedChange={setTermsAccepted} />
                     </div>
+                </OceanGlassCard>
+
+                <OceanGlassCard as="section" variant="card" className={styles.panel}>
+                    <div className={styles.panelTitle}>
+                        <SlidersHorizontal aria-hidden="true" />
+                        <strong>输入与浏览控件</strong>
+                        <small>无业务副作用</small>
+                    </div>
+                    <div className={styles.controlPreviewGrid}>
+                        <OceanRangeField id="lab-softness" label="背景柔化" description="原生 range + token track" value={rangePreview} min={0} max={1} step={0.01} formatValue={(value) => `${Math.round(value * 100)}%`} onValueChange={setRangePreview} />
+                        <OceanSegmentedControl
+                            label="创作模式"
+                            value={modePreview}
+                            onValueChange={setModePreview}
+                            options={[
+                                { value: "agent", label: "Agent" },
+                                { value: "image", label: "图片" },
+                                { value: "video", label: "视频" },
+                            ]}
+                        />
+                        <OceanPagination currentPage={pagePreview} totalPages={12} onPageChange={setPagePreview} label="组件实验分页" />
+                        <OceanVideoQualityField
+                            value={qualityPreview}
+                            options={[
+                                { value: "720p", label: "高清 720p", shortLabel: "720p" },
+                                { value: "1080p", label: "全高清 1080p", shortLabel: "1080p" },
+                                { value: "1440p", label: "超清 1440p", shortLabel: "1440p" },
+                            ]}
+                            onValueChange={setQualityPreview}
+                        />
+                        <OceanSuggestedPositiveIntegerField
+                            label="视频时长"
+                            ariaLabel="输入视频时长"
+                            value={durationPreview}
+                            suffix="秒"
+                            options={[
+                                { value: 5, label: "5 秒" },
+                                { value: 10, label: "10 秒" },
+                            ]}
+                            onValueChange={setDurationPreview}
+                        />
+                        <OceanPositiveNumberField label="采样强度" ariaLabel="输入采样强度" value={strengthPreview} suffix="x" onValueChange={setStrengthPreview} />
+                        <OceanSwitchPreference label="自动增强" description="仅展示受控回调，不触发生成。" checked={autoEnhance} onCheckedChange={setAutoEnhance} />
+                    </div>
+                    <p className={styles.note}>这些控件只承载 props、键盘语义和回调；产品限制、模型能力与计费规则由页面 adapter 决定。</p>
                 </OceanGlassCard>
             </div>
 
