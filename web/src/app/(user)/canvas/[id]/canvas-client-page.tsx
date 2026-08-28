@@ -21,6 +21,7 @@ import { CanvasToolbar } from "../components/canvas-toolbar";
 import { CanvasTopBar } from "../components/canvas-top-bar";
 import { CanvasZoomControls } from "../components/canvas-zoom-controls";
 import { CanvasNodeType, type Position } from "../types";
+import chromeStyles from "../components/canvas-editor-chrome.module.css";
 
 const CanvasAssistantPanel = dynamic(() => import("../components/canvas-assistant-panel").then((mod) => mod.CanvasAssistantPanel), { ssr: false });
 import { CanvasLoadingShell, ConnectionCreateMenu, NodeCreateMenu } from "./canvas-page-elements";
@@ -260,7 +261,7 @@ function VozebProCanvasPage() {
     const hiddenCanvasNodeIds = useMemo(() => new Set(nodes.filter((node) => isHiddenBatchChild(node, nodes, collapsingBatchIds)).map((node) => node.id)), [collapsingBatchIds, nodes]);
     if (!projectLoaded) return <CanvasLoadingShell />;
     return (
-        <main className="flex h-full min-h-0 overflow-hidden" style={{ background: theme.canvas.backdrop, color: theme.node.text }}>
+        <main className={`flex h-full min-h-0 overflow-hidden ${chromeStyles.page}`} data-ocean-page="canvas-editor" data-ocean-editor-chrome="foundation" style={{ background: theme.canvas.backdrop, color: theme.node.text }}>
             <CanvasAssetsPanel
                 open={assetPickerOpen}
                 projectId={projectId}

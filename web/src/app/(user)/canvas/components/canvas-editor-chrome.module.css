@@ -1,0 +1,149 @@
+.page {
+    isolation: isolate;
+    min-width: 0;
+    position: relative;
+}
+
+.topbarGroup {
+    --ocean-card-radius: 18px;
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    border-color: var(--ocean-glass-edge);
+    box-shadow: var(--ocean-glass-control-shadow);
+    max-width: 100%;
+    min-width: 0;
+    padding: 4px;
+}
+
+.topbarActions {
+    justify-content: flex-end;
+}
+
+.topbarActions :global(.canvas-user-status-actions button),
+.topbarActions :global(.canvas-user-status-actions a) {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
+
+.topbarActions :global(.canvas-user-status-actions button:hover),
+.topbarActions :global(.canvas-user-status-actions a:hover),
+.topbarActions :global(.canvas-user-status-actions button:focus-visible),
+.topbarActions :global(.canvas-user-status-actions a:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 22%, transparent) !important;
+}
+
+.iconButton,
+.assetButton,
+.agentButton {
+    color: var(--ocean-air-text) !important;
+}
+
+.iconButton:hover,
+.assetButton:hover,
+.agentButton:hover,
+.iconButton:focus-visible,
+.assetButton:focus-visible,
+.agentButton:focus-visible,
+.activeControl {
+    background: color-mix(in srgb, var(--ocean-air-surface-strong) 58%, transparent) !important;
+}
+
+.iconButton:focus-visible,
+.assetButton:focus-visible,
+.agentButton:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 42%, transparent);
+    outline-offset: 2px;
+}
+
+.divider {
+    background: var(--ocean-glass-divider);
+}
+
+.toolbarSurface,
+.zoomSurface {
+    --ocean-card-radius: 18px;
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    border-color: var(--ocean-glass-edge);
+    box-shadow: var(--ocean-glass-control-shadow);
+    display: flex;
+    max-width: 100%;
+    padding: 4px;
+}
+
+.toolbarDock,
+.zoomDock {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    min-width: 0;
+}
+
+.appearancePanel {
+    --ocean-card-radius: 18px;
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    border-color: var(--ocean-glass-edge);
+    box-shadow: var(--ocean-glass-control-shadow);
+}
+
+@media (max-width: 768px) {
+    .topbarGroup {
+        padding: 3px;
+    }
+
+    .toolbarSurface {
+        width: 100%;
+    }
+
+    .toolbarDock {
+        width: 100%;
+    }
+
+    .zoomSurface {
+        margin-inline: auto;
+        width: min(100%, 300px);
+    }
+
+    .zoomDock {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .topbarGroup,
+    .toolbarSurface,
+    .zoomSurface,
+    .appearancePanel {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        box-shadow: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .iconButton,
+    .assetButton,
+    .agentButton {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .topbarGroup,
+    .toolbarSurface,
+    .zoomSurface,
+    .appearancePanel {
+        background: Canvas;
+        border-color: CanvasText;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .toolbarDock,
+    .zoomDock {
+        background: transparent !important;
+    }
+}
