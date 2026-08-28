@@ -3,11 +3,14 @@
 }
 
 .oceanHeader {
-    background: color-mix(in srgb, var(--ocean-air-surface) 62%, transparent);
-    border-bottom: 1px solid var(--ocean-glass-divider);
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--ocean-air-on-primary) 18%, transparent);
-    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
-    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    /* Keep the page-wide Molten Metal field visible through the shell. Header
+     * controls carry their own material; the header itself is only a quiet
+     * structural row, not a second glass slab. */
+    background: transparent;
+    border-bottom: 1px solid color-mix(in srgb, var(--ocean-glass-divider) 52%, transparent);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
 
 .oceanHeader[data-ocean-surface="ambient"] {

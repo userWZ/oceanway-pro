@@ -37,6 +37,9 @@ describe("workspace sidebar", () => {
         expect(shellStyles).toContain('[data-ocean-component="sidebar"]');
         expect(shellStyles).toContain("--ocean-glass-shadow-compact");
         expect(shellStyles).toContain("prefers-reduced-transparency");
+        expect(shellStyles).toContain("background: transparent;");
+        expect(shellStyles).toContain("border-bottom: 1px solid color-mix(in srgb, var(--ocean-glass-divider) 52%, transparent);");
+        expect(shellStyles).toContain("backdrop-filter: none;");
         expect(actions).toContain("const publicUser = usePublicSessionStore");
         expect(actions).toContain("const user = storeUser || initialUser || publicUser || null");
         expect(actions).toContain("ocean-account-menu-dropdown");
@@ -74,13 +77,15 @@ describe("workspace sidebar", () => {
     });
 
     it("runs the home ambient ocean outside React rendering and respects motion limits", async () => {
-        const [shell, ambientBackground, moltenMetal, glassTheme, glassLens, glassSurface] = await Promise.all([
+        const [shell, ambientBackground, moltenMetal, glassTheme, glassLens, glassSurface, workspaceShell, workspaceShellStyles] = await Promise.all([
             readFile(resolve(process.cwd(), "src/components/layout/app-workspace-shell.tsx"), "utf8"),
             readFile(resolve(process.cwd(), "src/components/ocean/backgrounds/ocean-ambient-background.tsx"), "utf8"),
             readFile(resolve(process.cwd(), "src/components/ocean/backgrounds/molten-metal.tsx"), "utf8"),
             readFile(resolve(process.cwd(), "src/app/styles/global-liquid-glass.css"), "utf8"),
             readFile(resolve(process.cwd(), "src/components/ocean/surfaces/ocean-glass-surface.tsx"), "utf8"),
             readFile(resolve(process.cwd(), "src/components/ui/react-bits-glass-surface.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/ocean/layout/ocean-workspace-shell.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/ocean/layout/ocean-workspace-shell.module.css"), "utf8"),
         ]);
 
         expect(shell).toContain("<MoltenMetal");
@@ -88,6 +93,8 @@ describe("workspace sidebar", () => {
         expect(shell).toContain('className={cn(styles.oceanWorkspace, "workspace-shell-ocean", oceanAirWorkspace && "workspace-shell-home")}');
         expect(shell).not.toContain("<OceanAmbientBackground />");
         expect(shell).not.toContain("OceanLiquidGlassScene");
+        expect(workspaceShell).toContain('data-ocean-background={background ? "continuous" : "fallback"}');
+        expect(workspaceShellStyles).toContain('.root[data-ocean-background="continuous"]');
         expect(ambientBackground).toContain("window.matchMedia(query)");
         expect(ambientBackground).toContain('getPreference("(prefers-reduced-motion: reduce)")');
         expect(ambientBackground).toContain('document.addEventListener("visibilitychange", syncRunning)');

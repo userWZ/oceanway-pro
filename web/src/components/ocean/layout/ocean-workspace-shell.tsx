@@ -19,7 +19,7 @@ export type OceanWorkspaceShellProps = Omit<HTMLAttributes<HTMLDivElement>, "chi
 
 export function OceanWorkspaceShell({ children, background, sidebar, header, mobileDrawer, className, contentClassName, ...props }: OceanWorkspaceShellProps) {
     return (
-        <div {...props} className={cn("workspace-shell flex h-dvh min-h-0 overflow-hidden bg-background text-foreground", styles.root, className)} data-ocean-component="workspace-shell">
+        <div {...props} className={cn("workspace-shell flex h-dvh min-h-0 overflow-hidden bg-background text-foreground", styles.root, className)} data-ocean-background={background ? "continuous" : "fallback"} data-ocean-component="workspace-shell">
             {background ? <div className={styles.background}>{background}</div> : null}
             {sidebar}
             <div className={cn("flex min-w-0 flex-1 flex-col overflow-hidden", styles.main)}>
