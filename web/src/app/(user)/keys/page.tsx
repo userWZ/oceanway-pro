@@ -186,9 +186,7 @@ export default function KeysPage() {
                                     </h2>
                                     <p className="mt-1 text-xs text-[var(--ocean-air-text-muted)]">{activeCount} 个使用中 · 列表不会返回完整 Secret</p>
                                 </div>
-                                <Button variant="ghost" size="icon" aria-label="刷新 Key" title="刷新 Key" onClick={() => void loadKeys()}>
-                                    <RefreshCw />
-                                </Button>
+                                <Button variant="ghost" size="icon" leadingIcon={<RefreshCw />} aria-label="刷新 Key" title="刷新 Key" onClick={() => void loadKeys()} />
                             </div>
                             {listError ? (
                                 <div
@@ -287,7 +285,7 @@ export default function KeysPage() {
                         </Button>
                     </div>
                 }
-                destroyOnClose
+                destroyOnHidden
             >
                 <div className="grid gap-4 py-2">
                     <Field label="名称" hint="例如：本地脚本、团队工具。最多 80 个字符。" error={nameError || undefined} htmlFor="key-name" errorId="key-name-error">
@@ -339,7 +337,7 @@ export default function KeysPage() {
                         </Button>
                     </div>
                 }
-                destroyOnClose
+                destroyOnHidden
             >
                 {secret ? (
                     <div className="grid gap-3 py-2">
@@ -365,7 +363,7 @@ export default function KeysPage() {
                         </Button>
                     </div>
                 }
-                destroyOnClose
+                destroyOnHidden
             >
                 {deleteCandidate ? (
                     <div className="grid gap-3 py-2">
@@ -418,12 +416,8 @@ function KeyRow({ item, revealing, deleting, revealed, onReveal, onCopy, onDelet
                     <Button variant="ghost" size="sm" loading={revealing} disabled={!item.secret_available || item.status === "expired"} leadingIcon={revealed ? <EyeOff /> : <Eye />} onClick={onReveal}>
                         {revealed ? "隐藏 Secret" : "取回 Secret"}
                     </Button>
-                    <Button variant="ghost" size="icon" aria-label={`复制 ${item.name} 的 Secret`} title="复制 Secret" disabled={!revealed} onClick={() => revealed && onCopy(revealed)}>
-                        <Copy />
-                    </Button>
-                    <Button variant="ghost" size="icon" aria-label={`删除 ${item.name}`} title="删除 Key" loading={deleting} onClick={onDelete}>
-                        <Trash2 />
-                    </Button>
+                    <Button variant="ghost" size="icon" leadingIcon={<Copy />} aria-label={`复制 ${item.name} 的 Secret`} title="复制 Secret" disabled={!revealed} onClick={() => revealed && onCopy(revealed)} />
+                    <Button variant="ghost" size="icon" leadingIcon={<Trash2 />} aria-label={`删除 ${item.name}`} title="删除 Key" loading={deleting} onClick={onDelete} />
                 </div>
             </div>
             {revealed ? (
