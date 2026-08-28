@@ -83,10 +83,10 @@ describe("workspace sidebar", () => {
             readFile(resolve(process.cwd(), "src/components/ui/react-bits-glass-surface.tsx"), "utf8"),
         ]);
 
-        expect(shell).toContain("<OceanAmbientBackground />");
         expect(shell).toContain("<MoltenMetal");
         expect(shell).toContain('colorMode="frost"');
-        expect(shell).toContain('pathname === "/components"');
+        expect(shell).toContain('className={cn(styles.oceanWorkspace, "workspace-shell-ocean", oceanAirWorkspace && "workspace-shell-home")}');
+        expect(shell).not.toContain("<OceanAmbientBackground />");
         expect(shell).not.toContain("OceanLiquidGlassScene");
         expect(ambientBackground).toContain("window.matchMedia(query)");
         expect(ambientBackground).toContain('getPreference("(prefers-reduced-motion: reduce)")');

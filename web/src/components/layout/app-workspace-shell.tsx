@@ -9,7 +9,7 @@ import { useState, type ReactNode } from "react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { isFullscreenWorkspacePath } from "@/components/layout/app-workspace-path";
 import { MobileNavDrawer } from "@/components/layout/mobile-nav-drawer";
-import { OceanAmbientBackground, OceanWorkspaceShell } from "@/components/ocean";
+import { OceanWorkspaceShell } from "@/components/ocean";
 import { SiteLogo } from "@/components/layout/site-logo";
 import { UserStatusActions } from "@/components/layout/user-status-actions";
 import { navigationToolForPathname } from "@/constant/navigation-tools";
@@ -29,9 +29,10 @@ const PAGE_TITLES: Record<string, string> = {
     profile: "个人中心",
 };
 
-// The component lab is the only route that mounts the heavier React Bits OGL
-// field. Keep it out of the normal workspace chunk and never create a second
-// renderer on product pages.
+// Keep the heavier React Bits OGL field behind a dynamic import. The same
+// single instance is used by every non-fullscreen workspace route so the
+// component-lab material is the product background, rather than a second
+// page-specific renderer.
 const MoltenMetal = dynamic(() => import("@/components/ocean/backgrounds/molten-metal").then((module) => module.MoltenMetal), { ssr: false, loading: () => null });
 
 export function AppWorkspaceShell({ children }: { children: ReactNode }) {
@@ -54,31 +55,27 @@ export function AppWorkspaceShell({ children }: { children: ReactNode }) {
 
     if (fullscreen) return <div className="h-dvh min-h-0 overflow-hidden">{children}</div>;
 
-    const background = oceanAirWorkspace ? (
-        pathname === "/components" ? (
-            <MoltenMetal
-                color1={moltenPalette.primary}
-                color2={moltenPalette.sky}
-                color3={moltenPalette.surfaceStrong}
-                speed={0.3}
-                scale={3.4}
-                detail={4}
-                glow={1.85}
-                coreSize={0.13}
-                swirl={1}
-                fold={-0.2}
-                blackPoint={0.015}
-                brightness={1.3}
-                colorMode="frost"
-                grain={false}
-                mouseInteraction
-                mouseStrength={0.2}
-                opacity={0.86}
-            />
-        ) : (
-            <OceanAmbientBackground />
-        )
-    ) : null;
+    const background = (
+        <MoltenMetal
+            color1={moltenPalette.primary}
+            color2={moltenPalette.sky}
+            color3={moltenPalette.surfaceStrong}
+            speed={0.3}
+            scale={3.4}
+            detail={4}
+            glow={1.85}
+            coreSize={0.13}
+            swirl={1}
+            fold={-0.2}
+            blackPoint={0.015}
+            brightness={1.3}
+            colorMode="frost"
+            grain={false}
+            mouseInteraction
+            mouseStrength={0.2}
+            opacity={0.86}
+        />
+    );
 
     const header = (
         <header
@@ -124,7 +121,7 @@ export function AppWorkspaceShell({ children }: { children: ReactNode }) {
 
     return (
         <OceanWorkspaceShell
-            className={cn(styles.oceanWorkspace, oceanAirWorkspace && "workspace-shell-home workspace-shell-ocean")}
+            className={cn(styles.oceanWorkspace, "workspace-shell-ocean", oceanAirWorkspace && "workspace-shell-home")}
             background={background}
             sidebar={<AppSidebar activeToolSlug={tool?.slug} expanded={sidebarExpanded} />}
             header={header}
