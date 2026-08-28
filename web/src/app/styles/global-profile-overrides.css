@@ -16,7 +16,6 @@
     display: none;
 }
 
-.billing-plans-modal .ant-modal-content,
 .billing-checkout-modal .ant-modal-content {
     overflow: hidden;
     border: 1px solid rgba(120, 113, 108, 0.18);
@@ -26,20 +25,36 @@
 }
 
 .billing-plans-modal .ant-modal-content {
+    overflow: hidden;
+    border: 1px solid var(--ocean-glass-edge);
+    border-radius: 30px;
+    background: color-mix(in srgb, var(--ocean-air-surface) 24%, transparent);
+    box-shadow: var(--ocean-glass-shadow);
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+}
+
+.billing-plans-modal .ant-modal-content {
     padding: 0;
+}
+
+.billing-plans-modal .ant-modal-mask {
+    background: color-mix(in srgb, var(--ocean-air-deep) 26%, transparent);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
 }
 
 .billing-plans-modal .ant-modal-close {
     top: 14px;
     inset-inline-end: 14px;
     z-index: 5;
-    background: rgba(255, 255, 255, 0.08);
-    color: rgba(255, 255, 255, 0.84);
+    background: var(--ocean-glass-subtle);
+    color: var(--ocean-air-text-muted);
 }
 
 .billing-plans-modal .ant-modal-close:hover {
-    background: rgba(255, 255, 255, 0.16);
-    color: #ffffff;
+    background: var(--ocean-glass-strong);
+    color: var(--ocean-air-text);
 }
 
 .billing-checkout-modal .ant-modal-close {
@@ -90,7 +105,6 @@
     color: #ffe09a !important;
 }
 
-.dark .billing-plans-modal .ant-modal-content,
 .dark .billing-checkout-modal .ant-modal-content {
     border-color: rgba(255, 255, 255, 0.12);
     background: #101113;
@@ -126,9 +140,12 @@
         max-width: calc(100vw - 8px);
     }
 
-    .billing-plans-modal .ant-modal-content,
     .billing-checkout-modal .ant-modal-content {
         border-radius: 18px;
+    }
+
+    .billing-plans-modal .ant-modal-content {
+        border-radius: 24px;
     }
 
     .billing-plans-modal .ant-modal-close,
@@ -262,4 +279,336 @@
     background: #ffffff !important;
     border-color: #ffffff !important;
     color: #0c0a09 !important;
+}
+
+/* Billing plan surfaces use the same Ocean Air material as the workspace.
+ * Keep this scope limited to the plan picker so checkout and account forms
+ * retain their existing contracts while cards remain neutral and readable. */
+.billing-plans-surface,
+.billing-plan-grid {
+    color: var(--ocean-air-text);
+}
+
+.billing-plans-surface {
+    background: color-mix(in srgb, var(--ocean-air-surface) 28%, transparent);
+}
+
+.billing-plans-header {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 86%, transparent);
+    border-bottom: 1px solid var(--ocean-glass-divider);
+}
+
+.billing-plans-title {
+    color: var(--ocean-air-text);
+}
+
+.billing-plans-subtitle,
+.billing-plan-muted {
+    color: var(--ocean-air-text-muted);
+}
+
+.billing-plan-quiet,
+.billing-plan-kicker,
+.billing-plan-period,
+.billing-plan-description,
+.billing-plan-savings,
+.billing-plan-highlight,
+.billing-plan-points,
+.billing-plan-feature {
+    color: var(--ocean-air-text-muted);
+}
+
+.billing-plans-success {
+    color: var(--ocean-air-success-text);
+}
+
+.billing-plans-brand-mark {
+    border: 1px solid color-mix(in srgb, var(--ocean-air-action-fill) 46%, var(--ocean-glass-edge));
+    border-radius: 12px;
+    background: var(--ocean-air-action-fill);
+    color: var(--ocean-air-on-primary);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--ocean-air-action-fill) 20%, transparent);
+}
+
+.billing-plans-close.liquid-glass-control {
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 86%, transparent);
+    border-color: var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text-muted);
+    box-shadow: none;
+}
+
+.billing-plans-close.liquid-glass-control:hover,
+.billing-plans-close.liquid-glass-control:focus-visible {
+    background: var(--ocean-glass-strong);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 12%, transparent);
+}
+
+.billing-plans-empty {
+    min-height: 168px;
+    border-color: var(--ocean-glass-edge) !important;
+    background: color-mix(in srgb, var(--ocean-glass) 74%, transparent) !important;
+    box-shadow: var(--ocean-glass-shadow-compact) !important;
+    color: var(--ocean-air-text-muted);
+    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+}
+
+.billing-plans-empty .ant-empty-description {
+    color: var(--ocean-air-text-muted);
+}
+
+.billing-plan-mobile-heading {
+    color: var(--ocean-air-text-muted);
+}
+
+.billing-plan-tab.liquid-glass-control {
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 78%, transparent);
+    border-color: var(--ocean-glass-control-edge);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text-muted);
+}
+
+.billing-plan-tab.liquid-glass-control:hover,
+.billing-plan-tab.liquid-glass-control:focus-visible,
+.billing-plan-tab.liquid-glass-control[data-active="true"] {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 76%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+}
+
+.billing-plan-tab.liquid-glass-control[data-active="true"] {
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--ocean-air-focus) 24%, transparent),
+        var(--ocean-glass-shadow-compact);
+}
+
+.billing-plan-tab-title {
+    color: currentColor;
+}
+
+.billing-plan-tab-meta {
+    color: var(--ocean-air-text-muted);
+}
+
+.billing-plan-strike {
+    color: var(--ocean-air-text-quiet);
+}
+
+.billing-plan-card {
+    border: 1px solid var(--ocean-glass-edge);
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--ocean-glass) 82%, transparent);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text);
+    -webkit-backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    transition:
+        transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 180ms ease,
+        box-shadow 260ms ease,
+        background-color 180ms ease;
+}
+
+.billing-plan-card:hover,
+.billing-plan-card:focus-within {
+    border-color: var(--ocean-glass-control-edge-strong);
+    background: color-mix(in srgb, var(--ocean-glass-strong) 78%, transparent);
+    box-shadow: var(--ocean-glass-shadow);
+    transform: translateY(-2px);
+}
+
+.billing-plan-card[data-ocean-billing-recommended="true"] {
+    border-color: color-mix(in srgb, var(--ocean-air-focus) 34%, var(--ocean-glass-edge));
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--ocean-air-focus) 18%, transparent),
+        var(--ocean-glass-shadow-compact);
+}
+
+.billing-plan-card[data-ocean-billing-recommended="true"]:hover,
+.billing-plan-card[data-ocean-billing-recommended="true"]:focus-within {
+    border-color: color-mix(in srgb, var(--ocean-air-focus) 48%, var(--ocean-glass-control-edge-strong));
+}
+
+.billing-plan-card-compact {
+    border-radius: 20px;
+    -webkit-backdrop-filter: blur(22px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    backdrop-filter: blur(22px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+}
+
+.billing-plan-title,
+.billing-plan-price,
+.billing-plan-price-currency,
+.billing-plan-feature-value {
+    color: var(--ocean-air-text);
+}
+
+.billing-plan-kicker {
+    color: var(--ocean-air-text-quiet);
+}
+
+.billing-plan-divider,
+.billing-plan-features {
+    border-top: 1px solid var(--ocean-glass-divider);
+    border-color: var(--ocean-glass-divider);
+}
+
+.billing-plan-compact-price {
+    border-block: 1px solid var(--ocean-glass-divider);
+}
+
+.billing-plan-savings-value,
+.billing-plan-promotion {
+    color: var(--ocean-air-danger-text);
+}
+
+.billing-plan-promotion {
+    border: 1px solid color-mix(in srgb, var(--ocean-air-danger) 28%, var(--ocean-glass-control-edge));
+    background: color-mix(in srgb, var(--ocean-air-danger) 9%, var(--ocean-glass-subtle));
+}
+
+.billing-plan-recommended {
+    border: 1px solid var(--ocean-glass-control-edge-strong);
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent);
+    color: var(--ocean-air-text-muted);
+}
+
+.billing-plan-highlight {
+    border: 1px solid var(--ocean-glass-control-edge);
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 70%, transparent);
+}
+
+.billing-plan-feature-icon {
+    border: 1px solid var(--ocean-glass-control-edge);
+    background: color-mix(in srgb, var(--ocean-glass-strong) 78%, transparent);
+    color: var(--ocean-air-text-muted);
+}
+
+.billing-plan-action.ant-btn-primary {
+    min-height: 40px;
+    border: 1px solid var(--ocean-air-action-fill) !important;
+    border-radius: 13px !important;
+    background: var(--ocean-air-action-fill) !important;
+    color: var(--ocean-air-on-primary) !important;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--ocean-air-action-fill) 22%, transparent) !important;
+    font-weight: 650;
+    transition:
+        transform 180ms ease,
+        border-color 180ms ease,
+        background-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.billing-plan-action.ant-btn-primary:hover,
+.billing-plan-action.ant-btn-primary:focus-visible {
+    border-color: var(--ocean-air-action-hover) !important;
+    background: var(--ocean-air-action-hover) !important;
+    color: var(--ocean-air-on-primary) !important;
+    box-shadow: 0 12px 28px color-mix(in srgb, var(--ocean-air-action-fill) 30%, transparent) !important;
+    transform: translateY(-1px);
+}
+
+.billing-plan-action.ant-btn-primary:active {
+    transform: translateY(0) scale(0.985);
+}
+
+.billing-plan-action.ant-btn-primary:disabled {
+    border-color: var(--ocean-glass-control-edge) !important;
+    background: var(--ocean-air-surface-strong) !important;
+    box-shadow: none !important;
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.billing-plan-action.ant-btn-primary svg {
+    color: currentColor;
+}
+
+@media (max-width: 640px) {
+    .billing-plan-card {
+        border-radius: 22px;
+    }
+
+    .billing-plan-card-compact {
+        border-radius: 18px;
+    }
+
+    .billing-plans-surface {
+        min-height: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .billing-plan-card,
+    .billing-plan-action.ant-btn-primary {
+        transition: none;
+    }
+
+    .billing-plan-card:hover,
+    .billing-plan-card:focus-within,
+    .billing-plan-action.ant-btn-primary:hover,
+    .billing-plan-action.ant-btn-primary:focus-visible,
+    .billing-plan-action.ant-btn-primary:active {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .billing-plans-modal .ant-modal-content,
+    .billing-plans-surface,
+    .billing-plans-empty,
+    .billing-plan-tab,
+    .billing-plan-card,
+    .billing-plan-recommended,
+    .billing-plan-highlight,
+    .billing-plan-feature-icon {
+        background: var(--ocean-air-surface-strong) !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .billing-plans-modal .ant-modal-content,
+    .billing-plans-surface,
+    .billing-plans-empty,
+    .billing-plan-tab,
+    .billing-plan-card,
+    .billing-plan-action.ant-btn-primary,
+    .billing-plan-promotion,
+    .billing-plan-recommended,
+    .billing-plan-highlight,
+    .billing-plan-feature-icon {
+        background: Canvas !important;
+        border: 1px solid CanvasText !important;
+        box-shadow: none !important;
+        color: CanvasText !important;
+        forced-color-adjust: auto;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    .billing-plans-title,
+    .billing-plans-subtitle,
+    .billing-plans-success,
+    .billing-plan-grid,
+    .billing-plan-card *,
+    .billing-plan-tab * {
+        color: CanvasText !important;
+    }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .billing-plans-modal .ant-modal-content,
+    .billing-plans-surface,
+    .billing-plans-empty,
+    .billing-plan-tab,
+    .billing-plan-card {
+        background: var(--ocean-glass-solid) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
 }
