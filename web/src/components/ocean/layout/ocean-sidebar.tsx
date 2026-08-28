@@ -66,7 +66,7 @@ export function OceanSidebarLink({ href, label, icon: Icon, active = false, expa
         title: props.title ?? accessibleLabel,
         className: cn(
             "ocean-sidebar-link group flex items-center rounded-[14px] border border-transparent text-sm font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-200",
-            compact ? "h-9" : "h-[48px]",
+            compact ? "h-8" : "h-[48px]",
             expanded ? "gap-3 px-3" : "justify-center px-2",
             active
                 ? "ocean-sidebar-link-active bg-[color-mix(in_srgb,var(--ocean-air-surface)_32%,transparent)] text-[var(--ocean-air-text)] shadow-[0_8px_20px_var(--ocean-air-shadow-soft)]"

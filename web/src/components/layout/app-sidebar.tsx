@@ -1,14 +1,14 @@
 "use client";
 
-import { ChevronDown, ChevronRight, CircleHelp, Home, MoreHorizontal, Settings } from "lucide-react";
+import { ChevronDown, ChevronRight, CircleHelp, Home, LogIn, MoreHorizontal, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { SiteLogo } from "@/components/layout/site-logo";
 import { OceanSidebar, OceanSidebarLink } from "@/components/ocean";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
-import { navigationTools, type NavigationToolSlug } from "@/constant/navigation-tools";
+import { navigationTools, workspaceNavigationSections, workspaceNavigationToolLabels, type NavigationToolSlug } from "@/constant/navigation-tools";
 import { DEFAULT_SITE_TITLE, resolveSiteTitle } from "@/lib/site-brand";
 import { cn } from "@/lib/utils";
 import { userAvatarFallback } from "@/lib/user-avatar";
@@ -18,20 +18,21 @@ import { useUserStore } from "@/stores/use-user-store";
 
 import responsiveStyles from "./app-sidebar.module.css";
 
-const PRIMARY_TOOLS = [
-    { slug: "canvas", label: "创作画布" },
-    { slug: "assets", label: "素材库" },
-    { slug: "drama", label: "项目" },
-] as const;
+const MORE_SLUGS = new Set<NavigationToolSlug>(workspaceNavigationSections.find((section) => section.id === "more")?.slugs ?? []);
 
-const SECONDARY_SLUGS = new Set<NavigationToolSlug>(["create", "works", "my-prompts", "prompts", "community", "me"]);
-const DEVELOPER_SLUGS = new Set<NavigationToolSlug>(["models", "keys", "usage"]);
+function toolForSlug(slug: NavigationToolSlug) {
+    const tool = navigationTools.find((candidate) => candidate.slug === slug);
+    if (!tool) throw new Error(`Unknown navigation tool: ${slug}`);
+    return tool;
+}
 
 export function AppSidebar({ activeToolSlug, expanded }: { activeToolSlug?: NavigationToolSlug; expanded: boolean }) {
     const pathname = usePathname();
     const router = useRouter();
-    const [moreOpen, setMoreOpen] = useState(false);
+    const [moreOpen, setMoreOpen] = useState(() => Boolean(activeToolSlug && MORE_SLUGS.has(activeToolSlug)));
     const site = usePublicSessionStore((state) => state.payload?.settings?.site) || { title: DEFAULT_SITE_TITLE, logoUrl: "/logo.svg" };
+    const sessionReady = usePublicSessionStore((state) => state.ready);
+    const databaseHealthy = usePublicSessionStore((state) => state.payload?.install?.database?.healthy);
     const user = useUserStore((state) => state.user);
     const theme = useThemeStore((state) => state.theme);
     const setTheme = useThemeStore((state) => state.setTheme);
@@ -39,17 +40,26 @@ export function AppSidebar({ activeToolSlug, expanded }: { activeToolSlug?: Navi
     const homeActive = pathname === "/";
     const helpActive = pathname.startsWith("/help");
     const adminActive = pathname.startsWith("/admin");
-    const accountName = user?.displayName || user?.username || "OceanWay 团队";
-    const avatarFallback = userAvatarFallback(accountName);
+    const accountName = user?.displayName || user?.username || "创作者";
+    const avatarFallback = user ? userAvatarFallback(accountName) : "";
     const avatarUrl = user?.avatarUrl?.trim();
-    const primaryTools = PRIMARY_TOOLS.map((item) => ({ ...item, tool: navigationTools.find((tool) => tool.slug === item.slug)! }));
-    const secondaryTools = navigationTools.filter((tool) => SECONDARY_SLUGS.has(tool.slug));
-    const developerTools = navigationTools.filter((tool) => DEVELOPER_SLUGS.has(tool.slug));
+    const serviceState = databaseHealthy === true ? "ready" : databaseHealthy === false ? "degraded" : "checking";
+    const serviceLabel = serviceState === "ready" ? "服务状态正常" : serviceState === "degraded" ? "服务需要检查" : sessionReady ? "服务状态待确认" : "正在检查服务";
+
+    useEffect(() => {
+        if (activeToolSlug && MORE_SLUGS.has(activeToolSlug)) setMoreOpen(true);
+    }, [activeToolSlug]);
+
+    const toolLabel = (slug: NavigationToolSlug, fallback: string) => workspaceNavigationToolLabels[slug] || fallback;
+    const workspaceSection = workspaceNavigationSections.find((section) => section.id === "workspace")!;
+    const creationSection = workspaceNavigationSections.find((section) => section.id === "creation")!;
+    const developerSection = workspaceNavigationSections.find((section) => section.id === "developer")!;
+    const moreSection = workspaceNavigationSections.find((section) => section.id === "more")!;
 
     const sidebarWidthClass = expanded ? "w-[248px]" : "w-[76px]";
     const sidebarNavClass = "hide-scrollbar min-h-0 flex-1 overflow-y-auto";
     const brand = (
-        <Link href="/" className={cn("flex h-[124px] shrink-0 items-center px-7", expanded ? "justify-start" : "justify-center px-2")} style={{ color: "var(--ocean-air-text)" }} aria-label={siteTitle} title={siteTitle}>
+        <Link href="/" className={cn("flex h-24 shrink-0 items-center px-6", expanded ? "justify-start" : "justify-center px-2")} style={{ color: "var(--ocean-air-text)" }} aria-label={siteTitle} title={siteTitle}>
             <SiteLogo logoUrl={site.logoUrl} className="size-8 shrink-0" />
             {expanded ? (
                 <span className="ml-3 min-w-0 truncate text-[17px] font-semibold tracking-[-0.018em]" style={{ color: "var(--ocean-air-text)" }}>
@@ -59,49 +69,66 @@ export function AppSidebar({ activeToolSlug, expanded }: { activeToolSlug?: Navi
         </Link>
     );
     const navigation = (
-        <div className={cn("py-3", expanded ? "px-3" : "px-2")}>
-            <SidebarLink href="/" label="首页" icon={Home} active={homeActive} expanded={expanded} onPrefetch={() => router.prefetch("/")} />
-            <div className="mt-3 space-y-2">
-                {primaryTools.map(({ slug, label, tool }) => (
-                    <SidebarLink key={slug} href={`/${slug}`} label={label} icon={tool.icon} active={activeToolSlug === slug} expanded={expanded} onPrefetch={() => router.prefetch(`/${slug}`)} />
-                ))}
-                {user?.role === "admin" ? <SidebarLink href="/admin" label="管理后台" icon={Settings} active={adminActive} expanded={expanded} onPrefetch={() => router.prefetch("/admin")} /> : null}
-            </div>
-            <div className="ocean-sidebar-divider mt-4 pt-3">
-                {expanded ? <div className="mb-1 px-3 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ocean-air-text-quiet)]">开发者</div> : null}
+        <div className={cn("space-y-1 py-2", expanded ? "px-3" : "px-2")}>
+            <div>
+                <SidebarSectionLabel expanded={expanded}>{workspaceSection.label}</SidebarSectionLabel>
                 <div className="space-y-1">
-                    {developerTools.map((tool) => (
-                        <SidebarLink key={tool.slug} href={`/${tool.slug}`} label={tool.label} icon={tool.icon} active={activeToolSlug === tool.slug} expanded={expanded} compact onPrefetch={() => router.prefetch(`/${tool.slug}`)} />
-                    ))}
+                    <SidebarLink href="/" label="首页" icon={Home} active={homeActive} expanded={expanded} compact onPrefetch={() => router.prefetch("/")} />
+                    {workspaceSection.slugs.map((slug) => {
+                        const tool = toolForSlug(slug);
+                        return <SidebarLink key={slug} href={`/${slug}`} label={toolLabel(slug, tool.label)} icon={tool.icon} active={activeToolSlug === slug} expanded={expanded} compact onPrefetch={() => router.prefetch(`/${slug}`)} />;
+                    })}
                 </div>
             </div>
-            <div className="ocean-sidebar-divider mt-4 pt-3">
+
+            <div>
+                <SidebarSectionLabel expanded={expanded}>{creationSection.label}</SidebarSectionLabel>
+                <div className="space-y-1">
+                    {creationSection.slugs.map((slug) => {
+                        const tool = toolForSlug(slug);
+                        return <SidebarLink key={slug} href={`/${slug}`} label={toolLabel(slug, tool.label)} icon={tool.icon} active={activeToolSlug === slug} expanded={expanded} compact onPrefetch={() => router.prefetch(`/${slug}`)} />;
+                    })}
+                </div>
+            </div>
+
+            <div className="ocean-sidebar-divider pt-2">
+                <SidebarSectionLabel expanded={expanded}>{developerSection.label}</SidebarSectionLabel>
+                <div className="space-y-1">
+                    {developerSection.slugs.map((slug) => {
+                        const tool = toolForSlug(slug);
+                        return <SidebarLink key={slug} href={`/${slug}`} label={toolLabel(slug, tool.label)} icon={tool.icon} active={activeToolSlug === slug} expanded={expanded} compact onPrefetch={() => router.prefetch(`/${slug}`)} />;
+                    })}
+                </div>
+            </div>
+
+            <div className="ocean-sidebar-divider pt-2">
                 <button
                     type="button"
                     className={cn(
-                        "flex h-10 w-full items-center rounded-[14px] text-sm font-medium text-[var(--ocean-air-text-muted)] transition hover:bg-[color-mix(in_srgb,var(--ocean-air-surface)_35%,transparent)] hover:text-[var(--ocean-air-text)]",
+                        "flex h-8 w-full items-center rounded-[14px] text-sm font-medium text-[var(--ocean-air-text-muted)] transition hover:bg-[color-mix(in_srgb,var(--ocean-air-surface)_35%,transparent)] hover:text-[var(--ocean-air-text)]",
                         expanded ? "gap-3 px-3" : "justify-center",
                     )}
                     onClick={() => setMoreOpen((value) => !value)}
                     aria-expanded={moreOpen}
                     aria-controls="workspace-more-tools"
-                    title="更多工具"
+                    title={moreSection.label}
                 >
                     <MoreHorizontal className="size-[18px] shrink-0" />
                     {expanded ? (
                         <>
-                            <span className="min-w-0 flex-1 text-left" style={{ color: "var(--ocean-air-text)" }}>
-                                更多工具
+                            <span className="min-w-0 flex-1 text-left" style={{ color: "var(--ocean-air-text-muted)" }}>
+                                {moreSection.label}
                             </span>
                             <ChevronDown className={cn("size-4 transition-transform duration-300", moreOpen && "rotate-180")} />
                         </>
                     ) : null}
                 </button>
                 {moreOpen ? (
-                    <div id="workspace-more-tools" className="mt-1.5 space-y-1">
-                        {secondaryTools.map((tool) => (
-                            <SidebarLink key={tool.slug} href={`/${tool.slug}`} label={tool.label} icon={tool.icon} active={activeToolSlug === tool.slug} expanded={expanded} compact onPrefetch={() => router.prefetch(`/${tool.slug}`)} />
-                        ))}
+                    <div id="workspace-more-tools" className="space-y-1">
+                        {moreSection.slugs.map((slug) => {
+                            const tool = toolForSlug(slug);
+                            return <SidebarLink key={slug} href={`/${slug}`} label={toolLabel(slug, tool.label)} icon={tool.icon} active={activeToolSlug === slug} expanded={expanded} compact onPrefetch={() => router.prefetch(`/${slug}`)} />;
+                        })}
                     </div>
                 ) : null}
             </div>
@@ -109,6 +136,11 @@ export function AppSidebar({ activeToolSlug, expanded }: { activeToolSlug?: Navi
     );
     const footer = (
         <div className={cn("shrink-0", expanded ? "px-3 pb-3" : "px-2 pb-2")}>
+            {user?.role === "admin" ? (
+                <div className="mb-1">
+                    <SidebarLink href="/admin" label="管理后台" icon={Settings} active={adminActive} expanded={expanded} compact onPrefetch={() => router.prefetch("/admin")} />
+                </div>
+            ) : null}
             <div className={cn("mb-2 flex min-w-0 items-center", expanded ? "gap-1" : "justify-center")}>
                 <Link
                     href="/help"
@@ -139,41 +171,55 @@ export function AppSidebar({ activeToolSlug, expanded }: { activeToolSlug?: Navi
                     />
                 ) : null}
             </div>
-            <div
-                className={cn(
-                    "ocean-sidebar-status rounded-[18px] border border-[var(--ocean-glass-control-edge)] bg-[color-mix(in_srgb,var(--ocean-air-surface)_20%,transparent)] shadow-[0_8px_20px_var(--ocean-air-shadow-soft)]",
-                    expanded ? "p-3" : "flex justify-center p-2",
-                )}
-            >
-                {expanded ? (
-                    <div className="flex items-center gap-2.5 text-xs">
-                        <span className="size-2 rounded-full bg-[var(--ocean-air-success)] shadow-[0_0_0_4px_color-mix(in_srgb,var(--ocean-air-success)_10%,transparent)]" />
-                        <span>
-                            <span className="block font-medium text-[var(--ocean-air-text)]">系统状态</span>
-                            <span className="mt-0.5 block text-[11px] text-[var(--ocean-air-text-muted)]">全部服务运行正常</span>
-                        </span>
-                    </div>
-                ) : (
-                    <span className="size-2 rounded-full bg-[var(--ocean-air-success)] shadow-[0_0_0_4px_color-mix(in_srgb,var(--ocean-air-success)_10%,transparent)]" title="全部服务运行正常" />
-                )}
+            <div className={cn("mb-1 flex min-h-7 items-center gap-2 rounded-[12px] px-3 text-[11px]", !expanded && "justify-center px-0")} role="status" aria-label={serviceLabel} aria-busy={!sessionReady} data-service-state={serviceState}>
+                <span
+                    className={cn(
+                        "size-1.5 shrink-0 rounded-full",
+                        serviceState === "ready" && "bg-[var(--ocean-air-success)]",
+                        serviceState === "degraded" && "bg-[var(--ocean-air-warning)]",
+                        serviceState === "checking" && "bg-[var(--ocean-air-text-quiet)]",
+                    )}
+                    aria-hidden="true"
+                />
+                {expanded ? <span className="truncate text-[var(--ocean-air-text-quiet)]">{serviceLabel}</span> : null}
             </div>
         </div>
     );
+    const accountState = !sessionReady ? "checking" : user ? "authenticated" : "anonymous";
+    const accountTitle = accountState === "checking" ? "检查登录状态" : user ? accountName : "登录 OceanWay";
+    const accountSubtitle = accountState === "checking" ? "正在同步会话…" : user?.hasActivePlan ? "专业版" : user ? "基础版" : "登录后继续创作";
     const account = (
-        <Link href={user ? "/profile" : "/login"} className={cn("ocean-sidebar-account relative flex min-h-[78px] shrink-0 items-center", expanded ? "gap-3 px-4" : "justify-center px-2")} style={{ color: "var(--ocean-air-text)" }}>
-            {avatarUrl ? (
-                <img src={avatarUrl} alt="" className="size-10 rounded-full object-cover" referrerPolicy="no-referrer" />
+        <Link
+            href={user ? "/profile" : "/login"}
+            className={cn(
+                "ocean-sidebar-account relative flex min-h-[70px] shrink-0 items-center transition-colors",
+                expanded ? "gap-3 px-4" : "justify-center px-2",
+                !user && sessionReady && "hover:bg-[color-mix(in_srgb,var(--ocean-air-surface)_35%,transparent)]",
+            )}
+            style={{ color: "var(--ocean-air-text)" }}
+            aria-label={user ? `打开 ${accountName} 账户` : accountState === "checking" ? "正在检查登录状态" : "登录 OceanWay"}
+            aria-busy={accountState === "checking"}
+            data-auth-state={accountState}
+        >
+            {user && avatarUrl ? (
+                <img src={avatarUrl} alt="" className="size-9 rounded-full object-cover" referrerPolicy="no-referrer" />
+            ) : user ? (
+                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--ocean-air-deep)] text-xs font-semibold text-[var(--ocean-air-on-primary)]">{avatarFallback}</span>
+            ) : sessionReady ? (
+                <span className="grid size-9 shrink-0 place-items-center rounded-full border border-[var(--ocean-air-border-strong)] bg-[color-mix(in_srgb,var(--ocean-air-surface)_42%,transparent)] text-[var(--ocean-air-primary)]">
+                    <LogIn className="size-4" aria-hidden="true" />
+                </span>
             ) : (
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--ocean-air-deep)] text-sm font-semibold text-[var(--ocean-air-on-primary)]">{avatarFallback}</span>
+                <span className="size-9 shrink-0 rounded-full bg-[color-mix(in_srgb,var(--ocean-air-surface)_48%,transparent)]" aria-hidden="true" />
             )}
             {expanded ? (
                 <>
                     <span className="min-w-0 flex-1">
                         <span className="block truncate text-xs font-medium" style={{ color: "var(--ocean-air-text)" }}>
-                            {accountName}
+                            {accountTitle}
                         </span>
                         <span className="mt-1 block text-[10px]" style={{ color: "var(--ocean-air-text-muted)" }}>
-                            {user?.hasActivePlan ? "专业版" : user ? "基础版" : "登录后继续"}
+                            {accountSubtitle}
                         </span>
                     </span>
                     <ChevronRight className="size-4 shrink-0 text-[var(--ocean-air-text-muted)]" />
@@ -193,6 +239,11 @@ export function AppSidebar({ activeToolSlug, expanded }: { activeToolSlug?: Navi
             account={account}
         />
     );
+}
+
+function SidebarSectionLabel({ expanded, children }: { expanded: boolean; children: string }) {
+    if (!expanded) return null;
+    return <div className="px-3 text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--ocean-air-text-quiet)]">{children}</div>;
 }
 
 function SidebarLink({ href, label, icon: Icon, active, expanded, compact = false, onPrefetch }: { href: string; label: string; icon: typeof Home; active: boolean; expanded: boolean; compact?: boolean; onPrefetch: () => void }) {

@@ -105,6 +105,29 @@ export const navigationTools = [
 export type NavigationToolSlug = (typeof navigationTools)[number]["slug"];
 export type NavigationGroupId = (typeof navigationGroups)[number]["id"];
 
+/**
+ * The compact workspace IA shared by the desktop sidebar and mobile drawer.
+ * Keep this list intentionally smaller than the complete feature registry:
+ * secondary discovery surfaces live behind “更多” so the primary destinations
+ * remain scannable while the developer surfaces stay easy to find.
+ */
+export const workspaceNavigationSections = [
+    { id: "workspace", label: "工作台", slugs: ["create"] },
+    { id: "creation", label: "创作", slugs: ["canvas", "assets", "drama"] },
+    { id: "developer", label: "开发者", slugs: ["models", "keys", "usage"] },
+    { id: "more", label: "更多", slugs: ["works", "my-prompts", "prompts", "community", "me"] },
+] as const satisfies ReadonlyArray<{ id: string; label: string; slugs: readonly NavigationToolSlug[] }>;
+
+export type WorkspaceNavigationSectionId = (typeof workspaceNavigationSections)[number]["id"];
+
+/** Labels used by the product shell; the registry keeps shorter route names for cards and metadata. */
+export const workspaceNavigationToolLabels: Partial<Record<NavigationToolSlug, string>> = {
+    create: "Agent",
+    canvas: "创作画布",
+    assets: "素材库",
+    drama: "项目",
+};
+
 export function navigationToolForPathname(pathname: string) {
     const slug = pathname.split("/").filter(Boolean)[0];
     return navigationTools.find((tool) => tool.slug === slug);

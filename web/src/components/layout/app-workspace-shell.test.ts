@@ -15,6 +15,13 @@ describe("workspace sidebar", () => {
         expect(sidebar).not.toContain("thin-scrollbar min-h-0 flex-1 overflow-y-auto");
         expect(sidebar).toContain('<CircleHelp className={cn("size-[18px] shrink-0", helpActive && "text-[var(--ocean-air-primary)]")} />');
         expect(sidebar).toContain("userAvatarFallback");
+        expect(sidebar).toContain("data-auth-state={accountState}");
+        expect(sidebar).toContain("登录 OceanWay");
+        expect(sidebar).toContain("登录后继续创作");
+        expect(sidebar).toContain("检查登录状态");
+        expect(sidebar).toContain("data-service-state={serviceState}");
+        expect(sidebar).toContain("服务状态待确认");
+        expect(sidebar).not.toContain("OceanWay 团队");
         expect(sidebar).not.toContain("workspaceUrl");
         expect(sidebar).not.toContain("window.location.host");
     });
@@ -39,6 +46,9 @@ describe("workspace sidebar", () => {
         expect(drawer).toContain("AnimatedThemeToggler");
         expect(drawer).toContain("useThemeStore");
         expect(drawer).toContain('data-mobile-theme-toggle="true"');
+        expect(drawer).toContain("workspaceNavigationSections");
+        expect(drawer).toContain("data-auth-state={accountState}");
+        expect(drawer).not.toContain("navigationGroups.map");
     });
 
     it("runs the home ambient ocean outside React rendering and respects motion limits", async () => {
