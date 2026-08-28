@@ -28,6 +28,21 @@
     color: var(--ocean-air-text);
 }
 
+.composerSurface {
+    width: 100%;
+    padding: clamp(0.35rem, 1vw, 0.75rem);
+    border-radius: 28px;
+    background: color-mix(in srgb, var(--ocean-air-surface) 72%, transparent);
+    box-shadow: 0 18px 48px color-mix(in srgb, var(--ocean-air-shadow) 12%, transparent);
+}
+
+@media (max-width: 640px) {
+    .composerSurface {
+        border-radius: 22px;
+        padding: 0.25rem;
+    }
+}
+
 .composer :global(.creative-composer-input) {
     color: var(--ocean-air-text);
 }

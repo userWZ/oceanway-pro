@@ -19,6 +19,7 @@ import { usePublicSessionStore } from "@/stores/use-public-session-store";
 import type { PublicGalleryItem } from "@/services/api/work-governance";
 import { createAgentDraftFromHash } from "@/lib/create-agent-prompt";
 import { resolveSiteTitle } from "@/lib/site-brand";
+import { OceanGlassCard, OceanReveal } from "@/components/ocean";
 
 import { CreativeComposer } from "./components/creative-composer";
 import { CreativeAssetsPanel } from "./components/creative-assets-panel";
@@ -568,7 +569,7 @@ export default function CreatePage() {
     );
 
     return (
-        <main className={cn("relative flex h-full min-h-0 flex-col overflow-hidden", styles.root)}>
+        <main className={cn("relative flex h-full min-h-0 flex-col overflow-hidden", styles.root)} data-ocean-page="create">
             <div className="flex min-h-0 flex-1">
                 {historyOpen && screens.lg ? <aside className="h-full min-h-0 w-[min(280px,24vw)] shrink-0 border-r border-[#eceef1] dark:border-[#2b3036]">{historyPanel}</aside> : null}
                 <div className="relative flex min-w-0 flex-1 flex-col">
@@ -656,29 +657,33 @@ export default function CreatePage() {
                                     <h1 className="text-[23px] font-semibold leading-tight sm:text-[31px]">{siteTitle} 创作 Agent</h1>
                                     <p className="mt-2 text-sm text-[#8b949f] dark:text-[#7f8996]">从一个想法开始</p>
                                 </div>
-                                <div className="mt-5 w-full sm:mt-8">{composer}</div>
-                                <div className="mt-2 flex w-full min-w-0 flex-wrap justify-center gap-1.5 sm:mt-3 sm:gap-2">
-                                    {skillsLoading ? <span className="px-2 py-2 text-xs text-[#9aa2ad]">正在加载创作 Skill...</span> : null}
-                                    {skills.map((skill, index) => {
-                                        const visual = skillVisual(skill, index);
-                                        const Icon = visual.icon;
-                                        return (
-                                            <button
-                                                key={skill.id}
-                                                type="button"
-                                                aria-label={`使用 ${skill.name} Skill`}
-                                                title={skill.description}
-                                                className="inline-flex h-9 items-center gap-2 rounded-full border border-[#e3e7eb] bg-white px-3 text-sm font-medium text-[#343b44] transition hover:border-[#cfd6dd] hover:bg-[#f7f8fa] dark:border-[#343a42] dark:bg-[#181b20] dark:text-[#dce1e7] dark:hover:border-[#4a525d] dark:hover:bg-[#20242a]"
-                                                onClick={() => selectSkill(skill)}
-                                            >
-                                                <Icon className={`size-4 ${visual.iconClass}`} />
-                                                <span>{skill.name}</span>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                                <CreateWorkbenchOverview onUseAsset={useRecentAsset} />
-                                <CreateInspirationGallery onUsePrompt={usePublicPrompt} onUseImage={usePublicImage} />
+                                <OceanReveal className="w-full" disabled={showConversation}>
+                                    <OceanGlassCard as="section" variant="hero" className={cn("mt-5 w-full sm:mt-8", styles.composerSurface)} aria-label="Agent 创作指令台">
+                                        {composer}
+                                    </OceanGlassCard>
+                                    <div className="mt-2 flex w-full min-w-0 flex-wrap justify-center gap-1.5 sm:mt-3 sm:gap-2">
+                                        {skillsLoading ? <span className="px-2 py-2 text-xs text-[#9aa2ad]">正在加载创作 Skill...</span> : null}
+                                        {skills.map((skill, index) => {
+                                            const visual = skillVisual(skill, index);
+                                            const Icon = visual.icon;
+                                            return (
+                                                <button
+                                                    key={skill.id}
+                                                    type="button"
+                                                    aria-label={`使用 ${skill.name} Skill`}
+                                                    title={skill.description}
+                                                    className="inline-flex h-9 items-center gap-2 rounded-full border border-[#e3e7eb] bg-white px-3 text-sm font-medium text-[#343b44] transition hover:border-[#cfd6dd] hover:bg-[#f7f8fa] dark:border-[#343a42] dark:bg-[#181b20] dark:text-[#dce1e7] dark:hover:border-[#4a525d] dark:hover:bg-[#20242a]"
+                                                    onClick={() => selectSkill(skill)}
+                                                >
+                                                    <Icon className={`size-4 ${visual.iconClass}`} />
+                                                    <span>{skill.name}</span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    <CreateWorkbenchOverview onUseAsset={useRecentAsset} />
+                                    <CreateInspirationGallery onUsePrompt={usePublicPrompt} onUseImage={usePublicImage} />
+                                </OceanReveal>
                             </div>
                         )}
                     </section>
