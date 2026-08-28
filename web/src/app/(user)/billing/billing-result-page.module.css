@@ -1,0 +1,306 @@
+.page {
+    box-sizing: border-box;
+    color: var(--ocean-air-text);
+    height: 100%;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.page::-webkit-scrollbar {
+    display: none;
+}
+
+.container {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    margin: 0 auto;
+    max-width: 1080px;
+    min-height: 100%;
+    padding: 36px 32px 56px;
+    width: 100%;
+}
+
+.loadingShell {
+    max-width: 760px;
+    min-height: min(56dvh, 480px);
+    width: 100%;
+}
+
+.resultCard {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    max-width: 680px;
+    padding: clamp(28px, 5vw, 56px) clamp(20px, 5vw, 64px);
+    text-align: center;
+    width: 100%;
+}
+
+.resultIcon {
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: 24px;
+    display: inline-flex;
+    height: 82px;
+    justify-content: center;
+    width: 82px;
+}
+
+.resultIconSuccess {
+    background: color-mix(in srgb, var(--ocean-air-success) 12%, transparent);
+    border-color: color-mix(in srgb, var(--ocean-air-success) 28%, transparent);
+    color: var(--ocean-air-success-text);
+}
+
+.resultIconDanger {
+    background: color-mix(in srgb, var(--ocean-air-danger) 10%, transparent);
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 26%, transparent);
+    color: var(--ocean-air-danger-text);
+}
+
+.resultIconInfo {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent);
+    border-color: var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text-muted);
+}
+
+.resultIconWarning {
+    background: color-mix(in srgb, var(--ocean-air-warning) 11%, transparent);
+    border-color: color-mix(in srgb, var(--ocean-air-warning) 28%, transparent);
+    color: var(--ocean-air-warning-text);
+}
+
+.title {
+    color: var(--ocean-air-text);
+    font-size: clamp(24px, 4vw, 34px);
+    font-weight: 620;
+    letter-spacing: -0.045em;
+    line-height: 1.2;
+    margin: 20px 0 0;
+}
+
+.description {
+    color: var(--ocean-air-text-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 10px 0 0;
+    max-width: 500px;
+}
+
+.status {
+    justify-content: center;
+    margin-top: 24px;
+    max-width: 100%;
+}
+
+.refreshButton {
+    margin-top: 20px;
+}
+
+.orderCard {
+    background: color-mix(in srgb, var(--ocean-air-surface) 44%, transparent) !important;
+    border-color: var(--ocean-glass-divider) !important;
+    margin-top: 24px;
+    max-width: 520px;
+    padding: 12px !important;
+    text-align: left;
+    width: 100%;
+}
+
+.orderIcon {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 80%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 12px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    height: 36px;
+    justify-content: center;
+    width: 36px;
+}
+
+.orderLabel {
+    align-items: baseline;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.orderNo {
+    color: var(--ocean-air-text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.orderMeta {
+    align-items: center;
+    display: inline-flex;
+    gap: 8px;
+}
+
+.orderMeta > span:first-child {
+    color: var(--ocean-air-text-quiet);
+}
+
+.orderCard :global(.ant-tag) {
+    border-radius: 999px;
+    font-size: 10px;
+    margin: 0;
+}
+
+.actions {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 28px;
+    max-width: 520px;
+    width: 100%;
+}
+
+.secondaryAction,
+.primaryAction {
+    align-items: center;
+    border-radius: 14px;
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 600;
+    gap: 7px;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 14px;
+    text-decoration: none;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.secondaryAction {
+    background: color-mix(in srgb, var(--ocean-air-surface) 52%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text-muted);
+}
+
+.secondaryAction:hover {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+    transform: translateY(-1px);
+}
+
+.primaryAction {
+    background: var(--ocean-air-action-fill);
+    border: 1px solid var(--ocean-air-action-fill);
+    color: var(--ocean-air-on-primary);
+    box-shadow: 0 10px 24px var(--ocean-air-glow);
+}
+
+.primaryAction:hover {
+    background: var(--ocean-air-action-hover);
+    border-color: var(--ocean-air-action-hover);
+    color: var(--ocean-air-on-primary);
+    transform: translateY(-1px);
+}
+
+.secondaryAction:focus-visible,
+.primaryAction:focus-visible,
+.refreshButton:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 58%, transparent);
+    outline-offset: 3px;
+}
+
+.page :global(.ant-btn) {
+    border-color: var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    color: var(--ocean-air-text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.page :global(.ant-btn:hover),
+.page :global(.ant-btn:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 64%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+}
+
+@media (max-width: 760px) {
+    .container {
+        align-items: flex-start;
+        padding: 22px 14px calc(34px + env(safe-area-inset-bottom));
+    }
+
+    .resultCard {
+        border-radius: 24px !important;
+        padding: 30px 18px 24px;
+    }
+
+    .resultIcon {
+        border-radius: 20px;
+        height: 68px;
+        width: 68px;
+    }
+
+    .resultIcon :global(svg) {
+        height: 27px;
+        width: 27px;
+    }
+
+    .title {
+        font-size: 25px;
+    }
+
+    .status {
+        align-items: stretch;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .actions {
+        grid-template-columns: 1fr;
+        margin-top: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .secondaryAction,
+    .primaryAction {
+        transition: none;
+    }
+
+    .secondaryAction:hover,
+    .primaryAction:hover {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .resultCard,
+    .orderCard,
+    .secondaryAction {
+        background: var(--ocean-air-surface-strong) !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .resultIcon,
+    .orderCard,
+    .secondaryAction,
+    .primaryAction {
+        border: 1px solid CanvasText;
+    }
+
+    .secondaryAction:focus-visible,
+    .primaryAction:focus-visible,
+    .refreshButton:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
+}
