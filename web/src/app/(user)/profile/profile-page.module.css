@@ -453,38 +453,6 @@
     padding: 20px;
 }
 
-.legacySection :global([class*="text-stone-"]) {
-    color: var(--ocean-air-text) !important;
-}
-
-.legacySection :global([class*="text-rose-"]) {
-    color: var(--ocean-air-text-muted) !important;
-}
-
-.legacySection :global([class*="text-red-"]) {
-    color: var(--ocean-air-danger-text) !important;
-}
-
-.legacySection :global([class*="text-emerald-"]) {
-    color: var(--ocean-air-success-text) !important;
-}
-
-.legacySection :global([class*="bg-stone-"]),
-.legacySection :global([class*="bg-rose-"]),
-.legacySection :global([class*="bg-muted"]) {
-    background: var(--ocean-glass-subtle) !important;
-}
-
-.legacySection :global([class*="border-stone-"]),
-.legacySection :global([class*="border-rose-"]) {
-    border-color: var(--ocean-glass-control-edge) !important;
-}
-
-.legacySection :global([class*="divide-stone-"]) > *,
-.legacySection :global([class*="divide-border"]) > * {
-    border-color: var(--ocean-glass-divider) !important;
-}
-
 .page :global(.ant-input),
 .page :global(.ant-input-affix-wrapper),
 .page :global(.ant-input-outlined),
@@ -600,6 +568,310 @@
     color: var(--ocean-air-text) !important;
 }
 
+/*
+ * Inner account surfaces keep the existing profile behavior while giving
+ * security, coupon and referral panels the same quiet Liquid Glass material
+ * as the page shell. These are intentionally lighter than the outer card so
+ * nested sections do not create a second heavy frame.
+ */
+.innerSection {
+    border-top: 1px solid var(--ocean-glass-divider);
+    max-width: 680px;
+    padding-top: 20px;
+}
+
+.innerHeading {
+    align-items: flex-start;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.innerTitle {
+    color: var(--ocean-air-text);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.innerDescription {
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    line-height: 1.65;
+    margin: 5px 0 0;
+}
+
+.innerMeta {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.innerIcon {
+    color: var(--ocean-air-text-muted);
+    flex: 0 0 auto;
+}
+
+.innerList {
+    -webkit-backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 76%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.innerListItem {
+    background: color-mix(in srgb, var(--ocean-air-surface) 24%, transparent);
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    min-width: 0;
+    padding: 12px 14px;
+}
+
+.innerListItem:last-child {
+    border-bottom: 0;
+}
+
+.innerItemTitle {
+    color: var(--ocean-air-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.innerEmpty {
+    border: 1px dashed var(--ocean-glass-control-edge);
+    border-radius: 16px;
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 22px 14px;
+    text-align: center;
+}
+
+.innerNotice {
+    background: color-mix(in srgb, var(--ocean-air-danger) 8%, var(--ocean-glass-subtle));
+    border: 1px solid color-mix(in srgb, var(--ocean-air-danger) 26%, var(--ocean-glass-control-edge));
+    border-radius: 16px;
+    color: var(--ocean-air-danger-text);
+    font-size: 12px;
+    line-height: 1.65;
+    padding: 10px 12px;
+}
+
+.innerFieldLabel {
+    color: var(--ocean-air-text-muted);
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.innerDialog {
+    color: var(--ocean-air-text);
+}
+
+.innerDialog :global(.ant-input),
+.innerDialog :global(.ant-input-affix-wrapper),
+.innerDialog :global(.ant-input-outlined) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 58%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.innerDialog :global(.ant-input:hover),
+.innerDialog :global(.ant-input:focus),
+.innerDialog :global(.ant-input-affix-wrapper:hover),
+.innerDialog :global(.ant-input-affix-wrapper-focused) {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 12%, transparent) !important;
+}
+
+.innerDialog :global(.ant-input::placeholder),
+.innerDialog :global(.ant-input-suffix) {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.innerCode {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 62%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    color: var(--ocean-air-text);
+    display: flex;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px 10px;
+}
+
+.innerCode :global(.ant-btn) {
+    color: var(--ocean-air-text-muted);
+}
+
+.innerCode :global(.ant-btn:hover),
+.innerCode :global(.ant-btn:focus-visible) {
+    background: var(--ocean-glass-strong);
+    color: var(--ocean-air-text);
+}
+
+.innerSubtlePanel {
+    -webkit-backdrop-filter: blur(16px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(16px) saturate(var(--ocean-glass-saturation));
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 84%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    min-width: 0;
+    padding: 12px;
+}
+
+.couponWallet {
+    color: var(--ocean-air-text);
+}
+
+.couponDivider {
+    border-top: 1px solid var(--ocean-glass-divider);
+}
+
+.couponClaimCard,
+.couponCard {
+    -webkit-backdrop-filter: blur(16px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(16px) saturate(var(--ocean-glass-saturation));
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 84%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+    min-width: 0;
+}
+
+.couponClaimCard {
+    border-style: dashed;
+    border-color: color-mix(in srgb, var(--ocean-air-primary) 28%, var(--ocean-glass-control-edge));
+    padding: 12px;
+}
+
+.couponCard {
+    padding: 12px;
+}
+
+.couponHeading {
+    color: var(--ocean-air-text);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.couponDescription {
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 5px 0 0;
+}
+
+.couponLabel {
+    color: var(--ocean-air-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.couponDiscount {
+    color: var(--ocean-air-text);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.couponMeta {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.couponStackable {
+    color: var(--ocean-air-success-text);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.referralSummary {
+    -webkit-backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 84%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    min-width: 0;
+    padding: 14px;
+}
+
+.referralLabel {
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.referralCode {
+    color: var(--ocean-air-text);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+}
+
+.referralNote {
+    color: var(--ocean-air-text-muted);
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 7px 0 0;
+}
+
+.referralMetric,
+.referralRule {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 78%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 15px;
+    min-width: 0;
+}
+
+.referralMetric {
+    padding: 10px 12px;
+}
+
+.referralRule {
+    padding: 11px 12px;
+}
+
+.referralList {
+    border-top: 1px solid var(--ocean-glass-divider);
+}
+
+.referralListItem {
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    min-width: 0;
+    padding: 11px 0;
+}
+
+.referralListItem:first-child {
+    padding-top: 0;
+}
+
+.referralListItem:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.legacySection > :global(section[data-profile-inner]) {
+    -webkit-backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 84%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    box-shadow: none;
+    padding: 12px;
+}
+
 @media (max-width: 1100px) {
     .layout {
         grid-template-columns: 190px minmax(0, 1fr);
@@ -708,6 +980,20 @@
     .legacySection :global(.ant-btn) {
         max-width: 100%;
     }
+
+    .innerSection {
+        padding-top: 16px;
+    }
+
+    .innerList,
+    .innerSubtlePanel,
+    .referralSummary {
+        border-radius: 16px;
+    }
+
+    .innerListItem {
+        padding: 11px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
@@ -734,5 +1020,19 @@
     .page :global(.ant-input-number),
     .page :global(.ant-select-selector) {
         background: var(--ocean-air-surface) !important;
+    }
+
+    .innerList,
+    .innerSubtlePanel,
+    .referralSummary,
+    .referralMetric,
+    .referralRule,
+    .couponClaimCard,
+    .couponCard,
+    .innerCode {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--ocean-air-surface) !important;
+        box-shadow: none !important;
     }
 }

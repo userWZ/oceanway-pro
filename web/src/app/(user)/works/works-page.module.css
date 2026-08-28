@@ -665,6 +665,287 @@
     color: var(--ocean-air-text-quiet);
 }
 
+/* Publication editor: a contained glass dialog that keeps the work list
+ * surface quiet and avoids reintroducing the legacy stone palette. */
+.editorModal :global(.ant-modal-content) {
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    background: var(--ocean-glass);
+    border: 1px solid var(--ocean-glass-edge);
+    border-radius: 26px;
+    box-shadow: var(--ocean-glass-shadow);
+    color: var(--ocean-air-text);
+}
+
+.editorModal :global(.ant-modal-header),
+.editorModal :global(.ant-modal-footer) {
+    background: transparent;
+    border-color: var(--ocean-glass-divider);
+}
+
+.editorModal :global(.ant-modal-title) {
+    color: var(--ocean-air-text);
+    font-weight: 650;
+}
+
+.editorModal :global(.ant-modal-close) {
+    color: var(--ocean-air-text-muted);
+}
+
+.editorModal :global(.ant-modal-close:hover) {
+    background: var(--ocean-glass-subtle);
+    color: var(--ocean-air-text);
+}
+
+.editorModal :global(.ant-btn-primary) {
+    background: var(--ocean-air-action-fill);
+    border-color: var(--ocean-air-action-fill);
+    color: var(--ocean-air-on-primary);
+}
+
+.editorModal :global(.ant-btn-primary:hover) {
+    background: var(--ocean-air-action-hover) !important;
+    border-color: var(--ocean-air-action-hover) !important;
+    color: var(--ocean-air-on-primary);
+}
+
+.editorModal :global(.ant-btn-default),
+.editorModal :global(.ant-btn-text) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 84%, transparent);
+    border-color: var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text-muted);
+}
+
+.editorModal :global(.ant-btn-default:hover),
+.editorModal :global(.ant-btn-text:hover) {
+    background: var(--ocean-glass-strong);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+}
+
+.editorForm {
+    color: var(--ocean-air-text);
+}
+
+.editorScroll {
+    max-height: min(70dvh, 760px);
+    min-width: 0;
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: none;
+}
+
+.editorSection {
+    -webkit-backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturation));
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 82%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    min-width: 0;
+    padding: 14px;
+}
+
+.editorSection + .editorSection {
+    margin-top: 14px;
+}
+
+.editorSectionTitle {
+    color: var(--ocean-air-text);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.editorMeta {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    line-height: 1.5;
+    margin-top: 4px;
+}
+
+.editorLoading {
+    align-items: center;
+    color: var(--ocean-air-text-muted);
+    display: grid;
+    min-height: 288px;
+    place-items: center;
+    font-size: 12px;
+}
+
+.editorMutedIcon {
+    animation: editor-spin 1s linear infinite;
+    color: var(--ocean-air-text-muted);
+    height: 16px;
+    width: 16px;
+}
+
+.editorMediaCard {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 84%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+    min-width: 0;
+    overflow: hidden;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.editorMediaCard:hover {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 70%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    box-shadow: var(--ocean-glass-shadow-compact);
+}
+
+.editorMediaCardSelected {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 82%, transparent);
+    border-color: var(--ocean-air-border-strong);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ocean-air-focus) 12%, transparent);
+}
+
+.editorMediaFrame {
+    aspect-ratio: 4 / 3;
+    background: color-mix(in srgb, var(--ocean-air-surface-soft) 70%, transparent);
+    min-width: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.editorMediaFrame :global(img),
+.editorMediaFrame :global(video) {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+}
+
+.editorCheckbox {
+    left: 10px !important;
+    margin: 0 !important;
+    position: absolute !important;
+    top: 10px !important;
+}
+
+.editorCheckbox :global(.ant-checkbox-inner) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 88%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    height: 20px;
+    width: 20px;
+}
+
+.editorCheckbox :global(.ant-checkbox-checked .ant-checkbox-inner) {
+    background: var(--ocean-air-action-fill);
+    border-color: var(--ocean-air-action-fill);
+}
+
+.editorMediaSize {
+    background: color-mix(in srgb, var(--ocean-air-deep) 72%, transparent) !important;
+    border: 0 !important;
+    bottom: 8px;
+    color: var(--ocean-air-on-primary) !important;
+    font-size: 10px;
+    margin: 0 !important;
+    padding: 3px 6px;
+    position: absolute;
+    right: 8px;
+}
+
+.editorMediaCopy {
+    min-width: 0;
+    padding: 9px;
+}
+
+.editorMediaName {
+    color: var(--ocean-air-text);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.editorEmpty {
+    align-items: center;
+    border: 1px dashed var(--ocean-glass-control-edge);
+    border-radius: 15px;
+    color: var(--ocean-air-text-muted);
+    display: grid;
+    min-height: 96px;
+    padding: 12px;
+    place-items: center;
+    text-align: center;
+}
+
+.editorVisibilityNote {
+    font-size: 11px;
+    line-height: 1.6;
+    margin: -6px 0 16px;
+}
+
+.editorVisibilityPublic {
+    color: var(--ocean-air-success-text);
+}
+
+.editorVisibilityPrivate {
+    color: var(--ocean-air-warning-text);
+}
+
+.editorForm :global(.ant-form-item-label > label) {
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+}
+
+.editorForm :global(.ant-form-item-extra),
+.editorForm :global(.ant-form-item-explain) {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+}
+
+.editorForm :global(.ant-input),
+.editorForm :global(.ant-input-affix-wrapper),
+.editorForm :global(.ant-select-selector),
+.editorForm :global(.ant-segmented) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 56%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.editorForm :global(.ant-input::placeholder),
+.editorForm :global(.ant-select-selection-placeholder),
+.editorForm :global(.ant-select-arrow) {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.editorForm :global(.ant-input:hover),
+.editorForm :global(.ant-input:focus),
+.editorForm :global(.ant-input-affix-wrapper:hover),
+.editorForm :global(.ant-input-affix-wrapper-focused),
+.editorForm :global(.ant-select-focused .ant-select-selector) {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 12%, transparent) !important;
+}
+
+.editorForm :global(.ant-segmented) {
+    border-radius: 12px;
+}
+
+.editorForm :global(.ant-segmented-item) {
+    color: var(--ocean-air-text-muted);
+}
+
+.editorForm :global(.ant-segmented-item-selected),
+.editorForm :global(.ant-segmented-thumb) {
+    background: var(--ocean-glass-strong);
+    color: var(--ocean-air-text);
+}
+
+@keyframes editor-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 @media (max-width: 920px) {
     .container {
         padding-left: 24px;
@@ -768,18 +1049,36 @@
     .cardActions :global([data-size="sm"]) {
         flex: 1 1 auto;
     }
+
+    .editorModal :global(.ant-modal-content) {
+        border-radius: 22px;
+    }
+
+    .editorSection {
+        border-radius: 16px;
+        padding: 12px;
+    }
+
+    .editorSection + .editorSection {
+        margin-top: 10px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
     .linkButton,
     .workCard,
-    .refreshing {
+    .refreshing,
+    .editorMediaCard {
         transition: none;
     }
 
     .linkButton:hover,
     .workCard:hover {
         transform: none;
+    }
+
+    .editorMutedIcon {
+        animation: none;
     }
 }
 
@@ -798,6 +1097,16 @@
     .workCard:hover {
         box-shadow: none;
     }
+
+    .editorModal :global(.ant-modal-content),
+    .editorSection,
+    .editorMediaCard,
+    .editorMediaFrame {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--ocean-air-surface);
+        box-shadow: none;
+    }
 }
 
 @media (forced-colors: active) {
@@ -813,6 +1122,16 @@
     }
 
     .workCard:hover {
+        box-shadow: none;
+    }
+
+    .editorModal :global(.ant-modal-content),
+    .editorSection,
+    .editorMediaCard,
+    .editorMediaFrame {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--ocean-air-surface);
         box-shadow: none;
     }
 }

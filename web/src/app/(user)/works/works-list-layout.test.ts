@@ -50,4 +50,17 @@ describe("works list Ocean Foundation contract", () => {
         expect(css).not.toContain("text-blue");
         expect(css).not.toContain("#615cff");
     });
+
+    it("keeps the publication editor inside the same glass contract", async () => {
+        const [editor, css] = await Promise.all([readFile(resolve(process.cwd(), "src/app/(user)/works/components/work-publication-editor.tsx"), "utf8"), readFile(resolve(process.cwd(), "src/app/(user)/works/works-page.module.css"), "utf8")]);
+
+        expect(editor).toContain("editorModal");
+        expect(editor).toContain("editorSection");
+        expect(editor).toContain("editorMediaCard");
+        expect(editor).toContain("editorVisibilityNote");
+        expect(editor).not.toMatch(/(?:text|bg|border)-(stone|blue|rose|emerald|amber)-/);
+        for (const token of ["--ocean-air-text", "--ocean-glass-control-edge", "--ocean-glass-blur", "backdrop-filter", "editorModal", "forced-colors: active"]) {
+            expect(css).toContain(token);
+        }
+    });
 });
