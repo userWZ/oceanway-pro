@@ -7,7 +7,7 @@ import { saveAs } from "file-saver";
 import { useRouter } from "next/navigation";
 
 import { OceanDialog, OceanGlassCard, OceanLoadingShell, OceanReveal, OceanStatusCluster } from "@/components/ocean";
-import { Button, EmptyState } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { useCopyText } from "@/hooks/use-copy-text";
 import { droppedFiles, leftDropTarget, preventFileDragEvent } from "@/lib/file-drop";
 import { formatBytes } from "@/lib/image-utils";
