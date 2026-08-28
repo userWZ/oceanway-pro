@@ -5,6 +5,14 @@
     min-width: 0;
 }
 
+.article,
+.guidance,
+.guidanceChecks,
+.guidanceList,
+.troubleActionList {
+    min-width: 0;
+}
+
 .header {
     border-bottom: 1px solid var(--ocean-glass-divider);
 }
@@ -272,7 +280,9 @@
 }
 
 .stepDescription,
-.troubleBody {
+.troubleBody,
+.guidanceList,
+.troubleActionList {
     color: var(--ocean-air-text-muted);
 }
 
