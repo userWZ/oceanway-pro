@@ -1,0 +1,471 @@
+.root {
+    --help-surface: color-mix(in srgb, var(--ocean-glass) 78%, transparent);
+    --help-surface-strong: color-mix(in srgb, var(--ocean-glass-strong) 86%, transparent);
+    color: var(--ocean-air-text);
+    min-width: 0;
+}
+
+.header {
+    border-bottom: 1px solid var(--ocean-glass-divider);
+}
+
+.kicker,
+.mobileLabel,
+.sectionHeadingDescription,
+.count,
+.articleCategory,
+.guidanceChecksLabel,
+.troubleActionLabel {
+    color: var(--ocean-air-text-quiet);
+}
+
+.kickerIcon,
+.searchIcon {
+    color: var(--ocean-air-primary);
+}
+
+.headerTitle,
+.sectionTitle,
+.sectionHeadingTitle,
+.articleTitle,
+.stepTitle,
+.troubleSymptom,
+.targetTitle,
+.searchResultTitle,
+.navTitle {
+    color: var(--ocean-air-text);
+}
+
+.headerDescription,
+.articleSummary,
+.stepDescription,
+.bodyText,
+.troubleBody,
+.searchResultSummary,
+.targetDescription {
+    color: var(--ocean-air-text-muted);
+}
+
+.search {
+    background: var(--help-surface);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+    box-shadow: var(--ocean-glass-control-shadow);
+    color: var(--ocean-air-text);
+    min-height: 44px;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease;
+    backdrop-filter: blur(22px) saturate(var(--ocean-glass-saturation));
+    -webkit-backdrop-filter: blur(22px) saturate(var(--ocean-glass-saturation));
+}
+
+.search:hover {
+    border-color: var(--ocean-glass-control-edge-strong);
+}
+
+.search:focus-within {
+    border-color: color-mix(in srgb, var(--ocean-air-focus) 50%, var(--ocean-glass-control-edge));
+    box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 18%, transparent),
+        var(--ocean-glass-control-shadow);
+}
+
+.search :global(.ant-input),
+.search :global(.ant-input::placeholder) {
+    color: var(--ocean-air-text);
+}
+
+.search :global(.ant-input::placeholder) {
+    color: var(--ocean-air-text-quiet);
+}
+
+.search :global(.ant-input-clear-icon) {
+    color: var(--ocean-air-text-quiet);
+}
+
+.searchSection {
+    border-bottom: 1px solid var(--ocean-glass-divider);
+}
+
+.searchResult,
+.navItem,
+.target,
+.emptyState,
+.articleHeader {
+    background: var(--help-surface);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text);
+    outline: none;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 220ms ease,
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    backdrop-filter: blur(20px) saturate(var(--ocean-glass-saturation));
+    -webkit-backdrop-filter: blur(20px) saturate(var(--ocean-glass-saturation));
+}
+
+.searchResult,
+.navItem,
+.target {
+    cursor: pointer;
+}
+
+.searchResult:hover,
+.navItem:hover,
+.target:hover {
+    background: var(--help-surface-strong);
+    border-color: var(--ocean-glass-control-edge-strong);
+    box-shadow: var(--ocean-glass-control-shadow);
+    transform: translateY(-1px);
+}
+
+.searchResult:focus-visible,
+.navItem:focus-visible,
+.target:focus-visible {
+    border-color: color-mix(in srgb, var(--ocean-air-focus) 54%, var(--ocean-glass-control-edge));
+    box-shadow:
+        0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 18%, transparent),
+        var(--ocean-glass-control-shadow);
+}
+
+.searchResultActive,
+.navItemActive {
+    background: color-mix(in srgb, var(--ocean-air-primary) 11%, var(--help-surface-strong));
+    border-color: color-mix(in srgb, var(--ocean-air-primary) 42%, var(--ocean-glass-control-edge));
+    box-shadow: var(--ocean-glass-control-shadow);
+}
+
+.searchResultIcon,
+.navIcon,
+.targetIcon {
+    color: var(--ocean-air-text-quiet);
+    transition: color 180ms ease;
+}
+
+.searchResultIconActive,
+.navIconActive,
+.searchResult:hover .searchResultIcon,
+.navItem:hover .navIcon,
+.target:hover .targetIcon {
+    color: var(--ocean-air-primary);
+}
+
+.searchResultSummary,
+.targetDescription {
+    color: var(--ocean-air-text-quiet);
+}
+
+.emptyState {
+    border-style: dashed;
+    color: var(--ocean-air-text-muted);
+    box-shadow: none;
+    text-wrap: balance;
+}
+
+.navItem {
+    border-color: transparent;
+    box-shadow: none;
+    transform: none;
+}
+
+.navItemActive {
+    border-color: color-mix(in srgb, var(--ocean-air-primary) 34%, var(--ocean-glass-control-edge));
+}
+
+.navCategory {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+}
+
+.mobileSelect :global(.ant-select-selector) {
+    background: var(--help-surface) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--ocean-glass-control-shadow) !important;
+    color: var(--ocean-air-text) !important;
+    min-height: 44px;
+    backdrop-filter: blur(20px) saturate(var(--ocean-glass-saturation));
+    -webkit-backdrop-filter: blur(20px) saturate(var(--ocean-glass-saturation));
+}
+
+.mobileSelect :global(.ant-select-selection-item),
+.mobileSelect :global(.ant-select-selection-placeholder),
+.mobileSelect :global(.ant-select-arrow) {
+    color: var(--ocean-air-text) !important;
+}
+
+.mobileSelect :global(.ant-select-selection-placeholder) {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.articleHeader {
+    padding: 18px;
+}
+
+.articleIcon {
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 var(--ocean-glass-rim);
+}
+
+.iconPrimary,
+.iconInfo,
+.iconAccent {
+    background: color-mix(in srgb, var(--ocean-air-primary) 14%, var(--ocean-glass-subtle));
+    color: var(--ocean-air-primary);
+}
+
+.iconDanger {
+    background: color-mix(in srgb, var(--ocean-air-danger) 12%, var(--ocean-glass-subtle));
+    color: var(--ocean-air-danger);
+}
+
+.iconWarning,
+.iconWarm {
+    background: color-mix(in srgb, var(--ocean-air-warning) 13%, var(--ocean-glass-subtle));
+    color: var(--ocean-air-warning);
+}
+
+.iconSuccess {
+    background: color-mix(in srgb, var(--ocean-air-success) 13%, var(--ocean-glass-subtle));
+    color: var(--ocean-air-success);
+}
+
+.iconNeutral {
+    background: color-mix(in srgb, var(--ocean-air-text-quiet) 12%, var(--ocean-glass-subtle));
+    color: var(--ocean-air-text-quiet);
+}
+
+.objective {
+    box-shadow: inset 2px 0 0 color-mix(in srgb, var(--ocean-air-primary) 58%, transparent);
+}
+
+.objectiveLabel {
+    color: var(--ocean-air-text-quiet);
+}
+
+.objectiveText {
+    color: var(--ocean-air-text-muted);
+}
+
+.steps,
+.troubleshooting {
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    border-top: 1px solid var(--ocean-glass-divider);
+}
+
+.step + .step,
+.trouble + .trouble {
+    border-top: 1px solid var(--ocean-glass-divider);
+}
+
+.stepNumber {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 80%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 999px;
+    color: var(--ocean-air-text-muted);
+}
+
+.stepDescription,
+.troubleBody {
+    color: var(--ocean-air-text-muted);
+}
+
+.checkList,
+.warningList {
+    box-shadow: inset 2px 0 0 var(--ocean-air-success);
+}
+
+.warningList {
+    box-shadow: inset 2px 0 0 var(--ocean-air-warning);
+}
+
+.checkIcon {
+    color: var(--ocean-air-success);
+}
+
+.warningIcon,
+.cautionIcon {
+    color: var(--ocean-air-warning);
+}
+
+.guidanceActions {
+    box-shadow: inset 2px 0 0 color-mix(in srgb, var(--ocean-air-primary) 62%, transparent);
+}
+
+.guidanceLabel,
+.guidanceChecksLabel {
+    color: var(--ocean-air-text-quiet);
+}
+
+.guidanceIndex {
+    background: color-mix(in srgb, var(--ocean-air-primary) 12%, var(--ocean-glass-subtle));
+    border: 1px solid color-mix(in srgb, var(--ocean-air-primary) 28%, var(--ocean-glass-control-edge));
+    border-radius: 999px;
+    color: var(--ocean-air-text-muted);
+}
+
+.troubleLabel {
+    color: var(--ocean-air-text-quiet);
+}
+
+.troubleLabel svg {
+    color: var(--ocean-air-danger);
+}
+
+.troubleCause,
+.troubleActionLabel {
+    color: var(--ocean-air-text);
+}
+
+.troubleActionIcon {
+    color: var(--ocean-air-primary);
+}
+
+.caution {
+    box-shadow: inset 2px 0 0 var(--ocean-air-warning);
+    color: var(--ocean-air-text-muted);
+}
+
+.targetIcon {
+    color: var(--ocean-air-text-quiet);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .search,
+    .searchResult,
+    .navItem,
+    .target,
+    .emptyState,
+    .articleHeader,
+    .mobileSelect :global(.ant-select-selector) {
+        background: var(--ocean-glass-solid);
+        background-color: var(--ocean-glass-solid);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .search,
+    .searchResult,
+    .navItem,
+    .target,
+    .emptyState,
+    .articleHeader,
+    .mobileSelect :global(.ant-select-selector) {
+        background: var(--ocean-air-surface-strong);
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .search,
+    .searchResult,
+    .navItem,
+    .target,
+    .searchResultIcon,
+    .navIcon,
+    .targetIcon {
+        transition: none;
+    }
+
+    .searchResult:hover,
+    .navItem:hover,
+    .target:hover {
+        transform: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .articleHeader {
+        border-radius: 16px;
+        padding: 15px;
+    }
+
+    .searchResult,
+    .target {
+        border-radius: 16px;
+    }
+}
+
+@media (forced-colors: active) {
+    .search,
+    .searchResult,
+    .navItem,
+    .target,
+    .emptyState,
+    .articleHeader,
+    .mobileSelect :global(.ant-select-selector),
+    .stepNumber,
+    .guidanceIndex,
+    .articleIcon {
+        background: Canvas;
+        border-color: CanvasText;
+        box-shadow: none;
+        color: CanvasText;
+        forced-color-adjust: auto;
+    }
+
+    .header,
+    .searchSection,
+    .steps,
+    .troubleshooting,
+    .step + .step,
+    .trouble + .trouble {
+        border-color: CanvasText;
+    }
+
+    .root,
+    .headerTitle,
+    .headerDescription,
+    .sectionTitle,
+    .sectionHeadingTitle,
+    .sectionHeadingDescription,
+    .articleCategory,
+    .articleTitle,
+    .articleSummary,
+    .objectiveLabel,
+    .objectiveText,
+    .stepTitle,
+    .stepDescription,
+    .bodyText,
+    .troubleLabel,
+    .troubleSymptom,
+    .troubleBody,
+    .troubleCause,
+    .troubleActionLabel,
+    .targetTitle,
+    .targetDescription,
+    .searchResultTitle,
+    .searchResultSummary,
+    .navCategory,
+    .navTitle,
+    .count,
+    .mobileLabel,
+    .guidanceLabel,
+    .guidanceChecksLabel,
+    .caution {
+        color: CanvasText;
+    }
+
+    .kickerIcon,
+    .searchIcon,
+    .searchResultIcon,
+    .navIcon,
+    .targetIcon,
+    .checkIcon,
+    .warningIcon,
+    .cautionIcon,
+    .troubleLabel svg,
+    .troubleActionIcon {
+        color: CanvasText;
+    }
+}
