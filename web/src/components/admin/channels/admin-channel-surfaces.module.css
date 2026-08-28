@@ -12,8 +12,25 @@
     border: 1px solid var(--ocean-glass-edge);
     background: color-mix(in srgb, var(--ocean-glass) 82%, transparent);
     box-shadow: var(--ocean-glass-shadow-compact);
-    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
-    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+}
+
+/* Keep Chromium's standards implementation separate from Safari's prefixed
+   path. Lightning CSS can otherwise collapse adjacent declarations and leave
+   the standards property unset in the production bundle. */
+@supports (backdrop-filter: blur(1px)) {
+    .metricsSurface,
+    .tabsSurface,
+    .detailFacts {
+        backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    }
+}
+
+@supports (-webkit-backdrop-filter: blur(1px)) {
+    .metricsSurface,
+    .tabsSurface,
+    .detailFacts {
+        -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    }
 }
 
 .metricsSurface {
@@ -349,8 +366,18 @@
 
 .drawerRoot :global(.ant-drawer-mask) {
     background: color-mix(in srgb, var(--ocean-air-deep) 20%, transparent);
-    backdrop-filter: blur(6px) saturate(110%);
-    -webkit-backdrop-filter: blur(6px) saturate(110%);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+    .drawerRoot :global(.ant-drawer-mask) {
+        backdrop-filter: blur(6px) saturate(110%);
+    }
+}
+
+@supports (-webkit-backdrop-filter: blur(1px)) {
+    .drawerRoot :global(.ant-drawer-mask) {
+        -webkit-backdrop-filter: blur(6px) saturate(110%);
+    }
 }
 
 .drawer.drawer :global(.ant-drawer-content),
@@ -364,8 +391,20 @@
 .drawer.drawer :global(.ant-drawer-section) {
     border-left: 1px solid var(--ocean-glass-edge);
     box-shadow: var(--ocean-glass-shadow);
-    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
-    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+}
+
+@supports (backdrop-filter: blur(1px)) {
+    .drawer.drawer :global(.ant-drawer-content),
+    .drawer.drawer :global(.ant-drawer-section) {
+        backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    }
+}
+
+@supports (-webkit-backdrop-filter: blur(1px)) {
+    .drawer.drawer :global(.ant-drawer-content),
+    .drawer.drawer :global(.ant-drawer-section) {
+        -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    }
 }
 
 .drawer.drawer :global(.ant-drawer-header),
@@ -634,8 +673,18 @@
 
 .confirmRoot :global(.ant-modal-mask) {
     background: color-mix(in srgb, var(--ocean-air-deep) 20%, transparent);
-    backdrop-filter: blur(6px) saturate(110%);
-    -webkit-backdrop-filter: blur(6px) saturate(110%);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+    .confirmRoot :global(.ant-modal-mask) {
+        backdrop-filter: blur(6px) saturate(110%);
+    }
+}
+
+@supports (-webkit-backdrop-filter: blur(1px)) {
+    .confirmRoot :global(.ant-modal-mask) {
+        -webkit-backdrop-filter: blur(6px) saturate(110%);
+    }
 }
 
 .confirmRoot :global(.ant-modal-container),
@@ -645,8 +694,20 @@
     background: var(--ocean-glass-strong);
     box-shadow: var(--ocean-glass-shadow);
     color: var(--ocean-air-text);
-    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
-    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+}
+
+@supports (backdrop-filter: blur(1px)) {
+    .confirmRoot :global(.ant-modal-container),
+    .confirmRoot :global(.ant-modal-content) {
+        backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    }
+}
+
+@supports (-webkit-backdrop-filter: blur(1px)) {
+    .confirmRoot :global(.ant-modal-container),
+    .confirmRoot :global(.ant-modal-content) {
+        -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    }
 }
 
 .confirmRoot :global(.ant-modal-confirm-title),
@@ -749,14 +810,43 @@
     .confirmRoot :global(.ant-modal-content) {
         background: var(--ocean-air-surface-strong);
         box-shadow: none;
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
     }
 
     .drawerRoot :global(.ant-drawer-mask),
     .confirmRoot :global(.ant-modal-mask) {
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
+        background: color-mix(in srgb, var(--ocean-air-deep) 16%, transparent);
+    }
+
+    @supports (backdrop-filter: blur(1px)) {
+        .metricsSurface,
+        .tabsSurface,
+        .mobileCard,
+        .protocolCard,
+        .detailFacts,
+        .drawer.drawer :global(.ant-drawer-content),
+        .drawer.drawer :global(.ant-drawer-section),
+        .confirmRoot :global(.ant-modal-container),
+        .confirmRoot :global(.ant-modal-content),
+        .drawerRoot :global(.ant-drawer-mask),
+        .confirmRoot :global(.ant-modal-mask) {
+            backdrop-filter: none;
+        }
+    }
+
+    @supports (-webkit-backdrop-filter: blur(1px)) {
+        .metricsSurface,
+        .tabsSurface,
+        .mobileCard,
+        .protocolCard,
+        .detailFacts,
+        .drawer.drawer :global(.ant-drawer-content),
+        .drawer.drawer :global(.ant-drawer-section),
+        .confirmRoot :global(.ant-modal-container),
+        .confirmRoot :global(.ant-modal-content),
+        .drawerRoot :global(.ant-drawer-mask),
+        .confirmRoot :global(.ant-modal-mask) {
+            -webkit-backdrop-filter: none;
+        }
     }
 }
 
@@ -771,7 +861,37 @@
     .confirmRoot :global(.ant-modal-container),
     .confirmRoot :global(.ant-modal-content) {
         background: var(--ocean-glass-solid);
+    }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+    .metricsSurface,
+    .tabsSurface,
+    .mobileCard,
+    .protocolCard,
+    .detailFacts,
+    .drawer.drawer :global(.ant-drawer-content),
+    .drawer.drawer :global(.ant-drawer-section),
+    .confirmRoot :global(.ant-modal-container),
+    .confirmRoot :global(.ant-modal-content),
+    .drawerRoot :global(.ant-drawer-mask),
+    .confirmRoot :global(.ant-modal-mask) {
         backdrop-filter: none;
+    }
+}
+
+@supports not (-webkit-backdrop-filter: blur(1px)) {
+    .metricsSurface,
+    .tabsSurface,
+    .mobileCard,
+    .protocolCard,
+    .detailFacts,
+    .drawer.drawer :global(.ant-drawer-content),
+    .drawer.drawer :global(.ant-drawer-section),
+    .confirmRoot :global(.ant-modal-container),
+    .confirmRoot :global(.ant-modal-content),
+    .drawerRoot :global(.ant-drawer-mask),
+    .confirmRoot :global(.ant-modal-mask) {
         -webkit-backdrop-filter: none;
     }
 }
@@ -804,8 +924,49 @@
         box-shadow: none;
         color: CanvasText;
         forced-color-adjust: auto;
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
+    }
+
+    .drawerRoot :global(.ant-drawer-mask),
+    .confirmRoot :global(.ant-modal-mask) {
+        background: Canvas;
+        box-shadow: none;
+        forced-color-adjust: auto;
+    }
+
+    @supports (backdrop-filter: blur(1px)) {
+        .metricsSurface,
+        .tabsSurface,
+        .desktopTable,
+        .mobileCard,
+        .protocolCard,
+        .statusBadge,
+        .detailFacts,
+        .drawer.drawer :global(.ant-drawer-content),
+        .drawer.drawer :global(.ant-drawer-section),
+        .confirmRoot :global(.ant-modal-container),
+        .confirmRoot :global(.ant-modal-content),
+        .drawerRoot :global(.ant-drawer-mask),
+        .confirmRoot :global(.ant-modal-mask) {
+            backdrop-filter: none;
+        }
+    }
+
+    @supports (-webkit-backdrop-filter: blur(1px)) {
+        .metricsSurface,
+        .tabsSurface,
+        .desktopTable,
+        .mobileCard,
+        .protocolCard,
+        .statusBadge,
+        .detailFacts,
+        .drawer.drawer :global(.ant-drawer-content),
+        .drawer.drawer :global(.ant-drawer-section),
+        .confirmRoot :global(.ant-modal-container),
+        .confirmRoot :global(.ant-modal-content),
+        .drawerRoot :global(.ant-drawer-mask),
+        .confirmRoot :global(.ant-modal-mask) {
+            -webkit-backdrop-filter: none;
+        }
     }
 
     .metricLabel,

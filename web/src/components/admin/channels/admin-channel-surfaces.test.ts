@@ -46,6 +46,12 @@ describe("admin channel Ocean surface contract", () => {
         expect(styles).toContain("forced-colors: active");
         expect(styles).toContain("backdrop-filter: none");
         expect(styles).toContain("@supports not");
+        expect(styles).toContain("@supports (backdrop-filter: blur(1px))");
+        expect(styles).toContain("@supports (-webkit-backdrop-filter: blur(1px))");
+        expect(styles).toContain("@supports not (backdrop-filter: blur(1px))");
+        expect(styles).toContain("@supports not (-webkit-backdrop-filter: blur(1px))");
+        expect(styles).not.toMatch(/backdrop-filter:[^;{}]+;\s*-webkit-backdrop-filter:/);
+        expect(styles).not.toMatch(/-webkit-backdrop-filter:[^;{}]+;\s*backdrop-filter:/);
         expect(styles).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     });
 });
