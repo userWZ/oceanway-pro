@@ -1,16 +1,19 @@
 import type { Metadata } from "next";
-import { DatabaseZap } from "lucide-react";
+import { ArrowLeft, Compass, DatabaseZap } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { GalleryThemeToggle } from "@/app/gallery/gallery-theme-toggle";
+import { OceanGlassCard, OceanReveal } from "@/components/ocean";
 import { SiteLogo } from "@/components/layout/site-logo";
 import { getCurrentUser } from "@/lib/auth/session";
 import { absoluteSiteUrl, getPublicSiteSettings, siteMetadataBase } from "@/lib/server/site-metadata";
 import { getPublicCreatorPage, getPublicCreatorProfile, WorkCommunityServiceError } from "@/lib/server/work-community-service";
 import type { PublicCreatorPage } from "@/services/api/work-community";
 import { PublicCreatorView } from "./public-creator-view";
+
+import styles from "./creator-page.module.css";
 
 type CreatorPageProps = { params: Promise<{ username: string }> };
 
@@ -62,16 +65,21 @@ export default async function CreatorPage({ params }: CreatorPageProps) {
     if (data === null) notFound();
 
     return (
-        <main className="app-scroll-page bg-background text-foreground">
-            <header className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur-xl">
-                <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center justify-between gap-3 px-3 sm:h-16 sm:px-6">
-                    <Link href="/" className="flex min-w-0 items-center gap-2.5 text-foreground" aria-label={site.title}>
+        <main className={`${styles.page} app-scroll-page`} data-ocean-page="creator">
+            <header className={styles.topbar}>
+                <div className={styles.topbarInner}>
+                    <Link href="/" className={styles.brand} aria-label={site.title}>
                         <SiteLogo logoUrl={site.logoUrl || "/logo.svg"} className="size-7 sm:size-8" />
-                        <span className="truncate text-sm font-semibold sm:text-base">{site.title}</span>
+                        <span className={styles.brandName}>{site.title}</span>
                     </Link>
-                    <div className="flex shrink-0 items-center gap-2">
-                        <Link href="/gallery" className="inline-flex h-9 items-center rounded-md border border-border bg-card px-3 text-sm font-medium text-foreground transition hover:bg-muted">
-                            作品广场
+                    <div className={styles.headerActions}>
+                        <Link href="/" className={styles.headerLink} aria-label="返回首页">
+                            <ArrowLeft className="size-3.5" aria-hidden="true" />
+                            <span>首页</span>
+                        </Link>
+                        <Link href="/gallery" className={styles.headerLink} aria-label="打开作品广场">
+                            <Compass className="size-3.5" aria-hidden="true" />
+                            <span>作品广场</span>
                         </Link>
                         <GalleryThemeToggle />
                     </div>
@@ -80,18 +88,36 @@ export default async function CreatorPage({ params }: CreatorPageProps) {
             {data ? (
                 <PublicCreatorView initialData={data} />
             ) : (
-                <section className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-xl flex-col items-center justify-center px-6 py-16 text-center" aria-labelledby="creator-unavailable-title">
-                    <span className="grid size-12 place-items-center rounded-full border border-border bg-muted text-muted-foreground" aria-hidden="true">
-                        <DatabaseZap className="size-5" />
-                    </span>
-                    <h1 id="creator-unavailable-title" className="mt-4 text-xl font-semibold sm:text-2xl">
-                        创作者主页暂不可用
-                    </h1>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">当前部署未启用 PostgreSQL，作品发布与社区数据暂时无法读取。</p>
-                    <Link href="/" className="mt-5 inline-flex h-10 items-center rounded-md bg-foreground px-4 text-sm font-semibold text-background transition hover:opacity-85">
-                        返回首页
-                    </Link>
-                </section>
+                <div className={styles.container}>
+                    <OceanReveal disabled>
+                        <OceanGlassCard as="section" variant="panel" className={styles.unavailable} aria-labelledby="creator-unavailable-title">
+                            <div className={styles.unavailableHeading}>
+                                <span className={styles.unavailableIcon} aria-hidden="true">
+                                    <DatabaseZap className="size-5" />
+                                </span>
+                                <div className={styles.headingCopy}>
+                                    <p className={styles.eyebrow}>公开创作者</p>
+                                    <h1 id="creator-unavailable-title" className={styles.title}>
+                                        创作者主页暂不可用
+                                    </h1>
+                                </div>
+                            </div>
+                            <div className={styles.unavailableMessage}>
+                                <span className={styles.unavailableCardIcon} aria-hidden="true">
+                                    <DatabaseZap className="size-4" />
+                                </span>
+                                <div className={styles.unavailableCopy}>
+                                    <p className={styles.unavailableLabel}>公开资料服务暂不可用</p>
+                                    <p className={styles.unavailableDescription}>当前部署未启用 PostgreSQL，作品发布与社区数据暂时无法读取。</p>
+                                    <p className={styles.unavailableMeta}>请稍后重试，或先返回首页继续创作。</p>
+                                </div>
+                                <Link href="/" className={styles.returnLink}>
+                                    返回首页
+                                </Link>
+                            </div>
+                        </OceanGlassCard>
+                    </OceanReveal>
+                </div>
             )}
         </main>
     );
