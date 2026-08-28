@@ -25,7 +25,6 @@ export const ADMIN_SECTION_KEYS = [
     "users",
     "logs",
     "generationOperations",
-    "retailMigration",
     "prompts",
     "adminHelp",
 ] as const;
@@ -37,7 +36,6 @@ export const ADMIN_SECTION_PERMISSIONS: Record<AdminSectionKey, readonly AdminPe
     users: ["users.read"],
     logs: ["generation.read"],
     generationOperations: ["generation.manage"],
-    retailMigration: ["system.manage"],
     products: ["commerce.manage"],
     promotions: ["commerce.manage"],
     coupons: ["commerce.manage"],

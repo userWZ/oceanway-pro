@@ -31,10 +31,10 @@ export const adminHelpArticles: AdminHelpArticle[] = [
     {
         id: "getting-started",
         category: "开始使用",
-        title: "首次配置与上线顺序",
-        summary: "从数据库初始化到模型、商品、支付和存储，按依赖顺序完成后台首次配置。",
-        keywords: ["初始化", "首次配置", "上线", "安装", "数据库", "管理员", "配置顺序"],
-        purpose: "先建立可登录、可调用、可计费、可保存和可恢复的最小运行闭环，再开放注册和支付，避免用户进入尚未准备好的功能。",
+        title: "内部运行配置",
+        summary: "用最少步骤完成内部工作区的安装、模型接入和数据存储。",
+        keywords: ["初始化", "内部运行", "安装", "数据库", "管理员", "配置顺序"],
+        purpose: "先建立可登录、可调用、可保存的最小运行闭环；公开发布、支付和外部分发不在当前版本范围内。",
         steps: [
             {
                 title: "完成安装向导",
@@ -42,30 +42,23 @@ export const adminHelpArticles: AdminHelpArticle[] = [
                 checks: ["数据库状态为正常", "表结构已显式初始化", "首个管理员可以登录后台"],
             },
             {
-                title: "配置站点和模型能力",
+                title: "配置模型能力",
                 description: "先设置站点名称与无限进化 Logo，再配置上游渠道、逻辑模型和默认文本模型。",
                 checks: ["前台、登录页和后台品牌一致", "用户端文本调用成功", "已设置默认文本逻辑模型"],
             },
             {
-                title: "配置商品、积分和支付",
-                description: "创建可售套餐或积分商品，核对模型扣费，再按实际商户资质启用支付渠道。",
-                checks: ["至少一个商品已启用", "模型基础积分有明确规则", "支付回调地址与站点 HTTPS 域名一致"],
-            },
-            {
-                title: "确定存储和恢复方案",
-                description: "选择本地媒体或 S3 兼容存储，并同时确定 PostgreSQL 与媒体文件的备份恢复方式。",
+                title: "确定数据与媒体存储",
+                description: "选择本地文件或 PostgreSQL 保存工作区数据，并确认媒体目录可读写。",
                 checks: ["媒体写入测试成功", "数据目录或 Bucket 已持久化", "完成一次可复现的恢复演练"],
             },
         ],
-        checks: ["管理员、普通用户和禁用用户权限符合预期", "文本、图片和视频按实际启用能力完成一次真实调用", "下单、支付、积分入账、失败退款和媒体读取均有验证记录"],
-        warnings: ["不要在模型、存储和支付尚未验证时开放公开注册或对外收费。", "数据库、媒体和加密密钥必须作为同一套恢复资产管理，缺少其中任何一项都不算可恢复。"],
+        checks: ["管理员与普通用户权限符合预期", "已启用的文本、图片或视频能力能够完成一次调用", "工作区数据与媒体刷新后仍可读取"],
+        warnings: ["当前版本仅供内部使用，不要把未验证的能力开放给外部用户。", "数据库、媒体和加密密钥应作为同一套内部恢复资产管理。"],
         links: [
-            { label: "初始化配置", description: "查看上线准备进度和下一项配置", href: "/admin/setup" },
-            { label: "站点资料", description: "配置名称、Logo 和 SEO", section: "site" },
+            { label: "内部配置", description: "查看内部运行进度和下一项配置", href: "/admin/setup" },
+            { label: "站点资料", description: "配置名称和 Logo", section: "site" },
             { label: "模型渠道", description: "配置上游和逻辑模型", section: "channels" },
-            { label: "套餐管理", description: "创建用户可购买商品", section: "products" },
-            { label: "支付渠道", description: "配置商户密钥与回调", section: "payments" },
-            { label: "数据备份", description: "导出、恢复并核对备份边界", section: "backup" },
+            { label: "基础设置", description: "管理会话、安全和存储", section: "settings" },
         ],
     },
     {

@@ -70,7 +70,6 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                                         items={[
                                             { id: "access", label: "管理员权限", detail: "已验证", tone: "success" },
                                             { id: "storage", label: "数据源", detail: setup.databaseProvider === "postgres" ? "PostgreSQL" : "文件模式", tone: "neutral" },
-                                            { id: "setup", label: "初始化", detail: `${setup.percent}%`, tone: setup.percent === 100 ? "success" : "warning" },
                                         ]}
                                     />
                                 </OceanGlassCard>

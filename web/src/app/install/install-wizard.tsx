@@ -18,9 +18,9 @@ import styles from "./install-page.module.css";
 type InstallStepId = OceanInstallStepId;
 
 const steps = [
-    { id: "intro" as const, title: "安装说明", description: "确认部署方式和准备事项" },
-    { id: "database" as const, title: "配置数据库", description: "生成配置并初始化 PostgreSQL" },
-    { id: "admin" as const, title: "创建管理员", description: "创建第一个后台账号" },
+    { id: "intro" as const, title: "运行准备", description: "确认内部工作区需要的配置" },
+    { id: "database" as const, title: "数据存储", description: "连接并初始化工作区数据" },
+    { id: "admin" as const, title: "内部管理员", description: "创建第一个管理员账号" },
 ];
 
 export function InstallWizard({ install, initialSite }: { install: InstallStatus; initialSite: Pick<SiteSettings, "title" | "logoUrl"> }) {
@@ -99,11 +99,11 @@ export function InstallWizard({ install, initialSite }: { install: InstallStatus
                     </span>
                 }
                 title={
-                    <Link href="/" className={styles.titleLink} aria-label={`${site.title} 安装向导`}>
-                        服务器安装向导
+                    <Link href="/" className={styles.titleLink} aria-label={`${site.title} 内部运行初始化`}>
+                        内部运行初始化
                     </Link>
                 }
-                subtitle="三步完成服务器初始化"
+                subtitle="三步完成 OceanWay 工作区初始化"
                 statusLabel={initializing ? "正在初始化" : status.label}
                 steps={installSteps}
                 activeStep={activeStep}
@@ -117,13 +117,13 @@ export function InstallWizard({ install, initialSite }: { install: InstallStatus
                 onNext={activeStep === "intro" ? () => setActiveStep("database") : activeStep === "database" ? () => setActiveStep("admin") : undefined}
                 onRefresh={activeStep === "database" ? () => window.location.assign("/install") : undefined}
                 onConfirm={activeStep === "database" && !currentInstall.database.schemaReady ? () => void initializeDatabase() : undefined}
-                nextLabel={activeStep === "intro" ? "下一步：配置数据库" : "下一步：创建管理员"}
+                nextLabel={activeStep === "intro" ? "下一步：配置数据" : "下一步：创建管理员"}
                 confirmLabel="初始化表结构"
                 canNext={activeStep === "intro" || runtimeReady}
                 canConfirm={canInitialize(currentInstall, installToken)}
                 footer={
                     <div className={styles.footer}>
-                        <span className={styles.footerText}>安装令牌、数据库密码和生成密钥只在当前页面内存中处理。</span>
+                        <span className={styles.footerText}>安装令牌、数据库密码和服务密钥只在当前页面内存中处理。</span>
                         <Link href="/" className={styles.footerLink}>
                             返回首页
                         </Link>
@@ -137,15 +137,15 @@ export function InstallWizard({ install, initialSite }: { install: InstallStatus
 function IntroStep({ siteTitle }: { siteTitle: string }) {
     return (
         <div className={styles.stepContent}>
-            <StepHeader step="步骤 1 / 3" title="先确认安装流程" description={`${siteTitle} 面向服务器部署，商业数据会进入 PostgreSQL。安装向导会引导你生成配置、检查初始化状态，并创建第一个管理员账号。`} />
+            <StepHeader step="步骤 1 / 3" title="先准备内部运行环境" description={`${siteTitle} 当前仅供内部使用。向导只负责准备数据存储、服务密钥和管理员账号。`} />
             <div className={styles.processList}>
-                <ProcessRow index="01" title="准备 PostgreSQL" text="本机使用 localhost；Docker 内置数据库使用 postgres；宝塔宿主机数据库使用 127.0.0.1；云数据库使用服务商连接地址。" />
-                <ProcessRow index="02" title="写入部署配置" text="安装页不会保存数据库密码。复制的环境变量包含彼此隔离的维护令牌与 Worker 令牌，Compose 模板同时包含 App 和生成 Worker。" />
-                <ProcessRow index="03" title="让配置生效并初始化" text="根据所选部署方式执行页面给出的重启命令，等待服务恢复后刷新检查；连接成功后手动初始化表结构，再创建管理员。" />
+                <ProcessRow index="01" title="准备数据存储" text="选择当前实例可读写的数据存储，并填写连接信息。" />
+                <ProcessRow index="02" title="设置服务密钥" text="在服务端环境变量中配置加密密钥和安装令牌；页面不会保存明文。" />
+                <ProcessRow index="03" title="创建内部管理员" text="初始化表结构后创建第一个后台账号，完成后直接进入 OceanWay 后台。" />
             </div>
             <div className={styles.stepNote} role="note">
                 <Info className={cn("size-4", styles.stepNoteIcon)} aria-hidden="true" />
-                <span>如果你已经完成数据库配置，本页会直接显示当前初始化状态；所有继续动作都需要你的显式确认。</span>
+                <span>已完成的配置会在刷新后继续保留；敏感值始终只在当前页面内存中处理。</span>
             </div>
         </div>
     );
@@ -154,7 +154,7 @@ function IntroStep({ siteTitle }: { siteTitle: string }) {
 function DatabaseStepContent({ install }: { install: InstallStatus }) {
     return (
         <div className={styles.databaseContent}>
-            <StepHeader step="步骤 2 / 3" title="配置并初始化数据库" description="填写数据库信息后复制配置，写入服务器环境变量并重启 Web 服务。状态检查只验证连接；确认无误后由你显式初始化表结构。" />
+            <StepHeader step="步骤 2 / 3" title="配置工作区数据" description="填写当前实例的数据连接信息并复制环境变量；连接成功后显式初始化表结构。" />
             <div className={styles.databaseBuilder}>
                 <DatabaseConfigBuilder />
             </div>
@@ -170,7 +170,7 @@ function AdminStepContent({ install, installToken, onInstallTokenChange, runtime
     if (!runtimeReady) {
         return (
             <div className={styles.stepContent}>
-                <StepHeader step="步骤 3 / 3" title="先完成运行环境配置" description="数据库表结构或敏感配置加密密钥尚未就绪，暂时不能创建管理员账号。" />
+                <StepHeader step="步骤 3 / 3" title="先完成本地运行配置" description="数据库表结构或敏感配置加密密钥尚未就绪，暂时不能创建管理员账号。" />
                 <div className={styles.stepNote} role="status">
                     <CircleAlert className={cn("size-4", styles.stepNoteIcon)} aria-hidden="true" />
                     <span>返回上一步完成数据库连接、表结构和安全密钥配置。</span>
@@ -182,11 +182,11 @@ function AdminStepContent({ install, installToken, onInstallTokenChange, runtime
     if (install.ready) {
         return (
             <div className={styles.stepContent}>
-                <StepHeader step="步骤 3 / 3" title="管理员账号已创建" description="站点已经完成初始化，可以进入后台继续配置模型渠道、套餐权益和支付渠道。" />
+                <StepHeader step="步骤 3 / 3" title="管理员账号已创建" description="工作区已完成初始化，可以进入后台配置模型能力、API Key 和用量查看。" />
                 <div className={styles.stepNote} role="status">
                     <CircleCheck className={cn("size-4", styles.stepNoteIcon)} aria-hidden="true" />
                     <span>
-                        初始化完成。登录后台后可以继续完成站点配置。
+                        初始化完成。登录后台后即可开始内部创作。
                         <Link href="/login?next=/admin" className={styles.completeAction}>
                             登录后台
                             <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -224,18 +224,18 @@ function IntroSideContent({ install }: { install: InstallStatus }) {
                 tone={install.database.healthy ? "success" : install.database.configured ? "danger" : "warning"}
                 detail={install.database.detail}
             />
-            <ul className={styles.sideChecklist} aria-label="安装前检查">
+            <ul className={styles.sideChecklist} aria-label="内部运行检查">
                 <li>
                     <span className={styles.checkIndex}>01</span>
-                    <span>准备可访问的 PostgreSQL 或选择本地文件存储。</span>
+                    <span>确认数据存储可读写。</span>
                 </li>
                 <li>
                     <span className={styles.checkIndex}>02</span>
-                    <span>准备服务器环境变量写入权限和重启权限。</span>
+                    <span>确认服务端加密密钥已配置。</span>
                 </li>
                 <li>
                     <span className={styles.checkIndex}>03</span>
-                    <span>保管安装令牌，不要把它粘贴到 URL 或日志中。</span>
+                    <span>仅创建内部管理员账号。</span>
                 </li>
             </ul>
         </div>
@@ -260,14 +260,14 @@ function DatabaseSideContent({ install, initializeError }: { install: InstallSta
                     {initializeError}
                 </p>
             ) : null}
-            <ul className={styles.sideChecklist} aria-label="数据库配置后的操作顺序">
+            <ul className={styles.sideChecklist} aria-label="数据初始化后的操作顺序">
                 <li>
                     <span className={styles.checkIndex}>01</span>
-                    <span>按部署方式保存环境变量并重启应用。</span>
+                    <span>保存当前实例的环境变量并重启应用。</span>
                 </li>
                 <li>
                     <span className={styles.checkIndex}>02</span>
-                    <span>等待服务恢复后点击“刷新检查”。</span>
+                    <span>等待服务恢复后刷新状态。</span>
                 </li>
                 <li>
                     <span className={styles.checkIndex}>03</span>
@@ -281,15 +281,15 @@ function DatabaseSideContent({ install, initializeError }: { install: InstallSta
 function AdminSideContent() {
     return (
         <div className={styles.sideStack}>
-            <StatusPanel icon={<ShieldCheck className={styles.sidePanelIcon} aria-hidden="true" />} title="首个管理员需要安装令牌" text="只有安装向导可创建首个管理员。后续公开注册始终创建普通用户，并按后台注册策略控制。" tone="success" />
+            <StatusPanel icon={<ShieldCheck className={styles.sidePanelIcon} aria-hidden="true" />} title="创建内部管理员" text="只有初始化向导可以创建第一个管理员，后续账号按现有权限策略处理。" tone="success" />
             <ul className={styles.sideChecklist} aria-label="管理员创建提示">
                 <li>
                     <span className={styles.checkIndex}>01</span>
-                    <span>使用独立、可长期保管的管理员密码。</span>
+                    <span>使用独立管理员密码。</span>
                 </li>
                 <li>
                     <span className={styles.checkIndex}>02</span>
-                    <span>创建成功后通过后台继续配置模型与权益。</span>
+                    <span>创建成功后进入后台配置模型能力。</span>
                 </li>
             </ul>
         </div>

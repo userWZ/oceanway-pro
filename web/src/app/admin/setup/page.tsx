@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, ChevronRight, Circle, Database, KeyRound, LockKeyhole, PackageCheck, ReceiptText, Server, Settings2, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronRight, Circle, Database, KeyRound, LockKeyhole, PackageCheck, Server, Sparkles } from "lucide-react";
 
 import { AuthUserHydrator } from "@/components/auth/auth-user-hydrator";
 import { UserStatusActions } from "@/components/layout/user-status-actions";
@@ -11,7 +11,7 @@ import { getAuthenticatedPageAccess } from "@/lib/server/page-access";
 
 import styles from "./admin-setup-page.module.css";
 
-const setupIcons = [Settings2, Sparkles, PackageCheck, ReceiptText, LockKeyhole, Database];
+const setupIcons = [Sparkles, LockKeyhole, Database];
 
 export default async function AdminSetupPage() {
     const access = await getAuthenticatedPageAccess();
@@ -51,7 +51,7 @@ export default async function AdminSetupPage() {
                             <span className={styles.backIcon}>
                                 <ArrowLeft className="size-4" />
                             </span>
-                            <span className={styles.backLabel}>初始化配置</span>
+                            <span className={styles.backLabel}>内部配置</span>
                         </Link>
                         <div className={styles.topbarActions}>
                             <OceanStatusCluster
@@ -74,14 +74,14 @@ export default async function AdminSetupPage() {
                                 <div className={styles.heroBadges}>
                                     <span className={styles.siteBadge}>
                                         <Sparkles className="size-4" />
-                                        {setup.siteTitle}
+                                        {setup.siteTitle || "OceanWay Studio"}
                                     </span>
-                                    <span className={styles.contextBadge}>安装后初始化中心</span>
+                                    <span className={styles.contextBadge}>本地运行配置</span>
                                 </div>
                                 <h1 id="admin-setup-title" className={styles.title}>
-                                    把站点配置到可以上线运营
+                                    把工作区配置到可以使用
                                 </h1>
-                                <p className={styles.description}>集中检查品牌、模型、套餐、支付、邮件安全和存储。每一项都连接到现有后台配置，适合开源用户在服务器安装完成后继续往商业版部署。</p>
+                                <p className={styles.description}>这里只检查内部使用需要的模型、账号安全和数据存储。公开发布、支付和外部分发不在当前版本范围内。</p>
                                 <div className={styles.progressBlock}>
                                     <div className={styles.progressHeader}>
                                         <span>完成度</span>
@@ -120,13 +120,13 @@ export default async function AdminSetupPage() {
                     <OceanReveal className={styles.metricsReveal} delay={110}>
                         <OceanAdminKit
                             className={styles.metricsKit}
-                            title="部署状态摘要"
-                            description="仅展示当前初始化检查结果；具体保存与权限仍由对应后台分区负责。"
+                            title="运行状态摘要"
+                            description="仅展示当前内部运行检查结果；具体保存与权限仍由对应后台分区负责。"
                             metrics={[
                                 { label: "数据库", value: setup.databaseProvider === "postgres" ? "PostgreSQL" : "文件模式", detail: "业务数据源", icon: <Server className="size-4" aria-hidden="true" />, tone: "slate" },
                                 { label: "模型渠道", value: `${setup.enabledChannels} 个`, detail: `${setup.modelCount} 个模型已登记`, icon: <KeyRound className="size-4" aria-hidden="true" />, tone: "cyan" },
-                                { label: "上架商品", value: `${setup.enabledProducts} 个`, detail: `${setup.enabledPlanProducts} 个套餐商品`, icon: <ReceiptText className="size-4" aria-hidden="true" />, tone: "emerald" },
-                                { label: "初始化进度", value: `${setup.percent}%`, detail: `${setup.completed}/${setup.total} 项完成`, icon: <PackageCheck className="size-4" aria-hidden="true" />, tone: "amber" },
+                                { label: "管理员", value: `${setup.admins} 位`, detail: `${setup.users} 个账号`, icon: <PackageCheck className="size-4" aria-hidden="true" />, tone: "emerald" },
+                                { label: "配置进度", value: `${setup.percent}%`, detail: `${setup.completed}/${setup.total} 项完成`, icon: <Database className="size-4" aria-hidden="true" />, tone: "amber" },
                             ]}
                         />
                     </OceanReveal>

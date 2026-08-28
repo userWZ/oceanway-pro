@@ -116,7 +116,7 @@ function safePath(factory: () => string): { ok: true; value: string } | { ok: fa
 
 function invalidResult<T>(requestId: string | undefined, code: string): RetailResult<T> {
     const id = requestId || `ow_${randomUUID()}`;
-    return { ok: false, requestId: id, failure: { kind: "invalid_request", code, message: "Retail 请求参数无效。", status: 400, requestId: id, retryable: false } };
+    return { ok: false, requestId: id, failure: { kind: "invalid_request", code, message: "请求参数无效。", status: 400, requestId: id, retryable: false } };
 }
 
 function hasPositiveDecimalValue(value: string) {

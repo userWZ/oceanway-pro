@@ -54,7 +54,7 @@ export function readRetailQuery(request: Request, allowedKeys: readonly string[]
 }
 
 export function retailIdentityBridgeRequiredResponse(request: Request) {
-    return retailEarlyFailureResponse(request, "retail_identity_bridge_required", "当前账号尚未完成 Retail 账户绑定。", 503);
+    return retailEarlyFailureResponse(request, "retail_identity_bridge_required", "开发者服务尚未连接，请联系管理员。", 503);
 }
 
 /** Keep unexpected BFF/adapter exceptions from becoming framework HTML errors. */
@@ -62,7 +62,7 @@ export async function runRetailRoute(request: Request, handler: () => Response |
     try {
         return await handler();
     } catch {
-        return retailEarlyFailureResponse(request, "retail_route_unavailable", "Retail 服务暂时不可用，请稍后重试。", 503);
+        return retailEarlyFailureResponse(request, "retail_route_unavailable", "服务暂时不可用，请稍后重试。", 503);
     }
 }
 

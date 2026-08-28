@@ -86,11 +86,11 @@ async function executeRetailRequest<T>(request: RetailTransportRequest & { reque
     if (requestValidation) return failureResult(requestId, "invalid_request", requestValidation.code, requestValidation.message, 400, false);
 
     const cookieHeader = buildSessionCookieHeader(options, options.sessionCookieName);
-    if (!cookieHeader) return failureResult(requestId, "session_required", "retail_session_required", "Retail 登录状态不可用，请重新登录后重试。");
+    if (!cookieHeader) return failureResult(requestId, "session_required", "retail_session_required", "登录状态已失效，请重新登录后重试。");
 
     const configuredOrigin = options.origin ?? process.env.OCEANWAY_RETAIL_API_ORIGIN;
     if (!configuredOrigin?.trim()) {
-        return failureResult(requestId, "not_configured", "retail_origin_not_configured", "Retail 服务尚未配置。", undefined, false);
+        return failureResult(requestId, "not_configured", "retail_origin_not_configured", "服务尚未配置。", undefined, false);
     }
 
     let target: string;
@@ -99,28 +99,28 @@ async function executeRetailRequest<T>(request: RetailTransportRequest & { reque
     } catch (error) {
         const message = error instanceof Error ? error.message : "";
         const code = message.includes("origin") || message.includes("configured") ? "retail_origin_invalid" : "retail_path_invalid";
-        return failureResult(requestId, "not_configured", code, "Retail 服务地址配置无效。", undefined, false);
+        return failureResult(requestId, "not_configured", code, "服务地址配置无效。", undefined, false);
     }
 
     const method = request.method ?? "GET";
-    if (method === "GET" && request.body !== undefined) return failureResult(requestId, "invalid_request", "retail_get_body_not_allowed", "Retail 请求参数无效。", 400, false);
+    if (method === "GET" && request.body !== undefined) return failureResult(requestId, "invalid_request", "retail_get_body_not_allowed", "请求参数无效。", 400, false);
 
     let body: string | undefined;
     if (request.body !== undefined) {
         try {
             body = JSON.stringify(request.body);
         } catch {
-            return failureResult(requestId, "invalid_request", "retail_body_invalid", "Retail 请求参数无效。", 400, false);
+            return failureResult(requestId, "invalid_request", "retail_body_invalid", "请求参数无效。", 400, false);
         }
-        if (body === undefined) return failureResult(requestId, "invalid_request", "retail_body_invalid", "Retail 请求参数无效。", 400, false);
-        if (new TextEncoder().encode(body).byteLength > MAX_RETAIL_REQUEST_BODY_BYTES) return failureResult(requestId, "invalid_request", "retail_body_too_large", "Retail 请求参数过大。", 413, false);
+        if (body === undefined) return failureResult(requestId, "invalid_request", "retail_body_invalid", "请求参数无效。", 400, false);
+        if (new TextEncoder().encode(body).byteLength > MAX_RETAIL_REQUEST_BODY_BYTES) return failureResult(requestId, "invalid_request", "retail_body_too_large", "请求参数过大。", 413, false);
     }
 
     const headers = new Headers({ accept: "application/json", "cache-control": "no-store", cookie: cookieHeader, "x-request-id": requestId });
     if (body !== undefined) headers.set("content-type", "application/json");
     if (request.idempotencyKey) {
         const idempotencyKey = normalizeHeaderValue(request.idempotencyKey, 256);
-        if (!idempotencyKey) return failureResult(requestId, "invalid_request", "retail_idempotency_key_invalid", "Retail 请求参数无效。", 400, false);
+        if (!idempotencyKey) return failureResult(requestId, "invalid_request", "retail_idempotency_key_invalid", "请求参数无效。", 400, false);
         headers.set("idempotency-key", idempotencyKey);
     }
 
@@ -139,16 +139,16 @@ async function executeRetailRequest<T>(request: RetailTransportRequest & { reque
             { allowCredentials: false },
         );
     } catch (error) {
-        if (error instanceof UnsafeOutboundUrlError) return failureResult(requestId, "transport", "retail_outbound_blocked", "Retail 服务地址不允许访问。", undefined, false);
-        if (request.signal?.aborted || options.signal?.aborted) return failureResult(requestId, "transport", "retail_request_aborted", "Retail 请求已取消。", undefined, false);
-        return failureResult(requestId, "service_unavailable", "retail_transport_unavailable", "Retail 服务暂时不可用，请稍后重试。", undefined, true);
+        if (error instanceof UnsafeOutboundUrlError) return failureResult(requestId, "transport", "retail_outbound_blocked", "服务地址不允许访问。", undefined, false);
+        if (request.signal?.aborted || options.signal?.aborted) return failureResult(requestId, "transport", "retail_request_aborted", "请求已取消。", undefined, false);
+        return failureResult(requestId, "service_unavailable", "retail_transport_unavailable", "服务暂时不可用，请稍后重试。", undefined, true);
     }
 
     if (request.expectedStatus !== undefined) {
         const expected = Array.isArray(request.expectedStatus) ? request.expectedStatus : [request.expectedStatus];
         if (!expected.includes(response.status)) {
             await response.body?.cancel().catch(() => undefined);
-            return failureResult(requestId, "upstream", "retail_unexpected_status", "Retail 服务返回了无法识别的结果。", response.status, response.status >= 500);
+            return failureResult(requestId, "upstream", "retail_unexpected_status", "服务返回了无法识别的结果。", response.status, response.status >= 500);
         }
     }
 
@@ -167,7 +167,7 @@ async function executeRetailRequest<T>(request: RetailTransportRequest & { reque
         return { ok: true, data: parse(payloadResult.payload), requestId };
     } catch (error) {
         const code = error && typeof error === "object" && "code" in error && typeof error.code === "string" ? error.code : "invalid_response";
-        return failureResult(requestId, "invalid_response", code, "Retail 服务返回的数据无法识别。", response.status, false);
+        return failureResult(requestId, "invalid_response", code, "服务返回的数据无法识别。", response.status, false);
     }
 }
 
@@ -175,21 +175,21 @@ async function readJsonPayload(response: Response): Promise<{ ok: true; payload:
     const contentLength = Number(response.headers.get("content-length"));
     if (Number.isFinite(contentLength) && contentLength > MAX_RETAIL_RESPONSE_BYTES) {
         await response.body?.cancel().catch(() => undefined);
-        return { ok: false, failure: { kind: "response_too_large", code: "retail_response_too_large", message: "Retail 服务响应过大。", retryable: false } };
+        return { ok: false, failure: { kind: "response_too_large", code: "retail_response_too_large", message: "服务响应过大。", retryable: false } };
     }
     if (response.status === 204) return { ok: true, payload: undefined };
 
     const textResult = await readBoundedResponseText(response);
     if (!textResult.ok) {
         if (textResult.failure.kind === "response_too_large") return textResult;
-        return { ok: false, failure: { kind: "transport", code: "retail_response_unreadable", message: "Retail 服务响应不可读取。", retryable: true } };
+        return { ok: false, failure: { kind: "transport", code: "retail_response_unreadable", message: "服务响应不可读取。", retryable: true } };
     }
     const text = textResult.text;
     if (!text.trim()) return { ok: true, payload: undefined };
     try {
         return { ok: true, payload: JSON.parse(text) as unknown };
     } catch {
-        return { ok: false, failure: { kind: "invalid_response", code: "retail_response_not_json", message: "Retail 服务返回的数据无法识别。", retryable: false } };
+        return { ok: false, failure: { kind: "invalid_response", code: "retail_response_not_json", message: "服务返回的数据无法识别。", retryable: false } };
     }
 }
 
@@ -198,10 +198,10 @@ async function readBoundedResponseText(response: Response): Promise<{ ok: true; 
     if (!response.body) {
         try {
             const text = await response.text();
-            if (new TextEncoder().encode(text).byteLength > MAX_RETAIL_RESPONSE_BYTES) return { ok: false, failure: { kind: "response_too_large", code: "retail_response_too_large", message: "Retail 服务响应过大。", retryable: false } };
+            if (new TextEncoder().encode(text).byteLength > MAX_RETAIL_RESPONSE_BYTES) return { ok: false, failure: { kind: "response_too_large", code: "retail_response_too_large", message: "服务响应过大。", retryable: false } };
             return { ok: true, text };
         } catch {
-            return { ok: false, failure: { kind: "transport", code: "retail_response_unreadable", message: "Retail 服务响应不可读取。", retryable: true } };
+            return { ok: false, failure: { kind: "transport", code: "retail_response_unreadable", message: "服务响应不可读取。", retryable: true } };
         }
     }
 
@@ -216,7 +216,7 @@ async function readBoundedResponseText(response: Response): Promise<{ ok: true; 
             bytes += value.byteLength;
             if (bytes > MAX_RETAIL_RESPONSE_BYTES) {
                 await reader.cancel().catch(() => undefined);
-                return { ok: false, failure: { kind: "response_too_large", code: "retail_response_too_large", message: "Retail 服务响应过大。", retryable: false } };
+                return { ok: false, failure: { kind: "response_too_large", code: "retail_response_too_large", message: "服务响应过大。", retryable: false } };
             }
             chunks.push(decoder.decode(value, { stream: true }));
         }
@@ -224,7 +224,7 @@ async function readBoundedResponseText(response: Response): Promise<{ ok: true; 
         return { ok: true, text: chunks.join("") };
     } catch {
         await reader.cancel().catch(() => undefined);
-        return { ok: false, failure: { kind: "transport", code: "retail_response_unreadable", message: "Retail 服务响应不可读取。", retryable: true } };
+        return { ok: false, failure: { kind: "transport", code: "retail_response_unreadable", message: "服务响应不可读取。", retryable: true } };
     }
 }
 
@@ -256,9 +256,9 @@ function publicFailureMessage(code: string | undefined, status: number) {
         case "keys_unavailable":
         case "usage_unavailable":
         case "service_unavailable":
-            return "Retail 服务暂时不可用，请稍后重试。";
+            return "服务暂时不可用，请稍后重试。";
         default:
-            return status >= 500 || status === 429 ? "Retail 服务暂时不可用，请稍后重试。" : "Retail 请求未完成，请稍后重试。";
+            return status >= 500 || status === 429 ? "服务暂时不可用，请稍后重试。" : "请求未完成，请稍后重试。";
     }
 }
 
@@ -273,9 +273,9 @@ function publicUpstreamErrorCode(code: string | undefined) {
 }
 
 function validateTransportRequest(request: RetailTransportRequest, parse: RetailParser<unknown>): { code: string; message: string } | null {
-    if (!request || typeof request !== "object" || typeof request.path !== "string" || !request.path || request.path.length > MAX_RETAIL_PATH_LENGTH) return { code: "retail_request_invalid", message: "Retail 请求参数无效。" };
-    if (request.method !== undefined && request.method !== "GET" && request.method !== "POST" && request.method !== "DELETE") return { code: "retail_method_invalid", message: "Retail 请求参数无效。" };
-    if (typeof parse !== "function") return { code: "retail_parser_invalid", message: "Retail 请求参数无效。" };
+    if (!request || typeof request !== "object" || typeof request.path !== "string" || !request.path || request.path.length > MAX_RETAIL_PATH_LENGTH) return { code: "retail_request_invalid", message: "请求参数无效。" };
+    if (request.method !== undefined && request.method !== "GET" && request.method !== "POST" && request.method !== "DELETE") return { code: "retail_method_invalid", message: "请求参数无效。" };
+    if (typeof parse !== "function") return { code: "retail_parser_invalid", message: "请求参数无效。" };
     const separator = request.path.indexOf("?");
     const pathname = separator < 0 ? request.path : request.path.slice(0, separator);
     const query = separator < 0 ? "" : request.path.slice(separator + 1);
@@ -290,7 +290,7 @@ function validateTransportRequest(request: RetailTransportRequest, parse: Retail
         query.includes("#") ||
         query.includes("?")
     )
-        return { code: "retail_path_invalid", message: "Retail 请求地址无效。" };
+        return { code: "retail_path_invalid", message: "请求地址无效。" };
     const queryValidation = validatePortalEndpoint(pathname, query, request.method ?? "GET");
     if (queryValidation) return queryValidation;
     return null;
@@ -318,21 +318,21 @@ function validatePortalEndpoint(pathname: string, query: string, method: RetailR
         allowedQuery = [];
         allowedMethods = ["GET"];
     } else {
-        return { code: "retail_endpoint_not_allowed", message: "Retail 请求地址不允许访问。" };
+        return { code: "retail_endpoint_not_allowed", message: "请求地址不允许访问。" };
     }
 
-    if (!allowedMethods.includes(method)) return { code: "retail_method_not_allowed", message: "Retail 请求方法不允许。" };
+    if (!allowedMethods.includes(method)) return { code: "retail_method_not_allowed", message: "请求方法不允许。" };
 
     if (!query) return null;
     let params: URLSearchParams;
     try {
         params = new URLSearchParams(query);
     } catch {
-        return { code: "retail_query_invalid", message: "Retail 请求参数无效。" };
+        return { code: "retail_query_invalid", message: "请求参数无效。" };
     }
     const allowed = new Set(allowedQuery);
     for (const key of new Set(params.keys())) {
-        if (!allowed.has(key) || params.getAll(key).length !== 1) return { code: "retail_query_invalid", message: "Retail 请求参数无效。" };
+        if (!allowed.has(key) || params.getAll(key).length !== 1) return { code: "retail_query_invalid", message: "请求参数无效。" };
     }
     return null;
 }

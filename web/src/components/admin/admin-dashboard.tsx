@@ -5,7 +5,7 @@ import { AdminOverview } from "@/components/admin/admin-overview";
 import { AdminSectionNav } from "@/components/admin/admin-section-nav";
 import type { AdminSectionKey } from "@/components/admin/admin-sections";
 import { Button, Form, Input, Modal } from "antd";
-import { ArrowRight, Copy, Menu, Plus, Sparkles } from "lucide-react";
+import { Copy, Menu, Plus, Sparkles } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -52,7 +52,6 @@ const loadUsersSection = () => import("./admin-users-section").then((module) => 
 const loadLogsSection = () => import("./admin-logs-section").then((module) => module.AdminLogsSection);
 const loadGenerationOperationsSection = () => import("./admin-generation-operations-section").then((module) => module.AdminGenerationOperationsSection);
 const loadAccountDeletionSection = () => import("./admin-account-deletion-section").then((module) => module.AdminAccountDeletionSection);
-const loadRetailMigrationSection = () => import("./admin-retail-migration-section").then((module) => module.AdminRetailMigrationSection);
 
 const sectionLoaders: Partial<Record<AdminSectionKey, () => Promise<unknown>>> = {
     site: loadSiteSection,
@@ -80,7 +79,6 @@ const sectionLoaders: Partial<Record<AdminSectionKey, () => Promise<unknown>>> =
     logs: loadLogsSection,
     generationOperations: loadGenerationOperationsSection,
     accountDeletion: loadAccountDeletionSection,
-    retailMigration: loadRetailMigrationSection,
 };
 
 const AdminSiteSection = dynamic(loadSiteSection, { loading: AdminSectionLoading });
@@ -108,7 +106,6 @@ const AdminUsersSection = dynamic(loadUsersSection, { loading: AdminSectionLoadi
 const AdminLogsSection = dynamic(loadLogsSection, { loading: AdminSectionLoading });
 const AdminGenerationOperationsSection = dynamic(loadGenerationOperationsSection, { loading: AdminSectionLoading });
 const AdminAccountDeletionSection = dynamic(loadAccountDeletionSection, { loading: AdminSectionLoading });
-const AdminRetailMigrationSection = dynamic(loadRetailMigrationSection, { loading: AdminSectionLoading });
 
 function AdminSectionLoading() {
     return <div className="flex min-h-36 items-center justify-center text-sm text-zinc-500 dark:text-zinc-400">正在加载分区...</div>;
@@ -154,7 +151,6 @@ export function AdminDashboard(props: AdminDashboardProps) {
         uploadSiteLogo,
         uploadSiteIcon,
         activeSectionInfo,
-        nextSetupStep,
     } = controller;
     return (
         <div data-hydrated={hydrated ? "true" : "false"} className={`admin-mobile-safe admin-dashboard-shell min-h-dvh w-full min-w-0 ${desktopNavCollapsed ? "is-sidebar-collapsed" : ""}`}>
@@ -189,26 +185,6 @@ export function AdminDashboard(props: AdminDashboardProps) {
                             </div>
                         </div>
                         <div className="admin-dashboard-actions flex min-w-0 items-center gap-2 sm:justify-end">
-                            {setupSummary && nextSetupStep ? (
-                                <Link
-                                    href="/admin/setup"
-                                    title={`下一项：${nextSetupStep.title}`}
-                                    className="admin-dashboard-setup-pill group flex min-w-0 items-center gap-2 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-left transition hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:bg-zinc-900"
-                                >
-                                    <span className="admin-dashboard-setup-icon grid size-5 shrink-0 place-items-center text-zinc-500 dark:text-zinc-400">
-                                        <Sparkles className="size-3.5" />
-                                    </span>
-                                    <span className="admin-dashboard-setup-copy flex min-w-0 items-center gap-2">
-                                        <span className="admin-dashboard-setup-title flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-zinc-700 dark:text-zinc-200">
-                                            初始化 {setupSummary.percent}%
-                                            <ArrowRight className="admin-dashboard-setup-arrow size-3 text-zinc-400 transition group-hover:translate-x-0.5" />
-                                        </span>
-                                        <span className="admin-dashboard-setup-track block h-1 w-16 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                                            <span className="admin-dashboard-setup-progress block h-full rounded-full bg-zinc-700 dark:bg-zinc-300" style={{ width: `${setupSummary.percent}%` }} />
-                                        </span>
-                                    </span>
-                                </Link>
-                            ) : null}
                             {headerActions ? <div className="admin-dashboard-header-actions flex min-w-0 flex-wrap items-center gap-2 sm:justify-end">{headerActions}</div> : null}
                         </div>
                     </div>
@@ -260,7 +236,6 @@ export function AdminDashboard(props: AdminDashboardProps) {
                     {activeSection === "users" ? <AdminUsersSection controller={controller} /> : null}
                     {activeSection === "logs" ? <AdminLogsSection controller={controller} /> : null}
                     {activeSection === "generationOperations" ? <AdminGenerationOperationsSection controller={controller} /> : null}
-                    {activeSection === "retailMigration" ? <AdminRetailMigrationSection /> : null}
                     {activeSection === "adminHelp" ? <AdminHelpSection onOpenSection={setActiveSection} /> : null}
                 </div>
             </div>

@@ -26,7 +26,7 @@ export async function requestRetailJson<T>(input: string, init: RequestInit = {}
             headers: { accept: "application/json", ...(init.headers || {}) },
         });
     } catch {
-        throw new RetailApiError("Retail 服务暂时不可用", { code: "service_unavailable", kind: "service_unavailable" });
+        throw new RetailApiError("服务暂时不可用", { code: "service_unavailable", kind: "service_unavailable" });
     }
 
     const payload = await response.json().catch(() => null);
@@ -44,7 +44,7 @@ export async function requestRetailJson<T>(input: string, init: RequestInit = {}
         return parse(payload);
     } catch (error) {
         if (error instanceof RetailApiError) throw error;
-        throw new RetailApiError("Retail 服务返回的数据无法识别", { code: "invalid_response", status: response.status, kind: "unknown" });
+        throw new RetailApiError("服务返回的数据无法识别", { code: "invalid_response", status: response.status, kind: "unknown" });
     }
 }
 
@@ -57,7 +57,7 @@ export function readError(payload: unknown): { code: string; message: string; re
     const record = isRecord(payload) ? payload : {};
     const error = isRecord(record.error) ? record.error : record;
     const code = typeof error.code === "string" ? error.code : "request_failed";
-    const message = typeof error.message === "string" ? error.message : "Retail 请求失败";
+    const message = typeof error.message === "string" ? error.message : "请求失败";
     const requestId = typeof record.request_id === "string" ? record.request_id : typeof record.requestId === "string" ? record.requestId : undefined;
     return { code, message, requestId };
 }

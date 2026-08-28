@@ -29,7 +29,7 @@ vi.mock("@/lib/server/retail-route-response", () => ({
         return params;
     },
     retailIdentityBridgeRequiredResponse: (_request: Request) =>
-        new Response(JSON.stringify({ error: { code: "retail_identity_bridge_required", message: "当前账号尚未完成 Retail 账户绑定。" } }), { status: 503, headers: { "cache-control": "no-store", "x-request-id": "ow-route" } }),
+        new Response(JSON.stringify({ error: { code: "retail_identity_bridge_required", message: "开发者服务尚未连接，请联系管理员。" } }), { status: 503, headers: { "cache-control": "no-store", "x-request-id": "ow-route" } }),
     retailEarlyFailureResponse: (_request: Request, code: string, message: string, status: number) =>
         new Response(JSON.stringify({ error: { code, message }, request_id: "ow-route" }), { status, headers: { "cache-control": "no-store", "x-request-id": "ow-route" } }),
     retailResultResponse: (result: { ok: boolean; data?: unknown; failure?: { code: string; message: string; status?: number; requestId?: string }; requestId?: string }, options: { status?: number; empty?: boolean } = {}) => {
@@ -101,6 +101,7 @@ describe("Retail Portal route handlers", () => {
         const response = await getModels(new Request("http://localhost/api/retail/portal/models"));
 
         expect(response.status).toBe(503);
+        expect(await response.json()).toMatchObject({ error: { message: "开发者服务尚未连接，请联系管理员。" } });
         expect(mocks.createRetailServerAdapterBundle).not.toHaveBeenCalled();
     });
 

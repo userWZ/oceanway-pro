@@ -36,7 +36,7 @@ describe("admin setup Ocean Foundation shell", () => {
         expect(page).toContain("statusPending");
         expect(page).toContain("setup.completed");
         expect(page).toContain("setup.enabledChannels");
-        expect(page).toContain("setup.enabledProducts");
+        expect(page).toContain("setup.admins");
         expect(styles).toContain("--ocean-air-text");
         expect(styles).not.toMatch(/#[0-9a-f]{3,8}/i);
         expect(styles).not.toContain("rgba(");

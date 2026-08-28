@@ -230,15 +230,15 @@ const plannedComponents = [
 
 const compatibilityComponents = [
     {
-        id: "ocean-admin-retail-migration-section",
-        name: "AdminRetailMigrationSection (Ocean extension)",
+        id: "ocean-admin-operations-boundary",
+        name: "AdminOperationsBoundary (internal)",
         source: "oceanway",
         sourcePath: "admin/admin-retail-migration-section.tsx",
         domain: "Admin",
         layer: "domain",
         readiness: "domain",
         reuse: "domain",
-        note: "OceanWay 迁移映射扩展；保留在 Admin 域，不作为 VOZEB-PRO 原始组件复用",
+        note: "内部运维边界；仅用于开发维护，不作为用户功能入口",
     },
     {
         id: "ocean-particle-background-compat",

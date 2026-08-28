@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { readRetailQuery, runRetailRoute } from "./retail-route-response";
+import { readRetailQuery, retailIdentityBridgeRequiredResponse, runRetailRoute } from "./retail-route-response";
 
 describe("Retail route query boundary", () => {
     it("keeps allowed values, including empty defaults, and rejects unknown or duplicate keys", async () => {
@@ -31,5 +31,13 @@ describe("Retail route query boundary", () => {
         expect(result.headers.get("cache-control")).toBe("no-store");
         expect(result.headers.get("x-request-id")).toBe("ow-route-test");
         expect(await result.text()).not.toContain("internal detail");
+    });
+
+    it("keeps the service boundary out of user-facing identity copy", async () => {
+        const result = retailIdentityBridgeRequiredResponse(new Request("http://localhost/api/retail/portal/models"));
+        expect(result.status).toBe(503);
+        const body = await result.text();
+        expect(body).toContain("开发者服务尚未连接，请联系管理员。");
+        expect(body).not.toContain("Retail");
     });
 });

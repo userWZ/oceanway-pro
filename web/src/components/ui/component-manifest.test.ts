@@ -13,7 +13,7 @@ describe("VOZEB component manifest", () => {
         expect(new Set(vozebAppManifest.map((entry) => entry.sourcePath)).size).toBe(62);
         expect(vozebSourceManifest.some((entry) => entry.sourcePath === "agent/agent-markdown.tsx" && entry.readiness === "built")).toBe(true);
         expect(vozebSourceManifest.some((entry) => entry.sourcePath === "video-settings-panel.tsx" && entry.readiness === "legacy")).toBe(true);
-        expect(componentManifest.some((entry) => entry.sourcePath === "admin/admin-retail-migration-section.tsx" && entry.source === "oceanway")).toBe(true);
+        expect(componentManifest.some((entry) => entry.sourcePath === "admin/admin-retail-migration-section.tsx" && entry.id === "ocean-admin-operations-boundary" && entry.source === "oceanway")).toBe(true);
         expect(componentManifest.some((entry) => entry.sourcePath === "layout/ocean-particle-background.tsx" && entry.readiness === "legacy")).toBe(true);
         for (const id of ["pattern-asset-browser", "pattern-prompt-browser", "pattern-work-gallery", "pattern-admin-kit", "pattern-canvas-kit", "pattern-drama-kit", "pattern-auth-kit"]) {
             expect(componentManifest.find((entry) => entry.id === id)?.readiness).toBe("built");

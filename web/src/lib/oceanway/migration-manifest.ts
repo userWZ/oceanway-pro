@@ -34,7 +34,7 @@ export const OCEANWAY_MIGRATION_ITEMS: readonly OceanWayMigrationItem[] = [
         source: "OceanWay 用户、模型、订单、用量与运营概念",
         target: "VOZEB 管理控制台",
         status: "adapted",
-        note: "沿用登录、权限和后台壳层，并新增本迁移中心作为只读实施入口。",
+        note: "沿用登录、权限和后台壳层；内部迁入工作不作为用户功能入口。",
     },
     {
         id: "retail-api",

@@ -53,7 +53,7 @@ export function AdminRetailMigrationSection() {
 
             <section className="grid gap-3 lg:grid-cols-2">
                 <Panel>
-                    <PanelHeader title="单一 Retail 网关" description="VOZEB Web 只通过 OceanWay Retail 服务访问模型与业务事实。" />
+                    <PanelHeader title="受控服务网关" description="VOZEB Web 只通过受控服务边界访问模型与业务事实。" />
                     <div className="space-y-2 p-4 text-xs leading-6 text-zinc-600 dark:text-zinc-400 sm:p-5">
                         <p>
                             公开主机：<code className="rounded bg-zinc-100 px-1.5 py-0.5 text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">{OCEANWAY_RETAIL_GATEWAY.publicHost}</code>
