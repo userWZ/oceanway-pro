@@ -673,6 +673,28 @@
 }
 
 @media (max-width: 767px) {
+    .tabs :global(.ant-tabs-nav-list),
+    .drawer.drawer :global(.ant-tabs-nav-list) {
+        width: 100%;
+    }
+
+    .tabs :global(.ant-tabs-tab),
+    .drawer.drawer :global(.ant-tabs-tab) {
+        min-width: 0;
+        flex: 1 1 0;
+        justify-content: center;
+        margin: 0;
+        padding-right: 4px;
+        padding-left: 4px;
+    }
+
+    .tabs :global(.ant-tabs-tab-btn),
+    .drawer.drawer :global(.ant-tabs-tab-btn) {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
     .metricsGrid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
