@@ -11,6 +11,7 @@ describe("install Ocean foundation layout", () => {
         ]);
 
         expect(page).toContain('data-ocean-page="install"');
+        expect(page).toContain("app-scroll-page");
         expect(page).toContain("getInstallStatus");
         expect(page).toContain("InstallScrollUnlock");
         expect(page).not.toContain("radial-gradient(circle_at_20%");

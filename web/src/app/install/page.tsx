@@ -14,7 +14,7 @@ export default async function InstallPage() {
     if (install.ready) redirect("/");
 
     return (
-        <main className={styles.page} data-ocean-page="install">
+        <main className={`${styles.page} app-scroll-page`} data-ocean-page="install">
             <InstallScrollUnlock />
             <InstallWizard install={install} initialSite={site} />
         </main>
