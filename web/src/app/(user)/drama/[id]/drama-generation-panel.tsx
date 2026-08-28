@@ -241,7 +241,7 @@ export function DramaGenerationPanel({ project, episode, onStageChange, onOpenAs
     ];
 
     return (
-        <div className="min-w-0" data-drama-generation-panel>
+        <div className="min-w-0" data-drama-generation-panel data-ocean-pattern="media-generation-panel">
             <DramaStageHeader
                 step="04"
                 title="镜头生成"
@@ -263,7 +263,7 @@ export function DramaGenerationPanel({ project, episode, onStageChange, onOpenAs
             />
 
             {readiness.totalShots ? (
-                <div className="mt-3 flex items-center gap-3" aria-label="镜头完成进度">
+                <div className="mt-3 flex items-center gap-3" aria-label="镜头完成进度" data-drama-generation-progress>
                     <Progress className="!m-0 min-w-0 flex-1" percent={readiness.progressPercent} showInfo={false} />
                     <span className="shrink-0 text-xs font-medium tabular-nums text-muted-foreground">{readiness.progressPercent}%</span>
                 </div>
@@ -287,7 +287,7 @@ export function DramaGenerationPanel({ project, episode, onStageChange, onOpenAs
             </section>
 
             {readiness.totalShots ? (
-                <section className="mt-3 border-y border-border" aria-labelledby="drama-production-tools" data-drama-generation-tools>
+                <section className="mt-3 border-y border-border" aria-labelledby="drama-production-tools" data-drama-generation-tools data-ocean-pattern="generation-tools">
                     <h3 id="drama-production-tools" className="sr-only">
                         生产辅助工具
                     </h3>
@@ -342,7 +342,7 @@ export function DramaGenerationPanel({ project, episode, onStageChange, onOpenAs
                         </div>
                     </div>
 
-                    <div className="mt-2.5 overflow-hidden rounded-lg border border-border bg-card" data-drama-shot-task-list>
+                    <div className="mt-2.5 overflow-hidden rounded-lg border border-border bg-card" data-drama-shot-task-list data-ocean-pattern="generation-task-list">
                         {episode.shots.map((shot) => (
                             <ShotTaskRow key={shot.id} project={project} episode={episode} shot={shot} audioReady={audioReady} onPreview={setPreviewMedia} onCancel={() => void cancelShot(shot)} onSendToAgent={() => sendToAgent(shot)} />
                         ))}
@@ -374,7 +374,8 @@ function ReadinessItem({ title, detail, tone, action, actionLabel }: { title: st
     return (
         <button
             type="button"
-            className="group flex h-12 min-w-0 items-center gap-2 rounded-md border border-border bg-card px-2.5 text-left transition hover:border-foreground/20 hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/35"
+            className="group flex h-12 min-w-0 items-center gap-2 rounded-md border border-border bg-card px-2.5 text-left transition hover:border-foreground/20 hover:bg-muted/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-air-focus)]"
+            data-drama-readiness-item={tone}
             onClick={action}
             title={`${title}：${detail}`}
             aria-label={`${title}，${actionLabel}`}
@@ -391,7 +392,7 @@ function ReadinessItem({ title, detail, tone, action, actionLabel }: { title: st
 
 function ToolGroup({ title, description, children }: { title: string; description: string; children: ReactNode }) {
     return (
-        <div className="min-w-0 border-b border-border py-3 last:border-b-0 lg:border-b-0 lg:px-4 lg:first:pl-0 lg:last:pr-0">
+        <div className="min-w-0 border-b border-border py-3 last:border-b-0 lg:border-b-0 lg:px-4 lg:first:pl-0 lg:last:pr-0" data-drama-tool-group>
             <div className="text-sm font-semibold">{title}</div>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">{description}</p>
             <div className="mt-2 flex min-w-0 flex-wrap gap-2">{children}</div>
@@ -403,7 +404,7 @@ function VisualReview({ project, episode }: { project: DramaProject; episode: Dr
     const queueShots = useDramaStore((state) => state.queueShots);
     const review = episode.visualReview!;
     return (
-        <section className="mt-6 border-b border-border pb-5" aria-label="分镜视觉复盘">
+        <section className="mt-6 border-b border-border pb-5" aria-label="分镜视觉复盘" data-drama-visual-review>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
@@ -440,11 +441,11 @@ function VisualReview({ project, episode }: { project: DramaProject; episode: Dr
 function RenderTaskCard({ task, onCancel }: { task: DramaRenderTask; onCancel: () => void }) {
     const active = task.status === "pending" || task.status === "running";
     return (
-        <section className="mt-6 rounded-xl border border-border bg-card p-4 sm:p-5" aria-label="整集合成任务">
+        <section className="mt-6 rounded-xl border border-border bg-card p-4 sm:p-5" aria-label="整集合成任务" data-drama-render-task>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                     <div className="flex items-center gap-2 font-semibold">
-                        {active ? <LoaderCircle className="size-4 animate-spin text-sky-600 dark:text-sky-300" /> : <Film className="size-4" />}
+                        {active ? <LoaderCircle className="size-4 animate-spin text-muted-foreground" /> : <Film className="size-4" />}
                         整集合成
                     </div>
                     <p className="mt-1 text-sm leading-6 text-muted-foreground">
@@ -466,7 +467,7 @@ function RenderTaskCard({ task, onCancel }: { task: DramaRenderTask; onCancel: (
             {task.result?.url ? (
                 <div className="mt-4">
                     <video className="max-h-[520px] w-full rounded-xl bg-black" src={task.result.url} controls preload="metadata" />
-                    <a className="mt-3 inline-flex text-sm font-medium text-blue-600 hover:underline dark:text-cyan-300" href={originalMediaDownloadUrl(task.result.url)} download={mediaDownloadFileName(task.id, "video/mp4", task.result.url)}>
+                    <a className="mt-3 inline-flex text-sm font-medium text-foreground underline-offset-4 hover:underline" href={originalMediaDownloadUrl(task.result.url)} download={mediaDownloadFileName(task.id, "video/mp4", task.result.url)}>
                         下载整集成片
                     </a>
                 </div>
@@ -503,6 +504,7 @@ function ShotTaskRow({
         <article
             className="grid min-w-0 gap-4 overflow-hidden border-b border-border p-3.5 last:border-b-0 hover:bg-muted/20 [content-visibility:visible] sm:p-4 sm:[content-visibility:auto] lg:grid-cols-[minmax(0,1fr)_220px] lg:items-start"
             data-drama-shot-task
+            data-drama-shot-task-status={generating ? "running" : failed ? "error" : shot.videoUrl ? "success" : "idle"}
         >
             <div className="min-w-0">
                 <div className="flex min-w-0 items-start gap-3">
@@ -524,7 +526,7 @@ function ShotTaskRow({
                 <ShotErrors shot={shot} />
 
                 {shot.storyboardImageUrl || shot.videoUrl ? (
-                    <div className="ml-11 mt-3 flex max-w-2xl flex-wrap gap-2">
+                    <div className="ml-11 mt-3 flex max-w-2xl flex-wrap gap-2" data-drama-shot-media>
                         {shot.storyboardImageUrl ? <DramaMediaThumbnail media={{ type: "image", url: shot.storyboardImageUrl, title: `${shot.title}起始帧` }} onOpen={onPreview} /> : null}
                         {shot.storyboardEndImageUrl ? <DramaMediaThumbnail media={{ type: "image", url: shot.storyboardEndImageUrl, title: `${shot.title}结束帧` }} onOpen={onPreview} /> : null}
                         {shot.videoUrl ? <DramaMediaThumbnail media={{ type: "video", url: shot.videoUrl, title: `${shot.title}生成视频` }} onOpen={onPreview} /> : null}
@@ -574,7 +576,7 @@ function ShotErrors({ shot }: { shot: DramaShot }) {
         shot.audioError ? `配音：${shot.audioError}` : "",
     ].filter(Boolean);
     return errors.length ? (
-        <div className="ml-11 mt-2 space-y-1 border-l-2 border-rose-300 pl-3 text-xs leading-5 text-rose-600 dark:border-rose-800 dark:text-rose-300">
+        <div className="ml-11 mt-2 space-y-1 border-l-2 border-rose-300 pl-3 text-xs leading-5 text-rose-600 dark:border-rose-800 dark:text-rose-300" data-drama-shot-errors>
             {errors.map((error) => (
                 <p key={error}>{error}</p>
             ))}

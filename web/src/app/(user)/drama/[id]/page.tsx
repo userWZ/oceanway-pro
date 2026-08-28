@@ -400,7 +400,7 @@ function DramaProjectEditor({ project }: { project: DramaProject }) {
                             {!assetsOpen && stage === "review" ? <DramaReviewPanel project={project} episode={episode} designing={designing} onDesignVisuals={() => void designVisuals()} onStageChange={changeStage} /> : null}
 
                             {!assetsOpen && stage === "storyboard" ? (
-                                <div>
+                                <div data-drama-storyboard-surface data-ocean-pattern="drama-storyboard">
                                     <DramaStageHeader
                                         step="03"
                                         title="分镜编辑"
@@ -446,7 +446,7 @@ function DramaProjectEditor({ project }: { project: DramaProject }) {
                                             ))}
                                         </div>
                                     ) : (
-                                        <div className="mt-2.5 flex min-h-14 items-center rounded-lg border border-dashed border-border bg-card/25 px-3 py-2.5">
+                                        <div className="mt-2.5 flex min-h-14 items-center rounded-lg border border-dashed border-border bg-card/25 px-3 py-2.5" data-drama-storyboard-empty>
                                             <div className="min-w-0">
                                                 <h3 className="text-sm font-medium">还没有可编辑的分镜</h3>
                                                 <p className="mt-0.5 truncate text-xs text-muted-foreground">先从剧本提取内容结构，并在内容审核阶段确认镜头事实与视觉方案。</p>

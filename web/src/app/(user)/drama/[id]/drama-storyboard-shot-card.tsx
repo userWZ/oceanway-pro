@@ -35,6 +35,8 @@ export function DramaStoryboardShotCard({ project, episodeId, shot, expanded, on
     return (
         <article
             className={`min-w-0 self-start overflow-hidden rounded-lg border border-border/80 bg-background/65 p-3 transition hover:border-foreground/15 hover:shadow-sm sm:p-4 [content-visibility:visible] sm:[content-visibility:auto] ${expanded ? "xl:col-span-2" : ""}`}
+            data-drama-storyboard-card
+            data-drama-storyboard-card-state={expanded ? "expanded" : "collapsed"}
         >
             <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                 <Input variant="borderless" className="!min-w-0 !w-full !p-0 !font-semibold" value={shot.title} onChange={(event) => updateShot(project.id, episodeId, shot.id, { title: event.target.value })} />
@@ -48,7 +50,7 @@ export function DramaStoryboardShotCard({ project, episodeId, shot, expanded, on
             </div>
             {expanded ? (
                 <div className="mt-4">
-                    <div className="rounded-md border border-border/75 bg-muted/20 p-2.5 sm:p-3">
+                    <div className="rounded-md border border-border/75 bg-muted/20 p-2.5 sm:p-3" data-drama-storyboard-content>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="text-sm font-medium">镜头内容</span>
                             {dialogueLines.length ? (

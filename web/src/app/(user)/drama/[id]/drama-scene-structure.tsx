@@ -40,7 +40,8 @@ export function DramaSceneStructure({
                                 <button
                                     key={shot.id}
                                     type="button"
-                                    className={`w-full rounded-md border px-2.5 py-2 text-left transition ${active ? "border-violet-300 bg-violet-50/70 dark:border-violet-700/70 dark:bg-violet-950/25" : "border-transparent hover:border-border hover:bg-background"}`}
+                                    className={`w-full rounded-md border px-2.5 py-2 text-left transition ${active ? "border-[var(--ocean-glass-control-edge-strong)] bg-[var(--ocean-glass-strong)]" : "border-transparent hover:border-border hover:bg-background"}`}
+                                    data-drama-scene-item={active ? "active" : "idle"}
                                     onClick={() => onSelect(shot)}
                                     aria-current={active ? "true" : undefined}
                                 >

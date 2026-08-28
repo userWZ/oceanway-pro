@@ -62,7 +62,7 @@ export function DramaAssetsPanel({ project, episode }: { project: DramaProject; 
     };
 
     return (
-        <div className="min-w-0" data-drama-assets-library>
+        <div className="min-w-0" data-drama-assets-library data-ocean-pattern="asset-browser">
             <div className="flex min-w-0 flex-col gap-2 border-b border-border pb-3 xl:flex-row xl:items-center" data-drama-assets-toolbar>
                 <nav className="hide-scrollbar flex min-w-0 shrink-0 gap-1 overflow-x-auto" aria-label="项目资产分类">
                     {assetKinds.map((kind) => {
@@ -75,6 +75,7 @@ export function DramaAssetsPanel({ project, episode }: { project: DramaProject; 
                                 type="button"
                                 className={`flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition ${active ? "bg-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
                                 style={active ? { color: "var(--background)" } : undefined}
+                                data-drama-asset-tab={active ? "active" : "idle"}
                                 onClick={() => {
                                     setActiveKind(kind);
                                     setQuery("");
@@ -135,7 +136,7 @@ export function DramaAssetsPanel({ project, episode }: { project: DramaProject; 
             </div>
 
             {visibleRows.length ? (
-                <div className="mt-3 grid min-w-0 grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]" data-drama-asset-grid>
+                <div className="mt-3 grid min-w-0 grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))]" data-drama-asset-grid data-ocean-pattern="asset-browser">
                     {visibleRows.map((row) => (
                         <DramaAssetCard
                             key={row.asset.id}
@@ -177,9 +178,9 @@ function DramaAssetCard({ kind, row, onEdit, onDelete }: { kind: DramaAssetKind;
     const primary = references.find((reference) => reference.id === asset.primaryReferenceId) || references[0];
 
     return (
-        <article className="group relative min-w-0 overflow-hidden rounded-md border border-border bg-card transition hover:border-foreground/25 hover:shadow-[0_6px_18px_rgba(15,23,42,.07)]">
+        <article className="group relative min-w-0 overflow-hidden rounded-md border border-border bg-card transition hover:border-foreground/25 hover:shadow-sm" data-drama-asset-card>
             <button type="button" className="block w-full text-left" onClick={onEdit} aria-label={`编辑${definition.title}：${asset.name}`}>
-                <div className="grid aspect-[16/10] w-full place-items-center overflow-hidden bg-muted/55">
+                <div className="grid aspect-[16/10] w-full place-items-center overflow-hidden bg-muted/55" data-drama-asset-media>
                     {primary?.url ? (
                         <Image src={imagePreviewUrl(primary.url, 480)} alt={`${asset.name}基准图`} rootClassName="!block !size-full" className="!size-full !object-cover transition duration-300 group-hover:scale-[1.02]" preview={false} />
                     ) : (
@@ -189,7 +190,7 @@ function DramaAssetCard({ kind, row, onEdit, onDelete }: { kind: DramaAssetKind;
                         </div>
                     )}
                 </div>
-                <div className="min-w-0 px-2.5 py-2">
+                <div className="min-w-0 px-2.5 py-2" data-drama-asset-card-details>
                     <div className="flex min-w-0 items-center gap-2 pr-7">
                         <h3 className="min-w-0 flex-1 truncate text-sm font-semibold" title={asset.name}>
                             {asset.name}
@@ -234,7 +235,7 @@ function DramaAssetCard({ kind, row, onEdit, onDelete }: { kind: DramaAssetKind;
 function DramaSourceAssetStrip({ project }: { project: DramaProject }) {
     const [expanded, setExpanded] = useState(false);
     return (
-        <section className="mt-4 overflow-hidden rounded-md border border-border bg-card/60" data-drama-source-assets>
+        <section className="mt-4 overflow-hidden rounded-md border border-border bg-card/60" data-drama-source-assets data-ocean-pattern="asset-source-strip">
             <button type="button" className="flex h-10 w-full items-center gap-2 px-3 text-left text-sm transition hover:bg-muted/60" onClick={() => setExpanded((current) => !current)} aria-expanded={expanded}>
                 {expanded ? <ChevronDown className="size-4 text-muted-foreground" aria-hidden /> : <ChevronRight className="size-4 text-muted-foreground" aria-hidden />}
                 <FileText className="size-3.5 text-muted-foreground" aria-hidden />
@@ -247,7 +248,7 @@ function DramaSourceAssetStrip({ project }: { project: DramaProject }) {
                     {project.sourceAssets?.map((asset) => {
                         const url = asset.serverUrl || asset.remoteUrl || "";
                         return (
-                            <article key={asset.id} className="flex min-w-0 items-center gap-2 overflow-hidden rounded-md border border-border bg-background p-1.5">
+                            <article key={asset.id} className="flex min-w-0 items-center gap-2 overflow-hidden rounded-md border border-border bg-background p-1.5" data-drama-source-asset>
                                 <div className="grid size-12 shrink-0 place-items-center overflow-hidden rounded bg-muted/55">
                                     {url && asset.type !== "text" ? <AgentMediaPreview type={asset.type} url={url} title={asset.title || "项目来源素材"} className="size-full" /> : <FileText className="size-4 text-muted-foreground" />}
                                 </div>

@@ -135,7 +135,12 @@ export function DramaAgentPanel({
             data-drama-agent-panel-frame
             aria-hidden={!open}
         >
-            <aside className={`relative h-full min-w-0 shrink-0 border-l border-border ${resizing ? "" : "transition-transform duration-300 ease-out"} ${open ? "translate-x-0" : "translate-x-8"}`} style={{ width: "100%" }} aria-label="项目 Agent 面板">
+            <aside
+                className={`relative h-full min-w-0 shrink-0 border-l border-border ${resizing ? "" : "transition-transform duration-300 ease-out"} ${open ? "translate-x-0" : "translate-x-8"}`}
+                style={{ width: "100%" }}
+                aria-label="项目 Agent 面板"
+                data-drama-agent-panel
+            >
                 <button type="button" className="absolute inset-y-0 left-0 z-40 w-4 -translate-x-1/2 cursor-col-resize" onMouseDown={startResize} aria-label="调整项目 Agent 面板宽度" />
                 {content}
             </aside>
@@ -646,8 +651,8 @@ function DramaAgentContent({
     };
 
     return (
-        <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
-            <div className="flex h-12 shrink-0 items-center border-b border-border px-3.5">
+        <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden" data-drama-agent-panel-content>
+            <div className="flex h-12 shrink-0 items-center border-b border-border px-3.5" data-drama-agent-panel-header>
                 <div className="flex w-full min-w-0 items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2 font-medium">
                         <SiteLogo logoUrl={site.logoUrl} className="size-5" />
@@ -669,6 +674,7 @@ function DramaAgentContent({
                             trigger="click"
                             placement="bottomRight"
                             arrow={false}
+                            className="drama-agent-history-popover"
                             open={historyOpen}
                             onOpenChange={setHistoryVisibility}
                             styles={{ container: { padding: 4, borderRadius: 10 } }}
@@ -690,7 +696,7 @@ function DramaAgentContent({
                                 <Button
                                     type="text"
                                     shape="circle"
-                                    className={`!size-8 !min-w-8 ${historyOpen ? "!bg-primary/10 !text-primary" : ""}`}
+                                    className={`!size-8 !min-w-8 ${historyOpen ? "!bg-transparent !text-foreground" : ""}`}
                                     icon={<History className="size-4" />}
                                     aria-label="打开项目 Agent 历史对话"
                                     aria-expanded={historyOpen}
@@ -746,9 +752,9 @@ function DramaAgentContent({
                     const messageAssets = [...(assetsByRun.get(message.id) || []), ...(message.runId ? assetsByRun.get(message.runId) || [] : [])].filter((asset, index, list) => list.findIndex((item) => item.id === asset.id) === index);
                     const displayContent = message.status === "failed" ? friendlyAgentError(message.content) : formatAgentMessageText(message.content);
                     return (
-                        <div key={message.id} className={`group/message min-w-0 ${message.role === "user" ? "pl-8 text-right" : "pr-2"}`}>
+                        <div key={message.id} className={`group/message min-w-0 ${message.role === "user" ? "pl-8 text-right" : "pr-2"}`} data-drama-agent-message={message.role} data-drama-agent-message-status={message.status}>
                             {referencedAssets.length ? <DramaMessageReferences assets={referencedAssets} /> : null}
-                            <div className={`min-w-0 break-words text-sm leading-6 [overflow-wrap:anywhere] ${message.status === "failed" ? "text-red-500" : "text-foreground"}`}>
+                            <div className={`min-w-0 break-words text-sm leading-6 [overflow-wrap:anywhere] ${message.status === "failed" ? "text-red-500" : "text-foreground"}`} data-drama-agent-message-bubble>
                                 {message.status === "running" ? <LoaderCircle className="mr-1 inline size-3.5 animate-spin" /> : null}
                                 {message.role === "assistant" && message.status === "completed" ? <AgentMarkdown>{displayContent}</AgentMarkdown> : <span className="whitespace-pre-wrap">{displayContent}</span>}
                             </div>
@@ -786,7 +792,7 @@ function DramaAgentContent({
                 })}
                 <div ref={endRef} />
             </div>
-            <div className="mx-3 mb-3 mt-2 min-w-0 shrink-0 rounded-2xl border border-border bg-background px-3.5 pb-3.5 pt-3.5 shadow-sm" data-drama-agent-composer onWheelCapture={(event) => event.stopPropagation()}>
+            <div className="mx-3 mb-3 mt-2 min-w-0 shrink-0 rounded-2xl border border-border bg-background px-3.5 pb-3.5 pt-3.5 shadow-sm" data-drama-agent-composer data-ocean-pattern="agent-composer" onWheelCapture={(event) => event.stopPropagation()}>
                 {selectedSkill ? <CreativeAgentSkillCard skill={selectedSkill} onRemove={() => setSelectedSkillId(undefined)} className="pb-1" /> : null}
                 <div className="flex min-w-0 items-start gap-2" data-drama-agent-input-row>
                     {selectedAssets.length || !sending ? (
@@ -827,6 +833,7 @@ function DramaAgentContent({
                         placement="topLeft"
                         autoAdjustOverflow={{ adjustX: 1, adjustY: 1 }}
                         arrow={false}
+                        className="drama-agent-mention-popover"
                         open={mentionQuery !== null}
                         onOpenChange={(nextOpen) => {
                             if (!nextOpen) setMentionQuery(null);
@@ -923,7 +930,7 @@ function DramaMessageReferences({ assets }: { assets: CreativeAsset[] }) {
                 const url = asset.serverUrl || asset.remoteUrl || "";
                 if (asset.type !== "image" || !url) return [];
                 return (
-                    <div key={asset.id} className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-border bg-muted" title={asset.title || "参考图"}>
+                    <div key={asset.id} className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-border bg-muted" title={asset.title || "参考图"} data-drama-agent-reference>
                         <AgentMediaPreview type="image" url={url} title={asset.title || "参考图"} className="size-full" />
                         <span className="absolute left-1 top-1 rounded bg-black/65 px-1 py-0.5 text-[9px] font-medium leading-none text-white">{imageReferenceLabel(imageIndex++)}</span>
                     </div>
