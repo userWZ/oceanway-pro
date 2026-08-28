@@ -1,10 +1,10 @@
 "use client";
 
-import { KeyRound, Plus, RefreshCw, ShieldCheck, Trash2, Copy, Eye, EyeOff, Clock3 } from "lucide-react";
+import { AlertTriangle, Check, Clock3, Copy, Eye, EyeOff, KeyRound, Plus, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
-import { OceanDialog, OceanGlassCard } from "@/components/ocean";
+import { OceanDialog, OceanGlassCard, OceanReveal, OceanStatusCluster } from "@/components/ocean";
 import { Button, EmptyState, Field, Input, StatusBadge } from "@/components/ui";
 import { useCopyText } from "@/hooks/use-copy-text";
 import { createRetailKey, deleteRetailKey, listRetailKeys, revealRetailKey, type CreateRetailKeyInput, RetailApiError } from "@/services/api/retail";
@@ -19,26 +19,30 @@ const statusCopy: Record<RetailApiKey["status"], { label: string; tone: "success
 export default function KeysPage() {
     const [keys, setKeys] = useState<RetailApiKey[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const [listError, setListError] = useState<string | null>(null);
+    const [actionError, setActionError] = useState<string | null>(null);
+    const [formError, setFormError] = useState<string | null>(null);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [name, setName] = useState("");
+    const [nameError, setNameError] = useState<string | null>(null);
     const [expiresAt, setExpiresAt] = useState("");
     const [saving, setSaving] = useState(false);
     const [secret, setSecret] = useState<RetailCreatedApiKey | null>(null);
     const [revealingId, setRevealingId] = useState<string | null>(null);
     const [revealed, setRevealed] = useState<{ id: string; value: string } | null>(null);
     const [deletingId, setDeletingId] = useState<string | null>(null);
+    const [deleteCandidate, setDeleteCandidate] = useState<RetailApiKey | null>(null);
     const copyText = useCopyText();
 
     const loadKeys = useCallback(async (signal?: AbortSignal) => {
         setLoading(true);
-        setError(null);
+        setListError(null);
         setRevealed(null);
         try {
             setKeys(await listRetailKeys(signal));
         } catch (cause) {
             if (signal?.aborted) return;
-            setError(readRetailError(cause, "API Key 暂时无法加载"));
+            setListError(readRetailError(cause, "API Key 暂时无法加载"));
         } finally {
             if (!signal?.aborted) setLoading(false);
         }
@@ -58,17 +62,21 @@ export default function KeysPage() {
 
     const openCreate = () => {
         setName("");
+        setNameError(null);
         setExpiresAt("");
         setSecret(null);
+        setFormError(null);
+        setActionError(null);
         setDialogOpen(true);
     };
 
     const submitCreate = async () => {
         const trimmed = name.trim();
-        if (!trimmed) return setError("请填写 Key 名称");
-        if (trimmed.length > 80) return setError("Key 名称不能超过 80 个字符");
+        if (!trimmed) return setNameError("请填写 Key 名称");
+        if (trimmed.length > 80) return setNameError("Key 名称不能超过 80 个字符");
+        setNameError(null);
         setSaving(true);
-        setError(null);
+        setFormError(null);
         const input: CreateRetailKeyInput = { name: trimmed, expires_at: expiresAt ? new Date(`${expiresAt}T23:59:59.000Z`).toISOString() : null };
         try {
             const created = await createRetailKey(input);
@@ -80,36 +88,46 @@ export default function KeysPage() {
             setSecret({ ...metadata, secret: createdSecret });
             setDialogOpen(false);
         } catch (cause) {
-            setError(readRetailError(cause, "Key 创建失败"));
+            setFormError(readRetailError(cause, "Key 创建失败"));
         } finally {
             setSaving(false);
         }
     };
 
     const reveal = async (item: RetailApiKey) => {
-        if (!item.secret_available) return setError("此 Key 暂无可恢复的 Secret");
+        if (!item.secret_available) return setActionError("此 Key 暂无可恢复的 Secret");
         setRevealingId(item.id);
-        setError(null);
+        setActionError(null);
         try {
             const result = await revealRetailKey(item.id);
             setRevealed({ id: item.id, value: result.secret });
         } catch (cause) {
-            setError(readRetailError(cause, "Secret 暂时无法取回"));
+            setActionError(readRetailError(cause, "Secret 暂时无法取回"));
         } finally {
             setRevealingId(null);
         }
     };
 
-    const remove = async (item: RetailApiKey) => {
-        if (!window.confirm(`确定删除“${item.name}”吗？删除后该 Key 会立即失效。`)) return;
+    const toggleReveal = (item: RetailApiKey) => {
+        if (revealed?.id === item.id) {
+            setRevealed(null);
+            return;
+        }
+        void reveal(item);
+    };
+
+    const remove = async () => {
+        const item = deleteCandidate;
+        if (!item) return;
         setDeletingId(item.id);
-        setError(null);
+        setActionError(null);
         try {
             await deleteRetailKey(item.id);
             setKeys((current) => current.filter((entry) => entry.id !== item.id));
             if (revealed?.id === item.id) setRevealed(null);
+            setDeleteCandidate(null);
         } catch (cause) {
-            setError(readRetailError(cause, "Key 删除失败"));
+            setActionError(readRetailError(cause, "Key 删除失败"));
         } finally {
             setDeletingId(null);
         }
@@ -119,80 +137,110 @@ export default function KeysPage() {
 
     return (
         <main className="h-full min-h-0 overflow-y-auto px-3 py-4 text-[var(--ocean-air-text)] sm:px-6 sm:py-6 lg:px-8 lg:py-8">
-            <div className="mx-auto w-full max-w-[1320px]">
-                <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                        <div className="flex items-center gap-2 text-xs font-medium text-[var(--ocean-air-text-muted)]">
-                            <KeyRound className="size-4" aria-hidden="true" />
-                            开发者接入
+            <div className="mx-auto w-full max-w-[1320px] pb-4">
+                <OceanReveal>
+                    <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+                        <div className="min-w-0">
+                            <div className="flex items-center gap-2 text-xs font-medium text-[var(--ocean-air-text-muted)]">
+                                <KeyRound className="size-4" aria-hidden="true" />
+                                开发者接入
+                            </div>
+                            <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">API 与密钥</h1>
+                            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--ocean-air-text-muted)]">为外部工具创建通用 API Key。Key 不绑定模型、渠道或供应商，所有 Secret 都只在你的明确操作后短暂出现。</p>
                         </div>
-                        <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">API 与密钥</h1>
-                        <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--ocean-air-text-muted)]">为外部工具创建通用 API Key。Key 不绑定模型、渠道或供应商，所有 Secret 都只在你的明确操作后短暂出现。</p>
+                        <Button className="self-start lg:self-auto" variant="primary" leadingIcon={<Plus />} onClick={openCreate}>
+                            创建 Key
+                        </Button>
+                    </header>
+                </OceanReveal>
+
+                <OceanStatusCluster
+                    className="mt-5"
+                    label="Key 状态摘要"
+                    items={[
+                        { id: "total", label: "已创建", detail: `${keys.length} 个`, tone: "neutral", loading },
+                        { id: "active", label: "使用中", detail: `${activeCount} 个`, tone: activeCount ? "success" : "neutral", loading },
+                        { id: "security", label: "Secret 安全", detail: "仅按需取回", tone: "success", icon: <Check className="size-3.5" /> },
+                    ]}
+                />
+
+                {actionError ? (
+                    <div
+                        className="mt-4 flex items-start justify-between gap-3 rounded-[16px] border border-[color-mix(in_srgb,var(--ocean-air-danger)_28%,transparent)] bg-[color-mix(in_srgb,var(--ocean-air-danger)_8%,transparent)] px-3 py-2.5 text-xs text-[var(--ocean-air-danger-text)]"
+                        role="alert"
+                    >
+                        <span>{actionError}</span>
+                        <button type="button" className="font-medium underline underline-offset-2" onClick={() => setActionError(null)}>
+                            关闭
+                        </button>
                     </div>
-                    <Button variant="primary" leadingIcon={<Plus />} onClick={openCreate}>
-                        创建 Key
-                    </Button>
-                </header>
+                ) : null}
 
                 <div className="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,340px)]">
-                    <OceanGlassCard as="section" variant="panel" className="p-4 sm:p-5" aria-labelledby="keys-list-title">
-                        <div className="flex items-center justify-between gap-3">
-                            <div>
-                                <h2 id="keys-list-title" className="text-base font-semibold">
-                                    我的 Key
-                                </h2>
-                                <p className="mt-1 text-xs text-[var(--ocean-air-text-muted)]">{activeCount} 个使用中 · 列表不会返回完整 Secret</p>
+                    <OceanReveal>
+                        <OceanGlassCard as="section" variant="panel" className="p-4 sm:p-5" aria-labelledby="keys-list-title">
+                            <div className="flex items-center justify-between gap-3">
+                                <div className="min-w-0">
+                                    <h2 id="keys-list-title" className="text-base font-semibold">
+                                        我的 Key
+                                    </h2>
+                                    <p className="mt-1 text-xs text-[var(--ocean-air-text-muted)]">{activeCount} 个使用中 · 列表不会返回完整 Secret</p>
+                                </div>
+                                <Button variant="ghost" size="icon" aria-label="刷新 Key" title="刷新 Key" onClick={() => void loadKeys()}>
+                                    <RefreshCw />
+                                </Button>
                             </div>
-                            <Button variant="ghost" size="icon" aria-label="刷新 Key" title="刷新 Key" onClick={() => void loadKeys()}>
-                                <RefreshCw />
-                            </Button>
-                        </div>
-                        {error ? (
-                            <div
-                                className="mt-4 flex items-start justify-between gap-3 rounded-[14px] border border-[color-mix(in_srgb,var(--ocean-air-danger)_28%,transparent)] bg-[color-mix(in_srgb,var(--ocean-air-danger)_8%,transparent)] px-3 py-2.5 text-xs text-[var(--ocean-air-danger-text)]"
-                                role="alert"
-                            >
-                                <span>{error}</span>
-                                <button type="button" className="font-medium underline underline-offset-2" onClick={() => void loadKeys()}>
-                                    重试
-                                </button>
-                            </div>
-                        ) : null}
-                        {loading ? (
-                            <div className="mt-4 grid gap-3" aria-busy="true">
-                                {[1, 2, 3].map((item) => (
-                                    <div key={item} className="h-[92px] animate-pulse rounded-[18px] bg-[var(--ocean-glass-subtle)]" />
-                                ))}
-                            </div>
-                        ) : keys.length ? (
-                            <div className="mt-4 grid gap-3">
-                                {keys.map((item) => (
-                                    <KeyRow
-                                        key={item.id}
-                                        item={item}
-                                        revealing={revealingId === item.id}
-                                        deleting={deletingId === item.id}
-                                        revealed={revealed?.id === item.id ? revealed.value : undefined}
-                                        onReveal={() => void reveal(item)}
-                                        onCopy={(value) => copyText(value, "Key 已复制")}
-                                        onDelete={() => void remove(item)}
+                            {listError ? (
+                                <div
+                                    className="mt-4 flex items-start justify-between gap-3 rounded-[14px] border border-[color-mix(in_srgb,var(--ocean-air-danger)_28%,transparent)] bg-[color-mix(in_srgb,var(--ocean-air-danger)_8%,transparent)] px-3 py-2.5 text-xs text-[var(--ocean-air-danger-text)]"
+                                    role="alert"
+                                >
+                                    <span>{listError}</span>
+                                    <button type="button" className="font-medium underline underline-offset-2" onClick={() => void loadKeys()}>
+                                        重试
+                                    </button>
+                                </div>
+                            ) : null}
+                            {loading ? (
+                                <div className="mt-4 grid gap-3" aria-busy="true">
+                                    {[1, 2, 3].map((item) => (
+                                        <div key={item} className="h-[92px] animate-pulse rounded-[18px] bg-[var(--ocean-glass-subtle)]" />
+                                    ))}
+                                </div>
+                            ) : keys.length ? (
+                                <div className="mt-4 grid gap-1">
+                                    {keys.map((item, index) => (
+                                        <OceanReveal key={item.id} delay={Math.min(index * 45, 180)}>
+                                            <KeyRow
+                                                item={item}
+                                                revealing={revealingId === item.id}
+                                                deleting={deletingId === item.id}
+                                                revealed={revealed?.id === item.id ? revealed.value : undefined}
+                                                onReveal={() => toggleReveal(item)}
+                                                onCopy={(value) => copyText(value, "Key 已复制")}
+                                                onDelete={() => {
+                                                    setActionError(null);
+                                                    setDeleteCandidate(item);
+                                                }}
+                                            />
+                                        </OceanReveal>
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="mt-4">
+                                    <EmptyState
+                                        title="还没有 API Key"
+                                        description="创建一个 Key，用于在外部工具中调用 OceanWay 的公开能力。"
+                                        action={
+                                            <Button variant="secondary" size="sm" leadingIcon={<Plus />} onClick={openCreate}>
+                                                创建第一个 Key
+                                            </Button>
+                                        }
                                     />
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="mt-4">
-                                <EmptyState
-                                    title="还没有 API Key"
-                                    description="创建一个 Key，用于在外部工具中调用 OceanWay 的公开能力。"
-                                    action={
-                                        <Button variant="secondary" size="sm" leadingIcon={<Plus />} onClick={openCreate}>
-                                            创建第一个 Key
-                                        </Button>
-                                    }
-                                />
-                            </div>
-                        )}
-                    </OceanGlassCard>
+                                </div>
+                            )}
+                        </OceanGlassCard>
+                    </OceanReveal>
 
                     <aside className="grid content-start gap-4">
                         <OceanGlassCard as="section" variant="card" className="p-4 sm:p-5">
@@ -242,12 +290,32 @@ export default function KeysPage() {
                 destroyOnClose
             >
                 <div className="grid gap-4 py-2">
-                    <Field label="名称" hint="例如：本地脚本、团队工具。最多 80 个字符。">
-                        <Input autoFocus value={name} maxLength={80} placeholder="给这个 Key 起个名字" onChange={(event) => setName(event.target.value)} />
+                    <Field label="名称" hint="例如：本地脚本、团队工具。最多 80 个字符。" error={nameError || undefined} htmlFor="key-name" errorId="key-name-error">
+                        <Input
+                            id="key-name"
+                            autoFocus
+                            value={name}
+                            maxLength={80}
+                            placeholder="给这个 Key 起个名字"
+                            onChange={(event) => {
+                                setName(event.target.value);
+                                if (nameError) setNameError(null);
+                            }}
+                            aria-invalid={nameError ? "true" : undefined}
+                            aria-describedby={nameError ? "key-name-error" : undefined}
+                        />
                     </Field>
                     <Field label="过期时间" hint="留空表示不过期。">
                         <Input type="date" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} />
                     </Field>
+                    {formError ? (
+                        <p
+                            className="rounded-[14px] border border-[color-mix(in_srgb,var(--ocean-air-danger)_28%,transparent)] bg-[color-mix(in_srgb,var(--ocean-air-danger)_8%,transparent)] px-3 py-2.5 text-xs leading-5 text-[var(--ocean-air-danger-text)]"
+                            role="alert"
+                        >
+                            {formError}
+                        </p>
+                    ) : null}
                     <p className="rounded-[14px] bg-[var(--ocean-glass-subtle)] px-3 py-2.5 text-xs leading-5 text-[var(--ocean-air-text-muted)]">创建后会显示一次 Secret，也可以之后通过单个 Key 的“取回 Secret”操作再次查看。</p>
                 </div>
             </OceanDialog>
@@ -280,14 +348,57 @@ export default function KeysPage() {
                     </div>
                 ) : null}
             </OceanDialog>
+
+            <OceanDialog
+                open={Boolean(deleteCandidate)}
+                onCancel={() => {
+                    if (!deletingId) setDeleteCandidate(null);
+                }}
+                title="删除 API Key"
+                footer={
+                    <div className="flex justify-end gap-2">
+                        <Button variant="ghost" disabled={Boolean(deletingId)} onClick={() => setDeleteCandidate(null)}>
+                            取消
+                        </Button>
+                        <Button variant="danger" loading={Boolean(deletingId)} onClick={() => void remove()}>
+                            删除并立即失效
+                        </Button>
+                    </div>
+                }
+                destroyOnClose
+            >
+                {deleteCandidate ? (
+                    <div className="grid gap-3 py-2">
+                        <div className="flex items-start gap-3">
+                            <span className="grid size-9 shrink-0 place-items-center rounded-[13px] bg-[color-mix(in_srgb,var(--ocean-air-danger)_10%,transparent)] text-[var(--ocean-air-danger-text)]">
+                                <AlertTriangle className="size-4" aria-hidden="true" />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="text-sm leading-6 text-[var(--ocean-air-text)]">
+                                    确定删除“<span className="font-medium">{deleteCandidate.name}</span>”吗？
+                                </p>
+                                <p className="mt-1 text-xs leading-5 text-[var(--ocean-air-text-muted)]">删除后该 Key 会立即失效且不可恢复；历史用量和审计记录仍会保留。</p>
+                            </div>
+                        </div>
+                        {actionError ? (
+                            <p
+                                className="rounded-[14px] border border-[color-mix(in_srgb,var(--ocean-air-danger)_28%,transparent)] bg-[color-mix(in_srgb,var(--ocean-air-danger)_8%,transparent)] px-3 py-2.5 text-xs leading-5 text-[var(--ocean-air-danger-text)]"
+                                role="alert"
+                            >
+                                {actionError}
+                            </p>
+                        ) : null}
+                    </div>
+                ) : null}
+            </OceanDialog>
         </main>
     );
 }
 
 function KeyRow({ item, revealing, deleting, revealed, onReveal, onCopy, onDelete }: { item: RetailApiKey; revealing: boolean; deleting: boolean; revealed?: string; onReveal: () => void; onCopy: (value: string) => void; onDelete: () => void }) {
-    const status = statusCopy[item.status];
+    const status = statusCopy[item.status] ?? { label: "状态未知", tone: "neutral" as const };
     return (
-        <article className="rounded-[18px] border border-[var(--ocean-glass-control-edge)] bg-[color-mix(in_srgb,var(--ocean-air-surface)_32%,transparent)] p-3.5 transition-colors hover:border-[var(--ocean-glass-control-edge-strong)] sm:p-4">
+        <article className="rounded-[16px] bg-[color-mix(in_srgb,var(--ocean-air-surface)_30%,transparent)] p-3.5 transition-colors hover:bg-[color-mix(in_srgb,var(--ocean-air-surface)_48%,transparent)] sm:p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
                     <span className="grid size-9 shrink-0 place-items-center rounded-[12px] bg-[var(--ocean-glass-subtle)] text-[var(--ocean-air-text-muted)]">
@@ -303,9 +414,9 @@ function KeyRow({ item, revealing, deleting, revealed, onReveal, onCopy, onDelet
                         </p>
                     </div>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center justify-end gap-1">
                     <Button variant="ghost" size="sm" loading={revealing} disabled={!item.secret_available || item.status === "expired"} leadingIcon={revealed ? <EyeOff /> : <Eye />} onClick={onReveal}>
-                        {revealed ? "再次取回" : "取回 Secret"}
+                        {revealed ? "隐藏 Secret" : "取回 Secret"}
                     </Button>
                     <Button variant="ghost" size="icon" aria-label={`复制 ${item.name} 的 Secret`} title="复制 Secret" disabled={!revealed} onClick={() => revealed && onCopy(revealed)}>
                         <Copy />
