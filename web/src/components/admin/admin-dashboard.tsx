@@ -5,9 +5,8 @@ import { AdminOverview } from "@/components/admin/admin-overview";
 import { AdminSectionNav } from "@/components/admin/admin-section-nav";
 import type { AdminSectionKey } from "@/components/admin/admin-sections";
 import { Button, Form, Input, Modal } from "antd";
-import { Copy, Menu, Plus, Sparkles } from "lucide-react";
+import { Copy, Menu, Plus } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 
