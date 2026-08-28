@@ -1,16 +1,19 @@
 "use client";
 
-import { FolderPlus, RotateCcw, Search } from "lucide-react";
+import { BookOpen, FolderPlus, RotateCcw, Search } from "lucide-react";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
-import { App, Button, Input, Pagination, Select, Spin } from "antd";
+import { App, Input, Pagination, Select } from "antd";
 
+import { OceanGlassCard, OceanLoadingShell, OceanReveal, OceanStatusCluster, OceanUtilityControl } from "@/components/ocean";
+import { Button, EmptyState } from "@/components/ui";
 import { PromptCard } from "@/components/prompts/prompt-card";
-import { CompactEmptyState } from "@/components/compact-empty-state";
 import { PromptDetailDialog } from "@/components/prompts/prompt-detail-dialog";
 import { usePromptPage } from "@/components/prompts/use-prompt-list";
 import { useCopyText } from "@/hooks/use-copy-text";
 import { useAssetStore } from "@/stores/use-asset-store";
 import { ALL_PROMPTS_OPTION, type Prompt } from "@/services/api/prompts";
+
+import styles from "./prompts-page.module.css";
 
 const PAGE_SIZE = 16;
 
@@ -23,7 +26,7 @@ export default function PromptsPage() {
     const [selectedPrompt, setSelectedPrompt] = useState<Prompt | null>(null);
     const [selectedPromptPreviewUrl, setSelectedPromptPreviewUrl] = useState("");
     const scrollContainerRef = useRef<HTMLElement | null>(null);
-    const listStartRef = useRef<HTMLDivElement | null>(null);
+    const listStartRef = useRef<HTMLElement | null>(null);
     const addAsset = useAssetStore((state) => state.addAsset);
     const copyText = useCopyText();
     const deferredKeyword = useDeferredValue(titleKeyword.trim());
@@ -80,55 +83,87 @@ export default function PromptsPage() {
     };
 
     return (
-        <div className="flex h-full flex-col overflow-hidden bg-background text-stone-800 dark:text-stone-100">
-            <main ref={scrollContainerRef} className="min-h-0 flex-1 overflow-y-auto bg-background px-3 py-3 sm:px-6 sm:py-8">
-                <div className="mx-auto max-w-7xl">
-                    <div>
-                        <h1 className="text-xl font-semibold text-stone-950 sm:text-2xl dark:text-stone-100">提示词库</h1>
-                        <p className="mt-1.5 text-xs leading-5 text-stone-500 sm:mt-2 sm:text-sm dark:text-stone-400">浏览公共提示词，复制使用或保存到我的素材。</p>
-                    </div>
-
-                    <section className="mt-2.5 rounded-xl border border-border bg-card p-2 sm:mt-6 sm:p-3.5">
-                        <div className="grid min-w-0 grid-cols-2 gap-1.5 sm:grid-cols-[minmax(240px,1fr)_160px_180px_auto] sm:items-center sm:gap-2">
-                            <div className="col-span-2 min-w-0 sm:col-span-1">
-                                <Input
-                                    allowClear
-                                    className="!h-9 w-full"
-                                    prefix={<Search className="size-4 text-stone-400" />}
-                                    value={titleKeyword}
-                                    placeholder="搜索标题或提示词"
-                                    onChange={(event) => {
-                                        setTitleKeyword(event.target.value);
-                                        setPage(1);
-                                    }}
-                                />
+        <main ref={scrollContainerRef} className={styles.page} data-ocean-page="prompts">
+            <div className={styles.container}>
+                <OceanReveal>
+                    <header className={styles.header}>
+                        <div className={styles.headingCopy}>
+                            <div className={styles.eyebrow}>
+                                <span className={styles.eyebrowIcon}>
+                                    <BookOpen className="size-4" aria-hidden="true" />
+                                </span>
+                                灵感空间
                             </div>
-                            <div className="min-w-0">
-                                <Select aria-label="提示词分类" className="w-full" value={selectedCategory} options={promptCategoryOptions.map((category) => ({ label: category, value: category }))} onChange={updateCategory} />
-                            </div>
-                            <div className="min-w-0">
-                                <Select showSearch aria-label="提示词标签" className="w-full" optionFilterProp="label" value={selectedTag} options={promptTags.map((tag) => ({ label: tag, value: tag }))} onChange={updateTag} />
-                            </div>
-                            <div className="col-span-2 flex min-h-8 items-center justify-between gap-2 sm:col-span-1 sm:justify-end">
-                                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">共 {totalPrompts} 条</span>
-                                <Button aria-label="清除提示词筛选" icon={<RotateCcw className="size-3.5" />} disabled={!hasFilters} onClick={clearFilters}>
-                                    清除
-                                </Button>
-                            </div>
+                            <h1 className={styles.title}>提示词库</h1>
+                            <p className={styles.description}>浏览公共提示词，复制使用或保存到我的素材，让成熟的创作方法可以继续复用。</p>
                         </div>
-                    </section>
+                        <OceanStatusCluster
+                            className={styles.status}
+                            label="提示词库状态"
+                            items={[
+                                { id: "library", label: "公共库", detail: query.isFetching ? "同步中" : `${totalPrompts} 条提示词`, tone: query.isError ? "danger" : query.isFetching ? "info" : "success", loading: query.isFetching },
+                                { id: "actions", label: "使用方式", detail: "复制或保存到素材", tone: "neutral" },
+                            ]}
+                        />
+                    </header>
+                </OceanReveal>
 
-                    <div ref={listStartRef} className="scroll-mt-4 pt-3 sm:pt-5">
-                        {query.isLoading ? (
-                            <div className="flex h-32 items-center justify-center">
-                                <Spin />
+                <OceanReveal delay={55}>
+                    <OceanGlassCard as="section" variant="panel" className={styles.toolbar} aria-label="提示词筛选工具栏">
+                        <div className={styles.toolbarHeading}>
+                            <div className={styles.toolbarCopy}>
+                                <p className={styles.toolbarLabel}>找到适合当前创作的起点</p>
+                                <p className={styles.toolbarHint}>按标题、内容、分类或标签检索，筛选结果会保留在当前页面。</p>
                             </div>
-                        ) : null}
-                        {!query.isLoading ? (
-                            <div className="grid gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 2xl:grid-cols-4">
-                                {promptItems.map((item) => (
+                            <span className={styles.resultCount}>共 {totalPrompts} 条</span>
+                        </div>
+                        <div className={styles.filters}>
+                            <Input
+                                allowClear
+                                className={styles.search}
+                                prefix={<Search className="size-4" aria-hidden="true" />}
+                                value={titleKeyword}
+                                placeholder="搜索标题或提示词"
+                                onChange={(event) => {
+                                    setTitleKeyword(event.target.value);
+                                    setPage(1);
+                                }}
+                                aria-label="搜索标题或提示词"
+                            />
+                            <Select aria-label="提示词分类" className={styles.category} value={selectedCategory} options={promptCategoryOptions.map((category) => ({ label: category, value: category }))} onChange={updateCategory} />
+                            <Select showSearch aria-label="提示词标签" className={styles.tagSelect} optionFilterProp="label" value={selectedTag} options={promptTags.map((tag) => ({ label: tag, value: tag }))} onChange={updateTag} />
+                            <OceanUtilityControl className={styles.clearButton} icon={<RotateCcw />} label="清除" aria-label="清除提示词筛选" disabled={!hasFilters} onClick={clearFilters} />
+                        </div>
+                    </OceanGlassCard>
+                </OceanReveal>
+
+                <section ref={listStartRef} className={styles.resultSection} aria-live="polite" aria-labelledby="prompts-list-title" aria-busy={query.isFetching || undefined}>
+                    <div className={styles.resultHeading}>
+                        <div className={styles.resultCopy}>
+                            <p className={styles.resultLabel}>公共提示词</p>
+                            <h2 id="prompts-list-title" className={styles.sectionTitle}>
+                                从一个清晰的方向开始
+                            </h2>
+                        </div>
+                        <span className={styles.resultCount}>{promptItems.length ? `当前页 ${promptItems.length} 条` : "等待结果"}</span>
+                    </div>
+                    {query.isError ? (
+                        <div className={styles.error} role="alert">
+                            <span>{query.error instanceof Error ? query.error.message : "获取提示词失败"}</span>
+                            <button type="button" className={styles.errorAction} onClick={() => void query.refetch()}>
+                                重试
+                            </button>
+                        </div>
+                    ) : null}
+                    {query.isLoading ? (
+                        <OceanGlassCard as="section" variant="panel" className={styles.stateCard} aria-label="提示词加载中">
+                            <OceanLoadingShell label="正在加载提示词…" />
+                        </OceanGlassCard>
+                    ) : promptItems.length ? (
+                        <div className={styles.grid}>
+                            {promptItems.map((item, index) => (
+                                <OceanReveal key={item.id} className={styles.cardReveal} delay={Math.min(index * 30, 180)}>
                                     <PromptCard
-                                        key={item.id}
                                         item={item}
                                         onOpen={(previewUrl) => {
                                             setSelectedPrompt(item);
@@ -136,23 +171,26 @@ export default function PromptsPage() {
                                         }}
                                         onCopy={() => copyText(item.prompt, "提示词已复制")}
                                         extraAction={
-                                            <Button size="small" icon={<FolderPlus className="size-3.5" />} onClick={() => savePromptAsset(item)}>
+                                            <Button variant="secondary" size="sm" leadingIcon={<FolderPlus />} onClick={() => savePromptAsset(item)}>
                                                 加入我的素材
                                             </Button>
                                         }
                                     />
-                                ))}
-                            </div>
-                        ) : null}
-                        {!query.isLoading && promptItems.length === 0 ? <CompactEmptyState title="没有找到匹配的提示词" description="尝试清除搜索词，或切换分类和标签。" /> : null}
-                        {totalPrompts > PAGE_SIZE ? (
-                            <div className="flex justify-center py-5 sm:py-8">
-                                <Pagination current={page} pageSize={PAGE_SIZE} total={totalPrompts} showSizeChanger={false} showLessItems responsive onChange={changePage} />
-                            </div>
-                        ) : null}
-                    </div>
-                </div>
-            </main>
+                                </OceanReveal>
+                            ))}
+                        </div>
+                    ) : (
+                        <OceanGlassCard as="section" variant="panel" className={styles.emptyCard}>
+                            <EmptyState title="没有找到匹配的提示词" description="尝试清除搜索词，或切换分类和标签。" />
+                        </OceanGlassCard>
+                    )}
+                    {totalPrompts > PAGE_SIZE ? (
+                        <div className={styles.pagination}>
+                            <Pagination current={page} pageSize={PAGE_SIZE} total={totalPrompts} showSizeChanger={false} showLessItems responsive onChange={changePage} />
+                        </div>
+                    ) : null}
+                </section>
+            </div>
 
             <PromptDetailDialog
                 prompt={selectedPrompt}
@@ -164,6 +202,6 @@ export default function PromptsPage() {
                 onCopy={(prompt) => copyText(prompt, "提示词已复制")}
                 onSaveAsset={savePromptAsset}
             />
-        </div>
+        </main>
     );
 }
