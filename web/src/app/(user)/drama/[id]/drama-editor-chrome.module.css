@@ -1,0 +1,293 @@
+.page {
+    --drama-editor-gap: 10px;
+    background: var(--ocean-air-background);
+    color: var(--ocean-air-text);
+    min-width: 0;
+}
+
+.page :global(button),
+.page :global(input),
+.page :global(textarea),
+.page :global(select) {
+    font-family: inherit;
+}
+
+.statePage {
+    align-items: center;
+    background: var(--ocean-air-background);
+    color: var(--ocean-air-text);
+    display: grid;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    padding: 24px;
+    place-items: center;
+}
+
+.loadingShell {
+    max-width: min(560px, 100%);
+    width: 100%;
+}
+
+.stateSurface {
+    max-width: min(560px, 100%);
+    padding: 34px 24px;
+    width: 100%;
+}
+
+.stateSurface :global(.ant-empty-description) {
+    color: var(--ocean-air-text-muted);
+}
+
+.stateSurface :global(.ant-btn) {
+    border-color: var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text);
+}
+
+.stateSurface :global(.ant-btn:hover),
+.stateSurface :global(.ant-btn:focus-visible) {
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+}
+
+.productionSurface {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 56%, transparent);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    margin: var(--drama-editor-gap) var(--drama-editor-gap) var(--drama-editor-gap) 0;
+}
+
+.primaryAction {
+    background: var(--ocean-air-action-fill) !important;
+    border-color: var(--ocean-air-action-fill) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.primaryAction:hover,
+.primaryAction:focus-visible {
+    background: var(--ocean-air-action-hover) !important;
+    border-color: var(--ocean-air-action-hover) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.primaryAction:disabled {
+    background: color-mix(in srgb, var(--ocean-air-action-fill) 48%, var(--ocean-air-surface)) !important;
+    border-color: transparent !important;
+    color: color-mix(in srgb, var(--ocean-air-on-primary) 72%, transparent) !important;
+}
+
+.productionSurface :global([data-drama-production-scroll]) {
+    scrollbar-width: none;
+}
+
+.productionSurface :global([data-drama-production-scroll]::-webkit-scrollbar) {
+    display: none;
+}
+
+/* The header and footer are full-width editor rails. They use the same
+   material math as OceanGlassCard but keep their existing DOM and callbacks. */
+.page :global([data-drama-workspace-header]) {
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    background: var(--ocean-glass) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 20px;
+    box-shadow: var(--ocean-glass-shadow);
+    margin: var(--drama-editor-gap) var(--drama-editor-gap) 0;
+    overflow: hidden;
+}
+
+.page :global([data-drama-workspace-header] [data-drama-stage-navigation]) {
+    border-top-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-drama-workspace-header] > div:first-child),
+.page :global([data-drama-workspace-header] > div:last-child) {
+    background: transparent !important;
+}
+
+.page :global([data-drama-workspace-header] button) {
+    color: var(--ocean-air-text-muted);
+}
+
+.page :global([data-drama-workspace-header] button:hover),
+.page :global([data-drama-workspace-header] button:focus-visible) {
+    color: var(--ocean-air-text);
+}
+
+.page :global([data-drama-workspace-header] [aria-current="step"]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 78%, transparent) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.page :global([data-drama-workspace-header] [aria-current="step"]::after) {
+    background: var(--ocean-air-focus) !important;
+}
+
+.page :global([data-drama-workspace-header] [aria-current="step"] span:first-child) {
+    background: var(--ocean-air-action-fill) !important;
+    border-color: var(--ocean-air-action-fill) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.page :global([data-drama-episode-sidebar]) {
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    background: var(--ocean-glass) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    margin: var(--drama-editor-gap) 0 var(--drama-editor-gap) var(--drama-editor-gap);
+    overflow: hidden;
+}
+
+.page :global([data-drama-episode-panel]) {
+    background: transparent !important;
+}
+
+.page :global([data-drama-episode-panel] > div),
+.page :global([data-drama-episode-panel] > nav),
+.page :global([data-drama-episode-panel] > div:last-child) {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-drama-episode-panel] [aria-current="page"]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+}
+
+.page :global([data-drama-agent-panel-frame]) {
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    background: var(--ocean-glass) !important;
+    border: 1px solid var(--ocean-glass-edge);
+    border-radius: 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    margin: var(--drama-editor-gap) var(--drama-editor-gap) var(--drama-editor-gap) 0;
+}
+
+.page :global([data-drama-agent-panel-frame] > aside) {
+    background: transparent !important;
+    border-left: 0 !important;
+    border-radius: inherit;
+}
+
+.page :global([data-drama-agent-panel-frame][aria-hidden="true"]) {
+    border-color: transparent;
+    box-shadow: none;
+    margin: 0;
+}
+
+.page :global([data-drama-agent-panel-frame] [data-drama-agent-composer]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 66%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    box-shadow: none !important;
+}
+
+.page :global([data-drama-script-global-bar]) {
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    background: var(--ocean-glass) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    margin: 0 var(--drama-editor-gap) var(--drama-editor-gap);
+}
+
+.page :global([data-drama-script-global-bar] button:not(.ant-btn-primary)) {
+    border-color: var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text-muted);
+}
+
+.page :global([data-drama-script-global-bar] button:not(.ant-btn-primary):hover),
+.page :global([data-drama-script-global-bar] button:not(.ant-btn-primary):focus-visible) {
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+}
+
+.page :global([data-drama-stage-header]) {
+    border-bottom-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-drama-stage-header] [data-drama-stage-metrics]) {
+    color: var(--ocean-air-text-quiet);
+}
+
+.page :global([data-drama-stage-header] [data-drama-stage-metrics] > div) {
+    border-left-color: var(--ocean-glass-divider) !important;
+}
+
+@media (max-width: 767px) {
+    .statePage {
+        padding: 16px;
+    }
+
+    .stateSurface {
+        padding: 28px 18px;
+    }
+
+    .page :global([data-drama-workspace-header]) {
+        border-radius: 16px;
+        margin: 8px 8px 0;
+    }
+
+    .productionSurface {
+        border-radius: 18px;
+        margin: 8px;
+    }
+
+    .page :global([data-drama-agent-panel-frame]) {
+        border-radius: 16px;
+        margin: 8px;
+    }
+
+    .page :global([data-drama-script-global-bar]) {
+        border-radius: 16px;
+        margin: 0 8px 8px;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .page :global([data-drama-workspace-header]),
+    .page :global([data-drama-episode-sidebar]),
+    .page :global([data-drama-agent-panel-frame]),
+    .page :global([data-drama-script-global-bar]) {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--ocean-air-surface-strong) !important;
+        box-shadow: none;
+    }
+
+    .productionSurface {
+        background: var(--ocean-air-surface-strong);
+        box-shadow: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page :global([data-drama-workspace-header]),
+    .page :global([data-drama-episode-sidebar]),
+    .page :global([data-drama-agent-panel-frame]),
+    .page :global([data-drama-script-global-bar]) {
+        transition: none !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .page,
+    .statePage {
+        background: Canvas;
+        color: CanvasText;
+    }
+
+    .page :global([data-drama-workspace-header]),
+    .page :global([data-drama-episode-sidebar]),
+    .page :global([data-drama-agent-panel-frame]),
+    .page :global([data-drama-script-global-bar]),
+    .productionSurface,
+    .stateSurface {
+        background: Canvas !important;
+        border: 1px solid CanvasText !important;
+        box-shadow: none;
+        forced-color-adjust: auto;
+    }
+}
