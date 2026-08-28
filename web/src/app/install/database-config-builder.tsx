@@ -5,6 +5,7 @@ import copy from "copy-to-clipboard";
 import { Check, Copy, Database, FileCode2, KeyRound, RefreshCw, Server, TerminalSquare, type LucideIcon } from "lucide-react";
 
 import { buildDeploymentSnippets, generateDeploymentSecret, modeOptions, type DeployMode } from "./database-config";
+import styles from "./install-page.module.css";
 
 export function DatabaseConfigBuilder() {
     const [mode, setMode] = useState<DeployMode>("local");
@@ -76,120 +77,92 @@ export function DatabaseConfigBuilder() {
     };
 
     return (
-        <section className="overflow-hidden rounded-lg border border-slate-200/80 bg-white/78 shadow-sm backdrop-blur">
-            <div className="flex flex-col gap-3 border-b border-slate-200/80 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <section className={styles.databaseSurface} data-ocean-pattern="database-config-builder">
+            <div className={styles.databaseHeader}>
                 <div className="flex items-center gap-3">
-                    <span className="flex size-9 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                    <span className={styles.databaseHeaderIcon}>
                         <Database className="size-5" />
                     </span>
                     <div>
-                        <div className="text-base font-semibold text-slate-950">数据库填写</div>
-                        <div className="text-xs text-slate-400">生成 PostgreSQL 环境变量</div>
+                        <div className={styles.databaseTitle}>数据库填写</div>
+                        <div className={styles.databaseSubtitle}>生成 PostgreSQL 环境变量</div>
                     </div>
                 </div>
-                <div className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">DATABASE_URL</div>
+                <div className={styles.databaseBadge}>DATABASE_URL</div>
             </div>
 
-            <div className="p-4">
-                <div className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 text-sm sm:grid-cols-4">
+            <div className={styles.databaseBody}>
+                <div className={styles.databaseModeTabs} role="tablist" aria-label="数据库部署方式">
                     {modeOptions.map((option) => (
                         <button
                             key={option.value}
                             type="button"
+                            role="tab"
                             onClick={() => changeMode(option.value)}
-                            className={`h-9 rounded-md font-medium transition ${mode === option.value ? "bg-white text-slate-950 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}
+                            className={`${styles.databaseModeTab} ${mode === option.value ? styles.databaseModeTabActive : ""}`}
+                            aria-selected={mode === option.value}
                         >
                             {option.label}
                         </button>
                     ))}
                 </div>
-                <p className="mt-3 border-l-2 border-slate-300 pl-3 text-sm leading-6 text-slate-600">{selectedMode.description}</p>
+                <p className={styles.databaseModeDescription}>{selectedMode.description}</p>
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                     <Field label="Host" value={host} onChange={setHost} placeholder="localhost" />
                     <Field label="Port" value={port} onChange={setPort} placeholder="5432" inputMode="numeric" />
                     <Field label="Database" value={database} onChange={setDatabase} placeholder="vozeb_pro" />
                     <Field label="User" value={username} onChange={setUsername} placeholder="vozeb_pro" />
-                    <label className="block space-y-1.5 sm:col-span-2">
-                        <span className="text-xs font-medium text-slate-500">Password</span>
-                        <input
-                            className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-slate-950 focus:ring-4 focus:ring-slate-950/10"
-                            type="password"
-                            value={password}
-                            onChange={(event) => setPassword(event.target.value)}
-                            placeholder="数据库用户密码"
-                        />
+                    <label className={`${styles.databaseField} sm:col-span-2`}>
+                        <span className={styles.databaseFieldLabel}>Password</span>
+                        <input className={styles.databaseInput} type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="数据库用户密码" />
                     </label>
-                    <label className="block space-y-1.5 sm:col-span-2">
-                        <span className="text-xs font-medium text-slate-500">Encryption Key</span>
+                    <label className={`${styles.databaseField} sm:col-span-2`}>
+                        <span className={styles.databaseFieldLabel}>Encryption Key</span>
                         <span className="flex gap-2">
-                            <input className="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-700 outline-none" value={encryptionKey} readOnly aria-label="敏感配置加密密钥" />
-                            <button
-                                type="button"
-                                onClick={() => setEncryptionKey(generateDeploymentSecret())}
-                                className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950"
-                                title="重新生成加密密钥"
-                                aria-label="重新生成加密密钥"
-                            >
+                            <input className={styles.databaseSecretInput} value={encryptionKey} readOnly aria-label="敏感配置加密密钥" />
+                            <button type="button" onClick={() => setEncryptionKey(generateDeploymentSecret())} className={styles.databaseSecretButton} title="重新生成加密密钥" aria-label="重新生成加密密钥">
                                 <RefreshCw className="size-4" />
                             </button>
                         </span>
                     </label>
-                    <label className="block space-y-1.5 sm:col-span-2">
-                        <span className="text-xs font-medium text-slate-500">Install Token</span>
+                    <label className={`${styles.databaseField} sm:col-span-2`}>
+                        <span className={styles.databaseFieldLabel}>Install Token</span>
                         <span className="flex gap-2">
-                            <input className="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-700 outline-none" value={installToken} readOnly aria-label="一次性安装令牌" />
-                            <button
-                                type="button"
-                                onClick={() => setInstallToken(generateDeploymentSecret())}
-                                className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950"
-                                title="重新生成安装令牌"
-                                aria-label="重新生成安装令牌"
-                            >
+                            <input className={styles.databaseSecretInput} value={installToken} readOnly aria-label="一次性安装令牌" />
+                            <button type="button" onClick={() => setInstallToken(generateDeploymentSecret())} className={styles.databaseSecretButton} title="重新生成安装令牌" aria-label="重新生成安装令牌">
                                 <RefreshCw className="size-4" />
                             </button>
                         </span>
                     </label>
-                    <label className="block space-y-1.5 sm:col-span-2">
-                        <span className="text-xs font-medium text-slate-500">Maintenance Token</span>
+                    <label className={`${styles.databaseField} sm:col-span-2`}>
+                        <span className={styles.databaseFieldLabel}>Maintenance Token</span>
                         <span className="flex gap-2">
-                            <input className="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-700 outline-none" value={maintenanceToken} readOnly aria-label="计划维护任务令牌" />
-                            <button
-                                type="button"
-                                onClick={() => setMaintenanceToken(generateDeploymentSecret())}
-                                className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950"
-                                title="重新生成维护令牌"
-                                aria-label="重新生成维护令牌"
-                            >
+                            <input className={styles.databaseSecretInput} value={maintenanceToken} readOnly aria-label="计划维护任务令牌" />
+                            <button type="button" onClick={() => setMaintenanceToken(generateDeploymentSecret())} className={styles.databaseSecretButton} title="重新生成维护令牌" aria-label="重新生成维护令牌">
                                 <RefreshCw className="size-4" />
                             </button>
                         </span>
                     </label>
-                    <label className="block space-y-1.5 sm:col-span-2">
-                        <span className="text-xs font-medium text-slate-500">Worker Token</span>
+                    <label className={`${styles.databaseField} sm:col-span-2`}>
+                        <span className={styles.databaseFieldLabel}>Worker Token</span>
                         <span className="flex gap-2">
-                            <input className="h-11 min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-700 outline-none" value={workerToken} readOnly aria-label="独立 Worker 令牌" />
-                            <button
-                                type="button"
-                                onClick={() => setWorkerToken(generateDeploymentSecret())}
-                                className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950"
-                                title="重新生成 Worker 令牌"
-                                aria-label="重新生成 Worker 令牌"
-                            >
+                            <input className={styles.databaseSecretInput} value={workerToken} readOnly aria-label="独立 Worker 令牌" />
+                            <button type="button" onClick={() => setWorkerToken(generateDeploymentSecret())} className={styles.databaseSecretButton} title="重新生成 Worker 令牌" aria-label="重新生成 Worker 令牌">
                                 <RefreshCw className="size-4" />
                             </button>
                         </span>
                     </label>
-                    <label className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm sm:col-span-2">
+                    <label className={`${styles.databaseSslToggle} sm:col-span-2`}>
                         <span>
-                            <span className="block font-medium text-slate-900">启用 SSL</span>
-                            <span className="text-xs text-slate-400">云数据库按服务商要求开启</span>
+                            <span className={styles.databaseSslTitle}>启用 SSL</span>
+                            <span className={styles.databaseSslHint}>云数据库按服务商要求开启</span>
                         </span>
-                        <input className="size-4 accent-slate-950" type="checkbox" checked={ssl} onChange={(event) => setSsl(event.target.checked)} />
+                        <input className={styles.databaseCheckbox} type="checkbox" checked={ssl} onChange={(event) => setSsl(event.target.checked)} />
                     </label>
                 </div>
 
-                <div className="mt-4 grid gap-x-5 border-y border-slate-200 py-2 text-xs leading-5 text-slate-500 sm:grid-cols-2">
+                <div className={styles.databaseNotes}>
                     <FieldNote title="Host / Port" text="宝塔宿主机数据库使用 127.0.0.1；Docker 内置数据库使用 postgres。" />
                     <FieldNote title="Database / User" text="建议使用独立库和独立账号，避免和同一 PostgreSQL 内其他项目混用。" />
                     <FieldNote title="Password" text="安装页只生成配置文本，不会把数据库密码保存到浏览器或服务端。" />
@@ -199,37 +172,30 @@ export function DatabaseConfigBuilder() {
                     <FieldNote title="Worker Token" text="App 与生成 Worker 共享的内部令牌，必须与维护令牌不同。" />
                 </div>
 
-                <div className="mt-5">
+                <div className={styles.databaseSnippets}>
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                         <div>
-                            <h3 className="text-sm font-semibold text-slate-950">复制部署配置</h3>
-                            <p className="mt-1 text-xs leading-5 text-slate-500">一次查看一段完整配置，避免窄列和横向滚动。</p>
+                            <h3 className={styles.databaseSectionTitle}>复制部署配置</h3>
+                            <p className={styles.databaseSectionHint}>一次查看一段完整配置，避免窄列和横向滚动。</p>
                         </div>
                     </div>
 
                     {!configurationReady ? (
-                        <div className="my-5 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3.5 text-amber-900">
-                            <KeyRound className="mt-0.5 size-5 shrink-0" />
+                        <div className={styles.databaseAlert}>
+                            <KeyRound className={styles.databaseAlertIcon} />
                             <div>
-                                <div className="text-sm font-semibold">还差数据库密码</div>
-                                <p className="mt-1 text-sm leading-6 text-amber-800">请先填写上方 Password。加密密钥已自动生成，填写完成后复制按钮会立即启用。</p>
+                                <div className={styles.databaseAlertTitle}>还差数据库密码</div>
+                                <p className={styles.databaseAlertText}>请先填写上方 Password。加密密钥已自动生成，填写完成后复制按钮会立即启用。</p>
                             </div>
                         </div>
                     ) : null}
 
-                    <div className={`${configurationReady ? "mt-3" : ""} grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1`} role="tablist" aria-label="部署配置类型">
+                    <div className={`${styles.snippetTabs} ${configurationReady ? styles.snippetTabsReady : ""}`} role="tablist" aria-label="部署配置类型">
                         {snippetOptions.map((item) => {
                             const Icon = item.icon;
                             const active = item.key === selectedSnippet.key;
                             return (
-                                <button
-                                    key={item.key}
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={active}
-                                    onClick={() => setActiveSnippet(item.key)}
-                                    className={`flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-semibold transition sm:text-sm ${active ? "bg-white text-slate-950 shadow-sm" : "text-slate-500 hover:text-slate-900"}`}
-                                >
+                                <button key={item.key} type="button" role="tab" aria-selected={active} onClick={() => setActiveSnippet(item.key)} className={`${styles.snippetTab} ${active ? styles.snippetTabActive : ""}`}>
                                     <Icon className="size-4 shrink-0" />
                                     <span className="truncate">{item.label}</span>
                                 </button>
@@ -240,16 +206,16 @@ export function DatabaseConfigBuilder() {
                     <SnippetPanel snippet={selectedSnippet} copied={copiedKey === selectedSnippet.key} disabled={!configurationReady} onCopy={() => handleCopy(selectedSnippet.key, selectedSnippet.text)} />
                 </div>
 
-                <div className="mt-5 border-t border-slate-200 pt-5">
-                    <h3 className="text-sm font-semibold text-slate-950">{selectedMode.label}部署操作顺序</h3>
-                    <ol className="mt-3 grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                <div className={styles.databaseDeployment}>
+                    <h3 className={styles.databaseSectionTitle}>{selectedMode.label}部署操作顺序</h3>
+                    <ol className={styles.databaseDeploymentList}>
                         {deploymentSteps.map((step, index) => (
                             <li key={step.title} className="flex min-w-0 gap-3">
-                                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-slate-950 text-[11px] font-semibold text-white">{index + 1}</span>
+                                <span className={styles.databaseStepIndex}>{index + 1}</span>
                                 <div className="min-w-0">
-                                    <div className="text-sm font-semibold text-slate-900">{step.title}</div>
-                                    <p className="mt-1 text-sm leading-6 text-slate-500">{step.text}</p>
-                                    {step.command ? <code className="mt-1.5 block overflow-x-auto rounded bg-slate-100 px-2 py-1.5 font-mono text-[11px] leading-5 text-slate-700">{step.command}</code> : null}
+                                    <div className={styles.databaseStepTitle}>{step.title}</div>
+                                    <p className={styles.databaseStepText}>{step.text}</p>
+                                    {step.command ? <code className={styles.databaseCommand}>{step.command}</code> : null}
                                 </div>
                             </li>
                         ))}
@@ -273,38 +239,31 @@ type SnippetOption = {
 
 function SnippetPanel({ snippet, copied, disabled, onCopy }: { snippet: SnippetOption; copied: boolean; disabled: boolean; onCopy: () => void }) {
     const Icon = snippet.icon;
-    const copyButtonColor = disabled ? "#cbd5e1" : "#020617";
+    const copyButtonColor = disabled ? "var(--ocean-air-text-quiet)" : "var(--ocean-air-deep)";
     return (
-        <div className="mt-3 min-w-0 overflow-hidden rounded-lg bg-slate-950 text-slate-100" role="tabpanel">
-            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-3 py-3 sm:px-4">
+        <div className={styles.snippetPanel} role="tabpanel">
+            <div className={styles.snippetPanelHeader}>
                 <div className="flex min-w-0 items-center gap-2.5">
-                    <Icon className="size-4 shrink-0 text-slate-300" />
+                    <Icon className={styles.snippetPanelIcon} />
                     <span className="min-w-0">
-                        <span className="block truncate text-sm font-semibold text-white">{snippet.title}</span>
-                        <span className="mt-0.5 block truncate text-[11px] text-slate-400">{snippet.description}</span>
+                        <span className={styles.snippetPanelTitle}>{snippet.title}</span>
+                        <span className={styles.snippetPanelDescription}>{snippet.description}</span>
                     </span>
                 </div>
-                <button
-                    type="button"
-                    onClick={onCopy}
-                    disabled={disabled}
-                    aria-label={`复制${snippet.label}配置`}
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md bg-white px-2.5 text-xs font-semibold transition enabled:hover:bg-slate-100 disabled:cursor-not-allowed disabled:bg-slate-700"
-                    style={{ color: copyButtonColor }}
-                >
+                <button type="button" onClick={onCopy} disabled={disabled} aria-label={`复制${snippet.label}配置`} className={styles.snippetCopyButton} style={{ color: copyButtonColor }}>
                     {copied ? <Check className="size-3.5" style={{ color: copyButtonColor }} /> : <Copy className="size-3.5" style={{ color: copyButtonColor }} />}
                     <span style={{ color: copyButtonColor }}>{copied ? "已复制" : "复制"}</span>
                 </button>
             </div>
-            <pre className="max-h-80 overflow-y-auto whitespace-pre-wrap break-all p-4 font-mono text-[11px] leading-5 text-slate-100 sm:text-xs">{snippet.text}</pre>
+            <pre className={styles.snippetPre}>{snippet.text}</pre>
         </div>
     );
 }
 
 function FieldNote({ title, text }: { title: string; text: string }) {
     return (
-        <div className="px-1 py-2">
-            <span className="font-semibold text-slate-700">{title}：</span>
+        <div className={styles.databaseNote}>
+            <span className={styles.databaseNoteTitle}>{title}：</span>
             {text}
         </div>
     );
@@ -345,15 +304,9 @@ function buildDeploymentSteps(mode: DeployMode) {
 
 function Field({ label, value, onChange, placeholder, inputMode }: { label: string; value: string; onChange: (value: string) => void; placeholder: string; inputMode?: "numeric" }) {
     return (
-        <label className="block space-y-1.5">
-            <span className="text-xs font-medium text-slate-500">{label}</span>
-            <input
-                className="h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-slate-950 focus:ring-4 focus:ring-slate-950/10"
-                value={value}
-                inputMode={inputMode}
-                onChange={(event) => onChange(event.target.value)}
-                placeholder={placeholder}
-            />
+        <label className={styles.databaseField}>
+            <span className={styles.databaseFieldLabel}>{label}</span>
+            <input className={styles.databaseInput} value={value} inputMode={inputMode} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
         </label>
     );
 }

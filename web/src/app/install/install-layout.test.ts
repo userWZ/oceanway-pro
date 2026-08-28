@@ -4,9 +4,10 @@ import { describe, expect, it } from "vitest";
 
 describe("install Ocean foundation layout", () => {
     it("uses the shared install kit while keeping the server-side status boundary", async () => {
-        const [page, wizard, styles] = await Promise.all([
+        const [page, wizard, builder, styles] = await Promise.all([
             readFile(resolve(process.cwd(), "src/app/install/page.tsx"), "utf8"),
             readFile(resolve(process.cwd(), "src/app/install/install-wizard.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/app/install/database-config-builder.tsx"), "utf8"),
             readFile(resolve(process.cwd(), "src/app/install/install-page.module.css"), "utf8"),
         ]);
 
@@ -26,8 +27,15 @@ describe("install Ocean foundation layout", () => {
         expect(wizard).toContain('nextPath="/admin"');
         expect(wizard).not.toContain("localStorage");
         expect(wizard).not.toContain("sessionStorage");
+        expect(builder).toContain('data-ocean-pattern="database-config-builder"');
+        expect(builder).toContain("styles.databaseInput");
+        expect(builder).toContain("styles.snippetPanel");
+        expect(builder).not.toMatch(/#[0-9a-f]{3,8}/i);
         expect(styles).toContain("--ocean-air-background");
         expect(styles).toContain("backdrop-filter");
+        expect(styles).toContain(".databaseSurface");
+        expect(styles).toContain(".databaseModeTabs");
+        expect(styles).toContain(".snippetPanel");
         expect(styles).toContain("prefers-reduced-motion");
         expect(styles).toContain("prefers-reduced-transparency");
         expect(styles).toContain("forced-colors");

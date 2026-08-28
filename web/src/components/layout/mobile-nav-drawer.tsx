@@ -15,6 +15,8 @@ import { usePublicSessionStore } from "@/stores/use-public-session-store";
 import { useThemeStore } from "@/stores/use-theme-store";
 import { useUserStore } from "@/stores/use-user-store";
 
+import shellStyles from "./app-workspace-shell.module.css";
+
 type MobileNavDrawerProps = {
     open: boolean;
     activeToolSlug?: NavigationToolSlug;
@@ -31,7 +33,9 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
     const site = usePublicSessionStore((state) => state.payload?.settings?.site) || { title: DEFAULT_SITE_TITLE, logoUrl: "/logo.svg" };
     const siteTitle = resolveSiteTitle(site.title);
     const sessionReady = usePublicSessionStore((state) => state.ready);
-    const user = useUserStore((state) => state.user);
+    const publicUser = usePublicSessionStore((state) => state.payload?.user);
+    const storeUser = useUserStore((state) => state.user);
+    const user = storeUser || publicUser || null;
     const theme = useThemeStore((state) => state.theme);
     const setTheme = useThemeStore((state) => state.setTheme);
     const homeActive = pathname === "/";
@@ -39,7 +43,7 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
     const adminActive = pathname.startsWith("/admin");
     const moreSection = MOBILE_MORE_SECTION;
     const [moreOpen, setMoreOpen] = useState(() => Boolean(activeToolSlug && MOBILE_MORE_SLUGS.has(activeToolSlug)));
-    const accountState = !sessionReady ? "checking" : user ? "authenticated" : "anonymous";
+    const accountState = user ? "authenticated" : !sessionReady ? "checking" : "anonymous";
     const accountName = user?.displayName || user?.username || "创作者";
     const accountTitle = accountState === "checking" ? "检查登录状态" : user ? accountName : "登录 OceanWay";
     const accountSubtitle = accountState === "checking" ? "正在同步会话…" : user?.hasActivePlan ? "专业版" : user ? "基础版" : "登录后继续创作";
@@ -68,14 +72,15 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
             size={288}
             open={open}
             onClose={onClose}
-            className="ocean-liquid-drawer lg:hidden"
+            className={cn("ocean-liquid-drawer lg:hidden", shellStyles.drawerSurface)}
+            data-ocean-mobile-nav
             styles={{
                 header: { borderBottomColor: "var(--ocean-air-border)", minHeight: 68, padding: "14px 18px" },
                 body: { padding: "14px 16px 20px" },
-                section: { background: "var(--ocean-glass-strong)", backdropFilter: "blur(24px) saturate(1.45)", borderRadius: "0 24px 24px 0" },
+                section: { background: "var(--ocean-glass-strong)", backdropFilter: "blur(24px) saturate(1.12)", WebkitBackdropFilter: "blur(24px) saturate(1.12)", borderRadius: "0 24px 24px 0" },
             }}
         >
-            <div>
+            <div data-sidebar-section="workspace">
                 <div className="mb-1 px-3 text-[11px] font-medium text-[var(--ocean-air-text-muted)]">工作台</div>
                 <div className="space-y-1">
                     <MobileNavItem href="/" label="首页" icon={Home} active={homeActive} onClose={onClose} onPrefetch={() => router.prefetch("/")} />
@@ -86,7 +91,7 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
                 </div>
             </div>
             {workspaceNavigationSections.slice(1, 3).map((section) => (
-                <div key={section.id} className="mt-5">
+                <div key={section.id} className="mt-5" data-sidebar-section={section.id}>
                     <div className="mb-1 px-3 text-[11px] font-medium text-[var(--ocean-air-text-muted)]">{section.label}</div>
                     <div className="space-y-1">
                         {section.slugs.map((slug) => {
@@ -96,7 +101,7 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
                     </div>
                 </div>
             ))}
-            <div className="mt-5 border-t border-[var(--ocean-air-border)] pt-4">
+            <div className="mt-5 border-t border-[var(--ocean-air-border)] pt-4" data-sidebar-section="more">
                 <button
                     type="button"
                     className="flex min-h-11 w-full items-center gap-3 rounded-[14px] px-3 py-2.5 text-sm text-[var(--ocean-air-text-muted)] transition hover:bg-[var(--ocean-air-surface-soft)] hover:text-[var(--ocean-air-text)]"
@@ -118,7 +123,7 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
                     </div>
                 ) : null}
             </div>
-            <div className="mt-5 border-t border-border pt-4">
+            <div className="mt-5 border-t border-border pt-4" data-sidebar-footer>
                 <Link
                     href={user ? "/profile" : "/login"}
                     prefetch
@@ -127,16 +132,13 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
                     onClick={onClose}
                     className="mb-1 flex min-h-12 items-center gap-3 rounded-[14px] border border-transparent px-3 py-2.5 text-sm transition hover:bg-[var(--ocean-air-surface-soft)]"
                     style={{ color: "var(--ocean-air-text)" }}
+                    title={accountTitle}
                     aria-label={user ? `打开 ${accountName} 账户` : accountState === "checking" ? "正在检查登录状态" : "登录 OceanWay"}
                     aria-busy={accountState === "checking"}
                     data-auth-state={accountState}
+                    data-ocean-account
                 >
-                    <span
-                        className={cn(
-                            "grid size-8 shrink-0 place-items-center rounded-full border border-[var(--ocean-air-border)] bg-[color-mix(in_srgb,var(--ocean-air-surface)_42%,transparent)]",
-                            accountState === "anonymous" ? "text-[var(--ocean-air-primary)]" : "text-[var(--ocean-air-text-muted)]",
-                        )}
-                    >
+                    <span className={cn("grid size-8 shrink-0 place-items-center rounded-full border border-[var(--ocean-air-border)] bg-[color-mix(in_srgb,var(--ocean-air-surface)_42%,transparent)]", "text-[var(--ocean-air-text-muted)]")}>
                         {accountState === "checking" ? (
                             <span className="size-3.5 rounded-full bg-[color-mix(in_srgb,var(--ocean-air-surface)_70%,transparent)]" aria-hidden="true" />
                         ) : user ? (
@@ -147,7 +149,13 @@ export function MobileNavDrawer({ open, activeToolSlug, onClose }: MobileNavDraw
                     </span>
                     <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{accountTitle}</span>
-                        <span className="mt-0.5 block truncate text-[11px] text-[var(--ocean-air-text-muted)]">{accountSubtitle}</span>
+                        <span className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-[var(--ocean-air-text-muted)]">
+                            <span
+                                className={cn("size-1.5 shrink-0 rounded-full", accountState === "authenticated" ? "bg-[var(--ocean-air-success)]" : accountState === "checking" ? "bg-[var(--ocean-air-warning)]" : "bg-[var(--ocean-air-text-quiet)]")}
+                                aria-hidden="true"
+                            />
+                            <span className="truncate">{accountSubtitle}</span>
+                        </span>
                     </span>
                 </Link>
                 {user?.role === "admin" ? (

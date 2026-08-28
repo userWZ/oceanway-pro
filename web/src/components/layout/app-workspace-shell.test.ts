@@ -6,7 +6,12 @@ import { isFullscreenWorkspacePath } from "./app-workspace-path";
 
 describe("workspace sidebar", () => {
     it("starts expanded and keeps scrolling without a visible scrollbar", async () => {
-        const [shell, sidebar] = await Promise.all([readFile(resolve(process.cwd(), "src/components/layout/app-workspace-shell.tsx"), "utf8"), readFile(resolve(process.cwd(), "src/components/layout/app-sidebar.tsx"), "utf8")]);
+        const [shell, sidebar, shellStyles, actions] = await Promise.all([
+            readFile(resolve(process.cwd(), "src/components/layout/app-workspace-shell.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/layout/app-sidebar.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/layout/app-workspace-shell.module.css"), "utf8"),
+            readFile(resolve(process.cwd(), "src/components/layout/user-status-actions.tsx"), "utf8"),
+        ]);
 
         expect(shell).toContain("const [sidebarExpanded, setSidebarExpanded] = useState(true)");
         expect(shell).toContain("expanded={sidebarExpanded}");
@@ -15,6 +20,11 @@ describe("workspace sidebar", () => {
         expect(sidebar).not.toContain("thin-scrollbar min-h-0 flex-1 overflow-y-auto");
         expect(sidebar).toContain('<CircleHelp className={cn("size-[18px] shrink-0", helpActive && "text-[var(--ocean-air-primary)]")} />');
         expect(sidebar).toContain("userAvatarFallback");
+        expect(sidebar).toContain("const publicUser = usePublicSessionStore");
+        expect(sidebar).toContain("const user = storeUser || publicUser || null");
+        expect(sidebar).toContain('data-sidebar-section="workspace"');
+        expect(sidebar).toContain("data-sidebar-theme-toggle");
+        expect(sidebar).toContain("data-ocean-account");
         expect(sidebar).toContain("data-auth-state={accountState}");
         expect(sidebar).toContain("登录 OceanWay");
         expect(sidebar).toContain("登录后继续创作");
@@ -24,6 +34,15 @@ describe("workspace sidebar", () => {
         expect(sidebar).not.toContain("OceanWay 团队");
         expect(sidebar).not.toContain("workspaceUrl");
         expect(sidebar).not.toContain("window.location.host");
+        expect(shellStyles).toContain('[data-ocean-component="sidebar"]');
+        expect(shellStyles).toContain("--ocean-glass-shadow-compact");
+        expect(shellStyles).toContain("prefers-reduced-transparency");
+        expect(actions).toContain("const publicUser = usePublicSessionStore");
+        expect(actions).toContain("const user = storeUser || initialUser || publicUser || null");
+        expect(actions).toContain("ocean-account-menu-dropdown");
+        expect(actions).toContain("ocean-user-points-popover");
+        expect(actions).not.toContain("bg-[#66758e]");
+        expect(actions).not.toContain("text-sky-");
     });
 
     it("uses the existing workspace sidebar on the home page without the product header", async () => {
@@ -46,6 +65,9 @@ describe("workspace sidebar", () => {
         expect(drawer).toContain("AnimatedThemeToggler");
         expect(drawer).toContain("useThemeStore");
         expect(drawer).toContain('data-mobile-theme-toggle="true"');
+        expect(drawer).toContain("const publicUser = usePublicSessionStore");
+        expect(drawer).toContain("const user = storeUser || publicUser || null");
+        expect(drawer).toContain("data-ocean-account");
         expect(drawer).toContain("workspaceNavigationSections");
         expect(drawer).toContain("data-auth-state={accountState}");
         expect(drawer).not.toContain("navigationGroups.map");

@@ -2,6 +2,225 @@
     display: flex !important;
 }
 
+.oceanHeader {
+    background: color-mix(in srgb, var(--ocean-air-surface) 62%, transparent);
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--ocean-air-on-primary) 18%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+}
+
+.oceanHeader[data-ocean-surface="ambient"] {
+    background: transparent !important;
+    border-bottom-color: transparent !important;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.oceanWorkspace,
+.sidebarSurface,
+.drawerSurface,
+.accountMenuDropdown,
+.pointsPopover {
+    min-width: 0;
+}
+
+/*
+ * Keep the navigation material quiet and dimensional.  The sidebar is a
+ * single glass surface; individual rows only receive a soft state fill so we
+ * do not recreate the old stack of nested borders.
+ */
+.oceanWorkspace :global([data-ocean-component="sidebar"]) {
+    background: var(--ocean-glass);
+    border: 1px solid var(--ocean-glass-edge);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    -webkit-backdrop-filter: blur(28px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    backdrop-filter: blur(28px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    contain: layout paint;
+}
+
+.oceanWorkspace :global([data-ocean-component="sidebar"] [data-sidebar-section]) {
+    position: relative;
+}
+
+.oceanWorkspace :global([data-ocean-component="sidebar"] [data-sidebar-section] + [data-sidebar-section]) {
+    border-top: 1px solid var(--ocean-glass-divider);
+    margin-top: 8px;
+    padding-top: 8px;
+}
+
+.oceanWorkspace :global([data-ocean-component="sidebar"] [data-sidebar-section="workspace"]) {
+    padding-top: 0;
+}
+
+.oceanWorkspace :global([data-ocean-component="sidebar"] [data-sidebar-footer]) {
+    padding-top: 8px;
+}
+
+.oceanWorkspace :global([data-ocean-component="sidebar"] [data-sidebar-utilities]) {
+    border-top: 1px solid var(--ocean-glass-divider);
+    padding-top: 8px;
+}
+
+.oceanWorkspace :global([data-ocean-component="sidebar"] [data-ocean-account]) {
+    margin: 4px 10px 10px;
+    min-height: 68px;
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--ocean-air-surface) 28%, transparent);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    -webkit-backdrop-filter: blur(22px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(22px) saturate(var(--ocean-glass-saturation));
+}
+
+.oceanWorkspace :global([data-ocean-component="sidebar"] [data-ocean-account]::before) {
+    display: none;
+}
+
+.oceanWorkspace :global([data-ocean-component="sidebar"] [data-ocean-account]:hover),
+.oceanWorkspace :global([data-ocean-component="sidebar"] [data-ocean-account]:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 40%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+}
+
+.oceanWorkspace :global([data-ocean-component="sidebar"] [data-ocean-account][data-auth-state="checking"]) {
+    opacity: 0.78;
+}
+
+.oceanWorkspace :global([data-ocean-component="sidebar"][data-expanded="false"] [data-ocean-account]) {
+    margin-inline: 8px;
+    padding-inline: 0;
+    border-radius: 16px;
+}
+
+/* Ant's Drawer is portalled outside the workspace root, so scope its material
+ * by the explicit drawer hook instead of relying on the page shell selector. */
+.drawerSurface :global(.ant-drawer-content) {
+    background: var(--ocean-glass-strong);
+    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+}
+
+.drawerSurface :global([data-ocean-account]) {
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--ocean-air-surface) 30%, transparent);
+    box-shadow: var(--ocean-glass-shadow-compact);
+}
+
+.drawerSurface :global([data-ocean-account]:hover),
+.drawerSurface :global([data-ocean-account]:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 44%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+}
+
+.drawerSurface :global([data-ocean-account][data-auth-state="checking"]) {
+    opacity: 0.78;
+}
+
+/* Account and points popovers are rendered into document.body by Ant.  Give
+ * them the same neutral Ocean material as the in-flow shell instead of the
+ * legacy stone surfaces, while keeping their existing menu/close behavior. */
+.accountMenuDropdown :global(.ant-dropdown-menu) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 78%, transparent) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 18px !important;
+    box-shadow: var(--ocean-glass-shadow) !important;
+    color: var(--ocean-air-text) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+}
+
+.accountMenuDropdown :global(.ant-dropdown-menu-item-group-title),
+.accountMenuDropdown :global(.ant-dropdown-menu-item),
+.accountMenuDropdown :global(.ant-dropdown-menu-item a) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.accountMenuDropdown :global(.ant-dropdown-menu-item:hover),
+.accountMenuDropdown :global(.ant-dropdown-menu-item-active) {
+    background: color-mix(in srgb, var(--ocean-air-surface-strong) 72%, transparent) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.accountMenuDropdown :global(.ant-dropdown-menu-item-divider) {
+    background: var(--ocean-glass-divider) !important;
+}
+
+.accountMenuDropdown :global(.ocean-account-upgrade) {
+    background: var(--ocean-air-action-fill) !important;
+    border-color: var(--ocean-air-action-fill) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.accountMenuDropdown :global(.ocean-account-upgrade:hover) {
+    background: var(--ocean-air-action-hover) !important;
+    border-color: var(--ocean-air-action-hover) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.pointsPopover :global(.ant-popover-inner) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 78%, transparent) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 18px !important;
+    box-shadow: var(--ocean-glass-shadow) !important;
+    color: var(--ocean-air-text) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+}
+
+.pointsPopover :global(.ant-input),
+.pointsPopover :global(.ant-input-search-button) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 64%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.pointsPopover :global(.ant-input::placeholder) {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.pointsPopover :global(.ant-input-search-button) {
+    background: var(--ocean-air-action-fill) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .accountMenuDropdown :global(.ant-dropdown-menu),
+    .pointsPopover :global(.ant-popover-inner) {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--ocean-air-surface-strong) !important;
+        box-shadow: none !important;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .oceanHeader[data-ocean-surface="glass"] {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--ocean-air-surface-strong);
+        box-shadow: none;
+    }
+
+    .oceanWorkspace :global([data-ocean-component="sidebar"]),
+    .oceanWorkspace :global([data-ocean-component="sidebar"] [data-ocean-account]),
+    .drawerSurface :global(.ant-drawer-content),
+    .drawerSurface :global([data-ocean-account]) {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--ocean-air-surface-strong);
+        box-shadow: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .oceanWorkspace :global([data-ocean-component="sidebar"] [data-ocean-account]) {
+        transition: none;
+    }
+}
+
 @media (min-width: 1024px) {
     .oceanMobileHeader {
         display: none !important;

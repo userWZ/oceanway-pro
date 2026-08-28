@@ -82,12 +82,14 @@ export function AppWorkspaceShell({ children }: { children: ReactNode }) {
 
     const header = (
         <header
-            className={cn("flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border bg-[var(--ocean-air-surface)] px-3 backdrop-blur-xl sm:px-4 lg:px-7", oceanAirWorkspace && ["h-14 border-0 bg-transparent", styles.oceanMobileHeader])}
+            className={cn("flex h-16 shrink-0 items-center justify-between gap-3 px-3 sm:px-4 lg:px-7", styles.oceanHeader, oceanAirWorkspace && ["h-14 border-0 bg-transparent", styles.oceanMobileHeader])}
+            data-ocean-header
+            data-ocean-surface={oceanAirWorkspace ? "ambient" : "glass"}
         >
             <div className="flex min-w-0 items-center gap-2.5">
                 <button
                     type="button"
-                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-stone-600 transition hover:bg-stone-100 hover:text-stone-950 lg:hidden dark:text-stone-300 dark:hover:bg-stone-900 dark:hover:text-white"
+                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-[12px] text-[var(--ocean-air-text-muted)] transition hover:bg-[color-mix(in_srgb,var(--ocean-air-surface)_42%,transparent)] hover:text-[var(--ocean-air-text)] lg:hidden"
                     onClick={() => setMobileNavOpen(true)}
                     aria-label="打开导航菜单"
                     title="导航菜单"
@@ -122,7 +124,7 @@ export function AppWorkspaceShell({ children }: { children: ReactNode }) {
 
     return (
         <OceanWorkspaceShell
-            className={cn(oceanAirWorkspace && "workspace-shell-home workspace-shell-ocean")}
+            className={cn(styles.oceanWorkspace, oceanAirWorkspace && "workspace-shell-home workspace-shell-ocean")}
             background={background}
             sidebar={<AppSidebar activeToolSlug={tool?.slug} expanded={sidebarExpanded} />}
             header={header}
