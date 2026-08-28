@@ -11,6 +11,7 @@ import type { AdminBillingSummary } from "@/lib/admin-billing-types";
 import type { AdminGenerationOverviewSummary } from "@/lib/admin-generation-overview";
 import type { SystemModelChannel } from "@/lib/auth/store";
 import type { GenerationAssetStats, StoredGenerationLog } from "@/lib/server/generation-log-store";
+import styles from "./admin-shell.module.css";
 
 type OverviewStats = { total: number; active: number; admins: number };
 type SettingsSummary = { totalChannels: number; enabledChannels: number };
@@ -34,8 +35,8 @@ type AdminOverviewProps = {
 
 export function AdminOverview({ stats, settingsSummary, walletSummary, billingSummary, operationsSummary, promptCount, assetStats, enabledProducts, billingLoading, loading, onRefreshBilling, onRefresh }: AdminOverviewProps) {
     return (
-        <div className="space-y-3 sm:space-y-5">
-            <section className="admin-metric-grid grid grid-cols-2 overflow-hidden rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 xl:grid-cols-4">
+        <div className={`${styles.overview} space-y-3 sm:space-y-5`}>
+            <section className={`${styles.metricGrid} admin-metric-grid grid grid-cols-2 overflow-hidden xl:grid-cols-4`}>
                 <Metric label="用户总数" value={stats.total} detail={stats.active + " 个可用账号"} icon={<UsersRound className="size-5" />} tone="slate" />
                 <Metric label="接口配置" value={settingsSummary.enabledChannels} detail={"共 " + settingsSummary.totalChannels + " 个渠道"} icon={<PlugZap className="size-5" />} tone="emerald" />
                 <Metric label="实收金额" value={formatAdminMoney(billingSummary?.orders.paidAmountCents || 0)} detail={(billingSummary?.orders.paid || 0) + " 笔已支付订单"} icon={<CircleDollarSign className="size-5" />} tone="slate" />
@@ -54,7 +55,7 @@ export function AdminOverview({ stats, settingsSummary, walletSummary, billingSu
                         </div>
                     }
                 />
-                <div className="admin-resource-grid grid grid-cols-2 lg:grid-cols-4">
+                <div className={`${styles.resourceGrid} admin-resource-grid grid grid-cols-2 lg:grid-cols-4`}>
                     <ResourceStat label="成功调用" value={operationsSummary.successCalls + " 次"} detail={"成功率 " + operationsSummary.successRate + "%"} />
                     <ResourceStat label="活跃用户" value={operationsSummary.activeUsers + " 人"} detail={`近 ${operationsSummary.windowDays} 日去重用户`} />
                     <ResourceStat label="上架商品" value={enabledProducts + " 个"} detail={walletSummary.enabledPlans + " 个在售套餐"} />
@@ -71,7 +72,7 @@ export function AdminOverview({ stats, settingsSummary, walletSummary, billingSu
             </div>
             <Panel>
                 <PanelHeader title="业务健康" description="商业化后台首页只放运营判断相关信息；媒体文件维护已归入本地媒体页面。" />
-                <div className="admin-resource-grid grid grid-cols-2 lg:grid-cols-4">
+                <div className={`${styles.resourceGrid} admin-resource-grid grid grid-cols-2 lg:grid-cols-4`}>
                     <ResourceStat label="在售套餐" value={walletSummary.enabledPlans + " 个"} detail={walletSummary.usersWithPlan + " 个套餐用户"} />
                     <ResourceStat label="启用模型渠道" value={settingsSummary.enabledChannels + " 个"} detail={"共 " + settingsSummary.totalChannels + " 个渠道"} />
                     <ResourceStat label="失败调用" value={operationsSummary.failedCalls + " 次"} detail="用于排查模型、额度或上游异常" />
@@ -90,23 +91,20 @@ function ModelDistributionPanel({ items, emptyText }: { items: DistributionItem[
                 <div className="flex items-center justify-center">
                     <DonutChart items={items} emptyText={emptyText} totalLabel="请求总量" variant="large" />
                 </div>
-                <div className="min-w-0 overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-800">
-                    <div className="grid grid-cols-[minmax(0,1.2fr)_58px_58px] border-b border-zinc-200 bg-zinc-50 px-3 py-2 text-[10px] font-semibold text-zinc-500 sm:grid-cols-[minmax(0,1.2fr)_72px_72px] sm:px-4 sm:py-2.5 sm:text-[11px] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+                <div className={`${styles.distributionTable} min-w-0`}>
+                    <div className={`${styles.distributionTableHeader} grid grid-cols-[minmax(0,1.2fr)_58px_58px] px-3 py-2 text-[10px] font-semibold sm:grid-cols-[minmax(0,1.2fr)_72px_72px] sm:px-4 sm:py-2.5 sm:text-[11px]`}>
                         <span>模型</span>
                         <span className="text-right">请求</span>
                         <span className="text-right">占比</span>
                     </div>
                     {displayItems.map((item, index) => (
-                        <div
-                            key={item.label}
-                            className="grid grid-cols-[minmax(0,1.2fr)_58px_58px] items-center border-b border-zinc-100 px-3 py-2.5 text-xs last:border-b-0 sm:grid-cols-[minmax(0,1.2fr)_72px_72px] sm:px-4 sm:py-3 sm:text-sm dark:border-zinc-800/70"
-                        >
+                        <div key={item.label} className={`${styles.distributionTableRow} grid grid-cols-[minmax(0,1.2fr)_58px_58px] items-center px-3 py-2.5 text-xs sm:grid-cols-[minmax(0,1.2fr)_72px_72px] sm:px-4 sm:py-3 sm:text-sm`}>
                             <div className="flex min-w-0 items-center gap-2">
-                                <span className={`size-2.5 shrink-0 rounded-full ${items.length ? "" : "bg-stone-300 dark:bg-stone-700"}`} style={items.length ? { background: chartColor(index) } : undefined} />
-                                <span className={`min-w-0 truncate font-medium ${items.length ? "text-stone-900 dark:text-stone-100" : "text-stone-500 dark:text-stone-400"}`}>{item.label}</span>
+                                <span className={`size-2.5 shrink-0 rounded-full ${items.length ? "" : styles.distributionEmpty}`} style={items.length ? { background: chartColor(index) } : undefined} />
+                                <span className={`${items.length ? styles.distributionLabel : styles.distributionEmpty} min-w-0 truncate font-medium`}>{item.label}</span>
                             </div>
-                            <span className="text-right tabular-nums text-stone-500 dark:text-stone-400">{formatCompactNumber(item.value)}</span>
-                            <span className="text-right tabular-nums font-semibold text-stone-950 dark:text-stone-100">{items.length ? `${item.percent}%` : "-"}</span>
+                            <span className={`${styles.distributionValue} text-right tabular-nums`}>{formatCompactNumber(item.value)}</span>
+                            <span className={`${styles.distributionPercent} text-right tabular-nums font-semibold`}>{items.length ? `${item.percent}%` : "-"}</span>
                         </div>
                     ))}
                 </div>
@@ -126,15 +124,15 @@ function CompactDonutPanel({ title, description, items, emptyText, totalLabel }:
                 </div>
                 <div className="min-w-0 self-center">
                     {displayItems.map((item, index) => (
-                        <div key={item.label} className="min-w-0 border-b border-zinc-100 px-1 py-3 last:border-b-0 dark:border-zinc-800">
+                        <div key={item.label} className={`${styles.distributionTableRow} min-w-0 px-1 py-3`}>
                             <div className="flex items-center justify-between gap-3 text-sm">
                                 <span className="flex min-w-0 items-center gap-2">
-                                    <span className={`size-2.5 shrink-0 rounded-full ${items.length ? "" : "bg-stone-300 dark:bg-stone-700"}`} style={items.length ? { background: chartColor(index) } : undefined} />
-                                    <span className={`min-w-0 truncate font-medium ${items.length ? "text-stone-900 dark:text-stone-100" : "text-stone-500 dark:text-stone-400"}`}>{item.label}</span>
+                                    <span className={`size-2.5 shrink-0 rounded-full ${items.length ? "" : styles.distributionEmpty}`} style={items.length ? { background: chartColor(index) } : undefined} />
+                                    <span className={`${items.length ? styles.distributionLabel : styles.distributionEmpty} min-w-0 truncate font-medium`}>{item.label}</span>
                                 </span>
-                                <span className="shrink-0 tabular-nums font-semibold text-stone-950 dark:text-stone-100">{items.length ? `${item.percent}%` : "-"}</span>
+                                <span className={`${styles.distributionPercent} shrink-0 tabular-nums font-semibold`}>{items.length ? `${item.percent}%` : "-"}</span>
                             </div>
-                            <div className="mt-2 text-xs tabular-nums text-stone-500 dark:text-stone-400">{formatCompactNumber(item.value)} 次</div>
+                            <div className={`${styles.distributionValue} mt-2 text-xs tabular-nums`}>{formatCompactNumber(item.value)} 次</div>
                         </div>
                     ))}
                 </div>
@@ -158,7 +156,7 @@ function DonutChart({ items, emptyText, totalLabel, variant }: { items: Distribu
     return (
         <div className={`relative ${sizeClass}`}>
             <svg className="size-full -rotate-90" viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`} aria-hidden="true">
-                <circle cx={center} cy={center} r={radius} fill="none" stroke="currentColor" className="text-stone-100 dark:text-stone-800" style={{ color: "var(--admin-chart-track)" }} strokeWidth={strokeWidth} />
+                <circle cx={center} cy={center} r={radius} fill="none" stroke="currentColor" className={styles.chartTrack} style={{ color: "var(--admin-chart-track)" }} strokeWidth={strokeWidth} />
                 {displayItems.map((item, index) => {
                     const dash = items.length ? (item.value / Math.max(1, total)) * circumference : circumference;
                     const segment = (
@@ -169,7 +167,7 @@ function DonutChart({ items, emptyText, totalLabel, variant }: { items: Distribu
                             r={radius}
                             fill="none"
                             stroke="currentColor"
-                            className={items.length ? "" : "text-stone-200 dark:text-stone-800"}
+                            className={items.length ? undefined : styles.distributionEmpty}
                             style={items.length ? { color: chartColor(index) } : undefined}
                             strokeWidth={strokeWidth}
                             strokeDasharray={`${dash} ${Math.max(0, circumference - dash)}`}
@@ -183,8 +181,8 @@ function DonutChart({ items, emptyText, totalLabel, variant }: { items: Distribu
             </svg>
             <div className="absolute inset-0 grid place-items-center text-center">
                 <div>
-                    <div className={`${totalClassName} font-semibold tracking-normal text-stone-950 dark:text-stone-100`}>{formatCompactNumber(total)}</div>
-                    <div className={`mt-1 ${labelClassName} text-stone-500 dark:text-stone-400`}>{totalLabel}</div>
+                    <div className={`${styles.chartTotal} ${totalClassName} font-semibold tracking-normal`}>{formatCompactNumber(total)}</div>
+                    <div className={`${styles.chartLabel} mt-1 ${labelClassName}`}>{totalLabel}</div>
                 </div>
             </div>
         </div>
@@ -219,7 +217,7 @@ function UsageLinePanel({ items, loading, onRefresh }: { items: Array<{ label: s
             />
             <div className="p-3 sm:p-5">
                 <div>
-                    <div className="mb-3 flex flex-wrap items-center gap-3 text-xs text-stone-500 sm:mb-4 dark:text-stone-400">
+                    <div className={`${styles.chartLegend} mb-3 flex flex-wrap items-center gap-3 text-xs sm:mb-4`}>
                         <span className="inline-flex items-center gap-1.5">
                             <span className="size-2.5 rounded-full" style={{ background: "var(--admin-chart-1)" }} />
                             请求量
@@ -230,19 +228,19 @@ function UsageLinePanel({ items, loading, onRefresh }: { items: Array<{ label: s
                     <svg className="h-44 w-full overflow-visible sm:h-72" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
                         {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
                             const y = paddingY + ratio * plotHeight;
-                            return <line key={ratio} x1={paddingX} x2={paddingX + plotWidth} y1={y} y2={y} className="stroke-stone-200 dark:stroke-stone-800" strokeWidth="1" />;
+                            return <line key={ratio} x1={paddingX} x2={paddingX + plotWidth} y1={y} y2={y} className={styles.chartGridLine} strokeWidth="1" />;
                         })}
                         {area ? <polygon points={area} style={{ fill: "var(--admin-chart-area)" }} /> : null}
                         {polyline ? <polyline points={polyline} fill="none" style={{ stroke: "var(--admin-chart-1)" }} strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" /> : null}
                         {points.map((point) => (
-                            <circle key={point.label} cx={point.x} cy={point.y} r="5" className="fill-white dark:fill-stone-950" style={{ stroke: "var(--admin-chart-1)" }} strokeWidth="3" />
+                            <circle key={point.label} cx={point.x} cy={point.y} r="5" style={{ fill: "var(--ocean-air-surface)", stroke: "var(--admin-chart-1)" }} strokeWidth="3" />
                         ))}
                     </svg>
-                    <div className="mt-3 grid grid-cols-7 gap-2 text-center text-[11px] text-stone-400">
+                    <div className={`${styles.chartLegend} mt-3 grid grid-cols-7 gap-2 text-center text-[11px]`}>
                         {items.map((item) => (
                             <div key={item.label} className="min-w-0">
                                 <div className="truncate">{item.label}</div>
-                                <div className="mt-1 font-semibold tabular-nums text-stone-700 dark:text-stone-300">{item.value}</div>
+                                <div className={`${styles.chartLegendValue} mt-1 font-semibold tabular-nums`}>{item.value}</div>
                             </div>
                         ))}
                     </div>
@@ -255,9 +253,9 @@ function UsageLinePanel({ items, loading, onRefresh }: { items: Array<{ label: s
 function ResourceStat({ label, value, detail }: { label: string; value: string; detail: string }) {
     return (
         <div className="admin-resource-stat min-w-0 p-2.5 sm:p-5">
-            <div className="text-[10px] font-medium text-zinc-500 sm:text-[11px] dark:text-zinc-400">{label}</div>
-            <div className="mt-1 truncate text-base font-semibold tabular-nums text-zinc-950 sm:mt-2 sm:text-lg dark:text-zinc-100">{value}</div>
-            <div className="mt-0.5 truncate text-[10px] text-zinc-400 sm:mt-1 sm:text-[11px] dark:text-zinc-500">{detail}</div>
+            <div className={`${styles.distributionValue} text-[10px] font-medium sm:text-[11px]`}>{label}</div>
+            <div className={`${styles.distributionPercent} mt-1 truncate text-base font-semibold tabular-nums sm:mt-2 sm:text-lg`}>{value}</div>
+            <div className={`${styles.distributionValue} mt-0.5 truncate text-[10px] sm:mt-1 sm:text-[11px]`}>{detail}</div>
         </div>
     );
 }

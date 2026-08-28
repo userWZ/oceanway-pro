@@ -1,0 +1,721 @@
+/*
+ * Admin shell material contract.
+ *
+ * The route owns the page background; this module gives the dashboard shell,
+ * navigation and overview one restrained Ocean Air surface.  Keep the
+ * material to a single hairline and depth shadow so nested sections do not
+ * turn into a stack of opaque cards.
+ */
+
+.shell {
+    background: var(--ocean-air-background);
+    color: var(--ocean-air-text);
+    isolation: isolate;
+    min-height: 100%;
+}
+
+.sectionLoading {
+    color: var(--ocean-air-text-muted);
+}
+
+.content {
+    min-width: 0;
+}
+
+.header {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 76%, transparent) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 22px !important;
+    box-shadow: var(--ocean-glass-shadow) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness)) !important;
+    backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness)) !important;
+    margin: 12px 14px 0;
+    top: 12px;
+}
+
+.headerInner {
+    min-height: 42px;
+}
+
+.mobileMenuTrigger {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 84%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: 13px !important;
+    color: var(--ocean-air-text-muted) !important;
+    box-shadow: var(--ocean-glass-control-shadow) !important;
+}
+
+.mobileMenuTrigger:hover,
+.mobileMenuTrigger:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.breadcrumb {
+    color: var(--ocean-air-text-quiet);
+}
+
+.breadcrumbCurrent {
+    color: var(--ocean-air-text) !important;
+}
+
+.actions {
+    min-width: 0;
+}
+
+.setupPill {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 84%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: 15px !important;
+    box-shadow: var(--ocean-glass-control-shadow) !important;
+    color: var(--ocean-air-text) !important;
+    min-height: 36px;
+}
+
+.setupPill:hover,
+.setupPill:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+}
+
+.setupIcon {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.setupTitle {
+    color: var(--ocean-air-text) !important;
+}
+
+.setupArrow {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.setupTrack {
+    background: var(--ocean-air-surface-strong) !important;
+}
+
+.setupProgress {
+    background: var(--ocean-air-primary) !important;
+}
+
+.headerActions {
+    min-width: 0;
+}
+
+.pageBody {
+    box-sizing: border-box;
+    max-width: 1480px;
+    padding: 22px 28px 48px;
+}
+
+.pageIntro {
+    background: color-mix(in srgb, var(--ocean-glass) 74%, transparent);
+    border: 1px solid var(--ocean-glass-edge);
+    border-radius: 22px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    padding: 18px 22px;
+    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+}
+
+.pageIntroTitle {
+    color: var(--ocean-air-text);
+    letter-spacing: -0.025em;
+}
+
+.pageIntroDescription {
+    color: var(--ocean-air-text-muted);
+}
+
+.navBackdrop {
+    background: color-mix(in srgb, var(--ocean-air-deep) 34%, transparent) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(110%) !important;
+    backdrop-filter: blur(10px) saturate(110%) !important;
+}
+
+/* Navigation ------------------------------------------------------------ */
+
+.nav {
+    background: color-mix(in srgb, var(--ocean-glass) 88%, transparent) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 24px !important;
+    box-shadow: var(--ocean-glass-shadow) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness)) !important;
+    backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness)) !important;
+}
+
+.navShell {
+    background: transparent !important;
+}
+
+.navHead {
+    background: transparent !important;
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.navBrand {
+    color: var(--ocean-air-text) !important;
+}
+
+.navBrandSecondary {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.navToggle {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 84%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: 12px !important;
+    box-shadow: var(--ocean-glass-control-shadow) !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.navToggle:hover,
+.navToggle:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.navList {
+    scrollbar-width: none;
+}
+
+.navList::-webkit-scrollbar {
+    display: none;
+}
+
+.navGroupTitle {
+    color: var(--ocean-air-text-quiet) !important;
+    letter-spacing: 0.04em;
+}
+
+.navGroupTitle:hover,
+.navGroupTitle:focus-visible {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.navItem {
+    border: 1px solid transparent !important;
+    border-radius: 14px !important;
+    color: var(--ocean-air-text-muted) !important;
+    min-height: 38px;
+}
+
+.navItem:hover,
+.navItem:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 64%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.navItemActive {
+    background: color-mix(in srgb, var(--ocean-air-primary) 8%, var(--ocean-air-surface)) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    box-shadow:
+        inset 3px 0 0 var(--ocean-air-primary),
+        0 8px 20px var(--ocean-air-shadow-soft) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.navIcon {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.navItemActive .navIcon {
+    color: var(--ocean-air-primary) !important;
+}
+
+/* Overview -------------------------------------------------------------- */
+
+.overview {
+    color: var(--ocean-air-text);
+    min-width: 0;
+}
+
+.overview :global(.admin-panel-surface) {
+    background: color-mix(in srgb, var(--ocean-glass) 82%, transparent) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 24px !important;
+    box-shadow: var(--ocean-glass-shadow) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness)) !important;
+    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness)) !important;
+}
+
+.overview :global(.admin-panel-header) {
+    background: transparent !important;
+    border-bottom-color: var(--ocean-glass-divider) !important;
+}
+
+.overview :global(.admin-panel-header h2),
+.overview :global(.admin-panel-header h3) {
+    color: var(--ocean-air-text) !important;
+}
+
+.overview :global(.admin-panel-header > div),
+.overview :global(.admin-panel-header [class*="text-zinc-"]),
+.overview :global(.admin-panel-header [class*="text-stone-"]) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.metricGrid,
+.resourceGrid {
+    background: var(--ocean-glass-divider) !important;
+    gap: 1px;
+}
+
+.metricGrid :global(.admin-metric-card),
+.resourceGrid :global(.admin-resource-stat) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 82%, transparent) !important;
+    border-color: var(--ocean-glass-divider) !important;
+    color: var(--ocean-air-text);
+}
+
+.metricGrid :global(.admin-metric-card) {
+    min-height: 104px;
+}
+
+.metricGrid :global(.admin-metric-card [class*="text-zinc-"]),
+.metricGrid :global(.admin-metric-card [class*="text-stone-"]),
+.resourceGrid :global(.admin-resource-stat [class*="text-zinc-"]),
+.resourceGrid :global(.admin-resource-stat [class*="text-stone-"]) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.metricGrid :global(.admin-metric-card [class*="tabular-nums"]),
+.resourceGrid :global(.admin-resource-stat [class*="tabular-nums"]) {
+    color: var(--ocean-air-text) !important;
+}
+
+.distributionTable {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 56%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.distributionTableHeader {
+    background: color-mix(in srgb, var(--ocean-air-surface-soft) 54%, transparent);
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    color: var(--ocean-air-text-muted);
+}
+
+.distributionTableRow {
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    color: var(--ocean-air-text-muted);
+}
+
+.distributionTableRow:last-child {
+    border-bottom: 0;
+}
+
+.distributionLabel {
+    color: var(--ocean-air-text) !important;
+}
+
+.distributionEmpty {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.distributionValue {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.distributionPercent {
+    color: var(--ocean-air-text) !important;
+}
+
+.chartTrack {
+    color: var(--admin-chart-track);
+}
+
+.chartTotal {
+    color: var(--ocean-air-text) !important;
+}
+
+.chartLabel,
+.chartLegend {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.chartLegendValue {
+    color: var(--ocean-air-text) !important;
+}
+
+.chartGridLine {
+    stroke: var(--ocean-glass-divider);
+}
+
+.overview :global(.ant-tag) {
+    background: var(--ocean-glass-subtle) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: 999px !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+/* Dashboard element helpers -------------------------------------------- */
+
+.statusTile,
+.financeFlow,
+.cdkDetail {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 82%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: 18px !important;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text);
+}
+
+.statusTileLabel,
+.financeFlowTitle,
+.financeFlowDescription,
+.financeMiniLabel,
+.cdkDetailMeta,
+.cdkDetailDate {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.statusTileValue,
+.financeFlowAmount,
+.financeMiniValue,
+.cdkDetailTitle,
+.cdkDetailName {
+    color: var(--ocean-air-text) !important;
+}
+
+.statusTileIcon,
+.financeFlowIcon {
+    align-items: center;
+    background: var(--ocean-glass-subtle) !important;
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 12px;
+    color: var(--ocean-air-text-muted) !important;
+    display: inline-flex;
+    justify-content: center;
+}
+
+.statusToneNeutral {
+    background: var(--ocean-glass-subtle) !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.statusToneSuccess {
+    background: color-mix(in srgb, var(--ocean-air-success) 12%, var(--ocean-glass-subtle)) !important;
+    color: var(--ocean-air-success-text) !important;
+}
+
+.statusToneWarning {
+    background: color-mix(in srgb, var(--ocean-air-warning) 12%, var(--ocean-glass-subtle)) !important;
+    color: var(--ocean-air-warning-text) !important;
+}
+
+.statusTileIcon.statusToneSuccess,
+.financeFlowIcon.statusToneSuccess {
+    color: var(--ocean-air-success-text) !important;
+}
+
+.statusTileIcon.statusToneWarning,
+.financeFlowIcon.statusToneWarning {
+    color: var(--ocean-air-warning-text) !important;
+}
+
+.settingsAnchor {
+    border: 1px solid transparent;
+    border-radius: 14px;
+    color: var(--ocean-air-text-muted);
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+}
+
+.settingsAnchor:hover {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 64%, transparent);
+    border-color: var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text);
+}
+
+.settingsAnchor:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 64%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+    outline: 2px solid var(--ocean-air-focus);
+    outline-offset: 2px;
+}
+
+.settingsAnchorIcon {
+    color: var(--ocean-air-text-muted);
+}
+
+.settingsAnchor:hover .settingsAnchorIcon,
+.settingsAnchor:focus-visible .settingsAnchorIcon {
+    color: var(--ocean-air-primary);
+}
+
+.settingsAnchorTitle {
+    color: var(--ocean-air-text) !important;
+}
+
+.settingsAnchorDetail {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.cdkRow {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 70%, transparent);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 14px;
+}
+
+/* Ant modal surfaces used by the dashboard-level create/detail dialogs. */
+
+.dialogRoot :global(.ant-modal-mask) {
+    background: color-mix(in srgb, var(--ocean-air-deep) 28%, transparent) !important;
+    -webkit-backdrop-filter: blur(8px) saturate(110%);
+    backdrop-filter: blur(8px) saturate(110%);
+}
+
+.dialog :global(.ant-modal-container),
+.dialog :global(.ant-modal-content) {
+    background: var(--ocean-glass-strong) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 26px !important;
+    box-shadow: var(--ocean-glass-shadow) !important;
+    color: var(--ocean-air-text) !important;
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) !important;
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) !important;
+}
+
+.dialog :global(.ant-modal-header),
+.dialog :global(.ant-modal-footer) {
+    background: transparent !important;
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.dialog :global(.ant-modal-title),
+.dialog :global(.ant-modal-close),
+.dialog :global(.ant-modal-body) {
+    color: var(--ocean-air-text) !important;
+}
+
+.dialog :global(.ant-input),
+.dialog :global(.ant-input-affix-wrapper),
+.dialog :global(textarea.ant-input) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 48%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.dialog :global(.ant-input::placeholder) {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.dialog :global(.ant-form-item-label > label) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.dialogNote {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 82%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+}
+
+.dialogNoteTitle {
+    color: var(--ocean-air-text) !important;
+}
+
+.dialogNoteCopy {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.dialogPanel {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 76%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+}
+
+.dialogPanelTitle,
+.dialogPanelCopy {
+    color: var(--ocean-air-text) !important;
+}
+
+.dialogPanelValue {
+    background: color-mix(in srgb, var(--ocean-air-surface) 58%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 12px;
+    color: var(--ocean-air-text) !important;
+}
+
+@media (max-width: 1023px) {
+    .header {
+        margin: 8px 10px 0;
+        top: 8px;
+    }
+
+    .nav {
+        border-radius: 0 24px 24px 0 !important;
+    }
+
+    .pageBody {
+        padding-inline: 16px;
+    }
+}
+
+@media (max-width: 640px) {
+    .header {
+        border-radius: 17px !important;
+        margin-inline: 8px;
+    }
+
+    .pageBody {
+        padding: 16px 12px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .pageIntro {
+        border-radius: 18px;
+        padding: 15px;
+    }
+
+    .setupPill {
+        max-width: min(38vw, 176px);
+    }
+
+    .setupTitle {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .setupTrack {
+        display: none;
+    }
+
+    .overview :global(.admin-panel-surface) {
+        border-radius: 18px !important;
+    }
+
+    .metricGrid :global(.admin-metric-card) {
+        min-height: 88px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .header,
+    .nav,
+    .navItem,
+    .settingsAnchor,
+    .mobileMenuTrigger,
+    .setupPill {
+        transition: none !important;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .header,
+    .nav,
+    .pageIntro,
+    .overview :global(.admin-panel-surface),
+    .metricGrid :global(.admin-metric-card),
+    .resourceGrid :global(.admin-resource-stat),
+    .statusTile,
+    .financeFlow,
+    .cdkDetail,
+    .statusTileIcon,
+    .financeFlowIcon,
+    .dialog :global(.ant-modal-container),
+    .dialog :global(.ant-modal-content),
+    .dialogNote,
+    .dialogPanel,
+    .dialogPanelValue {
+        background: var(--ocean-air-surface-strong) !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    .navBackdrop,
+    .dialogRoot :global(.ant-modal-mask) {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .header,
+    .nav,
+    .pageIntro,
+    .overview :global(.admin-panel-surface),
+    .metricGrid :global(.admin-metric-card),
+    .resourceGrid :global(.admin-resource-stat),
+    .statusTile,
+    .financeFlow,
+    .cdkDetail,
+    .dialog :global(.ant-modal-container),
+    .dialog :global(.ant-modal-content),
+    .dialogNote,
+    .dialogPanel,
+    .dialogPanelValue {
+        background: var(--ocean-glass-solid) !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .header,
+    .nav,
+    .pageIntro,
+    .overview :global(.admin-panel-surface),
+    .metricGrid :global(.admin-metric-card),
+    .resourceGrid :global(.admin-resource-stat),
+    .statusTile,
+    .financeFlow,
+    .cdkDetail,
+    .statusTileIcon,
+    .financeFlowIcon,
+    .dialog :global(.ant-modal-container),
+    .dialog :global(.ant-modal-content),
+    .dialogNote,
+    .dialogPanel,
+    .dialogPanelValue {
+        background: Canvas !important;
+        border-color: CanvasText !important;
+        box-shadow: none !important;
+        color: CanvasText !important;
+        forced-color-adjust: auto;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    .navItemActive {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
+
+    .mobileMenuTrigger,
+    .setupPill,
+    .navToggle,
+    .navItem,
+    .settingsAnchor,
+    .statusTileIcon,
+    .financeFlowIcon {
+        background: ButtonFace !important;
+        border-color: ButtonText !important;
+        box-shadow: none !important;
+        color: ButtonText !important;
+        forced-color-adjust: auto;
+    }
+
+    .navItemActive {
+        background: Highlight !important;
+        color: HighlightText !important;
+    }
+
+    .navItemActive .navIcon {
+        color: HighlightText !important;
+    }
+
+    .navBackdrop,
+    .dialogRoot :global(.ant-modal-mask) {
+        background: Canvas !important;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
