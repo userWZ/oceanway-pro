@@ -31,6 +31,8 @@ describe("admin billing Ocean page contract", () => {
         expect(styles).toContain("overflow");
         expect(styles).toContain("text-blue-600");
         expect(styles).toContain("--admin-text");
+        expect(styles).toContain("--admin-bg: var(--ocean-air-background)");
+        expect(styles).not.toContain("--ocean-air-bg)");
         expect(styles).not.toMatch(/#[0-9a-fA-F]{3,8}/);
         expect(styles).not.toMatch(/rgba?\(/);
     });

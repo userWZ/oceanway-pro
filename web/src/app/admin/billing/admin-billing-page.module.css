@@ -1,5 +1,5 @@
 .page {
-    --admin-bg: var(--ocean-air-bg);
+    --admin-bg: var(--ocean-air-background);
     --admin-surface: color-mix(in srgb, var(--ocean-air-surface) 78%, transparent);
     --admin-surface-strong: color-mix(in srgb, var(--ocean-air-surface) 90%, transparent);
     --admin-border: color-mix(in srgb, var(--ocean-air-border) 62%, transparent);
