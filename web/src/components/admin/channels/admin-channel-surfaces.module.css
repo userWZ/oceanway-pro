@@ -1,0 +1,810 @@
+.root {
+    --channel-surface-gap: 14px;
+    display: grid;
+    min-width: 0;
+    gap: var(--channel-surface-gap);
+    color: var(--ocean-air-text);
+}
+
+.metricsSurface,
+.tabsSurface {
+    min-width: 0;
+    border: 1px solid var(--ocean-glass-edge);
+    background: color-mix(in srgb, var(--ocean-glass) 82%, transparent);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+}
+
+.metricsSurface {
+    padding: 0;
+}
+
+.metricsGrid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: hidden;
+    border-radius: inherit;
+}
+
+.metric {
+    min-width: 0;
+    padding: 13px 16px;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 52%, transparent);
+}
+
+.metric + .metric {
+    border-left: 1px solid var(--ocean-glass-divider);
+}
+
+.metricLabel {
+    overflow: hidden;
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.metricValue {
+    margin-top: 5px;
+    color: var(--ocean-air-text);
+    font-size: 18px;
+    font-weight: 650;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.tabsSurface {
+    padding: 0 16px 16px;
+}
+
+.tabs {
+    min-width: 0;
+}
+
+.tabs :global(.ant-tabs-nav) {
+    margin: 0 0 14px;
+    border-bottom: 1px solid var(--ocean-glass-divider);
+}
+
+.tabs :global(.ant-tabs-nav::before) {
+    border-bottom: 0;
+}
+
+.tabs :global(.ant-tabs-tab) {
+    margin: 0 22px 0 0;
+    padding: 14px 2px 12px;
+    color: var(--ocean-air-text-muted);
+    font-size: 13px;
+    transition:
+        color 160ms ease,
+        background-color 160ms ease;
+}
+
+.tabs :global(.ant-tabs-tab:hover),
+.tabs :global(.ant-tabs-tab-active .ant-tabs-tab-btn) {
+    color: var(--ocean-air-text);
+}
+
+.tabs :global(.ant-tabs-ink-bar) {
+    height: 2px;
+    border-radius: 999px;
+    background: var(--ocean-air-primary);
+}
+
+.tabs :global(.ant-tabs-content-holder) {
+    min-width: 0;
+}
+
+.channelList {
+    min-width: 0;
+}
+
+/* The legacy channel view still uses utility classes for layout. Keep their
+   visual values under the local Ocean surface owner so no stone/sky palette
+   leaks into the rendered admin surface. */
+.root :global([class*="text-stone-"]) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.root :global([class*="text-stone-950"]),
+.root :global([class*="text-stone-900"]) {
+    color: var(--ocean-air-text) !important;
+}
+
+.root :global([class*="border-stone-"]) {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.root :global([class*="bg-stone-"]) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 78%, transparent) !important;
+}
+
+.root :global(.ant-input),
+.root :global(.ant-input-affix-wrapper),
+.root :global(.ant-input-number),
+.root :global(.ant-select-selector) {
+    border-color: var(--ocean-glass-control-edge);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 58%, transparent);
+    color: var(--ocean-air-text);
+    box-shadow: none;
+}
+
+.root :global(.ant-input-affix-wrapper .ant-input),
+.root :global(.ant-input-number-input) {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.root :global(.ant-input::placeholder) {
+    color: var(--ocean-air-text-quiet);
+}
+
+.root :global(.ant-input:focus),
+.root :global(.ant-input-focused),
+.root :global(.ant-input-affix-wrapper-focused),
+.root :global(.ant-input-number-focused),
+.root :global(.ant-select-focused .ant-select-selector) {
+    border-color: var(--ocean-air-focus);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ocean-air-focus) 16%, transparent);
+}
+
+.root :global(.ant-btn) {
+    border-color: var(--ocean-glass-control-edge);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 52%, transparent);
+    box-shadow: var(--ocean-glass-control-shadow);
+    color: var(--ocean-air-text);
+}
+
+.root :global(.ant-btn:hover),
+.root :global(.ant-btn:focus-visible) {
+    border-color: var(--ocean-glass-control-edge-strong);
+    background: color-mix(in srgb, var(--ocean-glass-strong) 76%, transparent);
+    color: var(--ocean-air-text);
+}
+
+.root :global(.ant-btn-primary) {
+    border-color: var(--ocean-air-action-fill);
+    background: var(--ocean-air-action-fill);
+    color: var(--ocean-air-on-primary);
+}
+
+.root :global(.ant-btn-primary:hover),
+.root :global(.ant-btn-primary:focus-visible) {
+    border-color: var(--ocean-air-action-hover);
+    background: var(--ocean-air-action-hover);
+    color: var(--ocean-air-on-primary);
+}
+
+.root :global(.ant-tag) {
+    border-color: var(--ocean-glass-control-edge);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 90%, transparent);
+    color: var(--ocean-air-text-muted);
+}
+
+.filters {
+    display: flex;
+    min-width: 0;
+    flex-direction: row;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.desktopTable {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 72%, transparent);
+}
+
+.table {
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    box-shadow: none;
+}
+
+.desktopTable :global(.ant-table-wrapper),
+.desktopTable :global(.ant-table),
+.desktopTable :global(.ant-table-container),
+.desktopTable :global(.ant-table-content) {
+    background: transparent;
+}
+
+.desktopTable :global(.ant-table-thead > tr > th) {
+    border-bottom-color: var(--ocean-glass-divider);
+    background: color-mix(in srgb, var(--ocean-glass-strong) 42%, transparent);
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.desktopTable :global(.ant-table-tbody > tr > td) {
+    border-bottom-color: var(--ocean-glass-divider);
+    background: transparent;
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+}
+
+.desktopTable :global(.ant-table-tbody > tr:hover > td) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 86%, transparent);
+}
+
+.desktopTable :global(.ant-pagination) {
+    margin: 10px 12px;
+}
+
+.mobileList {
+    display: none;
+}
+
+.mobileCard,
+.protocolCard {
+    min-width: 0;
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 52%, transparent);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text);
+}
+
+.mobileCard {
+    overflow: hidden;
+    padding: 13px;
+}
+
+.mobileActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 11px;
+    border-top: 1px solid var(--ocean-glass-divider);
+}
+
+.protocolCenter {
+    display: grid;
+    min-width: 0;
+    gap: 22px;
+}
+
+.protocolSection {
+    min-width: 0;
+}
+
+.protocolGrid {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.protocolCard {
+    padding: 13px;
+    transition:
+        border-color 160ms ease,
+        background-color 160ms ease,
+        transform 180ms ease;
+}
+
+.protocolCard:hover {
+    border-color: var(--ocean-glass-control-edge-strong);
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent);
+    transform: translateY(-1px);
+}
+
+.customProtocolList {
+    overflow: hidden;
+    border-top: 1px solid var(--ocean-glass-divider);
+    border-bottom: 1px solid var(--ocean-glass-divider);
+}
+
+.customProtocolList > div {
+    padding: 12px 0;
+}
+
+.customProtocolList > div + div {
+    border-top-color: var(--ocean-glass-divider);
+}
+
+.emptyState {
+    padding: 34px 12px;
+    color: var(--ocean-air-text-muted);
+    text-align: center;
+}
+
+.statusBadge {
+    display: inline-flex;
+    min-height: 24px;
+    flex-shrink: 0;
+    align-items: center;
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 999px;
+    padding: 2px 9px;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 90%, transparent);
+    color: var(--ocean-air-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.statusBadge[data-ocean-tone="success"] {
+    border-color: color-mix(in srgb, var(--ocean-air-success) 34%, var(--ocean-glass-control-edge));
+    background: color-mix(in srgb, var(--ocean-air-success) 12%, var(--ocean-glass-strong));
+    color: var(--ocean-air-success-text);
+}
+
+.statusBadge[data-ocean-tone="warning"] {
+    border-color: color-mix(in srgb, var(--ocean-air-warning) 36%, var(--ocean-glass-control-edge));
+    background: color-mix(in srgb, var(--ocean-air-warning) 13%, var(--ocean-glass-strong));
+    color: var(--ocean-air-warning-text);
+}
+
+.drawerRoot :global(.ant-drawer-mask) {
+    background: color-mix(in srgb, var(--ocean-air-deep) 20%, transparent);
+    backdrop-filter: blur(6px) saturate(110%);
+    -webkit-backdrop-filter: blur(6px) saturate(110%);
+}
+
+.drawer.drawer :global(.ant-drawer-content),
+.drawer.drawer :global(.ant-drawer-section),
+.drawer.drawer :global(.ant-drawer-wrapper-body) {
+    background: var(--ocean-glass-strong);
+    color: var(--ocean-air-text);
+}
+
+.drawer.drawer :global(.ant-drawer-content),
+.drawer.drawer :global(.ant-drawer-section) {
+    border-left: 1px solid var(--ocean-glass-edge);
+    box-shadow: var(--ocean-glass-shadow);
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+}
+
+.drawer.drawer :global(.ant-drawer-header),
+.drawer.drawer :global(.ant-drawer-footer) {
+    border-color: var(--ocean-glass-divider);
+    background: transparent;
+}
+
+.drawer.drawer :global(.ant-drawer-title),
+.drawer.drawer :global(.ant-drawer-close),
+.drawer.drawer :global(.ant-drawer-body) {
+    color: var(--ocean-air-text);
+}
+
+.drawer.drawer :global(.ant-drawer-body) {
+    min-width: 0;
+    color: var(--ocean-air-text-muted);
+}
+
+.drawerBody {
+    display: grid;
+    min-width: 0;
+    gap: 20px;
+    color: var(--ocean-air-text-muted);
+}
+
+.drawerBody[data-ocean-channel-surface="onboarding"] {
+    gap: 18px;
+}
+
+.drawerBody :global([data-ocean-step-state="current"]) {
+    border-color: var(--ocean-air-primary) !important;
+    background: color-mix(in srgb, var(--ocean-air-primary) 10%, var(--ocean-glass-strong)) !important;
+    color: var(--ocean-air-text) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ocean-air-primary) 14%, transparent);
+}
+
+.drawerBody :global([data-ocean-step-state="complete"]) {
+    border-color: color-mix(in srgb, var(--ocean-air-success) 36%, var(--ocean-glass-control-edge)) !important;
+    background: color-mix(in srgb, var(--ocean-air-success) 11%, var(--ocean-glass-strong)) !important;
+    color: var(--ocean-air-success-text) !important;
+}
+
+.drawerBody :global([data-ocean-step-icon="complete"]) {
+    background: var(--ocean-air-success) !important;
+    color: var(--ocean-air-on-primary) !important;
+    box-shadow: none;
+}
+
+.drawerBody :global([data-ocean-progress-state="complete"]) {
+    background: var(--ocean-air-success) !important;
+}
+
+.drawerBody :global([data-ocean-progress-state="current"]) {
+    background: var(--ocean-air-primary) !important;
+}
+
+.detailHeader {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--ocean-glass-divider);
+}
+
+.detailFacts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 22px;
+    padding: 15px;
+    border: 1px solid var(--ocean-glass-control-edge);
+    background: color-mix(in srgb, var(--ocean-glass-strong) 54%, transparent);
+    box-shadow: var(--ocean-glass-shadow-compact);
+}
+
+.sectionTitle {
+    margin-bottom: 8px;
+    color: var(--ocean-air-text);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.bindingList,
+.modelList {
+    overflow: hidden;
+    border-top: 1px solid var(--ocean-glass-divider);
+    border-bottom: 1px solid var(--ocean-glass-divider);
+}
+
+.bindingList > div,
+.modelList > div {
+    padding: 11px 0;
+}
+
+.bindingList > div + div,
+.modelList > div + div {
+    border-top-color: var(--ocean-glass-divider);
+}
+
+.drawer.drawer :global(.ant-tabs-nav) {
+    margin-bottom: 16px;
+    border-bottom-color: var(--ocean-glass-divider);
+}
+
+.drawer.drawer :global(.ant-tabs-tab) {
+    color: var(--ocean-air-text-muted);
+}
+
+.drawer.drawer :global(.ant-tabs-tab:hover),
+.drawer.drawer :global(.ant-tabs-tab-active .ant-tabs-tab-btn) {
+    color: var(--ocean-air-text);
+}
+
+.drawer.drawer :global(.ant-tabs-ink-bar) {
+    background: var(--ocean-air-primary);
+}
+
+.drawer.drawer :global(.ant-btn),
+.drawer.drawer :global(.ant-input),
+.drawer.drawer :global(.ant-input-affix-wrapper),
+.drawer.drawer :global(.ant-input-number),
+.drawer.drawer :global(.ant-select-selector),
+.drawer.drawer :global(.ant-tag),
+.drawer.drawer :global(.ant-checkbox-wrapper),
+.drawer.drawer :global(.ant-switch) {
+    border-radius: 12px;
+}
+
+.drawer.drawer :global(.ant-btn) {
+    border-color: var(--ocean-glass-control-edge);
+    background: color-mix(in srgb, var(--ocean-glass-strong) 58%, transparent);
+    box-shadow: var(--ocean-glass-control-shadow);
+    color: var(--ocean-air-text);
+}
+
+.drawer.drawer :global(.ant-btn:hover),
+.drawer.drawer :global(.ant-btn:focus-visible) {
+    border-color: var(--ocean-glass-control-edge-strong);
+    background: color-mix(in srgb, var(--ocean-glass-strong) 78%, transparent);
+    color: var(--ocean-air-text);
+}
+
+.drawer.drawer :global(.ant-btn-primary) {
+    border-color: var(--ocean-air-action-fill);
+    background: var(--ocean-air-action-fill);
+    color: var(--ocean-air-on-primary);
+}
+
+.drawer.drawer :global(.ant-btn-primary:hover),
+.drawer.drawer :global(.ant-btn-primary:focus-visible) {
+    border-color: var(--ocean-air-action-hover);
+    background: var(--ocean-air-action-hover);
+    color: var(--ocean-air-on-primary);
+}
+
+.drawer.drawer :global(.ant-input),
+.drawer.drawer :global(.ant-input-affix-wrapper),
+.drawer.drawer :global(.ant-input-number),
+.drawer.drawer :global(.ant-select-selector) {
+    border-color: var(--ocean-glass-control-edge);
+    background: color-mix(in srgb, var(--ocean-glass-strong) 60%, transparent);
+    color: var(--ocean-air-text);
+    box-shadow: none;
+}
+
+.drawer.drawer :global(.ant-input-affix-wrapper .ant-input),
+.drawer.drawer :global(.ant-input-number-input) {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.drawer.drawer :global(.ant-input::placeholder),
+.drawer.drawer :global(.ant-input-number-input::placeholder) {
+    color: var(--ocean-air-text-quiet);
+}
+
+.drawer.drawer :global(.ant-input:focus),
+.drawer.drawer :global(.ant-input-focused),
+.drawer.drawer :global(.ant-input-affix-wrapper-focused),
+.drawer.drawer :global(.ant-input-number-focused),
+.drawer.drawer :global(.ant-select-focused .ant-select-selector) {
+    border-color: var(--ocean-air-focus);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ocean-air-focus) 18%, transparent);
+}
+
+.drawer.drawer :global(.ant-form-item-label > label),
+.drawer.drawer :global(.ant-form-item-explain),
+.drawer.drawer :global(.ant-empty-description) {
+    color: var(--ocean-air-text-muted);
+}
+
+.drawer.drawer :global(.ant-tag) {
+    border-color: var(--ocean-glass-control-edge);
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 92%, transparent);
+    color: var(--ocean-air-text-muted);
+}
+
+.drawer.drawer :global(.ant-drawer-body [class*="border-stone-"]) {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.drawer.drawer :global(.ant-drawer-body [class*="text-stone-"]) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.drawer.drawer :global(.ant-drawer-body [class*="text-stone-950"]),
+.drawer.drawer :global(.ant-drawer-body [class*="text-stone-900"]) {
+    color: var(--ocean-air-text) !important;
+}
+
+.drawer.drawer :global(.ant-drawer-body [class*="bg-stone-"]) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 78%, transparent) !important;
+}
+
+.drawer.drawer :global(.ant-drawer-body [class*="bg-emerald-"]) {
+    background: color-mix(in srgb, var(--ocean-air-success) 10%, var(--ocean-glass-strong)) !important;
+    border-color: color-mix(in srgb, var(--ocean-air-success) 28%, var(--ocean-glass-control-edge)) !important;
+    color: var(--ocean-air-success-text) !important;
+}
+
+.drawer.drawer :global(.ant-drawer-body [class*="text-emerald-"]) {
+    color: var(--ocean-air-success-text) !important;
+}
+
+.drawer.drawer :global(.ant-drawer-body [class*="bg-emerald-"] [class*="text-stone-"]) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+/* Keep wizard state accents above the legacy utility reset. The attribute is
+   the semantic source of truth; utility classes remain only for layout/base
+   fallback and must not wash out the active step. */
+.drawer.drawer :global(.ant-drawer-body [data-ocean-step-state="current"]) {
+    border-color: var(--ocean-air-primary) !important;
+    background: color-mix(in srgb, var(--ocean-air-primary) 10%, var(--ocean-glass-strong)) !important;
+    color: var(--ocean-air-text) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ocean-air-primary) 14%, transparent);
+}
+
+.drawer.drawer :global(.ant-drawer-body [data-ocean-step-state="complete"]) {
+    border-color: color-mix(in srgb, var(--ocean-air-success) 36%, var(--ocean-glass-control-edge)) !important;
+    background: color-mix(in srgb, var(--ocean-air-success) 11%, var(--ocean-glass-strong)) !important;
+    color: var(--ocean-air-success-text) !important;
+}
+
+.drawer.drawer :global(.ant-drawer-body [data-ocean-step-icon="complete"]) {
+    background: var(--ocean-air-success) !important;
+    color: var(--ocean-air-on-primary) !important;
+    box-shadow: none;
+}
+
+.drawer.drawer :global(.ant-drawer-body [data-ocean-progress-state="complete"]) {
+    background: var(--ocean-air-success) !important;
+}
+
+.drawer.drawer :global(.ant-drawer-body [data-ocean-progress-state="current"]) {
+    background: var(--ocean-air-primary) !important;
+}
+
+.drawer.drawer :global(.ant-drawer-footer .ant-btn) {
+    min-height: 36px;
+}
+
+.confirmRoot :global(.ant-modal-mask) {
+    background: color-mix(in srgb, var(--ocean-air-deep) 20%, transparent);
+    backdrop-filter: blur(6px) saturate(110%);
+    -webkit-backdrop-filter: blur(6px) saturate(110%);
+}
+
+.confirmRoot :global(.ant-modal-container),
+.confirmRoot :global(.ant-modal-content) {
+    border: 1px solid var(--ocean-glass-edge);
+    border-radius: 22px;
+    background: var(--ocean-glass-strong);
+    box-shadow: var(--ocean-glass-shadow);
+    color: var(--ocean-air-text);
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+}
+
+.confirmRoot :global(.ant-modal-confirm-title),
+.confirmRoot :global(.ant-modal-confirm-content),
+.confirmRoot :global(.ant-modal-close) {
+    color: var(--ocean-air-text);
+}
+
+.confirmRoot :global(.ant-modal-confirm-content) {
+    color: var(--ocean-air-text-muted);
+}
+
+.confirmRoot :global(.ant-btn) {
+    border-radius: 12px;
+    border-color: var(--ocean-glass-control-edge);
+    background: color-mix(in srgb, var(--ocean-glass-strong) 58%, transparent);
+    color: var(--ocean-air-text);
+}
+
+.confirmRoot :global(.ant-btn-dangerous) {
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 32%, var(--ocean-glass-control-edge));
+    background: color-mix(in srgb, var(--ocean-air-danger) 10%, var(--ocean-glass-strong));
+    color: var(--ocean-air-danger-text);
+}
+
+@media (max-width: 767px) {
+    .metricsGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .metric:nth-child(odd) {
+        border-left: 0;
+    }
+
+    .metric:nth-child(n + 3) {
+        border-top: 1px solid var(--ocean-glass-divider);
+    }
+
+    .tabsSurface {
+        padding: 0 10px 12px;
+    }
+
+    .filters {
+        flex-direction: column;
+    }
+
+    .desktopTable {
+        display: none;
+    }
+
+    .mobileList {
+        display: grid;
+        gap: 8px;
+    }
+
+    .protocolGrid,
+    .detailFacts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .drawer.drawer :global(.ant-drawer-header),
+    .drawer.drawer :global(.ant-drawer-body),
+    .drawer.drawer :global(.ant-drawer-footer) {
+        padding-right: 16px;
+        padding-left: 16px;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .metricsSurface,
+    .tabsSurface,
+    .mobileCard,
+    .protocolCard,
+    .detailFacts,
+    .drawer.drawer :global(.ant-drawer-content),
+    .drawer.drawer :global(.ant-drawer-section),
+    .confirmRoot :global(.ant-modal-container),
+    .confirmRoot :global(.ant-modal-content) {
+        background: var(--ocean-air-surface-strong);
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .drawerRoot :global(.ant-drawer-mask),
+    .confirmRoot :global(.ant-modal-mask) {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .metricsSurface,
+    .tabsSurface,
+    .mobileCard,
+    .protocolCard,
+    .detailFacts,
+    .drawer.drawer :global(.ant-drawer-content),
+    .drawer.drawer :global(.ant-drawer-section),
+    .confirmRoot :global(.ant-modal-container),
+    .confirmRoot :global(.ant-modal-content) {
+        background: var(--ocean-glass-solid);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tabs :global(.ant-tabs-tab),
+    .protocolCard {
+        transition: none;
+    }
+
+    .protocolCard:hover {
+        transform: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .metricsSurface,
+    .tabsSurface,
+    .desktopTable,
+    .mobileCard,
+    .protocolCard,
+    .statusBadge,
+    .detailFacts,
+    .drawer.drawer :global(.ant-drawer-content),
+    .drawer.drawer :global(.ant-drawer-section),
+    .confirmRoot :global(.ant-modal-container),
+    .confirmRoot :global(.ant-modal-content) {
+        border-color: CanvasText;
+        background: Canvas;
+        box-shadow: none;
+        color: CanvasText;
+        forced-color-adjust: auto;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .metricLabel,
+    .metricValue,
+    .drawer.drawer :global(.ant-drawer-title),
+    .drawer.drawer :global(.ant-drawer-close),
+    .drawer.drawer :global(.ant-drawer-body),
+    .confirmRoot :global(.ant-modal-confirm-title),
+    .confirmRoot :global(.ant-modal-confirm-content) {
+        color: CanvasText;
+    }
+
+    .drawer.drawer :global(.ant-btn),
+    .drawer.drawer :global(.ant-input),
+    .drawer.drawer :global(.ant-input-affix-wrapper),
+    .drawer.drawer :global(.ant-input-number),
+    .drawer.drawer :global(.ant-select-selector),
+    .confirmRoot :global(.ant-btn) {
+        border-color: CanvasText;
+        background: Canvas;
+        box-shadow: none;
+        color: CanvasText;
+    }
+}
