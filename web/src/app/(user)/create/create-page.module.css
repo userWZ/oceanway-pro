@@ -180,6 +180,136 @@
     border-color: var(--ocean-glass-control-edge-strong) !important;
 }
 
+.mediaTile:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 34%, transparent);
+    outline-offset: 2px;
+}
+
+.accessoryTypeBar {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 92%, transparent);
+    border-color: var(--ocean-glass-control-edge);
+    -webkit-backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturate));
+    backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturate));
+}
+
+.accessoryTab {
+    border: 1px solid transparent;
+    color: var(--ocean-air-text-muted);
+}
+
+.accessoryTab:hover,
+.accessoryTab:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 66%, transparent);
+    color: var(--ocean-air-text);
+}
+
+.accessoryTab[data-active="true"] {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 86%, transparent);
+    border-color: var(--ocean-glass-control-edge);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text);
+}
+
+.accessoryScrollTop,
+.accessoryScrollBottom {
+    color: var(--ocean-air-text-quiet);
+}
+
+.accessoryScrollTop {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--ocean-glass-solid) 92%, transparent), color-mix(in srgb, var(--ocean-glass-solid) 62%, transparent) 50%, transparent);
+}
+
+.accessoryScrollBottom {
+    background: linear-gradient(to top, color-mix(in srgb, var(--ocean-glass-solid) 92%, transparent), color-mix(in srgb, var(--ocean-glass-solid) 62%, transparent) 50%, transparent);
+}
+
+.mediaFallback {
+    background: color-mix(in srgb, var(--ocean-air-surface-soft) 76%, transparent);
+    color: var(--ocean-air-text-muted);
+}
+
+.mediaPreview {
+    background: var(--ocean-air-deep);
+}
+
+.frameSlot {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 70%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text-muted);
+    -webkit-backdrop-filter: blur(22px) saturate(var(--ocean-glass-saturate));
+    backdrop-filter: blur(22px) saturate(var(--ocean-glass-saturate));
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        color 180ms ease;
+}
+
+.frameSlot:hover,
+.frameSlot:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 88%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    box-shadow: var(--ocean-glass-shadow);
+    color: var(--ocean-air-text);
+}
+
+.frameSlot:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 34%, transparent);
+    outline-offset: 2px;
+}
+
+.frameSlot[data-selected="true"] {
+    border-color: var(--ocean-air-border-strong);
+}
+
+.frameRemove {
+    position: absolute;
+    top: -3px;
+    right: -2px;
+    z-index: 10;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--ocean-air-text);
+}
+
+.frameRemove::before {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--ocean-glass-edge);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ocean-glass-solid) 94%, transparent);
+    box-shadow: 0 2px 7px var(--ocean-air-shadow-soft);
+    content: "";
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+}
+
+.frameRemove:hover,
+.frameRemove:focus-visible {
+    color: var(--ocean-air-danger-text);
+}
+
+.frameRemove:hover::before,
+.frameRemove:focus-visible::before {
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 38%, var(--ocean-glass-edge));
+    background: color-mix(in srgb, var(--ocean-air-danger) 12%, var(--ocean-glass-solid));
+}
+
+.frameRemove svg {
+    position: relative;
+    z-index: 1;
+}
+
 .statusBadge {
     background: color-mix(in srgb, var(--ocean-glass-strong) 82%, transparent) !important;
     border: 1px solid var(--ocean-glass-control-edge) !important;
@@ -295,7 +425,9 @@
     .glassSubtle,
     .glassControl,
     .popoverSurface,
-    .panelSurface {
+    .panelSurface,
+    .accessoryTypeBar,
+    .frameSlot {
         -webkit-backdrop-filter: none;
         backdrop-filter: none;
     }
@@ -308,11 +440,29 @@
     .popoverSurface,
     .panelSurface,
     .mediaTile,
-    .statusBadge {
+    .statusBadge,
+    .accessoryTypeBar,
+    .accessoryTab,
+    .frameSlot,
+    .mediaFallback {
         background: Canvas !important;
         border-color: CanvasText !important;
         box-shadow: none !important;
         color: CanvasText !important;
+    }
+
+    .frameRemove::before {
+        background: Canvas;
+        border-color: CanvasText;
+        box-shadow: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .accessoryTab,
+    .frameSlot,
+    .frameRemove::before {
+        transition: none;
     }
 }
 
