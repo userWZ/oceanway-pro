@@ -47,6 +47,8 @@ pnpm migrate:sub2api -- --table usage_logs --mode verify \
 
 用量导入快照的最大源 ID 为 `651270`；源查询 `WHERE id <= 651270` 与目标行数、成本和 Token 聚合完全一致，证明本次在线导入没有缺页。API Key 历史表的 449 行全部使用 `vozeb-pro-secret:v1` 密文前缀，未发现 `sk-` 明文或敏感元数据残留。
 
+目标库已生成权限为 `0600` 的 PostgreSQL custom-format 备份；在一次性临时 PostgreSQL 16.6 容器中执行 `pg_restore --exit-on-error --no-owner --no-privileges` 后，六类历史表计数仍为 `318/449/557494/344/183/307`，临时容器随后销毁。该恢复演练不替代生产备份保留、异地复制和正式 Operations 验收。
+
 ## 幂等与已知问题
 
 - 用户、Key、订单、订阅、身份和用量均以源稳定 ID 为主键执行 upsert；重复 Apply 不新增目标行。用量已额外重放一个 272 行子集，目标总行数保持 557494。
