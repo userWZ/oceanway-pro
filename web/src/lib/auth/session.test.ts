@@ -3,10 +3,10 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { DEFAULT_SETTINGS } from "./store-foundation";
 import type { AuthSettings } from "./store-types";
-import { serializePublicSettings, setSessionCookie } from "./session";
+import { RETIRED_SESSION_COOKIE_NAME, SESSION_COOKIE_NAME, clearSessionCookie, serializePublicSettings, setSessionCookie } from "./session";
 
 afterEach(() => {
-    delete process.env.VOZEB_PRO_COOKIE_SECURE;
+    delete process.env.OCEANWAY_COOKIE_SECURE;
     delete process.env.VOZEB_PRO_TRUSTED_PROXY_HOPS;
 });
 
@@ -117,6 +117,22 @@ describe("serializePublicSettings", () => {
 });
 
 describe("session cookie security", () => {
+    it("issues the OceanWay cookie and retires the former product cookie", () => {
+        const response = NextResponse.json({ ok: true });
+        setSessionCookie(response, "session", new Request("https://oceanway.tech/login"));
+
+        const cookies = response.cookies.getAll();
+        expect(cookies).toEqual(expect.arrayContaining([expect.objectContaining({ name: SESSION_COOKIE_NAME, value: "session" }), expect.objectContaining({ name: RETIRED_SESSION_COOKIE_NAME, value: "", maxAge: 0 })]));
+    });
+
+    it("clears both the OceanWay cookie and the retired cookie on logout", () => {
+        const response = NextResponse.json({ ok: true });
+        clearSessionCookie(response, new Request("https://oceanway.tech/logout"));
+
+        const cookies = response.cookies.getAll();
+        expect(cookies).toEqual(expect.arrayContaining([expect.objectContaining({ name: SESSION_COOKIE_NAME, value: "", maxAge: 0 }), expect.objectContaining({ name: RETIRED_SESSION_COOKIE_NAME, value: "", maxAge: 0 })]));
+    });
+
     it("ignores forwarded protocol headers unless proxy trust is configured", () => {
         const response = NextResponse.json({ ok: true });
         setSessionCookie(response, "session", new Request("http://localhost", { headers: { "x-forwarded-proto": "https" } }));

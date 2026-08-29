@@ -5,27 +5,25 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { OceanFilterBar, OceanGlassCard, OceanGlassSurface, OceanReveal, OceanStatusCluster } from "@/components/ocean";
 import { Button, EmptyState, Input, StatusBadge } from "@/components/ui";
-import { listRetailModels, RetailApiError } from "@/services/api/retail";
-import type { RetailCapability, RetailModelPage, RetailPublicModel } from "@/integrations/retail/contracts";
+import { DeveloperApiError, listDeveloperModels } from "@/services/api/developer";
+import type { DeveloperModelCapability, DeveloperModelPage, DeveloperPublicModel } from "@/integrations/oceanway/developer-contracts";
 
-const capabilities: Array<{ value: RetailCapability | "all"; label: string }> = [
+const capabilities: Array<{ value: DeveloperModelCapability | "all"; label: string }> = [
     { value: "all", label: "全部能力" },
     { value: "chat", label: "对话" },
     { value: "responses", label: "响应" },
-    { value: "messages", label: "消息" },
     { value: "image_generation", label: "图片生成" },
     { value: "image_edit", label: "图片编辑" },
     { value: "video_generation", label: "视频生成" },
     { value: "video_poll", label: "视频查询" },
-    { value: "embeddings", label: "向量" },
-    { value: "search", label: "搜索" },
+    { value: "audio_generation", label: "音频生成" },
 ];
 
 export default function ModelsPage() {
-    const [capability, setCapability] = useState<RetailCapability | "all">("all");
+    const [capability, setCapability] = useState<DeveloperModelCapability | "all">("all");
     const [query, setQuery] = useState("");
     const [submittedQuery, setSubmittedQuery] = useState("");
-    const [page, setPage] = useState<RetailModelPage>({ data: [], page: { limit: 24, offset: 0 } });
+    const [page, setPage] = useState<DeveloperModelPage>({ data: [], page: { limit: 24, offset: 0, total: 0 } });
     const [offset, setOffset] = useState(0);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -36,11 +34,11 @@ export default function ModelsPage() {
             setLoading(true);
             setError(null);
             try {
-                const result = await listRetailModels({ capability: capability === "all" ? undefined : capability, limit, offset }, signal);
+                const result = await listDeveloperModels({ capability: capability === "all" ? undefined : capability, limit, offset }, signal);
                 setPage(result);
             } catch (cause) {
                 if (signal?.aborted) return;
-                setError(cause instanceof RetailApiError ? cause.message : "模型目录暂时无法加载");
+                setError(cause instanceof DeveloperApiError ? cause.message : "模型目录暂时无法加载");
             } finally {
                 if (!signal?.aborted) setLoading(false);
             }
@@ -68,7 +66,7 @@ export default function ModelsPage() {
     };
 
     const selectCapability = (value: string) => {
-        setCapability(value as RetailCapability | "all");
+        setCapability(value as DeveloperModelCapability | "all");
         setOffset(0);
     };
 
@@ -201,7 +199,7 @@ export default function ModelsPage() {
     );
 }
 
-function ModelCard({ model }: { model: RetailPublicModel }) {
+function ModelCard({ model }: { model: DeveloperPublicModel }) {
     return (
         <OceanGlassCard
             as="section"
@@ -235,12 +233,12 @@ function ModelCard({ model }: { model: RetailPublicModel }) {
                     <Sparkles className="size-3 shrink-0" aria-hidden="true" />
                     {model.provider_family}
                 </span>
-                <span className="shrink-0">{model.context_window ? `上下文 ${model.context_window.toLocaleString()}` : "公开目录"}</span>
+                <span className="shrink-0">{model.points_per_request} 积分/次</span>
             </div>
         </OceanGlassCard>
     );
 }
 
-function capabilityLabel(value: RetailCapability) {
+function capabilityLabel(value: DeveloperModelCapability) {
     return capabilities.find((item) => item.value === value)?.label || value;
 }

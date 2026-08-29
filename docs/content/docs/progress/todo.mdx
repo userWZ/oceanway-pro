@@ -7,7 +7,7 @@ description: 当前项目后续值得处理的事项
 
 本文档用来记录当前项目后续比较值得处理的事项。
 
-- sub2api 旧用户迁移：隔离测试已完成六类数据的精确导入和幂等核对，但仍需冻结源库并建立增量 Checkpoint，确定 USD/quota 到积分的换算、密码重置、正式通用 Key、订阅/商品/权益与订单责任映射，补齐 90 天热用量与加密归档、备份恢复、Testing/Operations 证据后，才允许生产导入和账本切换。
+- OceanWay 单体切换：R0 已开始把 Session 与模型目录收回当前 Next.js 项目；后续按 R1 本地 Key、R2 用量/积分/套餐/账本、R3 迁移器与生产切换推进。旧 ocean-way.top/sub2api 只作一次性只读迁移源，仍需冻结源库并建立增量 Checkpoint，确定旧单位到新积分的映射、订阅/商品/权益与未终态订单责任，补齐 90 天热用量与加密归档、备份恢复和独立验证后，才允许生产导入、DNS 切换和关闭旧服务。
 
 - Prompt/Media 组件后续接入：在用户确认 R3 视觉候选后，为 `prompt-select-dialog`、`prompt-detail-dialog`、`public-work-media-browser` 和 Model Picker 分别建立页面 adapter 与具名迁移任务；接入前继续保持组件只接 view model，不把权限、签名 URL、剪贴板、下载、保存或计费事实下沉到共享层。
 

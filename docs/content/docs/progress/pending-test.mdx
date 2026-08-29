@@ -5,7 +5,9 @@ description: VOZEB PRO 当前版本需要人工或真实环境确认的事项
 
 # 待测试
 
-- sub2api 旧用户迁移 R0 已在独立 Docker PostgreSQL 测试库完成用户、Key、历史用量、订单、订阅和登录身份的只读导入演练：目标行数分别为 `318/449/557494/344/183/307`，精确金额与 Token 聚合、Apply 指纹 Verify、Key AES-GCM 密文检查和重复 Apply 均通过。当前仅登记为 `LOCAL_TEST_CANDIDATE / NOT_PRODUCTION_READY`；余额仍是旧 USD/quota 快照、密码标记为 `reset-required`，尚未映射 Retail 积分、商品 SKU、正式 Key API、用户可见用量或旧订单责任边界。仍需在冻结/Checkpoint 源窗口、隔离备份恢复、邮件/密码重置、真实 PostgreSQL 大数据量和独立 Testing/Operations 批准后，才可讨论生产增量与切换。
+- OceanWay 单体运行时 R0 已开始实施：新 Session Cookie 为 `oceanway_session`，登录、注册和退出会清除旧产品 Cookie，且不会读取旧 Session；`/models` 已改为调用同源 `/api/developer/models`，目录直接来自本项目管理员配置的可用逻辑模型/new-api 绑定，只公开 OceanWay 模型、能力、参数和积分摘要。当前仍是本地候选，尚未实现正式用户 Key、完整用量/套餐/账本迁移，也未访问真实旧库、部署或关闭旧服务。
+
+- 早期 sub2api 隔离演练曾把六类数据导入历史表并验证幂等，但该历史表不是最终运行时模型。其行数、余额单位和 reset-required 结论只能作为迁移输入证据；正式迁移必须按 `OCEANWAY-RUNTIME-CUTOVER-01` 重新映射到 OceanWay 用户、Key、追加式账本、套餐与用量域。
 
 - 组件候选 R3 在 `/components` 实验室新增 `OceanPromptCard`、`OceanPromptDetail` 和 `OceanMediaBrowser`：组件仅接收 view model 与 callbacks，覆盖多模态轨道、键盘操作、loading/empty/error 状态，以及 reduced-motion/transparency/forced-colors 回退。仍需人工确认 Prompt/Media 的视觉层级、窄屏键盘操作和页面 adapter 接入，不代表页面迁移或正式验收。
 

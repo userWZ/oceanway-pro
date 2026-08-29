@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
 
 describe("models page Ocean Foundation contract", () => {
-    it("keeps the typed Retail listing boundary and current-page search semantics", () => {
-        expect(source).toContain('listRetailModels({ capability: capability === "all" ? undefined : capability, limit, offset }, signal)');
+    it("keeps the typed OceanWay listing boundary and current-page search semantics", () => {
+        expect(source).toContain('listDeveloperModels({ capability: capability === "all" ? undefined : capability, limit, offset }, signal)');
         expect(source).toContain('placeholder="在当前页搜索模型"');
         expect(source).toContain("搜索仅作用于当前已加载页");
-        expect(source).not.toContain("listRetailModels({ q:");
+        expect(source).not.toContain("listDeveloperModels({ q:");
     });
 
     it("uses shared Ocean surfaces and preserves explicit async states", () => {

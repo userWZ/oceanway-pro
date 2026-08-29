@@ -2,6 +2,7 @@
 
 ## OceanWay 本地候选（未发布）
 
+- [运行时] 启动 OceanWay 单体切换：新登录只使用 `oceanway_session` 并清除旧产品 Cookie；模型目录改为同源 `/api/developer/models`，直接读取本项目已配置的逻辑模型与 new-api 绑定，不再依赖 Retail Portal Session。
 - [组件] 组件实验室新增 PromptCard、PromptDetail 与多模态 MediaBrowser 低层候选；统一使用 Ocean view model、局部 React Bits 动效和静态降级，未接入业务路由或副作用。
 - [界面] 首页玻璃材质改为低透明度 tint + macOS 风格边缘高光与分层阴影；Agent 指令台接入 SSR 安全的 `simple-liquid-glass` SVG 折射与 flow 液态动效，保留 CSS 与降低透明度回退。
 - [界面] 首页 Agent 指令台调整为桌面端居中的 820px 主焦点宽度：消除左对齐空区，也避免整行铺满造成的横向压迫；窄屏仍自适应占满容器，不新增虚构通知数据。
