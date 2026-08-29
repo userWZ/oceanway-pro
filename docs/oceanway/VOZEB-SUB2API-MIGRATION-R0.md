@@ -38,12 +38,14 @@ pnpm migrate:sub2api -- --table usage_logs --mode verify \
 
 | 数据集          | 目标行数 | 关键聚合                                                                            | Apply 指纹                                                         | 结果           |
 | --------------- | -------: | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------- |
-| users           |      318 | balance `4018787.28360899`；frozen `0.00000000`；recharged `19675.00000000`         | `7b3fe08e845ac3d30502eecc24b4c066054f721e431129fea7414e9a7502d632` | Apply + Verify |
+| users           |      318 | balance `4018779.48747119`；frozen `0.00000000`；recharged `19675.00000000`         | `7b3fe08e845ac3d30502eecc24b4c066054f721e431129fea7414e9a7502d632` | Apply + Verify |
 | api_keys        |      449 | quota `1026365.56612620`；used `3747.98581470`                                      | `8f24918755c77e5ba579a33c11646611708fa515ca302145dcf44e4caacdab06` | Apply + Verify |
 | usage_logs      |   557494 | total cost `62142.3415514500`；actual `62631.6869851900`；input tokens `6102974673` | `dd1ac550972960c6438acc1ed6f99b0eabb12405939320ba6c8f087386538b83` | Apply + Verify |
 | payment_orders  |      344 | amount `36341.60`；paid `23041.60`；refund `0.00`                                   | `4efb8e4f974c6fc2de54f19e9e0b38987e0b2738de74ddafdea1ae6488843ab7` | Apply + Verify |
-| subscriptions   |      183 | daily `2772.9595334500`；weekly `7011.6423167500`；monthly `17393.8334574250`       | `5aad77656f2bac53a6a5eeaf0b39ef84cd9fb46c31f991f3218fa776d333bae4` | Apply + Verify |
+| subscriptions   |      183 | daily `2771.4078532000`；weekly `7003.6595542000`；monthly `17394.3905539250`       | `5aad77656f2bac53a6a5eeaf0b39ef84cd9fb46c31f991f3218fa776d333bae4` | Apply + Verify |
 | auth_identities |      307 | provider subject 已按稳定字段保存                                                   | `fe9552ba52e1dbd33c52bacbb01894b5b99704691b0b5fa0565cc7ba95106347` | Apply + Verify |
+
+表内聚合值是最终 Apply 快照在目标库的直接聚合结果；在线源在不同导出时刻可能变化，不能用后续源库即时总数替换这组已绑定指纹的证据。
 
 用量导入快照的最大源 ID 为 `651270`；源查询 `WHERE id <= 651270` 与目标行数、成本和 Token 聚合完全一致，证明本次在线导入没有缺页。API Key 历史表的 449 行全部使用 `vozeb-pro-secret:v1` 密文前缀，未发现 `sk-` 明文或敏感元数据残留。
 
