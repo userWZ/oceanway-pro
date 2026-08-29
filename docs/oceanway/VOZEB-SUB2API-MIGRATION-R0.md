@@ -51,6 +51,12 @@ pnpm migrate:sub2api -- --table usage_logs --mode verify \
 
 目标库已生成权限为 `0600` 的 PostgreSQL custom-format 备份；在一次性临时 PostgreSQL 16.6 容器中执行 `pg_restore --exit-on-error --no-owner --no-privileges` 后，六类历史表计数仍为 `318/449/557494/344/183/307`，临时容器随后销毁。该恢复演练不替代生产备份保留、异地复制和正式 Operations 验收。
 
+### R1 认证兼容性演练（2026-08-29）
+
+在不写入旧库的前提下重新导出 `users` 的受控列并执行 `sub2api-password-r1` Apply。旧库密码记录中 310 条为 bcrypt，目标库保留其中 302 条 active 和 8 条 disabled；另有 8 条 `customer_type=managed` 记录使用非密码占位值，目标库未把这 8 条伪装成可登录密码。测试部署镜像 `vozeb-pro:test-bcrypt-migration-r1` 已通过 TypeScript、ESLint、Prettier、Vitest（562 files / 2478 passed / 9 skipped）和 66/66 生产构建。
+
+目标库核对结果为 318 个用户、302 条活动/可兼容 bcrypt 哈希、8 条 `reset-required`，管理员 `admin@sub2api.local` 仍为 active 且保留 13 项权限。使用一次性合成用户走真实登录接口后，目标哈希从 bcrypt 自动升级为 PBKDF2，随后删除合成用户与会话。该结果证明兼容校验和透明升级链路可工作，但不替代每个真实用户的登录回访、邮件恢复和正式 Testing/Operations 验收；不支持密码占位的 managed 用户仍需单独身份恢复方案。
+
 ## 幂等与已知问题
 
 - 用户、Key、订单、订阅、身份和用量均以源稳定 ID 为主键执行 upsert；重复 Apply 不新增目标行。用量已额外重放一个 272 行子集，目标总行数保持 557494。
@@ -61,7 +67,7 @@ pnpm migrate:sub2api -- --table usage_logs --mode verify \
 ## 进入正式迁移前必须决策
 
 1. 旧 quota/USD 到 VOZEB points 的换算比例、舍入和负余额政策；在此之前不得把历史余额写入可消费积分。
-2. 用户密码重置、邮件/短信送达和旧身份登录恢复方案；本轮不迁移旧 Session。
+2. 旧 bcrypt 用户的无感登录与首次登录升级、非密码 managed 用户的身份恢复、邮件/短信送达和旧 Session 不迁移的方案。
 3. VOZEB 公共 Key 表/API 的正式承载方式，以及 Key 过期、撤销、Quota、Used 和限速字段的产品语义。
 4. 订阅/Group 商业语义到 Product、SKU、权益快照的逐条映射；订单、支付、退款的责任边界和切换增量协议。
 5. 全历史用量的用户可见展示、90 天热数据与更早加密归档的存储策略、校验和及保留期限。
