@@ -6,7 +6,7 @@ describe("create conversation navigation", () => {
     it("creates a safe deep link and restores its conversation id", () => {
         const href = createConversationHref("conversation / one");
 
-        expect(href).toBe("/create?conversationId=conversation+%2F+one");
+        expect(href).toBe("/?conversationId=conversation+%2F+one");
         expect(createConversationIdFromSearch(href.split("?")[1])).toBe("conversation / one");
     });
 

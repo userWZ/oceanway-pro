@@ -136,7 +136,7 @@ export default function KeysPage() {
     const activeCount = useMemo(() => keys.filter((item) => item.status === "active").length, [keys]);
 
     return (
-        <main className="h-full min-h-0 overflow-y-auto px-3 py-4 text-[var(--ocean-air-text)] sm:px-6 sm:py-6 lg:px-8 lg:py-8">
+        <main className="h-full min-h-0 overflow-y-auto px-3 py-4 text-[var(--ocean-air-text)] sm:px-6 sm:py-6 lg:px-8 lg:py-8" data-ocean-page="keys">
             <div className="mx-auto w-full max-w-[1320px] pb-4">
                 <OceanReveal>
                     <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">

@@ -112,7 +112,9 @@ export type NavigationGroupId = (typeof navigationGroups)[number]["id"];
  * remain scannable while the developer surfaces stay easy to find.
  */
 export const workspaceNavigationSections = [
-    { id: "workspace", label: "工作台", slugs: ["create"] },
+    // Home owns the Agent command and conversation result surface; it is the
+    // only route represented by the Agent navigation item.
+    { id: "workspace", label: "工作台", slugs: [] },
     { id: "creation", label: "创作", slugs: ["canvas", "assets", "drama"] },
     { id: "developer", label: "开发者", slugs: ["models", "keys", "usage"] },
     { id: "more", label: "更多", slugs: ["works", "my-prompts", "prompts", "community", "me"] },
@@ -129,6 +131,7 @@ export const workspaceNavigationToolLabels: Partial<Record<NavigationToolSlug, s
 };
 
 export function navigationToolForPathname(pathname: string) {
+    if (pathname === "/") return navigationTools.find((tool) => tool.slug === "create");
     const slug = pathname.split("/").filter(Boolean)[0];
     return navigationTools.find((tool) => tool.slug === slug);
 }

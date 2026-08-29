@@ -34,7 +34,7 @@ export const helpArticles = [
         label: "快速开始",
         title: "从一个想法开始创作",
         summary: "第一次使用时，优先从创作 Agent 开始。它会理解目标、参考素材和交付形式，再把任务交给对应的图片、视频、画布或短剧能力。",
-        route: { href: "/create", label: "打开创作 Agent" },
+        route: { href: "/", label: "打开创作 Agent" },
         keywords: ["开始", "新手", "创作", "流程", "结果", "下载"],
         outcomes: ["知道从哪个入口开始", "理解智能规划与手动模型的区别", "能预览、下载并继续引用结果"],
         flow: [
@@ -76,7 +76,7 @@ export const helpArticles = [
         label: "创作 Agent",
         title: "用 Agent 完成从需求到交付",
         summary: "适合一句需求、多物料方案和跨图片、视频、画布、短剧的连续创作。对话与结果会保存在服务器会话中。",
-        route: { href: "/create", label: "进入 Agent 工作台" },
+        route: { href: "/", label: "进入 Agent 工作台" },
         keywords: ["agent", "对话", "skill", "模型", "智能规划", "附件", "历史", "暂停"],
         outcomes: ["会选择 Skill 和智能规划", "会管理会话与历史", "会对生成结果继续迭代"],
         flow: [
@@ -124,7 +124,7 @@ export const helpArticles = [
         label: "图片创作",
         title: "用创作 Agent 生成、精调并复用图片",
         summary: "在创作 Agent 中说明画幅、数量、质量和参考图要求，即可完成单图或成组图片任务。",
-        route: { href: "/create", label: "打开创作 Agent" },
+        route: { href: "/", label: "打开创作 Agent" },
         keywords: ["图片", "生图", "参考图", "画幅", "数量", "质量", "历史", "下载"],
         outcomes: ["会使用参考图", "会确认图片参数", "会从历史结果继续创作"],
         flow: [
@@ -166,7 +166,7 @@ export const helpArticles = [
         label: "视频创作",
         title: "用创作 Agent 完成文生视频与图生视频",
         summary: "在创作 Agent 中选择普通参考、首帧或首尾帧，并说明镜头运动、时长和画幅，即可完成文生视频与图生视频。",
-        route: { href: "/create", label: "打开创作 Agent" },
+        route: { href: "/", label: "打开创作 Agent" },
         keywords: ["视频", "图生视频", "文生视频", "普通参考", "首帧", "首尾帧", "时长", "镜头", "音频", "下载"],
         outcomes: ["会区分文生与图生视频", "会描述镜头和运动", "会处理任务失败与结果下载"],
         flow: [

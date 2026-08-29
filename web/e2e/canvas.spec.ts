@@ -20,9 +20,9 @@ test("canvas keeps editing, selection, linking and persistence fluid", async ({ 
         });
 
         await page.goto(`/canvas/${project.id}`, { waitUntil: "domcontentloaded" });
-        const surface = page.locator("[data-canvas-surface]");
+        const surface = page.locator('[data-canvas-surface="true"]');
         await expect(surface).toBeVisible({ timeout: 20_000 });
-        await expect(surface).toHaveCSS("background-color", "rgb(255, 255, 255)");
+        await expect(surface).toHaveCSS("background-color", "rgb(243, 246, 250)");
 
         const configNode = page.locator('[data-node-id="config-target"]');
         await expect.poll(async () => (await configNode.boundingBox())!.height).toBeLessThanOrEqual(182);
@@ -72,9 +72,9 @@ test("canvas keeps editing, selection, linking and persistence fluid", async ({ 
         const promptDialog = page.getByRole("dialog", { name: "编辑提示词" });
         const expandedPrompt = promptDialog.getByRole("textbox", { name: "提示词编辑器" });
         await expect(promptDialog).toBeVisible();
-        await expect(promptDialog.locator(".ant-modal-body")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+        await expect(promptDialog.locator(".ant-modal-body")).toHaveCSS("background-color", "rgb(248, 250, 252)");
         await expect(promptDialog.locator('[data-canvas-prompt-editor="expanded"]')).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-        await expect(expandedPrompt).toHaveCSS("background-color", "rgb(238, 246, 251)");
+        await expect(expandedPrompt).toHaveCSS("background-color", "rgb(234, 240, 246)");
         await expect(promptDialog.locator(".ant-modal-footer")).toHaveCount(0);
         await expect(expandedPrompt).toHaveValue("放大编辑后仍然同步");
         await expect.poll(() => expandedPrompt.evaluate((element) => document.activeElement === element)).toBe(true);
@@ -208,7 +208,7 @@ test("canvas video first and last frame roles persist and retry from the output 
     try {
         await page.setViewportSize({ width: 1280, height: 900 });
         await page.goto(`/canvas/${project.id}`, { waitUntil: "domcontentloaded" });
-        await expect(page.locator("[data-canvas-surface]")).toBeVisible({ timeout: 20_000 });
+        await expect(page.locator('[data-canvas-surface="true"]')).toBeVisible({ timeout: 20_000 });
         const configNode = page.locator('[data-node-id="video-config"]');
         await expect(configNode).toBeVisible();
 
@@ -534,7 +534,7 @@ test("canvas separates project management from the command menu and keeps assets
     try {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto(`/canvas/${project.id}`, { waitUntil: "domcontentloaded" });
-        const surface = page.locator("[data-canvas-surface]");
+        const surface = page.locator('[data-canvas-surface="true"]');
         await expect(surface).toBeVisible({ timeout: 20_000 });
         await expectCanvasSaved(page);
         await expect(page.getByLabel("画布已保存")).toHaveCount(0);
@@ -700,14 +700,14 @@ test("canvas remains operable with 2000 nodes and 5000 connections", async ({ pa
     try {
         const startedAt = Date.now();
         await page.goto(`/canvas/${project.id}`, { waitUntil: "domcontentloaded" });
-        await expect(page.locator("[data-canvas-surface]")).toBeVisible({ timeout: 20_000 });
+        await expect(page.locator('[data-canvas-surface="true"]')).toBeVisible({ timeout: 20_000 });
         await expect(page.locator('[data-node-id="perf-node-0"]')).toBeVisible();
         const interactiveMs = Date.now() - startedAt;
         const renderedNodeCount = await page.locator("[data-node-id]").count();
         expect(renderedNodeCount).toBeGreaterThan(0);
         expect(renderedNodeCount).toBeLessThan(2_000);
 
-        const surface = page.locator("[data-canvas-surface]");
+        const surface = page.locator('[data-canvas-surface="true"]');
         const bounds = await surface.boundingBox();
         expect(bounds).not.toBeNull();
         const navigationStartedAt = Date.now();
@@ -774,8 +774,8 @@ test("canvas restores all nine node types and opens text editing on a single cli
     const expectNodeTheme = async (theme: "light" | "dark") => {
         const colors =
             theme === "light"
-                ? { fill: "rgb(238, 246, 251)", panel: "rgb(255, 255, 255)", stroke: "rgb(217, 231, 238)", text: "rgb(30, 41, 59)", subtle: "rgb(248, 250, 252)", subtleText: "rgb(71, 85, 105)" }
-                : { fill: "rgb(17, 19, 24)", panel: "rgb(15, 17, 21)", stroke: "rgb(48, 54, 66)", text: "rgb(248, 250, 252)", subtle: "rgb(26, 31, 39)", subtleText: "rgb(203, 213, 225)" };
+                ? { fill: "rgb(234, 240, 246)", panel: "rgb(248, 250, 252)", stroke: "rgba(46, 61, 78, 0.14)", text: "rgb(29, 32, 37)", subtle: "rgb(243, 246, 250)", subtleText: "rgb(92, 101, 112)" }
+                : { fill: "rgb(36, 45, 55)", panel: "rgb(26, 32, 40)", stroke: "rgba(232, 241, 250, 0.14)", text: "rgb(245, 247, 250)", subtle: "rgb(36, 45, 55)", subtleText: "rgb(184, 193, 204)" };
 
         for (const [id, type] of nodeTypes) {
             const frame = page.locator(`[data-node-id="${id}"] > div`).first();
@@ -795,7 +795,7 @@ test("canvas restores all nine node types and opens text editing on a single cli
     try {
         await page.addInitScript(() => localStorage.setItem("vozeb-pro:theme_store", JSON.stringify({ state: { theme: "light" }, version: 0 })));
         await page.goto(`/canvas/${project.id}`, { waitUntil: "domcontentloaded" });
-        await expect(page.locator("[data-canvas-surface]")).toBeVisible({ timeout: 20_000 });
+        await expect(page.locator('[data-canvas-surface="true"]')).toBeVisible({ timeout: 20_000 });
         await expect.poll(async () => readCanvasViewport(request, `/api/canvas/projects/${project.id}`)).toEqual({ x: 90, y: 80, k: 0.75 });
         await expect(page.locator("[data-node-id]")).toHaveCount(9);
         await expect(page.locator('[data-node-id="matrix-brief"]').getByText("创作目标")).toBeVisible();
@@ -866,9 +866,9 @@ test("canvas Agent attachment remove badge stays compact and theme readable", as
         expect(badgeGeometry!.top).toBeGreaterThanOrEqual(badgeGeometry!.previewTop);
         expect(badgeGeometry!.right).toBeLessThanOrEqual(badgeGeometry!.previewRight);
         expect(badgeGeometry!.bottom).toBeLessThanOrEqual(badgeGeometry!.previewBottom);
-        await expect(badge).toHaveCSS("background-color", "rgba(255, 255, 255, 0.94)");
-        await expect(badge).toHaveCSS("border-color", "rgba(15, 23, 42, 0.16)");
-        await expect(badge).toHaveCSS("color", "rgb(71, 85, 105)");
+        await expect(badge).toHaveCSS("background-color", "rgba(255, 255, 255, 0.9)");
+        await expect(badge).toHaveCSS("border-color", "rgba(0, 122, 255, 0.18)");
+        await expect(badge).toHaveCSS("color", "rgb(92, 101, 112)");
         await expect.poll(() => badge.evaluate((element) => Number.parseFloat(getComputedStyle(element).borderRadius))).toBeGreaterThanOrEqual(10);
 
         await removeButton.hover();
@@ -877,8 +877,8 @@ test("canvas Agent attachment remove badge stays compact and theme readable", as
         await panel.getByRole("textbox", { name: "描述你想让 Agent 如何操作画布" }).click();
         await page.getByRole("button", { name: "切换到深色主题" }).click();
         await expect(page.locator("html")).toHaveClass(/dark/);
-        await expect(badge).toHaveCSS("background-color", "rgba(15, 23, 42, 0.88)");
-        await expect(badge).toHaveCSS("border-color", "rgba(255, 255, 255, 0.2)");
+        await expect(badge).toHaveCSS("background-color", "rgba(28, 29, 33, 0.9)");
+        await expect(badge).toHaveCSS("border-color", "rgba(10, 132, 255, 0.2)");
         await removeButton.press("ArrowDown");
         await expect.poll(() => removeButton.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
         await expect(badge).toHaveCSS("background-color", "rgb(42, 18, 21)");

@@ -6,6 +6,7 @@ import { nanoid } from "nanoid";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { SiteLogo } from "@/components/layout/site-logo";
+import { OceanGlassCard } from "@/components/ocean";
 
 import type { AgentMediaDownload } from "@/components/agent/agent-media-download";
 import { CreativeAgentControls, CreativeAgentSkillCard, type CreativeAgentModelOption } from "@/components/agent/creative-agent-controls";
@@ -792,7 +793,7 @@ function DramaAgentContent({
                 })}
                 <div ref={endRef} />
             </div>
-            <div className="mx-3 mb-3 mt-2 min-w-0 shrink-0 rounded-2xl border border-border bg-background px-3.5 pb-3.5 pt-3.5 shadow-sm" data-drama-agent-composer data-ocean-pattern="agent-composer" onWheelCapture={(event) => event.stopPropagation()}>
+            <OceanGlassCard as="div" variant="card" className="mx-3 mb-3 mt-2 min-w-0 shrink-0 px-3.5 pb-3.5 pt-3.5" data-drama-agent-composer data-ocean-pattern="agent-composer" onWheelCapture={(event) => event.stopPropagation()}>
                 {selectedSkill ? <CreativeAgentSkillCard skill={selectedSkill} onRemove={() => setSelectedSkillId(undefined)} className="pb-1" /> : null}
                 <div className="flex min-w-0 items-start gap-2" data-drama-agent-input-row>
                     {selectedAssets.length || !sending ? (
@@ -917,7 +918,7 @@ function DramaAgentContent({
                         <Button type="primary" shape="circle" className="!size-10 !min-w-10 !shrink-0" icon={<ArrowUp className="size-4" />} disabled={!prompt.trim() || uploading || loading} onClick={() => void submit()} aria-label="发送给项目 Agent" />
                     )}
                 </div>
-            </div>
+            </OceanGlassCard>
         </div>
     );
 }

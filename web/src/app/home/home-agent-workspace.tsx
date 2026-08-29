@@ -21,18 +21,18 @@ import { createAgentDraftFromHash } from "@/lib/create-agent-prompt";
 import { resolveSiteTitle } from "@/lib/site-brand";
 import { OceanGlassCard, OceanReveal } from "@/components/ocean";
 
-import { CreativeComposer } from "./components/creative-composer";
-import { CreativeAssetsPanel } from "./components/creative-assets-panel";
-import { applyAgentGenerationCapability, shouldShowVideoFrameControls } from "./components/creative-composer-video-mode";
-import { CreativeConversationList } from "./components/creative-conversation-list";
-import { CreateInspirationGallery } from "./components/create-inspiration-gallery";
-import { CreativeMessages } from "./components/creative-messages";
-import { CreateWorkbenchOverview } from "./components/create-workbench-overview";
-import { publicCreativeAssetPrompt, remapCreativeAssetReferences } from "./components/creative-asset-mention";
-import { createConversationHref, createConversationIdFromSearch } from "./create-conversation-navigation";
-import { useCreateAgent } from "./use-create-agent";
+import { CreativeComposer } from "@/app/(user)/create/components/creative-composer";
+import { CreativeAssetsPanel } from "@/app/(user)/create/components/creative-assets-panel";
+import { applyAgentGenerationCapability, shouldShowVideoFrameControls } from "@/app/(user)/create/components/creative-composer-video-mode";
+import { CreativeConversationList } from "@/app/(user)/create/components/creative-conversation-list";
+import { CreateInspirationGallery } from "@/app/(user)/create/components/create-inspiration-gallery";
+import { CreativeMessages } from "@/app/(user)/create/components/creative-messages";
+import { CreateWorkbenchOverview } from "@/app/(user)/create/components/create-workbench-overview";
+import { publicCreativeAssetPrompt, remapCreativeAssetReferences } from "@/app/(user)/create/components/creative-asset-mention";
+import { createConversationHref, createConversationIdFromSearch } from "@/app/(user)/create/create-conversation-navigation";
+import { useCreateAgent } from "@/app/(user)/create/use-create-agent";
 
-import styles from "./create-page.module.css";
+import styles from "@/app/(user)/create/create-page.module.css";
 
 const SKILL_VISUALS = [
     { icon: ShoppingBag, iconClass: styles.primaryIcon, surfaceClass: styles.softIcon },
@@ -41,7 +41,7 @@ const SKILL_VISUALS = [
     { icon: Clapperboard, iconClass: styles.dangerText, surfaceClass: styles.softIcon },
 ] as const;
 
-export default function CreatePage() {
+export function HomeAgentWorkspace() {
     const { message } = App.useApp();
     const router = useRouter();
     const screens = Grid.useBreakpoint();
@@ -111,7 +111,7 @@ export default function CreatePage() {
         if (!conversationId) return;
         void openAgentConversation(conversationId).catch((error) => {
             message.error(error instanceof Error ? error.message : "恢复对话失败");
-            router.replace("/create");
+            router.replace("/");
         });
     }, [message, openAgentConversation, router]);
 
@@ -125,7 +125,7 @@ export default function CreatePage() {
             setCreationMode(incomingDraft.mode);
             setGenerationPreferences(incomingDraft.mode === "agent" ? {} : { mode: incomingDraft.mode });
         }
-        router.replace("/create");
+        router.replace("/");
         window.requestAnimationFrame(() => inputRef.current?.focus());
         message.success(incomingDraft.prompt ? "已填入创作需求" : "已选择创作类型");
     }, [message, router, updatePrompt]);
@@ -172,13 +172,13 @@ export default function CreatePage() {
         router.push(createConversationHref(id));
         void openAgentConversation(id).catch((error) => {
             message.error(error instanceof Error ? error.message : "打开对话失败");
-            router.replace("/create");
+            router.replace("/");
         });
     };
 
     const newConversation = () => {
         newAgentConversation();
-        router.replace("/create");
+        router.replace("/");
     };
 
     const submit = async () => {
@@ -569,7 +569,7 @@ export default function CreatePage() {
     );
 
     return (
-        <main className={cn("relative flex h-full min-h-0 flex-col overflow-hidden", styles.root)} data-ocean-page="create">
+        <main className={cn("relative flex h-full min-h-0 flex-col overflow-hidden", styles.root)} data-ocean-page="home-agent">
             <div className="flex min-h-0 flex-1">
                 {historyOpen && screens.lg ? <aside className="h-full min-h-0 w-[min(280px,24vw)] shrink-0 border-r border-[var(--ocean-glass-divider)]">{historyPanel}</aside> : null}
                 <div className="relative flex min-w-0 flex-1 flex-col">
@@ -739,6 +739,8 @@ export default function CreatePage() {
         </main>
     );
 }
+
+export default HomeAgentWorkspace;
 
 function skillVisual(skill: AgentSkillSummary, index: number) {
     if (skill.id === "ecommerce-image") return SKILL_VISUALS[0];

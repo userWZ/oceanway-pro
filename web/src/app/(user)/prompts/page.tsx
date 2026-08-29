@@ -4,7 +4,7 @@ import { BookOpen, FolderPlus, RotateCcw, Search } from "lucide-react";
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { App, Input, Pagination, Select } from "antd";
 
-import { OceanGlassCard, OceanLoadingShell, OceanReveal, OceanStatusCluster, OceanUtilityControl } from "@/components/ocean";
+import { OceanFilterBar, OceanGlassCard, OceanLoadingShell, OceanReveal, OceanStatusCluster, OceanUtilityControl } from "@/components/ocean";
 import { Button, EmptyState } from "@/components/ui";
 import { PromptCard } from "@/components/prompts/prompt-card";
 import { PromptDetailDialog } from "@/components/prompts/prompt-detail-dialog";
@@ -130,7 +130,7 @@ export default function PromptsPage() {
                                 }}
                                 aria-label="搜索标题或提示词"
                             />
-                            <Select aria-label="提示词分类" className={styles.category} value={selectedCategory} options={promptCategoryOptions.map((category) => ({ label: category, value: category }))} onChange={updateCategory} />
+                            <OceanFilterBar className={styles.facetFilter} label="提示词分类" value={selectedCategory} onValueChange={updateCategory} options={promptCategoryOptions.map((category) => ({ label: category, value: category }))} />
                             <Select showSearch aria-label="提示词标签" className={styles.tagSelect} optionFilterProp="label" value={selectedTag} options={promptTags.map((tag) => ({ label: tag, value: tag }))} onChange={updateTag} />
                             <OceanUtilityControl className={styles.clearButton} icon={<RotateCcw />} label="清除" aria-label="清除提示词筛选" disabled={!hasFilters} onClick={clearFilters} />
                         </div>

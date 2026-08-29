@@ -115,7 +115,7 @@ export function GalleryView({ filters, gallery, basePath, embedded = false }: { 
                         ) : (
                             <>
                                 <GalleryPublishLink className={primaryLinkClass} label="发布第一个作品" />
-                                <Link href="/create" className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-card px-4 text-sm font-medium text-foreground transition hover:bg-muted">
+                                <Link href="/" className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-card px-4 text-sm font-medium text-foreground transition hover:bg-muted">
                                     <Sparkles className="size-4" />
                                     开始创作
                                 </Link>

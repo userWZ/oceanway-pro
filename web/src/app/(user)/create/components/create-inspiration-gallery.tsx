@@ -124,7 +124,7 @@ export function CreateInspirationGallery({ onUsePrompt, onUseImage }: { onUsePro
                         : undefined
                 }
             />
-            <PublicCreatorModal username={creatorUsername || undefined} nextPath="/create" onClose={() => setCreatorUsername("")} />
+            <PublicCreatorModal username={creatorUsername || undefined} nextPath="/" onClose={() => setCreatorUsername("")} />
         </section>
     );
 }
@@ -217,7 +217,7 @@ function InspirationCard({
                             <Eye className="size-3" />
                             {item.viewCount}
                         </span>
-                        <PublicWorkLikeButton slug={item.slug} initialCount={item.likeCount} compact nextPath="/create" />
+                        <PublicWorkLikeButton slug={item.slug} initialCount={item.likeCount} compact nextPath="/" />
                         {menuItems?.length ? (
                             <Dropdown menu={{ items: menuItems, onClick: runAction }} trigger={["click"]} placement="bottomRight">
                                 <button

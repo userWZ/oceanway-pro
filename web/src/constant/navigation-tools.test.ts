@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { landingNavigationTools, navigationGroups, navigationTools, workspaceNavigationSections } from "./navigation-tools";
+import { landingNavigationTools, navigationGroups, navigationToolForPathname, navigationTools, workspaceNavigationSections } from "./navigation-tools";
 
 describe("user navigation order", () => {
     it("keeps the landing page entries in their dedicated order", () => {
@@ -24,14 +24,19 @@ describe("user navigation order", () => {
         expect(navigationTools.find((tool) => tool.group === "community")?.slug).toBe("community");
     });
 
-    it("keeps the workspace sidebar groups ordered from creation to developer tools", () => {
+    it("keeps the workspace sidebar groups ordered with the home-owned Agent surface", () => {
         expect(workspaceNavigationSections.map((section) => section.label)).toEqual(["工作台", "创作", "开发者", "更多"]);
-        expect(workspaceNavigationSections[0].slugs).toEqual(["create"]);
+        expect(workspaceNavigationSections[0].slugs).toEqual([]);
         expect(workspaceNavigationSections[1].slugs).toEqual(["canvas", "assets", "drama"]);
         expect(workspaceNavigationSections[2].slugs).toEqual(["models", "keys", "usage"]);
 
         const groupedSlugs = workspaceNavigationSections.flatMap((section) => section.slugs);
         expect(new Set(groupedSlugs).size).toBe(groupedSlugs.length);
-        expect(groupedSlugs).toHaveLength(navigationTools.length);
+        expect(groupedSlugs).toHaveLength(navigationTools.length - 1);
+        expect(groupedSlugs).not.toContain("create");
+    });
+
+    it("maps the home route to the Agent destination after create route removal", () => {
+        expect(navigationToolForPathname("/")?.slug).toBe("create");
     });
 });

@@ -85,7 +85,7 @@ export function AuthPageFrame({ siteTitle, logoUrl, title, description, children
 
 export function AuthForm({
     mode,
-    nextPath = "/create",
+    nextPath = "/",
     registrationEnabled = true,
     emailRegistrationEnabled = false,
     firstUser = false,
@@ -265,7 +265,7 @@ export function AuthForm({
 
     const navigateAuthMode = (nextMode: OceanAuthMode) => {
         if (nextMode !== "login" && nextMode !== "register") return;
-        const query = nextPath === "/create" ? "" : `?next=${encodeURIComponent(nextPath)}`;
+        const query = nextPath === "/" ? "" : `?next=${encodeURIComponent(nextPath)}`;
         router.push(`/${nextMode}${query}`);
     };
 

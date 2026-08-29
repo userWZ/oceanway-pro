@@ -21,7 +21,7 @@ export type HomeNavigationItem = {
 };
 
 export const HOME_NAVIGATION = [
-    { label: "创作 Agent", href: "/create", action: "protected" },
+    { label: "创作 Agent", href: "/", action: "protected" },
     { label: "无限画布", href: "/canvas", action: "protected" },
     { label: "短剧制作", href: "/drama", action: "protected" },
     { label: "作品广场", href: "/gallery", action: "link" },

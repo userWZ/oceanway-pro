@@ -1,5 +1,5 @@
 export function createConversationHref(conversationId: string) {
-    return `/create?${new URLSearchParams({ conversationId }).toString()}`;
+    return `/?${new URLSearchParams({ conversationId }).toString()}`;
 }
 
 export function createConversationIdFromSearch(search: string) {

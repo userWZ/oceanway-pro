@@ -19,6 +19,8 @@ describe("drama editor Ocean Foundation chrome contract", () => {
         expect(page).toContain("<DramaWorkspaceHeader");
         expect(page).toContain("<DramaEpisodeSidebar");
         expect(page).toContain("<DramaAgentPanel");
+        expect(page).toContain("<OceanSpotlight");
+        expect(page).toContain("data-ocean-fullscreen-atmosphere");
         expect(page).toContain("<DramaVersionModal");
         expect(page).toContain("loadProject(projectId)");
         expect(page).toContain('router.push("/drama")');

@@ -3,11 +3,10 @@
 }
 
 .oceanHeader {
-    /* Keep the page-wide Molten Metal field visible through the shell. Header
-     * controls carry their own material; the header itself is only a quiet
-     * structural row, not a second glass slab. */
+    /* The mobile header is only a navigation affordance; never paint a
+     * second surface across the page-wide field. */
     background: transparent;
-    border-bottom: 1px solid color-mix(in srgb, var(--ocean-glass-divider) 52%, transparent);
+    border-bottom: 0;
     box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -26,6 +25,15 @@
 .drawerSurface,
 .accountMenuDropdown,
 .pointsPopover {
+    min-width: 0;
+}
+
+/* Every normal user route shares the same low-cost React Bits motion layer.
+ * It follows pointer movement through CSS variables only, so page adapters
+ * keep their existing scroll, data and interaction ownership. */
+.pageAtmosphere {
+    height: 100%;
+    min-height: 0;
     min-width: 0;
 }
 

@@ -101,7 +101,7 @@ export function HomeHeader() {
 
                 <div className={styles.headerActions}>
                     <AnimatedThemeToggler theme={theme} onThemeChange={setTheme} className={styles.themeButton} aria-label={theme === "dark" ? "切换到浅色主题" : "切换到深色主题"} />
-                    <button type="button" className={styles.primarySmallButton} onClick={() => (authenticated ? openProtectedPath("/create") : openLogin("/create"))}>
+                    <button type="button" className={styles.primarySmallButton} onClick={() => (authenticated ? openProtectedPath("/") : openLogin("/"))}>
                         {authenticated ? "开始创作" : "立即体验"}
                     </button>
                     <button type="button" className={styles.mobileMenuButton} onClick={() => setMobileOpen((value) => !value)} aria-expanded={mobileOpen} aria-controls="home-mobile-menu" aria-label={mobileOpen ? "关闭导航菜单" : "打开导航菜单"}>

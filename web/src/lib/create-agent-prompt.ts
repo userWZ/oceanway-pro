@@ -18,11 +18,11 @@ export type CreateAgentDraft = {
 
 export function createAgentPromptHref(value: string, options: CreateAgentPromptOptions = {}) {
     const prompt = value.trim().slice(0, CREATE_AGENT_PROMPT_MAX_LENGTH);
-    if (!prompt && (!options.mode || options.mode === "agent")) return "/create";
+    if (!prompt && (!options.mode || options.mode === "agent")) return "/";
     const params = new URLSearchParams({ source: options.source || "gallery" });
     if (prompt) params.set("prompt", prompt);
     if (options.mode) params.set("mode", options.mode);
-    return `/create#${params}`;
+    return `/#${params}`;
 }
 
 export function createAgentPromptFromHash(value: string) {

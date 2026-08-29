@@ -5,7 +5,7 @@ import { App, Button, Empty } from "antd";
 import { ArrowRight, History } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 
-import { OceanGlassCard, OceanLoadingShell } from "@/components/ocean";
+import { OceanGlassCard, OceanLoadingShell, OceanSpotlight } from "@/components/ocean";
 import { createImageGenerationTask, waitForImageGenerationTask } from "@/services/api/image";
 import { createServerVideoGenerationTask } from "@/services/api/video";
 import { syncUserPointsFromHeaders } from "@/services/api/points";
@@ -383,7 +383,7 @@ function DramaProjectEditor({ project }: { project: DramaProject }) {
                 onToggleAgent={() => setAgentOpen((open) => !open)}
                 onOpenVersions={() => void openVersions()}
             />
-            <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden" data-drama-workspace-body>
+            <OceanSpotlight className="flex min-h-0 min-w-0 flex-1 overflow-hidden" radius={520} intensity={0.1} spotlightColor="var(--ocean-air-spotlight)" data-ocean-fullscreen-atmosphere data-drama-workspace-body aria-label="短剧制作动态氛围">
                 <DramaEpisodeSidebar project={project} episode={episode} open={episodeNavigatorOpen && !assetsOpen} onOpenChange={setEpisodeNavigatorOpen} onStageChange={changeStage} />
                 <OceanGlassCard as="section" variant="panel" className={`relative flex min-h-0 min-w-0 flex-1 flex-col ${styles.productionSurface}`} data-drama-production-surface>
                     <div className="min-h-0 min-w-0 flex-1 overflow-y-auto" data-drama-production-scroll>
@@ -469,7 +469,7 @@ function DramaProjectEditor({ project }: { project: DramaProject }) {
                     onOpenChange={setAgentOpen}
                     onConversationChange={(creativeConversationId) => updateProject(project.id, { creativeConversationId })}
                 />
-            </div>
+            </OceanSpotlight>
             {stage === "script" ? (
                 <DramaScriptGlobalBar
                     project={project}

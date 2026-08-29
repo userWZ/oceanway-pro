@@ -228,7 +228,7 @@ export default async function SharePage({ params }: SharePageProps) {
                             <span>创作、发布与分享你的作品</span>
                         </div>
                     </div>
-                    <Link href="/create" className={styles.footerLink}>
+                    <Link href="/" className={styles.footerLink}>
                         创建我的作品
                         <ArrowUpRight className="size-4" />
                     </Link>

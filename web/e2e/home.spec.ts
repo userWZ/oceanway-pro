@@ -77,9 +77,9 @@ test("signed-in homepage routes the selected mode and prompt into the create flo
     await expect(send).toHaveAttribute("data-ready", "true");
     await send.click();
 
-    await expect(page).toHaveURL(/\/create(?:#.*)?$/, { timeout: 30_000 });
-    await expect(page.getByRole("button", { name: "当前创作类型：图片生成" })).toBeVisible();
-    await expect(page.locator("textarea").first()).toHaveValue("已登录首页图片提示词");
+    await expect(page).toHaveURL(/\/\?conversationId=[^#]+$/, { timeout: 30_000 });
+    await expect(page.getByTestId("creative-conversation-scroll")).toBeVisible();
+    await expect(page.getByText("已登录首页图片提示词", { exact: true })).toBeVisible();
 });
 
 test("workspace homepage keeps bounded Agent geometry across desktop and mobile", async ({ page }, testInfo) => {

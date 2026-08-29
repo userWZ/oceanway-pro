@@ -14,6 +14,8 @@ describe("workspace sidebar", () => {
         ]);
 
         expect(shell).toContain("const [sidebarExpanded, setSidebarExpanded] = useState(true)");
+        expect(shell).toContain("OceanSpotlight");
+        expect(shell).toContain("data-ocean-page-atmosphere");
         expect(shell).toContain("expanded={sidebarExpanded}");
         expect(sidebar).toContain('expanded ? "w-[248px]" : "w-[76px]"');
         expect(sidebar).toContain("hide-scrollbar min-h-0 flex-1 overflow-y-auto");
@@ -38,7 +40,9 @@ describe("workspace sidebar", () => {
         expect(shellStyles).toContain("--ocean-glass-shadow-compact");
         expect(shellStyles).toContain("prefers-reduced-transparency");
         expect(shellStyles).toContain("background: transparent;");
-        expect(shellStyles).toContain("border-bottom: 1px solid color-mix(in srgb, var(--ocean-glass-divider) 52%, transparent);");
+        expect(shellStyles).toContain("border-bottom: 0;");
+        expect(sidebar).toContain("onToggleExpanded");
+        expect(sidebar).toContain("data-sidebar-toggle");
         expect(shellStyles).toContain("backdrop-filter: none;");
         expect(actions).toContain("const publicUser = usePublicSessionStore");
         expect(actions).toContain("const user = storeUser || initialUser || publicUser || null");
@@ -59,7 +63,8 @@ describe("workspace sidebar", () => {
         expect(homePage).toContain("<AppWorkspaceShell>");
         expect(homePage).toContain("<HomeWorkspace />");
         expect(homePage).not.toContain("<HomeHeader");
-        expect(shell).toContain("<UserStatusActions showThemeToggle={!oceanAirWorkspace} />");
+        expect(shell).not.toContain("<UserStatusActions");
+        expect(shell).toContain('contentClassName="bg-transparent"');
         expect(sidebar).toContain('href="/"');
         expect(drawer).toContain('href="/"');
         expect(sidebar).toContain("OceanSidebarLink");
@@ -95,6 +100,8 @@ describe("workspace sidebar", () => {
         expect(shell).not.toContain("OceanLiquidGlassScene");
         expect(workspaceShell).toContain('data-ocean-background={background ? "continuous" : "fallback"}');
         expect(workspaceShellStyles).toContain('.root[data-ocean-background="continuous"]');
+        expect(shell).toContain("radius={560}");
+        expect(shell).toContain("intensity={0.12}");
         expect(ambientBackground).toContain("window.matchMedia(query)");
         expect(ambientBackground).toContain('getPreference("(prefers-reduced-motion: reduce)")');
         expect(ambientBackground).toContain('document.addEventListener("visibilitychange", syncRunning)');

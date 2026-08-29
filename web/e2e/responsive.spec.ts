@@ -415,7 +415,7 @@ test("creative composer controls return to a neutral palette after selection", a
         await expectNoHorizontalOverflow(page, label);
     };
 
-    await page.goto("/create", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await verifyNeutralControls("creative composer neutral controls light");
 
     await page.evaluate(() => localStorage.setItem("vozeb-pro:theme_store", JSON.stringify({ state: { theme: "dark" }, version: 0 })));
@@ -438,7 +438,7 @@ test("creative composer optimizes the current prompt without sending it", async 
         runCreates += 1;
         return route.abort();
     });
-    await page.goto("/create", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await waitForCreativeComposerReady(page);
 
     const input = page.getByRole("textbox", { name: "输入你的创作想法、脚本或画面要求" });
@@ -470,7 +470,7 @@ test("creative composer ignores an optimization response after the user sends", 
         await route.abort("connectionrefused");
     });
     try {
-        await page.goto("/create", { waitUntil: "domcontentloaded" });
+        await page.goto("/", { waitUntil: "domcontentloaded" });
         await waitForCreativeComposerReady(page);
 
         const input = page.getByRole("textbox", { name: "输入你的创作想法、脚本或画面要求" });
@@ -490,7 +490,7 @@ test("creative composer ignores an optimization response after the user sends", 
 });
 
 test("Agent generation inputs apply immediately and reveal video frame slots", async ({ page }, testInfo) => {
-    await page.goto("/create", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await waitForCreativeComposerReady(page);
 
     const preferenceTrigger = page.getByRole("button", { name: "生成参数：生成参数" });
@@ -555,7 +555,7 @@ test("creative composer renders uploaded images as thumbnails instead of filenam
     const fileName = `${projectName}-reference.webp`;
     const requests = await mockCreativeImageUploads(page, [fileName], imageBuffer);
 
-    await page.goto("/create", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await waitForCreativeComposerReady(page);
 
     const chooserPromise = page.waitForEvent("filechooser");
@@ -570,7 +570,7 @@ test("creative composer renders uploaded images as thumbnails instead of filenam
     await expect(page.getByText("上传中", { exact: true })).toHaveCount(0);
     expect(requests.conversationCreates()).toBe(0);
     expect(requests.assetUploads()).toBe(0);
-    await expect(page).toHaveURL(/\/create$/);
+        await expect(page).toHaveURL(/\/$/);
     const inputRow = page.getByTestId("creative-composer-input-row");
     const previewSlot = page.getByLabel(`已上传图片 ${fileName}`);
     const textarea = page.getByRole("textbox", { name: "输入你的创作想法、脚本或画面要求" });
@@ -631,7 +631,7 @@ test("creative conversation keeps successful media rounds copy-only", async ({ p
         '<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280"><rect width="720" height="1280" fill="#111820"/><rect x="52" y="52" width="616" height="760" rx="12" fill="#243846"/><circle cx="360" cy="350" r="168" fill="#8fb5c3"/><rect x="108" y="870" width="504" height="24" rx="12" fill="#e8eef1"/><rect x="168" y="926" width="384" height="16" rx="8" fill="#82939c"/><rect x="96" y="1030" width="148" height="148" rx="8" fill="#304c5c"/><rect x="286" y="1030" width="148" height="148" rx="8" fill="#456778"/><rect x="476" y="1030" width="148" height="148" rx="8" fill="#6b8793"/></svg>',
     ).toString("base64")}`;
     const fixture = await mockCreativeMediaRound(page, imageBuffer, { imageDataUrl: portraitDataUrl, outputDimensions: { width: 720, height: 1280 } });
-    await page.goto(`/create?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
 
     const round = page.getByTestId("creative-media-round");
     await expect(round).toBeVisible({ timeout: 45_000 });
@@ -756,7 +756,7 @@ test("creative conversation uses the shared switcher only for multiple media res
     if (testInfo.project.name === "chromium") await page.setViewportSize({ width: 1672, height: 941 });
     const imageBuffer = readFileSync("public/generation-smoke.webp");
     const fixture = await mockCreativeMediaRound(page, imageBuffer, { outputCount: 4 });
-    await page.goto(`/create?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
 
     const round = page.getByTestId("creative-media-round");
     const result = round.getByTestId("creative-media-result");
@@ -801,7 +801,7 @@ test("creative conversation uses the shared switcher only for multiple media res
 
 test("creative composer opens menus upward after entering a conversation", async ({ page }) => {
     const conversationId = await mockExistingCreativeConversation(page);
-    await page.goto(`/create?conversationId=${conversationId}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?conversationId=${conversationId}`, { waitUntil: "domcontentloaded" });
     await expect(page.getByText("继续完善这张图片", { exact: true })).toBeVisible();
 
     const modeTrigger = page.getByRole("button", { name: "当前创作类型：Agent 模式" });
@@ -813,7 +813,7 @@ test("creative composer opens menus upward after entering a conversation", async
 
 test("switching conversations keeps the previous Agent run isolated and resumable", async ({ page }) => {
     const fixture = await mockAgentConversationSwitchRace(page);
-    await page.goto(`/create?conversationId=${fixture.conversationA.id}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?conversationId=${fixture.conversationA.id}`, { waitUntil: "domcontentloaded" });
     await waitForCreativeComposerReady(page);
     await expect(page.getByText("A 对话正在生成海报", { exact: true })).toBeVisible();
     await fixture.delayedRunRequested;
@@ -885,7 +885,7 @@ test("creative video first and last frame controls support upload, removal and r
         await expect(page.getByRole("button", { name: `更换视频${label}` })).toBeVisible({ timeout: 45_000 });
     };
 
-    await page.goto("/create", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await selectFirstLastMode();
 
     const composer = page.locator(".creative-composer");
@@ -975,7 +975,7 @@ test("Agent text assets with emoji remain visible after hydration and refresh", 
         return route.fallback();
     });
 
-    await page.goto(`/create?conversationId=${conversationId}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?conversationId=${conversationId}`, { waitUntil: "domcontentloaded" });
     const textResult = page.getByRole("region", { name: "文本产物：夏日新品推文" });
     await expect(textResult).toBeVisible();
     await expect(textResult).toContainText("今天也要保持好心情 😊❤️🚀");
@@ -1019,17 +1019,20 @@ test("creative workspaces remain usable without horizontal overflow in light and
     const createDialog = page.getByRole("dialog", { name: "新建短剧项目" });
     await expect(createDialog).toBeVisible();
     const dialogBox = await createDialog.boundingBox();
-    const ratioLabelBox = await createDialog.getByText("生成尺寸", { exact: true }).boundingBox();
-    const ratioControlBox = await createDialog.locator(".ant-segmented").boundingBox();
     expect(dialogBox?.width || 0).toBeLessThanOrEqual(Math.min(522, (page.viewportSize()?.width || 0) - 22));
-    expect((ratioLabelBox?.y || 0) + (ratioLabelBox?.height || 0)).toBeLessThanOrEqual((ratioControlBox?.y || 0) + 1);
+    await expect
+        .poll(async () => {
+            const [ratioLabelBox, ratioControlBox] = await Promise.all([createDialog.getByText("生成尺寸", { exact: true }).boundingBox(), createDialog.locator(".ant-segmented").boundingBox()]);
+            return ratioLabelBox && ratioControlBox ? ratioLabelBox.y + ratioLabelBox.height <= ratioControlBox.y + 1 : false;
+        })
+        .toBe(true);
     await createDialog.getByRole("button", { name: /取\s*消/ }).click();
     const projectEntry = page.locator(`a[href="${dramaRoute}"]`);
     await expect(projectEntry).toHaveAttribute("aria-label", "进入短剧项目：E2E 短剧项目");
     await projectEntry.click();
     await expect(page).toHaveURL(new RegExp(`/drama/${project.id}$`));
 
-    const routes = ["/create", "/canvas", canvasRoute, dramaRoute];
+    const routes = ["/", "/canvas", canvasRoute, dramaRoute];
 
     for (const route of routes) {
         await page.goto(route, { waitUntil: "domcontentloaded" });
@@ -1068,8 +1071,11 @@ test("creative workspaces remain usable without horizontal overflow in light and
                     expect(columns[1]?.width).toBeGreaterThan(320);
                 }
             } else {
-                expect(Math.abs((closedLayout[0]?.x || 0) - (closedLayout[1]?.x || 0))).toBeLessThanOrEqual(1);
-                expect(Math.abs((closedLayout[0]?.width || 0) - (closedLayout[1]?.width || 0))).toBeLessThanOrEqual(1);
+                const bodyBox = closedLayout[0];
+                const surfaceBox = closedLayout[1];
+                expect(surfaceBox).not.toBeNull();
+                expect(surfaceBox?.x || 0).toBeGreaterThanOrEqual((bodyBox?.x || 0) - 1);
+                expect((surfaceBox?.x || 0) + (surfaceBox?.width || 0)).toBeLessThanOrEqual((bodyBox?.x || 0) + (bodyBox?.width || 0) + 1);
             }
 
             await page.getByRole("button", { name: "打开项目资产" }).click();
@@ -1155,7 +1161,7 @@ test("creative workspaces remain usable without horizontal overflow in light and
             await expect(page.getByRole("button", { name: "打开项目 Agent", exact: true })).toBeVisible();
         }
         if (route === canvasRoute) {
-            await expect(page.locator("[data-canvas-surface]")).toHaveCSS("background-color", "rgb(255, 255, 255)");
+            await expect(page.locator('[data-canvas-surface="true"]')).toHaveCSS("background-color", "rgb(243, 246, 250)");
             if ((page.viewportSize()?.width || 0) <= 768) {
                 await page.getByRole("button", { name: "打开 Agent", exact: true }).click();
                 const agentPanel = page.getByLabel("Canvas Agent 对话面板");
@@ -1176,9 +1182,9 @@ test("creative workspaces remain usable without horizontal overflow in light and
             await expect.poll(() => promptDialog.getByRole("textbox", { name: "提示词编辑器" }).evaluate((element) => document.activeElement === element)).toBe(true);
             await promptDialog.getByRole("button", { name: "收起提示词输入" }).click();
             await page.getByRole("button", { name: "切换到框选模式" }).click();
-            await expect(page.locator("[data-canvas-surface]")).toHaveAttribute("data-canvas-interaction-mode", "select");
+            await expect(page.locator('[data-canvas-surface="true"]')).toHaveAttribute("data-canvas-interaction-mode", "select");
             await page.getByRole("button", { name: "切换到小手模式" }).click();
-            await expect(page.locator("[data-canvas-surface]")).toHaveAttribute("data-canvas-interaction-mode", "pan");
+            await expect(page.locator('[data-canvas-surface="true"]')).toHaveAttribute("data-canvas-interaction-mode", "pan");
         }
         await expectNoHorizontalOverflow(page, route);
     }
@@ -1186,11 +1192,11 @@ test("creative workspaces remain usable without horizontal overflow in light and
     await page.addInitScript(() => {
         localStorage.setItem("vozeb-pro:theme_store", JSON.stringify({ state: { theme: "dark" }, version: 0 }));
     });
-    await page.goto("/create", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator("html")).toHaveClass(/dark/);
-    await expectNoHorizontalOverflow(page, "/create dark");
+    await expectNoHorizontalOverflow(page, "/ dark");
     await page.goto(canvasRoute, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("[data-canvas-surface]")).toHaveCSS("background-color", "rgb(9, 11, 16)");
+    await expect(page.locator('[data-canvas-surface="true"]')).toHaveCSS("background-color", "rgb(17, 22, 29)");
     await expectNoHorizontalOverflow(page, `${canvasRoute} dark`);
     await page.goto(dramaRoute, { waitUntil: "domcontentloaded" });
     await expect(page.locator("html")).toHaveClass(/dark/);
@@ -1278,7 +1284,7 @@ test("conversation and Canvas deletion stay deleted after refresh", async ({ pag
         }),
     );
 
-    await page.goto(`/create?conversationId=${encodeURIComponent(conversations[0].id)}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?conversationId=${encodeURIComponent(conversations[0].id)}`, { waitUntil: "domcontentloaded" });
     let historyDialog = await openCreativeHistory(page);
     await expect(historyDialog.getByText(conversationTitles[0], { exact: true })).toBeVisible();
     await historyDialog.getByText(conversationTitles[0], { exact: true }).hover();
@@ -1377,7 +1383,7 @@ test("inspiration works fill each row before continuing down the shortest masonr
             body: JSON.stringify({ code: 0, data: { items: masonryGalleryFixture() }, msg: "OK" }),
         }),
     );
-    await page.goto("/create", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
 
     const grid = page.locator('[aria-label="灵感作品列表"]');
     await expect(grid).toBeVisible();

@@ -17,6 +17,8 @@ describe("canvas editor chrome Ocean Foundation contract", () => {
         expect(page).toContain('data-ocean-editor-chrome="foundation"');
         expect(page).toContain("CanvasLoadingShell");
         expect(page).toContain("<CanvasSurface");
+        expect(page).toContain("<OceanSpotlight");
+        expect(page).toContain("data-ocean-fullscreen-atmosphere");
         expect(page).toContain("<CanvasTopBar");
         expect(page).toContain("<CanvasToolbar");
         expect(page).toContain("<CanvasZoomControls");

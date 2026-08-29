@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronRight, CircleHelp, Home, LogIn, MoreHorizontal, Settings } from "lucide-react";
+import { ChevronDown, ChevronRight, CircleHelp, Home, LogIn, MoreHorizontal, PanelLeftClose, PanelLeftOpen, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -26,7 +26,7 @@ function toolForSlug(slug: NavigationToolSlug) {
     return tool;
 }
 
-export function AppSidebar({ activeToolSlug, expanded }: { activeToolSlug?: NavigationToolSlug; expanded: boolean }) {
+export function AppSidebar({ activeToolSlug, expanded, onToggleExpanded }: { activeToolSlug?: NavigationToolSlug; expanded: boolean; onToggleExpanded: () => void }) {
     const pathname = usePathname();
     const router = useRouter();
     const [moreOpen, setMoreOpen] = useState(() => Boolean(activeToolSlug && MORE_SLUGS.has(activeToolSlug)));
@@ -64,14 +64,30 @@ export function AppSidebar({ activeToolSlug, expanded }: { activeToolSlug?: Navi
     const sidebarWidthClass = expanded ? "w-[248px]" : "w-[76px]";
     const sidebarNavClass = "hide-scrollbar min-h-0 flex-1 overflow-y-auto";
     const brand = (
-        <Link href="/" className={cn("flex h-24 shrink-0 items-center px-6", expanded ? "justify-start" : "justify-center px-2")} style={{ color: "var(--ocean-air-text)" }} aria-label={siteTitle} title={siteTitle}>
-            <SiteLogo logoUrl={site.logoUrl} className="size-8 shrink-0" />
-            {expanded ? (
-                <span className="ml-3 min-w-0 truncate text-[17px] font-semibold tracking-[-0.018em]" style={{ color: "var(--ocean-air-text)" }}>
-                    OceanWay
-                </span>
-            ) : null}
-        </Link>
+        <div className={cn("flex h-24 shrink-0 items-center", expanded ? "justify-between px-4" : "justify-center px-2")}>
+            <Link href="/" className={cn("flex min-w-0 items-center", expanded ? "flex-1" : "justify-center")} style={{ color: "var(--ocean-air-text)" }} aria-label={siteTitle} title={siteTitle}>
+                <SiteLogo logoUrl={site.logoUrl} className="size-8 shrink-0" />
+                {expanded ? (
+                    <span className="ml-3 min-w-0 truncate text-[17px] font-semibold tracking-[-0.018em]" style={{ color: "var(--ocean-air-text)" }}>
+                        OceanWay
+                    </span>
+                ) : null}
+            </Link>
+            <button
+                type="button"
+                className={cn(
+                    "grid size-9 shrink-0 place-items-center rounded-[12px] text-[var(--ocean-air-text-muted)] transition hover:bg-[color-mix(in_srgb,var(--ocean-air-surface)_42%,transparent)] hover:text-[var(--ocean-air-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--ocean-air-focus)_30%,transparent)]",
+                    !expanded && "absolute right-1 top-2",
+                )}
+                onClick={onToggleExpanded}
+                aria-label={expanded ? "收起侧边栏" : "展开侧边栏"}
+                title={expanded ? "收起侧边栏" : "展开侧边栏"}
+                aria-pressed={!expanded}
+                data-sidebar-toggle
+            >
+                {expanded ? <PanelLeftClose className="size-[17px]" /> : <PanelLeftOpen className="size-[17px]" />}
+            </button>
+        </div>
     );
     const navigation = (
         <div className={cn("space-y-1 py-2", expanded ? "px-3" : "px-2")}>
