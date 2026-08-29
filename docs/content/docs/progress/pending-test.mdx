@@ -5,6 +5,8 @@ description: VOZEB PRO 当前版本需要人工或真实环境确认的事项
 
 # 待测试
 
+- sub2api 旧用户迁移 R0 已在独立 Docker PostgreSQL 测试库完成用户、Key、历史用量、订单、订阅和登录身份的只读导入演练：目标行数分别为 `318/449/557494/344/183/307`，精确金额与 Token 聚合、Apply 指纹 Verify、Key AES-GCM 密文检查和重复 Apply 均通过。当前仅登记为 `LOCAL_TEST_CANDIDATE / NOT_PRODUCTION_READY`；余额仍是旧 USD/quota 快照、密码标记为 `reset-required`，尚未映射 Retail 积分、商品 SKU、正式 Key API、用户可见用量或旧订单责任边界。仍需在冻结/Checkpoint 源窗口、隔离备份恢复、邮件/密码重置、真实 PostgreSQL 大数据量和独立 Testing/Operations 批准后，才可讨论生产增量与切换。
+
 - 组件候选 R3 在 `/components` 实验室新增 `OceanPromptCard`、`OceanPromptDetail` 和 `OceanMediaBrowser`：组件仅接收 view model 与 callbacks，覆盖多模态轨道、键盘操作、loading/empty/error 状态，以及 reduced-motion/transparency/forced-colors 回退。仍需人工确认 Prompt/Media 的视觉层级、窄屏键盘操作和页面 adapter 接入，不代表页面迁移或正式验收。
 
 - OceanWay Studio 本地候选继续沿用 VOZEB-PRO 的路由、登录门禁、Agent 提交、Canvas 持久化、项目/素材 API 和后台权限，只替换用户界面：站点现使用 OceanWay“无限进化”Logo、macOS 风格连续圆角、墨黑/石墨灰文字和受控 Liquid Glass 材质，蓝色不再用于可读文字，只保留在 Logo 图形、少量图标与主操作背景；首页背景升级为实时 Canvas 粒子海浪，桌面限制 138 粒子与 1.5 倍像素密度，移动端降为 64 粒子与 1.15 倍像素密度，约 42fps 上限，标签页不可见时暂停并遵循减少动态效果，生成的 premium WebP 仅作后备。桌面保留左侧工作区菜单，移动端保留抽屉，没有加入桌面原生窗口开关。1586×992 与 390×844 浏览器回归覆盖同尺寸参考图并排对照、两帧动画差异、可见文本颜色扫描、真实项目加载、开始新项目、提示词填入、创作模式、更多工具、移动抽屉、浅深主题和原生 Canvas；`design-qa.md` 的 P0/P1/P2 均为 0。全量 501 个测试文件通过、4 个按环境跳过，2275 项测试通过、9 项跳过，TypeScript、ESLint、Prettier 和 63 页生产构建通过；最终新鲜重载无 warning/error。仍需在任何联网部署前发布该修改版本的完整对应源码并设置 `NEXT_PUBLIC_SOURCE_CODE_URL`；当前候选只使用本地或合成数据，真实外部服务与生产数据验证须另行授权。

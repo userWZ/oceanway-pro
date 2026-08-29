@@ -1,0 +1,68 @@
+# VOZEB PRO · sub2api 旧用户迁移 R0
+
+> 状态：`LOCAL_TEST_CANDIDATE / CANDIDATE_EVIDENCE / NOT_PRODUCTION_READY`
+>
+> 本文记录一次隔离测试环境中的只读盘点、全量导入演练和幂等核对。它不是生产迁移授权、切换批准或正式 Testing/Operations 结论。
+
+## 目标与边界
+
+本轮把旧 OceanWay 定制 sub2api 作为一次性、只读的零售数据源，将用户、Key、历史用量、订单、订阅和登录身份复制到独立 VOZEB PRO 测试库的 `vozeb_pro_legacy_sub2api_*` 历史表，并建立稳定的 `sub2api-user-{source_id}` 映射。
+
+以下数据明确排除：new-api 技术用户、账号池、Group/Channel/Proxy、OAuth 凭据、内部 Token、支付二维码/跳转地址及其它供应商专用配置。源库没有写入，迁移工具不是运行时依赖。
+
+用户密码哈希与当前 VOZEB PRO 认证格式不兼容，因此每个迁移用户标记为 `reset-required`；旧 Session 不迁移。余额仍按旧库原精度保留在历史快照，默认不直接写入 VOZEB PRO 积分余额，因为旧 quota/USD 与 VOZEB points 不是同一计价单位。`--balance-mode source-as-points` 仅为明确决策后的本地演练选项，本轮未启用。
+
+## 工具与安全
+
+入口为 `web/scripts/sub2api-migration.mjs`，包装命令为：
+
+```bash
+pnpm migrate:sub2api -- --table users --mode dry-run
+```
+
+`dry-run` 和 `apply` 从标准输入读取经过显式列白名单的 NDJSON；金额、额度、成本和 Token 数量先转为字符串，再写入 PostgreSQL `numeric`/`bigint`。Key 使用目标 `VOZEB_PRO_ENCRYPTION_KEY` 以 AES-256-GCM 加密，同时保存 HMAC、前缀和末四位，数据库中没有明文 Key。元数据递归移除 password、token、secret、credential、authorization、二维码、支付地址和技术实体字段。
+
+`verify` 不重新读取仍可能变化的在线源，而是使用 `apply` 输出的行数与 SHA-256 指纹核对目标历史表：
+
+```bash
+pnpm migrate:sub2api -- --table usage_logs --mode verify \
+  --expected-count <apply-count> \
+  --expected-fingerprint <apply-fingerprint>
+```
+
+生产流程仍需在冻结/检查点窗口重新导出各表，保存 Manifest、Checkpoint、Checksum、例外 Case 和源库只读审计证据；不得把在线源变化静默覆盖为成功。
+
+## 隔离测试结果
+
+测试目标为独立 Docker PostgreSQL 16.6 与 VOZEB PRO App/Worker，不监听公网端口；首次管理员未创建，`/api/health/live` 返回 200，`/api/health/ready` 因 `firstAdminRequired` 返回 503，符合未完成安装的预期。
+
+| 数据集          | 目标行数 | 关键聚合/指纹                                                                       | 结果           |
+| --------------- | -------: | ----------------------------------------------------------------------------------- | -------------- |
+| users           |      318 | balance `4018787.28360899`；frozen `0.00000000`；recharged `19675.00000000`         | Apply + Verify |
+| api_keys        |      449 | quota `1026365.56612620`；used `3747.98581470`                                      | Apply + Verify |
+| usage_logs      |   557494 | total cost `62142.3415514500`；actual `62631.6869851900`；input tokens `6102974673` | Apply + Verify |
+| payment_orders  |      344 | amount `36341.60`；paid `23041.60`；refund `0.00`                                   | Apply + Verify |
+| subscriptions   |      183 | daily `2772.9595334500`；weekly `7011.6423167500`；monthly `17393.8334574250`       | Apply + Verify |
+| auth_identities |      307 | provider subject 已按稳定字段保存                                                   | Apply + Verify |
+
+用量导入快照的最大源 ID 为 `651270`；源查询 `WHERE id <= 651270` 与目标行数、成本和 Token 聚合完全一致，证明本次在线导入没有缺页。API Key 历史表的 449 行全部使用 `vozeb-pro-secret:v1` 密文前缀，未发现 `sk-` 明文或敏感元数据残留。
+
+## 幂等与已知问题
+
+- 用户、Key、订单、订阅、身份和用量均以源稳定 ID 为主键执行 upsert；重复 Apply 不新增目标行。用量已额外重放一个 272 行子集，目标总行数保持 557494。
+- 旧源在导出期间仍有写入，直接用新的在线源重新计算指纹会发生漂移；因此 Verify 固定比较 Apply 快照，而不是把漂移误判为目标损坏。正式迁移必须增加冻结或增量 checkpoint。
+- 用户名/邮箱冲突会生成可追溯的迁移用户名或清空冲突邮箱；源角色只保存在历史元数据，目标权限统一为普通用户。
+- 订单和订阅目前保存为历史事实，尚未映射到 VOZEB 商品 SKU、价格版本、`user_plan_assignments` 或 Retail 订单状态机；切换前旧责任方仍需处理未终态旧订单。
+
+## 进入正式迁移前必须决策
+
+1. 旧 quota/USD 到 VOZEB points 的换算比例、舍入和负余额政策；在此之前不得把历史余额写入可消费积分。
+2. 用户密码重置、邮件/短信送达和旧身份登录恢复方案；本轮不迁移旧 Session。
+3. VOZEB 公共 Key 表/API 的正式承载方式，以及 Key 过期、撤销、Quota、Used 和限速字段的产品语义。
+4. 订阅/Group 商业语义到 Product、SKU、权益快照的逐条映射；订单、支付、退款的责任边界和切换增量协议。
+5. 全历史用量的用户可见展示、90 天热数据与更早加密归档的存储策略、校验和及保留期限。
+6. 独立 Testing/Operations 对备份、恢复、监控、回滚和切换窗口的批准；生产旧库只读审计、明文 Key 短暂处理和最终增量均需当次授权。
+
+## 当前结论
+
+隔离测试已证明六类数据可以按稳定 ID、精确数值、密文 Key 和可复核指纹导入，且重复 Apply 不重复创造记录。它同时暴露了余额单位、认证恢复、商业套餐映射、源一致性窗口和正式备份/切换尚未冻结的问题。因此当前结果只能作为本地候选证据，不能宣称“旧用户已完成迁移”、生产可用或账务已切换。

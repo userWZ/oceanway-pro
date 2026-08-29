@@ -7,6 +7,8 @@ description: 当前项目后续值得处理的事项
 
 本文档用来记录当前项目后续比较值得处理的事项。
 
+- sub2api 旧用户迁移：隔离测试已完成六类数据的精确导入和幂等核对，但仍需冻结源库并建立增量 Checkpoint，确定 USD/quota 到积分的换算、密码重置、正式通用 Key、订阅/商品/权益与订单责任映射，补齐 90 天热用量与加密归档、备份恢复、Testing/Operations 证据后，才允许生产导入和账本切换。
+
 - Prompt/Media 组件后续接入：在用户确认 R3 视觉候选后，为 `prompt-select-dialog`、`prompt-detail-dialog`、`public-work-media-browser` 和 Model Picker 分别建立页面 adapter 与具名迁移任务；接入前继续保持组件只接 view model，不把权限、签名 URL、剪贴板、下载、保存或计费事实下沉到共享层。
 
 - GitHub 发布部署验收：七套 Compose 与 Render Blueprint 的结构化部署契约已进入发布门禁，Render 已声明付费 Web/Worker、一次性安装令牌、Web 独立外部维护令牌、Web/Worker 共享的内部 Worker 令牌、私网调用、PostgreSQL 和 10GB 持久盘；两枚运行令牌各至少 32 字符且必须不同，生成 Worker 不再取得外部维护令牌，也不读取包含数据库、支付、模型、存储和安装令牌的完整 `.env`。本地发布检查已验证自定义 `distDir` 的 standalone 服务器、非空静态目录和完整公开品牌资源，生产 Dockerfile 也会在 amd64/arm64 镜像构建时加载 Sharp 并阻止缺少 libvips 的镜像发布。下一步仍需在干净 Linux 服务器执行 `docker compose config`、镜像拉取、PostgreSQL 健康检查、安装令牌错误/正确初始化、首管理员并发创建、安装后移除令牌、生成运维摘要与资源统计、Worker 心跳、图片 WebP 预览、逐项静态资源请求、HTTPS 反向代理和数据卷重启恢复，并在真实 Render 账号核对 Blueprint 资源、费用、首次部署、Worker 心跳与持久盘恢复。
