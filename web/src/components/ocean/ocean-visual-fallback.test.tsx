@@ -54,4 +54,12 @@ describe("Ocean visual fallback contracts", () => {
         expect(spotlightStyles).toContain("@media (forced-colors: active)");
         expect(glareStyles).toContain("@media (forced-colors: active)");
     });
+
+    it("preserves positioned children such as the canvas surface", async () => {
+        const source = await readFile(resolve(componentRoot, "ocean/motion/ocean-spotlight.module.css"), "utf8");
+
+        expect(source).toContain("isolation: isolate;");
+        expect(source).toContain("z-index: -1;");
+        expect(source).not.toContain(".root > *");
+    });
 });
