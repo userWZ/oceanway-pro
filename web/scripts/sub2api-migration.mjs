@@ -30,6 +30,7 @@ const TABLES = {
 };
 
 const DUMMY_PASSWORD_HASH = "pbkdf2_sha256$210000$vozeb-pro-auth-dummy$bd3jzUHWM6ZtuhbdwvPKArj5YbI0kcc5Q3KjexiRKYw";
+const LEGACY_BCRYPT_PATTERN = /^\$2[ab]\$(?:0[4-9]|[12]\d|3[01])\$[./A-Za-z0-9]{53}$/;
 const SECRET_PREFIX = "vozeb-pro-secret:v1:";
 const SECRET_CONTEXT = "sub2api-migration-key-hmac:v1";
 const SENSITIVE_KEY = /(?:password|secret|token|credential|private[_-]?key|api[_-]?key|cookie|authorization|qr|pay[_-]?url)/i;
@@ -189,6 +190,8 @@ function mapUserRow(row) {
         displayName: (text(row.display_name) || text(row.username) || `用户 ${sourceId}`).slice(0, 240),
         status: sourceStatus(row),
         sourceRole: text(row.role) || "user",
+        passwordHash: LEGACY_BCRYPT_PATTERN.test(text(row.password_hash) || "") ? text(row.password_hash) : null,
+        passwordMigrationStatus: LEGACY_BCRYPT_PATTERN.test(text(row.password_hash) || "") ? "compatible-bcrypt" : "reset-required",
         balance: numeric(row.balance),
         frozenBalance: numeric(row.frozen_balance),
         totalRecharged: numeric(row.total_recharged),
@@ -446,14 +449,14 @@ async function writeUser(client, row, rowHash, balanceMode) {
     await client.query(
         `INSERT INTO vozeb_pro_users (id, username, email, display_name, role, status, plan_id, points_balance, password_hash, created_at, updated_at)
          VALUES ($1, $2, $3, $4, 'user', $5, 'free', $6::numeric, $7, $8, $9)
-         ON CONFLICT (id) DO UPDATE SET username = EXCLUDED.username, email = EXCLUDED.email, display_name = EXCLUDED.display_name, status = EXCLUDED.status, points_balance = CASE WHEN $10 = 'source-as-points' THEN EXCLUDED.points_balance ELSE vozeb_pro_users.points_balance END, updated_at = EXCLUDED.updated_at`,
-        [row.targetId, identity.username, identity.email, row.displayName, row.status, pointsBalance, DUMMY_PASSWORD_HASH, row.createdAt, row.updatedAt, balanceMode],
+         ON CONFLICT (id) DO UPDATE SET username = EXCLUDED.username, email = EXCLUDED.email, display_name = EXCLUDED.display_name, status = EXCLUDED.status, points_balance = CASE WHEN $10 = 'source-as-points' THEN EXCLUDED.points_balance ELSE vozeb_pro_users.points_balance END, password_hash = CASE WHEN vozeb_pro_users.password_hash = $11 THEN EXCLUDED.password_hash ELSE vozeb_pro_users.password_hash END, updated_at = EXCLUDED.updated_at`,
+        [row.targetId, identity.username, identity.email, row.displayName, row.status, pointsBalance, row.passwordHash || DUMMY_PASSWORD_HASH, row.createdAt, row.updatedAt, balanceMode, DUMMY_PASSWORD_HASH],
     );
     await client.query(
         `INSERT INTO vozeb_pro_legacy_sub2api_users (source_id, target_user_id, source_payload_sha256, source_username, source_email, source_role, source_status, source_balance, source_frozen_balance, source_total_recharged, source_created_at, source_updated_at, password_migration_status, wallet_migration_status, metadata)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8::numeric, $9::numeric, $10::numeric, $11, $12, 'reset-required', $13, $14::jsonb)
-         ON CONFLICT (source_id) DO UPDATE SET target_user_id = EXCLUDED.target_user_id, source_payload_sha256 = EXCLUDED.source_payload_sha256, source_username = EXCLUDED.source_username, source_email = EXCLUDED.source_email, source_role = EXCLUDED.source_role, source_status = EXCLUDED.source_status, source_balance = EXCLUDED.source_balance, source_frozen_balance = EXCLUDED.source_frozen_balance, source_total_recharged = EXCLUDED.source_total_recharged, source_created_at = EXCLUDED.source_created_at, source_updated_at = EXCLUDED.source_updated_at, wallet_migration_status = EXCLUDED.wallet_migration_status, metadata = EXCLUDED.metadata`,
-        [row.sourceId, row.targetId, rowHash, row.username, row.email, row.sourceRole, row.status, row.balance, row.frozenBalance, row.totalRecharged, row.createdAt, row.updatedAt, balanceMode, JSON.stringify(row.metadata)],
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8::numeric, $9::numeric, $10::numeric, $11, $12, $13, $14, $15::jsonb)
+         ON CONFLICT (source_id) DO UPDATE SET target_user_id = EXCLUDED.target_user_id, source_payload_sha256 = EXCLUDED.source_payload_sha256, source_username = EXCLUDED.source_username, source_email = EXCLUDED.source_email, source_role = EXCLUDED.source_role, source_status = EXCLUDED.source_status, source_balance = EXCLUDED.source_balance, source_frozen_balance = EXCLUDED.source_frozen_balance, source_total_recharged = EXCLUDED.source_total_recharged, source_created_at = EXCLUDED.source_created_at, source_updated_at = EXCLUDED.source_updated_at, password_migration_status = EXCLUDED.password_migration_status, wallet_migration_status = EXCLUDED.wallet_migration_status, metadata = EXCLUDED.metadata`,
+        [row.sourceId, row.targetId, rowHash, row.username, row.email, row.sourceRole, row.status, row.balance, row.frozenBalance, row.totalRecharged, row.createdAt, row.updatedAt, row.passwordMigrationStatus, balanceMode, JSON.stringify(row.metadata)],
     );
 }
 

@@ -11,7 +11,7 @@ import { createRegistrationPolicyConsent } from "@/lib/registration-consent";
 import { verifyAdminMfaForLogin } from "@/lib/server/admin-mfa-service";
 import { ALL_ADMIN_PERMISSIONS, hasAdminPermission, hasAllAdminPermissions, normalizeAdminPermissions, type AdminPermission } from "@/lib/admin-permissions";
 
-import { hashPassword, verifyPasswordWithDummy } from "./password";
+import { hashPassword, isLegacyBcryptHash, verifyPasswordWithDummy } from "./password";
 import { consumePostgresEmailCode } from "./postgres-email-code-service";
 import { AuthInputError, EMAIL_CODE_MAX_AGE_MS, EMAIL_CODE_RESEND_COOLDOWN_MS } from "./store-foundation";
 import {
@@ -328,7 +328,10 @@ export async function authenticateUser(input: { username: string; password: stri
         verifyAdminMfaForLogin(user, input.totpCode);
 
         const lastLoginAt = new Date().toISOString();
-        await repos.users.update(user.id, { lastLoginAt });
+        await repos.users.update(user.id, {
+            lastLoginAt,
+            ...(isLegacyBcryptHash(user.passwordHash) ? { passwordHash: await hashPassword(input.password) } : {}),
+        });
         const clock = walletClock();
         const details = await repos.users.getPublicDetails([user.id], { now: clock.now.toISOString(), date: clock.date });
         const snapshot = details[0];
@@ -341,10 +344,11 @@ export async function authenticateUser(input: { username: string; password: stri
     if (user.status !== "active") throw new AuthInputError("账号已被禁用");
     verifyAdminMfaForLogin(user, input.totpCode);
 
-    await mutateAuthDb((nextDb) => {
+    await mutateAuthDb(async (nextDb) => {
         const nextUser = nextDb.users.find((item) => item.id === user.id);
         if (nextUser) {
             nextUser.lastLoginAt = new Date().toISOString();
+            if (isLegacyBcryptHash(nextUser.passwordHash)) nextUser.passwordHash = await hashPassword(input.password);
             nextUser.updatedAt = nextUser.lastLoginAt;
         }
     });

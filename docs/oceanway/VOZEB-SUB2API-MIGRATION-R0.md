@@ -10,7 +10,7 @@
 
 以下数据明确排除：new-api 技术用户、账号池、Group/Channel/Proxy、OAuth 凭据、内部 Token、支付二维码/跳转地址及其它供应商专用配置。源库没有写入，迁移工具不是运行时依赖。
 
-用户密码哈希与当前 VOZEB PRO 认证格式不兼容，因此每个迁移用户标记为 `reset-required`；旧 Session 不迁移。余额仍按旧库原精度保留在历史快照，默认不直接写入 VOZEB PRO 积分余额，因为旧 quota/USD 与 VOZEB points 不是同一计价单位。`--balance-mode source-as-points` 仅为明确决策后的本地演练选项，本轮未启用。
+旧 sub2api 使用 bcrypt，而 VOZEB PRO 新注册用户使用 PBKDF2。迁移候选现在对严格匹配的 bcrypt 哈希启用兼容校验：哈希只进入目标用户的受保护 `password_hash` 字段，不进入脱敏元数据、日志或输出；用户首次成功登录后立即重哈希为 PBKDF2，后续不再依赖 bcrypt。缺失或不支持的源哈希仍标记为 `reset-required`。本次已部署的早期测试镜像是在该兼容路径加入前生成的，需使用新镜像并重新执行 users apply 才会让旧密码直接生效；旧 Session 仍不迁移。余额仍按旧库原精度保留在历史快照，默认不直接写入 VOZEB PRO 积分余额，因为旧 quota/USD 与 VOZEB points 不是同一计价单位。`--balance-mode source-as-points` 仅为明确决策后的本地演练选项，本轮未启用。
 
 ## 工具与安全
 
