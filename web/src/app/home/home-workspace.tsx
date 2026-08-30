@@ -4,17 +4,21 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, AudioLines, Bot, FileText, Folder, Image as ImageIcon, Images, Maximize2, MoreHorizontal, Play, Search, SlidersHorizontal, Upload, Video, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState, type MouseEvent } from "react";
 
-import { OceanAgentComposer, OceanGlassCard, OceanMagnetic, OceanReveal, OceanShinyText, OceanTilt } from "@/components/ocean";
+import { OceanGlassCard, OceanMagnetic, OceanReveal, OceanShinyText, OceanTilt } from "@/components/ocean";
 import { UserStatusActions } from "@/components/layout/user-status-actions";
 import type { Asset, AssetKind } from "@/lib/library-asset-contract";
 import { imagePreviewUrl } from "@/lib/media-image-url";
 import { listCanvasProjectSummaries } from "@/services/api/canvas-projects";
 import { listLibraryAssetPage } from "@/services/api/library-assets";
 import { useUserStore } from "@/stores/use-user-store";
+import { createConversationIdFromSearch } from "@/app/(user)/create/create-conversation-navigation";
 import { useHomeActions } from "./home-actions";
 import styles from "./home-workspace.module.css";
+import { HomeAgentPanel } from "./home-agent-panel";
+import { HomeAgentWorkspace } from "./home-agent-workspace";
 
 type ContextTab = "projects" | AssetKind | "model";
 type HomeCanvasCard = { id: string; title: string; updatedAt: string; nodeCount: number; href: string; preview: (typeof PREVIEWS)[number] };
@@ -45,6 +49,8 @@ const CONTEXT_TABS: Array<{ id: ContextTab; label: string }> = [
 export function HomeWorkspace() {
     const [contextTab, setContextTab] = useState<ContextTab>("projects");
     const { authenticated, openProtectedPath, startCreating } = useHomeActions();
+    const searchParams = useSearchParams();
+    const conversationId = createConversationIdFromSearch(searchParams.toString());
     const displayName = useUserStore((state) => state.user?.displayName || state.user?.username || "创作者");
     const projectsQuery = useQuery({ queryKey: ["home", "canvas-projects"], queryFn: () => listCanvasProjectSummaries({ page: 1, pageSize: 6 }), enabled: authenticated, staleTime: 30_000 });
     const assetsQuery = useQuery({
@@ -69,6 +75,10 @@ export function HomeWorkspace() {
         if (!authenticated) return FALLBACK_PROJECTS.map((item) => ({ ...item, href: "/canvas" }));
         return projects.slice(0, 3).map((item) => ({ id: item.id, title: item.title, meta: `${item.nodeCount} 个节点 · ${formatRelativeTime(item.updatedAt)}`, href: `/canvas/${item.id}` }));
     }, [authenticated, projectsQuery.data?.projects]);
+
+    // Home is the single Agent surface. A conversation query switches the
+    // landing workspace to the result stream without reviving `/create`.
+    if (authenticated && conversationId) return <HomeAgentWorkspace />;
 
     return (
         <main className={styles.root} data-ocean-home-scroll-root="true">
@@ -101,17 +111,9 @@ export function HomeWorkspace() {
                 </div>
 
                 <div className={styles.workspaceGrid}>
-                    <OceanAgentComposer
-                        material={{ elasticity: 0.2 }}
-                        surfaceId="agent"
-                        className={styles.agentPanel}
-                        role="region"
-                        aria-label="Agent 指令台"
-                        width="min(100%, 820px)"
-                        textareaId="home-workspace-prompt"
-                        onSubmit={(prompt, mode) => startCreating(prompt, mode)}
-                        onAddReference={() => openProtectedPath("/assets")}
-                    />
+                    <section className={styles.agentPanel} role="region" aria-label="Agent 指令台">
+                        <HomeAgentPanel />
+                    </section>
 
                     <OceanGlassCard as="section" variant="panel" className={styles.recentPanel} aria-labelledby="recent-canvas-title">
                         <OceanReveal className={styles.panelReveal} distance={12}>

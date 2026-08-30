@@ -43,7 +43,7 @@ export function DramaScriptWorkspace({
 
     return (
         <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 gap-2 overflow-hidden min-[1120px]:grid-cols-[200px_minmax(700px,1fr)]" data-drama-script-workspace>
-            <div className="hidden min-h-0 min-w-0 overflow-hidden rounded-lg border border-border min-[1180px]:block">
+            <div className="hidden min-h-0 min-w-0 overflow-hidden rounded-lg border border-border min-[1180px]:block" data-drama-script-scene-panel>
                 <DramaSceneStructure project={project} episode={episode} selectedShotId={selectedShotId} onSelect={selectShot} analyzing={analyzing} onAnalyze={onAnalyze} />
             </div>
             <div className="relative flex min-h-0 min-w-0 flex-col">

@@ -23,13 +23,12 @@ test("all authenticated pages reach their real routes and stay usable", async ({
     test.setTimeout(360_000);
     const fixtures = await createPageFixtures(request, testInfo.project.use.viewport?.width || 1280);
     const routes: RouteCase[] = [
-        { path: "/", readyHeading: "一个入口 完成所有 AI 创作" },
+        { path: "/", readyHeading: "欢迎回来" },
         { path: "/gallery", readyHeading: "灵感发现" },
         { path: "/community", readyHeading: "灵感发现" },
         { path: "/announcements", readyHeading: "网站公告" },
-        { path: "/create" },
-        { path: "/image", expectedPath: /\/create$/ },
-        { path: "/video", expectedPath: /\/create$/ },
+        { path: "/image", expectedPath: /\/$/ },
+        { path: "/video", expectedPath: /\/$/ },
         { path: "/canvas", readyHeading: "我的画布" },
         { path: `/canvas/${fixtures.canvasId}` },
         { path: "/drama", readyHeading: "短剧项目" },

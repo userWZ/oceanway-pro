@@ -134,7 +134,7 @@ export async function deleteBillingProduct(id: string) {
 
 export async function listUserBillingOrders(userId: string, input: { page?: number; pageSize?: number; status?: BillingOrderStatus } = {}) {
     await expirePendingBillingOrders();
-    return createPostgresRepositories().billing.listOrders({ ...input, userId });
+    return createPostgresRepositories().billing.listOrders({ ...input, userId, includeLegacy: true });
 }
 
 export async function listAdminBillingOrders(input: { page?: number; pageSize?: number; status?: BillingOrderStatus; userId?: string; productId?: string; keyword?: string } = {}) {

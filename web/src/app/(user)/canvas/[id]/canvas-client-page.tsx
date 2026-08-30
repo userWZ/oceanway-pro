@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 
 import { Button, Modal } from "antd";
+import { OceanSpotlight } from "@/components/ocean";
 import { imagePreviewUrl } from "@/lib/media-image-url";
 import { CanvasConfigComposer } from "../components/canvas-config-composer";
 import { CanvasConfigNodePanel } from "../components/canvas-config-node-panel";
@@ -21,6 +22,7 @@ import { CanvasToolbar } from "../components/canvas-toolbar";
 import { CanvasTopBar } from "../components/canvas-top-bar";
 import { CanvasZoomControls } from "../components/canvas-zoom-controls";
 import { CanvasNodeType, type Position } from "../types";
+import chromeStyles from "../components/canvas-editor-chrome.module.css";
 
 const CanvasAssistantPanel = dynamic(() => import("../components/canvas-assistant-panel").then((mod) => mod.CanvasAssistantPanel), { ssr: false });
 import { CanvasLoadingShell, ConnectionCreateMenu, NodeCreateMenu } from "./canvas-page-elements";
@@ -260,7 +262,7 @@ function VozebProCanvasPage() {
     const hiddenCanvasNodeIds = useMemo(() => new Set(nodes.filter((node) => isHiddenBatchChild(node, nodes, collapsingBatchIds)).map((node) => node.id)), [collapsingBatchIds, nodes]);
     if (!projectLoaded) return <CanvasLoadingShell />;
     return (
-        <main className="flex h-full min-h-0 overflow-hidden" style={{ background: theme.canvas.backdrop, color: theme.node.text }}>
+        <main className={`flex h-full min-h-0 overflow-hidden ${chromeStyles.page}`} data-ocean-page="canvas-editor" data-ocean-editor-chrome="foundation" style={{ background: theme.canvas.backdrop, color: theme.node.text }}>
             <CanvasAssetsPanel
                 open={assetPickerOpen}
                 projectId={projectId}
@@ -274,7 +276,7 @@ function VozebProCanvasPage() {
                 onLocateNode={locateCanvasNode}
                 onClose={() => setAssetPickerOpen(false)}
             />
-            <section className="relative min-w-0 flex-1 overflow-hidden">
+            <OceanSpotlight className="relative min-w-0 flex-1 overflow-hidden" radius={520} intensity={0.1} spotlightColor="var(--ocean-air-spotlight)" data-ocean-fullscreen-atmosphere aria-label="画布动态氛围">
                 <CanvasTopBar
                     title={currentProject?.title || "未命名画布"}
                     titleDraft={titleDraft}
@@ -286,7 +288,7 @@ function VozebProCanvasPage() {
                     saveState={projectSaveState}
                     canUndo={historyState.canUndo}
                     canRedo={historyState.canRedo}
-                    onWorkbench={() => router.push("/create")}
+                    onWorkbench={() => router.push("/")}
                     onDeleteProject={deleteCurrentProject}
                     onImportImage={() => handleUploadRequest()}
                     onUndo={undoCanvas}
@@ -599,7 +601,7 @@ function VozebProCanvasPage() {
                 >
                     <p className="text-sm opacity-60">这会删除当前画布上的所有节点和连线。</p>
                 </Modal>
-            </section>
+            </OceanSpotlight>
             {assistantMounted ? (
                 <CanvasAssistantPanel
                     nodes={nodes}

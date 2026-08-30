@@ -5,12 +5,14 @@ import { ArrowLeft, ReceiptText } from "lucide-react";
 
 import { AuthUserHydrator } from "@/components/auth/auth-user-hydrator";
 import { UserStatusActions } from "@/components/layout/user-status-actions";
+import { OceanGlassCard, OceanReveal, OceanStatusCluster } from "@/components/ocean";
 import { ADMIN_BILLING_TABS, resolveAdminBillingTab, type AdminBillingTab } from "@/lib/admin-permissions";
 import { getAuthenticatedPageAccess } from "@/lib/server/page-access";
 import { getPaymentConfigSummary } from "@/lib/server/payment-config-status";
 import { getTrustedProxyHops } from "@/lib/server/trusted-proxy";
 
 import { BillingOperations } from "./components/billing-operations";
+import styles from "./admin-billing-page.module.css";
 
 type AdminBillingPageProps = {
     searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -49,40 +51,55 @@ export default async function AdminBillingPage({ searchParams }: AdminBillingPag
                 mfaEnabled: currentUser.mfaEnabled,
             }}
         >
-            <main className="admin-console-page app-scroll-page bg-white text-stone-950 dark:bg-stone-950 dark:text-stone-100">
-                <header className="sticky top-0 z-20 border-b border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-950">
-                    <div className="mx-auto flex h-16 max-w-[1440px] min-w-0 items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6">
-                        <Link href="/admin" className="flex min-w-0 items-center gap-2.5 text-base font-semibold text-stone-950 dark:text-stone-100">
-                            <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-stone-950 text-white dark:bg-stone-100 dark:text-stone-950">
+            <main className={`${styles.page} admin-console-page app-scroll-page`} data-ocean-page="admin-billing">
+                <header className={styles.topbar}>
+                    <div className={styles.topbarInner}>
+                        <Link href="/admin" className={styles.backLink}>
+                            <span className={styles.backIcon}>
                                 <ArrowLeft className="size-4" />
                             </span>
-                            <span className="truncate">财务钱包</span>
+                            <span className={styles.backLabel}>财务钱包</span>
                         </Link>
-                        <UserStatusActions initialUser={currentUser} />
+                        <div className={styles.topbarActions}>
+                            <OceanStatusCluster
+                                className={styles.status}
+                                label="财务运营状态"
+                                items={[
+                                    { id: "access", label: "管理员权限", detail: "已验证", tone: "success" },
+                                    { id: "tab", label: "当前分区", detail: initialTab === "orders" ? "订单运营" : initialTab === "payments" ? "支付配置" : "运营管理", tone: "neutral" },
+                                ]}
+                            />
+                            <UserStatusActions initialUser={currentUser} />
+                        </div>
                     </div>
                 </header>
 
-                <div className="mx-auto max-w-[1440px] px-3 py-4 sm:px-6 sm:py-5 lg:py-6">
-                    <div className="mb-5 flex flex-col gap-4 rounded-lg border border-stone-200 bg-white px-4 py-4 shadow-sm shadow-stone-200/40 sm:px-5 md:flex-row md:items-center md:justify-between dark:border-stone-800 dark:bg-stone-950 dark:shadow-black/20">
-                        <div className="flex min-w-0 items-start gap-3">
-                            <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-emerald-600 text-white dark:bg-emerald-400 dark:text-stone-950">
-                                <ReceiptText className="size-5" />
-                            </span>
-                            <div className="min-w-0">
-                                <h1 className="text-2xl font-semibold tracking-normal text-stone-950 dark:text-stone-100">财务钱包</h1>
-                                <p className="mt-1.5 max-w-2xl text-sm leading-6 text-stone-500 dark:text-stone-400">管理套餐商品、限时促销、优惠券、支付配置、订单收款和退款对账。</p>
+                <div className={styles.container}>
+                    <OceanReveal className={styles.heroReveal}>
+                        <OceanGlassCard as="section" variant="hero" className={styles.heroSurface} aria-labelledby="admin-billing-title">
+                            <div className={styles.heroContent}>
+                                <div className={styles.heroIcon}>
+                                    <ReceiptText className="size-5" />
+                                </div>
+                                <div className={styles.heroText}>
+                                    <h1 id="admin-billing-title" className={styles.title}>
+                                        财务钱包
+                                    </h1>
+                                    <p className={styles.description}>管理套餐商品、限时促销、优惠券、支付配置、订单收款和退款对账。</p>
+                                </div>
                             </div>
-                        </div>
-                        <Link
-                            href="/admin"
-                            className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-stone-200 px-3 text-sm font-medium text-stone-700 transition hover:bg-stone-50 dark:border-stone-800 dark:text-stone-200 dark:hover:bg-stone-900"
-                        >
-                            <ArrowLeft className="size-4" />
-                            返回后台
-                        </Link>
-                    </div>
+                            <Link href="/admin" className={styles.backAction}>
+                                <ArrowLeft className="size-4" />
+                                返回后台
+                            </Link>
+                        </OceanGlassCard>
+                    </OceanReveal>
 
-                    <BillingOperations initialTab={initialTab} initialPaymentConfig={paymentConfig} />
+                    <OceanReveal className={styles.operationsReveal} delay={60}>
+                        <OceanGlassCard as="section" variant="card" className={styles.operationsSurface}>
+                            <BillingOperations initialTab={initialTab} initialPaymentConfig={paymentConfig} />
+                        </OceanGlassCard>
+                    </OceanReveal>
                 </div>
             </main>
         </AuthUserHydrator>

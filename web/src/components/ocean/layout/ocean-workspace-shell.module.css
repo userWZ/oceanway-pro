@@ -3,6 +3,14 @@
     position: relative;
 }
 
+/* A supplied background is the sole page-wide visual field. Keep the shell
+ * itself transparent so that the field remains continuous behind the header,
+ * sidebar and content slots. The utility background class still provides the
+ * fallback when a shell is mounted without a background slot. */
+.root[data-ocean-background="continuous"] {
+    background-color: transparent;
+}
+
 .background {
     inset: 0;
     pointer-events: none;

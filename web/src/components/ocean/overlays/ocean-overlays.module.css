@@ -5,8 +5,9 @@
     -webkit-backdrop-filter: blur(6px) saturate(110%);
 }
 
-.dialog :global(.ant-modal-content),
-.drawer :global(.ant-drawer-section) {
+.dialog.dialog :global(.ant-modal-container),
+.dialog.dialog :global(.ant-modal-content),
+.drawer.drawer :global(.ant-drawer-section) {
     background: var(--ocean-glass-strong);
     border: 1px solid var(--ocean-glass-edge);
     border-radius: 24px;
@@ -16,29 +17,29 @@
     -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
 }
 
-.dialog :global(.ant-modal-header),
-.dialog :global(.ant-modal-footer),
-.drawer :global(.ant-drawer-header),
-.drawer :global(.ant-drawer-footer) {
+.dialog.dialog :global(.ant-modal-header),
+.dialog.dialog :global(.ant-modal-footer),
+.drawer.drawer :global(.ant-drawer-header),
+.drawer.drawer :global(.ant-drawer-footer) {
     background: transparent;
     border-color: var(--ocean-glass-divider);
 }
 
-.dialog :global(.ant-modal-title),
-.drawer :global(.ant-drawer-title),
-.dialog :global(.ant-modal-close),
-.drawer :global(.ant-drawer-close) {
+.dialog.dialog :global(.ant-modal-title),
+.drawer.drawer :global(.ant-drawer-title),
+.dialog.dialog :global(.ant-modal-close),
+.drawer.drawer :global(.ant-drawer-close) {
     color: var(--ocean-air-text);
 }
 
-.dialog :global(.ant-modal-body),
-.drawer :global(.ant-drawer-body) {
+.dialog.dialog :global(.ant-modal-body),
+.drawer.drawer :global(.ant-drawer-body) {
     color: var(--ocean-air-text-muted);
 }
 
-.popoverRoot :global(.ant-popover-container),
+.popoverRoot.popoverRoot :global(.ant-popover-container),
 /* Ant Design 5 compatibility: the same material owner was named inner. */
-.popoverRoot :global(.ant-popover-inner) {
+.popoverRoot.popoverRoot :global(.ant-popover-inner) {
     background: var(--ocean-glass-strong);
     border: 1px solid var(--ocean-glass-edge);
     border-radius: 16px;
@@ -49,9 +50,9 @@
     -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
 }
 
-.popoverRoot :global(.ant-popover-title),
-.popoverRoot :global(.ant-popover-content),
-.popoverRoot :global(.ant-popover-inner-content) {
+.popoverRoot.popoverRoot :global(.ant-popover-title),
+.popoverRoot.popoverRoot :global(.ant-popover-content),
+.popoverRoot.popoverRoot :global(.ant-popover-inner-content) {
     color: var(--ocean-air-text);
 }
 
@@ -62,14 +63,15 @@
         -webkit-backdrop-filter: none;
     }
 
-    .dialog :global(.ant-modal-content),
-    .drawer :global(.ant-drawer-section),
-    .popoverRoot :global(.ant-popover-container),
-    .popoverRoot :global(.ant-popover-inner) {
-        background: var(--ocean-air-surface-strong) !important;
-        box-shadow: none !important;
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
+    .dialog.dialog :global(.ant-modal-container),
+    .dialog.dialog :global(.ant-modal-content),
+    .drawer.drawer :global(.ant-drawer-section),
+    .popoverRoot.popoverRoot :global(.ant-popover-container),
+    .popoverRoot.popoverRoot :global(.ant-popover-inner) {
+        background: var(--ocean-air-surface-strong);
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
     }
 }
 
@@ -84,23 +86,24 @@
 }
 
 @media (forced-colors: active) {
-    .dialog :global(.ant-modal-content),
-    .drawer :global(.ant-drawer-section),
-    .popoverRoot :global(.ant-popover-container),
-    .popoverRoot :global(.ant-popover-inner) {
-        background: Canvas !important;
-        border-color: CanvasText !important;
-        box-shadow: none !important;
-        color: CanvasText !important;
+    .dialog.dialog :global(.ant-modal-container),
+    .dialog.dialog :global(.ant-modal-content),
+    .drawer.drawer :global(.ant-drawer-section),
+    .popoverRoot.popoverRoot :global(.ant-popover-container),
+    .popoverRoot.popoverRoot :global(.ant-popover-inner) {
+        background: Canvas;
+        border-color: CanvasText;
+        box-shadow: none;
+        color: CanvasText;
     }
 
-    .dialog :global(.ant-modal-title),
-    .dialog :global(.ant-modal-close),
-    .drawer :global(.ant-drawer-title),
-    .drawer :global(.ant-drawer-close),
-    .popoverRoot :global(.ant-popover-title),
-    .popoverRoot :global(.ant-popover-content),
-    .popoverRoot :global(.ant-popover-inner-content) {
+    .dialog.dialog :global(.ant-modal-title),
+    .dialog.dialog :global(.ant-modal-close),
+    .drawer.drawer :global(.ant-drawer-title),
+    .drawer.drawer :global(.ant-drawer-close),
+    .popoverRoot.popoverRoot :global(.ant-popover-title),
+    .popoverRoot.popoverRoot :global(.ant-popover-content),
+    .popoverRoot.popoverRoot :global(.ant-popover-inner-content) {
         color: CanvasText;
     }
 }

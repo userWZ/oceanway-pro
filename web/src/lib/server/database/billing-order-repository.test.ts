@@ -13,6 +13,45 @@ describe("BillingOrderRepository.listOrders", () => {
         expect(String(query.mock.calls[0]?.[0])).toContain("lpad(users.account_id::text, 4, '0') LIKE $6");
         expect(query.mock.calls[0]?.[1]).toEqual([null, null, null, null, "0001", "%0001%", 20, 0]);
     });
+
+    it("merges migrated legacy orders into the user-facing history without exposing them to admin queries", async () => {
+        const query = vi
+            .fn()
+            .mockResolvedValueOnce({ rows: [{ table_name: "vozeb_pro_legacy_sub2api_payment_orders" }] })
+            .mockResolvedValueOnce({
+                rows: [
+                    {
+                        id: "legacy-order-5",
+                        order_no: "legacy-order-5",
+                        user_id: "sub2api-user-42",
+                        user_account_id: 1,
+                        user_username: "migration-demo",
+                        user_display_name: "迁移验证用户",
+                        product_kind: "plan",
+                        status: "paid",
+                        subject: "历史订单 · subscription",
+                        list_amount_cents: "2990",
+                        amount_cents: "2990",
+                        currency: "CNY",
+                        provider: "legacy-sub2api",
+                        is_legacy: true,
+                        legacy_source_id: "5",
+                        created_at: "2026-01-01T00:00:00.000Z",
+                        updated_at: "2026-01-01T00:02:00.000Z",
+                        total_count: "1",
+                    },
+                ],
+            });
+        const repository = new BillingOrderRepository({ query } as unknown as QueryExecutor);
+
+        const result = await repository.listOrders({ userId: "sub2api-user-42", includeLegacy: true, page: 1, pageSize: 20 });
+
+        expect(result.total).toBe(1);
+        expect(result.items[0]).toMatchObject({ id: "legacy-order-5", orderNo: "legacy-order-5", isLegacy: true, legacySourceId: "5", amountCents: 2990, provider: "legacy-sub2api" });
+        expect(query).toHaveBeenCalledTimes(2);
+        expect(String(query.mock.calls[1]?.[0])).toContain("UNION ALL");
+        expect(String(query.mock.calls[1]?.[0])).toContain("vozeb_pro_legacy_sub2api_payment_orders");
+    });
 });
 
 describe("BillingOrderRepository.getOrderByProviderIdentifiers", () => {

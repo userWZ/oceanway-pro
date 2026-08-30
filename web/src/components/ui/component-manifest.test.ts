@@ -13,9 +13,26 @@ describe("VOZEB component manifest", () => {
         expect(new Set(vozebAppManifest.map((entry) => entry.sourcePath)).size).toBe(62);
         expect(vozebSourceManifest.some((entry) => entry.sourcePath === "agent/agent-markdown.tsx" && entry.readiness === "built")).toBe(true);
         expect(vozebSourceManifest.some((entry) => entry.sourcePath === "video-settings-panel.tsx" && entry.readiness === "legacy")).toBe(true);
-        expect(componentManifest.some((entry) => entry.sourcePath === "admin/admin-retail-migration-section.tsx" && entry.source === "oceanway")).toBe(true);
         expect(componentManifest.some((entry) => entry.sourcePath === "layout/ocean-particle-background.tsx" && entry.readiness === "legacy")).toBe(true);
-        for (const id of ["pattern-asset-browser", "pattern-prompt-browser", "pattern-work-gallery", "pattern-admin-kit", "pattern-canvas-kit", "pattern-drama-kit", "pattern-auth-kit"]) {
+        for (const id of [
+            "pattern-asset-browser",
+            "pattern-prompt-browser",
+            "pattern-work-gallery",
+            "pattern-admin-kit",
+            "pattern-canvas-kit",
+            "pattern-drama-kit",
+            "pattern-auth-kit",
+            "ocean-range-field",
+            "ocean-segmented-control",
+            "ocean-pagination",
+            "ocean-video-quality-field",
+            "ocean-suggested-positive-integer-field",
+            "ocean-positive-number-field",
+            "ocean-switch-preference",
+            "ocean-prompt-card",
+            "ocean-prompt-detail",
+            "ocean-media-browser",
+        ]) {
             expect(componentManifest.find((entry) => entry.id === id)?.readiness).toBe("built");
         }
     });
@@ -23,10 +40,10 @@ describe("VOZEB component manifest", () => {
     it("counts foundation, planned and source entries from one list", () => {
         expect(componentManifestStats.total).toBe(componentManifest.length);
         expect(componentManifestStats).toMatchObject({
-            total: 231,
-            built: 85,
+            total: 244,
+            built: 99,
             candidate: 41,
-            domain: 94,
+            domain: 93,
             controller: 9,
             legacy: 2,
             planned: 0,
@@ -57,7 +74,6 @@ describe("VOZEB component manifest", () => {
         const componentsRoot = fileURLToPath(new URL("../", import.meta.url));
         const appRoot = fileURLToPath(new URL("../../app/", import.meta.url));
         const sourceExclusions = new Set([
-            "admin/admin-retail-migration-section.tsx",
             "layout/ocean-particle-background.tsx",
             "ui/avatar.tsx",
             "ui/badge.tsx",

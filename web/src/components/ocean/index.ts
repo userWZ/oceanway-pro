@@ -26,6 +26,33 @@ export { OceanWorkspaceShell, type OceanWorkspaceShellProps } from "./layout/oce
 export { OceanCanvasStage, type OceanCanvasStageProps } from "./foundation/ocean-canvas-stage";
 export { OceanContentCard, type OceanContentCardProps } from "./foundation/ocean-content-card";
 export { OceanContextRail, type OceanContextRailProps } from "./foundation/ocean-context-rail";
+export {
+    OceanPagination,
+    OceanRangeField,
+    OceanSegmentedControl,
+    buildPaginationItems,
+    type OceanPaginationItem,
+    type OceanPaginationProps,
+    type OceanRangeFieldProps,
+    type OceanSegmentOption,
+    type OceanSegmentedControlProps,
+} from "./foundation/ocean-controls";
+export { OceanCheckbox, OceanNotice, OceanSwitch, OceanTooltip, type OceanCheckboxProps, type OceanNoticeProps, type OceanNoticeTone, type OceanSwitchProps, type OceanTooltipProps, type OceanTooltipSide } from "./foundation/ocean-feedback";
+export {
+    OceanPositiveNumberField,
+    OceanSuggestedPositiveIntegerField,
+    OceanSwitchPreference,
+    OceanVideoQualityField,
+    normalizeOceanPositiveInteger,
+    normalizeOceanPositiveNumber,
+    normalizeOceanVideoQuality,
+    type OceanPositiveNumberFieldProps,
+    type OceanSuggestedIntegerOption,
+    type OceanSuggestedPositiveIntegerFieldProps,
+    type OceanSwitchPreferenceProps,
+    type OceanVideoQualityFieldProps,
+    type OceanVideoQualityOption,
+} from "./foundation/ocean-preference-fields";
 export { OceanLoadingShell, type OceanLoadingShellProps } from "./foundation/ocean-loading-shell";
 export { OceanStatusCluster, type OceanStatusClusterProps, type OceanStatusItem, type OceanStatusTone } from "./foundation/ocean-status-cluster";
 export { OceanUtilityControl, type OceanUtilityControlProps } from "./foundation/ocean-utility-control";
@@ -81,6 +108,9 @@ export {
     type OceanInstallWizardProps,
 } from "./patterns/ocean-auth-kit";
 export { OceanMediaGenerationPanel, type OceanGenerationField, type OceanMediaGenerationPanelProps } from "./patterns/ocean-media-generation-panel";
+export { OCEAN_MEDIA_KIND_ICONS, OceanMediaBrowser, type OceanMediaBrowserItem, type OceanMediaBrowserProps, type OceanMediaBrowserState } from "./patterns/ocean-media-browser";
+export { OceanPromptCard, type OceanPromptCardCover, type OceanPromptCardItem, type OceanPromptCardProps } from "./patterns/ocean-prompt-card";
+export { OceanPromptDetail, type OceanPromptDetailItem, type OceanPromptDetailProps } from "./patterns/ocean-prompt-detail";
 export { OceanPromptBrowser, type OceanPromptBrowserProps, type OceanPromptBrowserState, type OceanPromptFacet, type OceanPromptItem } from "./patterns/ocean-prompt-browser";
 export { OceanWorkGallery, type OceanWorkGalleryItem, type OceanWorkGalleryProps, type OceanWorkGalleryState } from "./patterns/ocean-work-gallery";
 export { OceanWorkCard, type OceanWorkCardProps } from "./patterns/ocean-work-card";

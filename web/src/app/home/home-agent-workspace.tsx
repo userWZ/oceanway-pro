@@ -19,26 +19,29 @@ import { usePublicSessionStore } from "@/stores/use-public-session-store";
 import type { PublicGalleryItem } from "@/services/api/work-governance";
 import { createAgentDraftFromHash } from "@/lib/create-agent-prompt";
 import { resolveSiteTitle } from "@/lib/site-brand";
+import { OceanGlassCard, OceanReveal } from "@/components/ocean";
 
-import { CreativeComposer } from "./components/creative-composer";
-import { CreativeAssetsPanel } from "./components/creative-assets-panel";
-import { applyAgentGenerationCapability, shouldShowVideoFrameControls } from "./components/creative-composer-video-mode";
-import { CreativeConversationList } from "./components/creative-conversation-list";
-import { CreateInspirationGallery } from "./components/create-inspiration-gallery";
-import { CreativeMessages } from "./components/creative-messages";
-import { CreateWorkbenchOverview } from "./components/create-workbench-overview";
-import { publicCreativeAssetPrompt, remapCreativeAssetReferences } from "./components/creative-asset-mention";
-import { createConversationHref, createConversationIdFromSearch } from "./create-conversation-navigation";
-import { useCreateAgent } from "./use-create-agent";
+import { CreativeComposer } from "@/app/(user)/create/components/creative-composer";
+import { CreativeAssetsPanel } from "@/app/(user)/create/components/creative-assets-panel";
+import { applyAgentGenerationCapability, shouldShowVideoFrameControls } from "@/app/(user)/create/components/creative-composer-video-mode";
+import { CreativeConversationList } from "@/app/(user)/create/components/creative-conversation-list";
+import { CreateInspirationGallery } from "@/app/(user)/create/components/create-inspiration-gallery";
+import { CreativeMessages } from "@/app/(user)/create/components/creative-messages";
+import { CreateWorkbenchOverview } from "@/app/(user)/create/components/create-workbench-overview";
+import { publicCreativeAssetPrompt, remapCreativeAssetReferences } from "@/app/(user)/create/components/creative-asset-mention";
+import { createConversationHref, createConversationIdFromSearch } from "@/app/(user)/create/create-conversation-navigation";
+import { useCreateAgent } from "@/app/(user)/create/use-create-agent";
+
+import styles from "@/app/(user)/create/create-page.module.css";
 
 const SKILL_VISUALS = [
-    { icon: ShoppingBag, iconClass: "text-sky-600 dark:text-sky-300", surfaceClass: "bg-sky-50 dark:bg-sky-400/10" },
-    { icon: ScanFace, iconClass: "text-violet-600 dark:text-violet-300", surfaceClass: "bg-violet-50 dark:bg-violet-400/10" },
-    { icon: Play, iconClass: "text-emerald-600 dark:text-emerald-300", surfaceClass: "bg-emerald-50 dark:bg-emerald-400/10" },
-    { icon: Clapperboard, iconClass: "text-red-500 dark:text-red-300", surfaceClass: "bg-red-50 dark:bg-red-400/10" },
+    { icon: ShoppingBag, iconClass: styles.primaryIcon, surfaceClass: styles.softIcon },
+    { icon: ScanFace, iconClass: styles.warningText, surfaceClass: styles.softIcon },
+    { icon: Play, iconClass: styles.successText, surfaceClass: styles.softIcon },
+    { icon: Clapperboard, iconClass: styles.dangerText, surfaceClass: styles.softIcon },
 ] as const;
 
-export default function CreatePage() {
+export function HomeAgentWorkspace() {
     const { message } = App.useApp();
     const router = useRouter();
     const screens = Grid.useBreakpoint();
@@ -108,7 +111,7 @@ export default function CreatePage() {
         if (!conversationId) return;
         void openAgentConversation(conversationId).catch((error) => {
             message.error(error instanceof Error ? error.message : "恢复对话失败");
-            router.replace("/create");
+            router.replace("/");
         });
     }, [message, openAgentConversation, router]);
 
@@ -122,7 +125,7 @@ export default function CreatePage() {
             setCreationMode(incomingDraft.mode);
             setGenerationPreferences(incomingDraft.mode === "agent" ? {} : { mode: incomingDraft.mode });
         }
-        router.replace("/create");
+        router.replace("/");
         window.requestAnimationFrame(() => inputRef.current?.focus());
         message.success(incomingDraft.prompt ? "已填入创作需求" : "已选择创作类型");
     }, [message, router, updatePrompt]);
@@ -169,13 +172,13 @@ export default function CreatePage() {
         router.push(createConversationHref(id));
         void openAgentConversation(id).catch((error) => {
             message.error(error instanceof Error ? error.message : "打开对话失败");
-            router.replace("/create");
+            router.replace("/");
         });
     };
 
     const newConversation = () => {
         newAgentConversation();
-        router.replace("/create");
+        router.replace("/");
     };
 
     const submit = async () => {
@@ -520,10 +523,10 @@ export default function CreatePage() {
     );
 
     const historyPanel = (
-        <div className="flex h-full min-h-0 flex-col bg-white dark:bg-[#181b20]">
-            <div className="hidden h-14 shrink-0 items-center gap-2 border-b border-[#eceef1] px-4 lg:flex dark:border-[#2b3036]">
-                <History className="size-4 text-[#5b61cf] dark:text-[#b4b7ff]" />
-                <h2 className="min-w-0 flex-1 text-sm font-semibold text-[#20242a] dark:text-[#f3f5f7]">创作历史</h2>
+        <div className={cn("flex h-full min-h-0 flex-col", styles.glassPanel)}>
+            <div className={cn("hidden h-14 shrink-0 items-center gap-2 border-b px-4 lg:flex", styles.sectionRule)}>
+                <History className={cn("size-4", styles.primaryIcon)} />
+                <h2 className={cn("min-w-0 flex-1 text-sm font-semibold", styles.neutralText)}>创作历史</h2>
                 <Button type="text" shape="circle" icon={<X className="size-4" />} onClick={() => setHistoryOpen(false)} aria-label="关闭创作历史" title="关闭创作历史" />
             </div>
             <div className="min-h-0 flex-1">
@@ -566,30 +569,19 @@ export default function CreatePage() {
     );
 
     return (
-        <main className="relative flex h-full min-h-0 flex-col overflow-hidden bg-[linear-gradient(180deg,#ffffff_0%,#fcfdff_100%)] text-[#20242a] dark:bg-[linear-gradient(180deg,#111316_0%,#12151a_100%)] dark:text-[#f3f5f7]">
+        <main className={cn("relative flex h-full min-h-0 flex-col overflow-hidden", styles.root)} data-ocean-page="home-agent">
             <div className="flex min-h-0 flex-1">
-                {historyOpen && screens.lg ? <aside className="h-full min-h-0 w-[min(280px,24vw)] shrink-0 border-r border-[#eceef1] dark:border-[#2b3036]">{historyPanel}</aside> : null}
+                {historyOpen && screens.lg ? <aside className="h-full min-h-0 w-[min(280px,24vw)] shrink-0 border-r border-[var(--ocean-glass-divider)]">{historyPanel}</aside> : null}
                 <div className="relative flex min-w-0 flex-1 flex-col">
                     <div className="pointer-events-none absolute right-3 top-3 z-30 flex items-center gap-0.5 sm:right-5" data-testid="creative-page-tools">
                         {hasConversation ? (
-                            <Button
-                                type="text"
-                                shape="circle"
-                                className="pointer-events-auto !size-9 !min-w-9 !text-[#68727e] hover:!bg-[#f1f3f5] hover:!text-[#20242a] dark:!text-[#aab2bc] dark:hover:!bg-[#262b31] dark:hover:!text-white"
-                                icon={<Plus className="size-4" />}
-                                onClick={newConversation}
-                                aria-label="新建对话"
-                                title="新建对话"
-                            />
+                            <Button type="text" shape="circle" className={cn("pointer-events-auto !size-9 !min-w-9 rounded-lg", styles.glassControl)} icon={<Plus className="size-4" />} onClick={newConversation} aria-label="新建对话" title="新建对话" />
                         ) : null}
                         <Button
                             type="text"
                             shape="circle"
-                            className={
-                                historyOpen
-                                    ? "pointer-events-auto !size-9 !min-w-9 !bg-[#eeeeff] !text-[#565ccb] dark:!bg-[#2c2e4b] dark:!text-[#b8bbff]"
-                                    : "pointer-events-auto !size-9 !min-w-9 !text-[#68727e] hover:!bg-[#f1f3f5] hover:!text-[#20242a] dark:!text-[#aab2bc] dark:hover:!bg-[#262b31] dark:hover:!text-white"
-                            }
+                            className={cn("pointer-events-auto !size-9 !min-w-9 rounded-lg", styles.glassControl)}
+                            data-active={historyOpen ? "true" : "false"}
                             icon={<History className="size-4" />}
                             onClick={() => {
                                 setHistoryOpen((current) => !current);
@@ -603,11 +595,8 @@ export default function CreatePage() {
                             type="text"
                             shape="circle"
                             icon={<FolderOpen className="size-4" />}
-                            className={
-                                assetsOpen
-                                    ? "pointer-events-auto !size-9 !min-w-9 !bg-[#eeeeff] !text-[#565ccb] dark:!bg-[#2c2e4b] dark:!text-[#b8bbff]"
-                                    : "pointer-events-auto !size-9 !min-w-9 !text-[#68727e] hover:!bg-[#f1f3f5] hover:!text-[#20242a] dark:!text-[#aab2bc] dark:hover:!bg-[#262b31] dark:hover:!text-white"
-                            }
+                            className={cn("pointer-events-auto !size-9 !min-w-9 rounded-lg", styles.glassControl)}
+                            data-active={assetsOpen ? "true" : "false"}
                             onClick={() => {
                                 setAssetsOpen((current) => !current);
                                 setHistoryOpen(false);
@@ -652,31 +641,35 @@ export default function CreatePage() {
                             <div className="mx-auto flex min-h-full w-full min-w-0 max-w-[1240px] flex-col items-center px-2.5 pb-3 pt-5 sm:px-8 sm:pb-8 sm:pt-14 lg:pt-[10vh]">
                                 <div className="text-center">
                                     <h1 className="text-[23px] font-semibold leading-tight sm:text-[31px]">{siteTitle} 创作 Agent</h1>
-                                    <p className="mt-2 text-sm text-[#8b949f] dark:text-[#7f8996]">从一个想法开始</p>
+                                    <p className={cn("mt-2 text-sm", styles.quietText)}>从一个想法开始</p>
                                 </div>
-                                <div className="mt-5 w-full sm:mt-8">{composer}</div>
-                                <div className="mt-2 flex w-full min-w-0 flex-wrap justify-center gap-1.5 sm:mt-3 sm:gap-2">
-                                    {skillsLoading ? <span className="px-2 py-2 text-xs text-[#9aa2ad]">正在加载创作 Skill...</span> : null}
-                                    {skills.map((skill, index) => {
-                                        const visual = skillVisual(skill, index);
-                                        const Icon = visual.icon;
-                                        return (
-                                            <button
-                                                key={skill.id}
-                                                type="button"
-                                                aria-label={`使用 ${skill.name} Skill`}
-                                                title={skill.description}
-                                                className="inline-flex h-9 items-center gap-2 rounded-full border border-[#e3e7eb] bg-white px-3 text-sm font-medium text-[#343b44] transition hover:border-[#cfd6dd] hover:bg-[#f7f8fa] dark:border-[#343a42] dark:bg-[#181b20] dark:text-[#dce1e7] dark:hover:border-[#4a525d] dark:hover:bg-[#20242a]"
-                                                onClick={() => selectSkill(skill)}
-                                            >
-                                                <Icon className={`size-4 ${visual.iconClass}`} />
-                                                <span>{skill.name}</span>
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                                <CreateWorkbenchOverview onUseAsset={useRecentAsset} />
-                                <CreateInspirationGallery onUsePrompt={usePublicPrompt} onUseImage={usePublicImage} />
+                                <OceanReveal className="w-full" disabled={showConversation}>
+                                    <OceanGlassCard as="section" variant="hero" className={cn("mt-5 w-full sm:mt-8", styles.composerSurface)} aria-label="Agent 创作指令台">
+                                        {composer}
+                                    </OceanGlassCard>
+                                    <div className="mt-2 flex w-full min-w-0 flex-wrap justify-center gap-1.5 sm:mt-3 sm:gap-2">
+                                        {skillsLoading ? <span className={cn("px-2 py-2 text-xs", styles.quietText)}>正在加载创作 Skill...</span> : null}
+                                        {skills.map((skill, index) => {
+                                            const visual = skillVisual(skill, index);
+                                            const Icon = visual.icon;
+                                            return (
+                                                <button
+                                                    key={skill.id}
+                                                    type="button"
+                                                    aria-label={`使用 ${skill.name} Skill`}
+                                                    title={skill.description}
+                                                    className={cn("inline-flex h-9 items-center gap-2 rounded-full px-3 text-sm font-medium transition", styles.glassControl)}
+                                                    onClick={() => selectSkill(skill)}
+                                                >
+                                                    <Icon className={`size-4 ${visual.iconClass}`} />
+                                                    <span>{skill.name}</span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                    <CreateWorkbenchOverview onUseAsset={useRecentAsset} />
+                                    <CreateInspirationGallery onUsePrompt={usePublicPrompt} onUseImage={usePublicImage} />
+                                </OceanReveal>
                             </div>
                         )}
                     </section>
@@ -687,7 +680,7 @@ export default function CreatePage() {
                                 <Button
                                     type="text"
                                     icon={<ChevronsDown className="size-4" />}
-                                    className="!pointer-events-auto !absolute !-top-11 !left-1/2 !z-20 !h-9 !-translate-x-1/2 !rounded-lg !border !border-[#e1e5e9] !bg-white !px-3 !text-sm !font-medium !text-[#596572] !shadow-[0_6px_20px_rgba(32,36,42,0.08)] hover:!bg-[#f4f6f8] hover:!text-[#20242a] dark:!border-[#343a42] dark:!bg-[#1c2025] dark:!text-[#b7c0ca] dark:!shadow-black/25 dark:hover:!bg-[#272c33] dark:hover:!text-white"
+                                    className={cn("!pointer-events-auto !absolute !-top-11 !left-1/2 !z-20 !h-9 !-translate-x-1/2 !rounded-lg !px-3 !text-sm !font-medium", styles.glassControl)}
                                     onClick={scrollToLatest}
                                 >
                                     回到底部
@@ -746,6 +739,8 @@ export default function CreatePage() {
         </main>
     );
 }
+
+export default HomeAgentWorkspace;
 
 function skillVisual(skill: AgentSkillSummary, index: number) {
     if (skill.id === "ecommerce-image") return SKILL_VISUALS[0];

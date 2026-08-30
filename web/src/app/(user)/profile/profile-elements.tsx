@@ -1,17 +1,20 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Button, Input, Pagination, Select, Spin, Tag } from "antd";
+import { Button, Input, Pagination, Select, Tag } from "antd";
 import { CreditCard, History, ReceiptText, RefreshCw, Save, ShieldCheck, TicketPercent, UserCircle, UserPlus, WalletCards } from "lucide-react";
 
-import { CreditSymbol, formatCreditAmount } from "@/constant/credits";
+import { CreditSymbol, formatCreditAmount, formatCreditRecordAmount } from "@/constant/credits";
 import { BillingPlanGrid } from "@/components/billing/billing-plan-grid";
 import { CompactEmptyState } from "@/components/compact-empty-state";
+import { OceanContentCard, OceanGlassCard, OceanLoadingShell, OceanUtilityControl } from "@/components/ocean";
 import { cn } from "@/lib/utils";
 import { type BillingOrder, type BillingOrderStatus, type BillingProduct } from "@/services/api/billing";
 import type { PointRecord } from "@/services/api/points";
 import { useUserStore } from "@/stores/use-user-store";
 import { ProfileAvatarUploader } from "@/components/profile/profile-avatar-uploader";
+
+import styles from "./profile-page.module.css";
 
 export type ProfileSectionKey = "overview" | "profile" | "billing" | "coupons" | "referrals" | "orders" | "consume" | "points" | "security";
 
@@ -31,84 +34,64 @@ export const profileSections: Array<{ key: ProfileSectionKey; label: string; des
     { key: "security", label: "账户与安全", description: "管理绑定邮箱、登录密码和个人数据。", shortDescription: "邮箱、密码与 MFA", icon: <ShieldCheck className="size-4" /> },
 ];
 
-export const profilePrimaryButtonClass = "profile-primary-button";
-export const profileSecondaryButtonClass = "profile-secondary-button";
-export const profileDangerButtonClass = "profile-danger-button";
+export const profilePrimaryButtonClass = "profile-ocean-primary-button";
+export const profileSecondaryButtonClass = "profile-ocean-secondary-button";
+export const profileDangerButtonClass = "profile-ocean-danger-button";
 
 export function ProfileSectionNav({ activeKey, onChange, mode }: { activeKey: ProfileSectionKey; onChange: (key: ProfileSectionKey) => void; mode: "mobile" | "desktop" }) {
     if (mode === "mobile") {
         return (
-            <nav className="flex h-9 items-center gap-2 rounded-lg border border-border bg-card px-2 text-card-foreground" aria-label="个人中心分区">
-                <span className="shrink-0 text-[11px] font-medium text-stone-500 dark:text-stone-400">当前分区</span>
+            <OceanGlassCard as="nav" variant="panel" className={cn(styles.mobileNav, "flex items-center gap-2")} aria-label="个人中心分区">
+                <span className={styles.mobileNavLabel}>当前分区</span>
                 <Select aria-label="切换个人中心分区" className="min-w-0 flex-1" variant="borderless" value={activeKey} options={profileSections.map((section) => ({ label: section.label, value: section.key }))} onChange={onChange} />
-            </nav>
+            </OceanGlassCard>
         );
     }
 
     return (
-        <aside className="min-w-0 self-start xl:sticky xl:top-0">
-            <div className="rounded-xl border border-border bg-card p-1 text-card-foreground shadow-sm shadow-stone-200/60 dark:shadow-black/20">
-                <div className="flex flex-col gap-1">
-                    {profileSections.map((section) => {
-                        const active = section.key === activeKey;
-                        return (
-                            <button
-                                key={section.key}
-                                type="button"
-                                className={cn(
-                                    "relative flex min-w-0 items-center gap-2 overflow-hidden rounded-lg border px-2 py-2 text-left transition",
-                                    active
-                                        ? "border-[#bcc8d6] bg-[#eef2f7] text-[#263141] shadow-[0_10px_24px_rgba(71,85,105,0.10)] dark:border-[#536173] dark:bg-[#252d37] dark:text-white dark:shadow-black/20"
-                                        : "border-transparent text-stone-600 hover:border-stone-200 hover:bg-stone-100 hover:text-stone-950 dark:text-stone-300 dark:hover:border-stone-800 dark:hover:bg-stone-900 dark:hover:text-white",
-                                )}
-                                onClick={() => onChange(section.key)}
-                            >
-                                <span
-                                    className={cn(
-                                        "flex size-6 shrink-0 items-center justify-center rounded-md",
-                                        active ? "bg-white text-[#52627a] shadow-sm dark:bg-[#343e49] dark:text-[#d8dee8]" : "bg-stone-100 text-stone-700 dark:bg-stone-900 dark:text-stone-200",
-                                    )}
-                                >
-                                    {section.icon}
-                                </span>
-                                <span className="min-w-0">
-                                    <span className={cn("block text-sm font-semibold", active ? "text-[#263141] dark:text-white" : "text-stone-950 dark:text-stone-100")}>{section.label}</span>
-                                    <span className={cn("mt-0.5 block truncate text-xs", active ? "text-[#66758e] dark:text-[#b8c4d6]" : "text-stone-500 dark:text-stone-400")}>{section.shortDescription}</span>
-                                </span>
-                            </button>
-                        );
-                    })}
-                </div>
+        <OceanGlassCard as="nav" variant="sidebar" className={styles.sectionNav} aria-label="个人中心分区">
+            <div className={styles.navList}>
+                {profileSections.map((section) => {
+                    const active = section.key === activeKey;
+                    return (
+                        <OceanUtilityControl key={section.key} className={styles.navControl} icon={<span className={styles.navControlIcon}>{section.icon}</span>} active={active} aria-label={section.label} onClick={() => onChange(section.key)}>
+                            <span className={styles.navControlCopy}>
+                                <span className={styles.navControlTitle}>{section.label}</span>
+                                <span className={styles.navControlDescription}>{section.shortDescription}</span>
+                            </span>
+                        </OceanUtilityControl>
+                    );
+                })}
             </div>
-        </aside>
+        </OceanGlassCard>
     );
 }
 
 export function BillingCenterSection({ products, productsLoading, onRefresh, onCheckout }: { products: BillingProduct[]; productsLoading: boolean; onRefresh: () => void; onCheckout: (product: BillingProduct) => void }) {
     return (
-        <section className="rounded-lg border border-border bg-card p-2 text-card-foreground sm:rounded-2xl sm:p-6">
-            <div className="flex items-start justify-between gap-3">
+        <OceanGlassCard as="section" variant="panel" className={styles.billingPanel}>
+            <div className={styles.panelHeading}>
                 <div className="min-w-0">
-                    <h2 className="text-lg font-semibold tracking-tight text-stone-950 sm:text-xl dark:text-white">套餐中心</h2>
-                    <p className="mt-1 text-xs leading-5 text-stone-500 sm:text-sm sm:leading-6 dark:text-stone-400">选择适合当前创作频率的方案，结算时进入独立安全支付页。</p>
+                    <h2 className={styles.panelTitle}>套餐中心</h2>
+                    <p className={styles.panelDescription}>选择适合当前创作频率的方案，结算时进入独立安全支付页。</p>
                 </div>
                 <Button className={`${profileSecondaryButtonClass} shrink-0`} icon={<RefreshCw className="size-4" />} onClick={onRefresh} loading={productsLoading}>
                     <span className="hidden sm:inline">刷新</span>
                 </Button>
             </div>
-            <div className="mt-2 border-t border-stone-200 pt-2 sm:mt-4 sm:pt-4 dark:border-stone-800">
+            <div className={styles.sectionDivider}>
                 <div className="flex items-end justify-between gap-3">
                     <div className="min-w-0">
-                        <h3 className="text-base font-semibold text-stone-950 dark:text-white">可选套餐</h3>
-                        <p className="mt-1 hidden text-sm text-stone-500 sm:block dark:text-stone-400">价格、积分与有效期均同步后台已上架商品。</p>
+                        <h3 className={styles.panelTitle}>可选套餐</h3>
+                        <p className={styles.panelDescription}>价格、积分与有效期均同步后台已上架商品。</p>
                     </div>
-                    {!productsLoading && products.length ? <span className="shrink-0 text-xs text-stone-400 dark:text-stone-500">共 {products.length} 个方案</span> : null}
+                    {!productsLoading && products.length ? <span className={styles.recordMeta}>共 {products.length} 个方案</span> : null}
                 </div>
                 <div className="mt-2 sm:mt-4">
                     {productsLoading ? <LoadingBlock /> : products.length ? <BillingPlanGrid products={products} onSelect={onCheckout} /> : <CompactEmptyState title="暂无已上架套餐商品" description="管理员上架商品后会显示在这里。" />}
                 </div>
             </div>
-        </section>
+        </OceanGlassCard>
     );
 }
 
@@ -130,22 +113,22 @@ export function ProfileForm({
     onSave: () => void;
 }) {
     return (
-        <div className="max-w-2xl">
+        <div className={styles.form}>
             <ProfileAvatarUploader />
-            <div className="mt-3 grid gap-3 sm:mt-4 sm:grid-cols-2 sm:gap-4">
-                <label className="block min-w-0 space-y-2">
-                    <span className="text-sm font-medium text-stone-700 dark:text-stone-200">登录用户名</span>
+            <div className={styles.formGrid}>
+                <label className={styles.field}>
+                    <span className={styles.fieldLabel}>登录用户名</span>
                     <Input value={user?.username || ""} disabled />
                 </label>
-                <label className="block min-w-0 space-y-2">
-                    <span className="text-sm font-medium text-stone-700 dark:text-stone-200">显示昵称</span>
+                <label className={styles.field}>
+                    <span className={styles.fieldLabel}>显示昵称</span>
                     <Input value={displayName} onChange={(event) => onDisplayNameChange(event.target.value)} />
                 </label>
-                <label className="block min-w-0 space-y-2 sm:col-span-2">
-                    <span className="text-sm font-medium text-stone-700 dark:text-stone-200">个人简介</span>
+                <label className={cn(styles.field, styles.fieldWide)}>
+                    <span className={styles.fieldLabel}>个人简介</span>
                     <Input.TextArea value={bio} maxLength={160} showCount autoSize={{ minRows: 3, maxRows: 5 }} placeholder="介绍你的创作方向、擅长领域或常用风格" onChange={(event) => onBioChange(event.target.value)} />
                 </label>
-                <Button className={`${profilePrimaryButtonClass} w-fit sm:col-span-2`} type="primary" icon={<Save className="size-4" />} loading={savingProfile} onClick={onSave}>
+                <Button className={`${profilePrimaryButtonClass} ${styles.formAction}`} type="primary" icon={<Save className="size-4" />} loading={savingProfile} onClick={onSave}>
                     保存资料
                 </Button>
             </div>
@@ -177,18 +160,18 @@ export function AccountEmailForm({
     onSave: () => void;
 }) {
     return (
-        <div className="max-w-2xl">
+        <div className={styles.form}>
             <div>
-                <h3 className="text-sm font-semibold text-stone-950 dark:text-white">绑定邮箱</h3>
-                <p className="mt-1 break-all text-sm leading-6 text-stone-500 dark:text-stone-400">{boundEmail || "绑定邮箱后可用于找回密码和接收验证码。"}</p>
+                <h3 className={styles.panelTitle}>绑定邮箱</h3>
+                <p className={styles.panelDescription}>{boundEmail || "绑定邮箱后可用于找回密码和接收验证码。"}</p>
             </div>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <label className="block min-w-0 space-y-2">
-                    <span className="text-sm font-medium text-stone-700 dark:text-stone-200">{boundEmail ? "修改邮箱" : "绑定邮箱"}</span>
+            <div className={styles.formGrid}>
+                <label className={styles.field}>
+                    <span className={styles.fieldLabel}>{boundEmail ? "修改邮箱" : "绑定邮箱"}</span>
                     <Input value={email} onChange={(event) => onEmailChange(event.target.value)} placeholder="请输入邮箱地址" />
                 </label>
-                <label className="block min-w-0 space-y-2">
-                    <span className="text-sm font-medium text-stone-700 dark:text-stone-200">邮箱验证码</span>
+                <label className={styles.field}>
+                    <span className={styles.fieldLabel}>邮箱验证码</span>
                     <Input.Search
                         className="profile-email-code-search"
                         value={emailCode}
@@ -200,7 +183,7 @@ export function AccountEmailForm({
                         onSearch={onSendEmailCode}
                     />
                 </label>
-                <Button className={`${profilePrimaryButtonClass} w-fit sm:col-span-2`} type="primary" icon={<Save className="size-4" />} loading={savingEmail} disabled={!emailChanged || !email.trim()} onClick={onSave}>
+                <Button className={`${profilePrimaryButtonClass} ${styles.formAction}`} type="primary" icon={<Save className="size-4" />} loading={savingEmail} disabled={!emailChanged || !email.trim()} onClick={onSave}>
                     保存邮箱
                 </Button>
             </div>
@@ -212,21 +195,21 @@ export function OrderList({ loading, orders, total, page, onPageChange, compact 
     if (loading) return <LoadingBlock />;
     if (!orders.length) return <CompactEmptyState title="暂无订单记录" description="购买套餐后可在这里查看支付状态。" />;
     return (
-        <div className="divide-y divide-stone-200 dark:divide-stone-800" role="list">
+        <div className={styles.orderList} role="list">
             {orders.map((order) => (
-                <div key={order.id} role="listitem" className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 py-1.5 text-xs first:pt-0 last:pb-0 sm:min-h-0 sm:gap-3 sm:px-1 sm:py-3 sm:text-sm">
+                <div key={order.id} role="listitem" className={styles.orderItem}>
                     <div className="min-w-0">
-                        <div className="truncate font-semibold text-stone-950 dark:text-white">{order.subject}</div>
-                        <div className="mt-0.5 flex min-w-0 items-center gap-1 text-[10px] leading-4 text-stone-500 sm:mt-1 sm:gap-2 sm:text-xs dark:text-stone-400">
+                        <div className={cn(styles.orderSubject, "truncate")}>{order.subject}</div>
+                        <div className={styles.orderMeta}>
                             <span className={cn("truncate", compact && "hidden sm:inline")}>{order.orderNo}</span>
-                            <span className="shrink-0">{formatShortTime(order.createdAt)}</span>
+                            <span>{formatShortTime(order.createdAt)}</span>
                         </div>
                     </div>
-                    <div className="flex shrink-0 flex-col items-end gap-0.5 sm:flex-row sm:items-center sm:gap-2">
+                    <div className={styles.orderAside}>
                         <Tag className="m-0 !px-1 !py-0 text-[10px] leading-[18px] sm:!px-2 sm:text-xs sm:leading-5" color={orderStatusColor(order.status)}>
-                            {orderStatusLabel(order.status)}
+                            {order.isLegacy ? `历史 · ${orderStatusLabel(order.status)}` : orderStatusLabel(order.status)}
                         </Tag>
-                        <div className="text-xs font-semibold tabular-nums text-stone-900 dark:text-stone-100 sm:text-[13px]">{formatMoney(order.amountCents, order.currency)}</div>
+                        <div className={styles.orderAmount}>{formatMoney(order.amountCents, order.currency)}</div>
                     </div>
                 </div>
             ))}
@@ -237,58 +220,53 @@ export function OrderList({ loading, orders, total, page, onPageChange, compact 
 
 export function AccountMetric({ label, value, icon, detail }: { label: string; value: string; icon: ReactNode; detail?: string }) {
     return (
-        <div className="rounded-lg bg-stone-50/70 px-2.5 py-2 text-card-foreground xl:rounded-2xl xl:border xl:border-border xl:bg-card xl:p-4 xl:shadow-sm xl:shadow-stone-200/60 dark:bg-stone-900/35 xl:dark:bg-card xl:dark:shadow-black/20">
-            <div className="flex items-center justify-between gap-3">
-                <div className="text-xs text-stone-500 xl:text-sm dark:text-stone-400">{label}</div>
-                <span className="flex size-5 items-center justify-center text-stone-400 xl:size-8 xl:rounded-xl xl:bg-stone-100 xl:text-stone-700 dark:text-stone-500 xl:dark:bg-stone-900 xl:dark:text-stone-200">{icon}</span>
-            </div>
-            <div className="mt-1 truncate text-sm font-semibold tracking-normal text-stone-950 xl:mt-3 xl:text-xl dark:text-white">{value}</div>
-            {detail ? <div className="mt-0.5 truncate text-[10px] text-stone-500 xl:mt-1 xl:text-xs dark:text-stone-400">{detail}</div> : null}
-        </div>
+        <OceanContentCard
+            className={styles.metricCard}
+            title={<span className={styles.metricValue}>{value}</span>}
+            description={<span className={styles.metricDescription}>{label}</span>}
+            meta={detail ? <span className={styles.metricMeta}>{detail}</span> : undefined}
+            media={<span className={styles.metricMedia}>{icon}</span>}
+        />
     );
 }
 
 export function AccountPanel({ title, description, action, children }: { title: string; description: string; action?: ReactNode; children: ReactNode }) {
     return (
-        <section className="rounded-lg border border-border bg-card p-2 text-card-foreground sm:rounded-2xl sm:p-5 sm:shadow-[0_12px_40px_rgba(15,23,42,0.07)] dark:sm:shadow-black/20">
-            <div className="mb-1.5 flex items-start justify-between gap-3 sm:mb-4">
+        <OceanGlassCard as="section" variant="panel" className={styles.accountPanel}>
+            <div className={styles.panelHeading}>
                 <div className="min-w-0">
-                    <h2 className="text-base font-semibold text-stone-950 sm:text-lg dark:text-white">{title}</h2>
-                    <p className="mt-1 hidden text-sm leading-6 text-stone-500 sm:block dark:text-stone-400">{description}</p>
+                    <h2 className={styles.panelTitle}>{title}</h2>
+                    <p className={styles.panelDescription}>{description}</p>
                 </div>
                 {action}
             </div>
             {children}
-        </section>
+        </OceanGlassCard>
     );
 }
 
 export function LoadingBlock() {
-    return (
-        <div className="flex min-h-12 items-center justify-center rounded-lg border border-dashed border-stone-200 sm:min-h-24 dark:border-stone-800">
-            <Spin size="small" />
-        </div>
-    );
+    return <OceanLoadingShell className={styles.loadingShell} label="正在加载…" />;
 }
 
 export function RecordList({ records }: { records: PointRecord[] }) {
     return (
-        <div className="divide-y divide-stone-200 dark:divide-stone-800">
+        <div className={styles.recordList}>
             {records.map((record) => {
                 const positive = record.amount >= 0;
                 return (
-                    <div key={record.id} className="py-1.5 first:pt-0 last:pb-0 sm:px-1 sm:py-3">
+                    <div key={record.id} className={styles.recordItem}>
                         <div className="flex min-w-0 items-start justify-between gap-3">
                             <div className="min-w-0">
-                                <div className="break-words text-sm font-semibold text-stone-900 dark:text-stone-100">{record.description || pointRecordTypeLabel(record.type)}</div>
-                                <div className="mt-1 text-xs text-stone-500 dark:text-stone-400">{formatTime(record.createdAt)}</div>
+                                <div className={styles.recordTitle}>{record.description || pointRecordTypeLabel(record.type)}</div>
+                                <div className={styles.recordMeta}>{formatTime(record.createdAt)}</div>
                             </div>
                             <Tag color={positive ? "green" : "red"} className="m-0 shrink-0">
                                 {positive ? "+" : ""}
-                                {formatCreditAmount(record.amount)}
+                                {formatCreditRecordAmount(record.amount)}
                             </Tag>
                         </div>
-                        <div className="mt-0.5 text-[11px] text-stone-500 dark:text-stone-400">余额 {formatCreditAmount(record.balanceAfter)}</div>
+                        <div className={styles.recordBalance}>余额 {formatCreditAmount(record.balanceAfter)}</div>
                     </div>
                 );
             })}

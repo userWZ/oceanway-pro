@@ -19,11 +19,33 @@ export type MediaFrameProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
     overlay?: ReactNode;
     emptyLabel?: ReactNode;
     errorLabel?: ReactNode;
+    imageLoading?: "eager" | "lazy";
+    imageDecoding?: "async" | "auto" | "sync";
+    fit?: "cover" | "contain";
 };
 
-export function MediaFrame({ state = "ready", aspectRatio = 1, children, kind, src, alt = "", poster, controls = false, mediaLabel, overlay, emptyLabel = "暂无预览", errorLabel = "媒体无法预览", className, style, ...props }: MediaFrameProps) {
+export function MediaFrame({
+    state = "ready",
+    aspectRatio = 1,
+    children,
+    kind,
+    src,
+    alt = "",
+    poster,
+    controls = false,
+    mediaLabel,
+    overlay,
+    emptyLabel = "暂无预览",
+    errorLabel = "媒体无法预览",
+    imageLoading = "eager",
+    imageDecoding = "async",
+    fit = "cover",
+    className,
+    style,
+    ...props
+}: MediaFrameProps) {
     const frameStyle = { ...style, aspectRatio: typeof aspectRatio === "number" ? `${aspectRatio}` : aspectRatio } as CSSProperties;
-    const content = children !== undefined ? children : kind ? <MediaFrameContent kind={kind} src={src} alt={alt} poster={poster} controls={controls} label={mediaLabel} /> : null;
+    const content = children !== undefined ? children : kind ? <MediaFrameContent kind={kind} src={src} alt={alt} poster={poster} controls={controls} label={mediaLabel} imageLoading={imageLoading} imageDecoding={imageDecoding} fit={fit} /> : null;
     return (
         <div
             {...props}
@@ -31,6 +53,7 @@ export function MediaFrame({ state = "ready", aspectRatio = 1, children, kind, s
             className={cn("relative min-w-0 overflow-hidden rounded-[18px] border border-[var(--ocean-glass-control-edge)] bg-[color-mix(in_srgb,var(--ocean-air-surface)_54%,transparent)]", className)}
             data-ui="media-frame"
             data-state={state}
+            data-media-kind={kind}
             aria-busy={state === "loading" || undefined}
         >
             {state === "ready" ? (
@@ -54,12 +77,32 @@ export function MediaFrame({ state = "ready", aspectRatio = 1, children, kind, s
     );
 }
 
-function MediaFrameContent({ kind, src, alt, poster, controls, label }: { kind: MediaFrameKind; src?: string; alt: string; poster?: string; controls: boolean; label?: ReactNode }) {
+function MediaFrameContent({
+    kind,
+    src,
+    alt,
+    poster,
+    controls,
+    label,
+    imageLoading,
+    imageDecoding,
+    fit,
+}: {
+    kind: MediaFrameKind;
+    src?: string;
+    alt: string;
+    poster?: string;
+    controls: boolean;
+    label?: ReactNode;
+    imageLoading: "eager" | "lazy";
+    imageDecoding: "async" | "auto" | "sync";
+    fit: "cover" | "contain";
+}) {
     if (kind === "image" && src) {
         // Media URLs may be blob/data/cross-origin values owned by the page adapter;
         // Next Image optimization is not a safe assumption for this low-level frame.
         // eslint-disable-next-line @next/next/no-img-element
-        return <img src={src} alt={alt} className="absolute inset-0 size-full object-cover" data-media-kind={kind} />;
+        return <img src={src} alt={alt} loading={imageLoading} decoding={imageDecoding} className={cn("absolute inset-0 size-full", fit === "contain" ? "object-contain" : "object-cover")} data-media-kind={kind} />;
     }
     if (kind === "video" && src) {
         return (

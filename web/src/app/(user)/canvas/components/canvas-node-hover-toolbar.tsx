@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { App, Modal, Segmented, Tooltip } from "antd";
 import { Download, Ellipsis, FolderPlus, Image as ImageIcon, Info, MessageSquare, Minus, Music2, Pencil, Plus, RefreshCw, Settings2, Trash2, Upload, Video } from "lucide-react";
 
@@ -11,6 +11,8 @@ import { useThemeStore } from "@/stores/use-theme-store";
 import { CanvasNodeType, isCanvasImageNodeType, type CanvasNodeData, type ViewportTransform } from "../types";
 import { ImageToolSettingsModal, type ImageToolbarSettingsTool } from "./canvas-image-toolbar-settings-modal";
 import { IMAGE_QUICK_TOOLS_STORAGE_KEY, buildImageToolbarTools, defaultImageQuickToolIds, readImageQuickToolsConfig, type ImageQuickToolId } from "./canvas-image-toolbar-tools";
+
+import styles from "./canvas-editor-chrome.module.css";
 
 type CanvasNodeHoverToolbarProps = {
     node: CanvasNodeData | null;
@@ -198,8 +200,9 @@ export function CanvasNodeHoverToolbar({
             <div
                 ref={toolbarRef}
                 data-canvas-hover-toolbar
-                className="hide-scrollbar absolute z-[70] flex h-10 max-w-[calc(100vw-32px)] items-center overflow-x-auto overflow-y-hidden rounded-xl border shadow-[0_7px_22px_rgba(15,23,42,.10)]"
-                style={{ left: toolbarLeft, top, transform: "translate(-50%, -100%)", background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.toolbar.item }}
+                data-ocean-chrome-surface="node-toolbar"
+                className={`hide-scrollbar absolute z-[70] flex h-10 max-w-[calc(100vw-32px)] items-center overflow-x-auto overflow-y-hidden ${styles.nodeToolbar}`}
+                style={{ left: toolbarLeft, top, transform: "translate(-50%, -100%)", color: theme.toolbar.item }}
                 onMouseEnter={() => onKeep(node.id)}
                 onMouseLeave={() => {
                     if (!imageToolSettingsOpen) onLeave();
@@ -259,7 +262,7 @@ export function CanvasNodeInfoModal({ node, open, onClose }: { node: CanvasNodeD
     );
 
     return (
-        <Modal className="canvas-node-info-modal" title={title} open={open && Boolean(node)} centered footer={null} onCancel={onClose}>
+        <Modal className={`canvas-node-info-modal ${styles.nodeInfoModal}`} title={title} open={open && Boolean(node)} centered footer={null} onCancel={onClose}>
             {node ? (
                 <div className="h-[48vh] min-h-60 text-sm sm:h-[56vh] sm:min-h-[360px]">
                     {view === "info" ? (
@@ -273,7 +276,7 @@ export function CanvasNodeInfoModal({ node, open, onClose }: { node: CanvasNodeD
                             {node.metadata?.prompt ? <InfoRow label="提示词" value={node.metadata.prompt} /> : null}
                             {imageBytes ? <InfoRow label="图片大小" value={formatBytes(imageBytes)} /> : null}
                             {node.metadata?.errorDetails ? (
-                                <div className="rounded-lg border p-3 text-red-400" style={{ borderColor: theme.node.stroke }}>
+                                <div className={`rounded-lg border p-3 ${styles.nodeErrorDetail}`} style={{ borderColor: theme.node.stroke, color: theme.node.danger }}>
                                     {node.metadata.errorDetails}
                                 </div>
                             ) : null}
@@ -306,15 +309,13 @@ function ToolbarAction({ title, icon, onClick, active = false, danger = false, t
         <Tooltip title={title} placement="top" mouseEnterDelay={0.2}>
             <button
                 type="button"
-                className="group relative flex size-10 shrink-0 items-center justify-center"
-                style={{ color: danger ? "#ef4444" : theme.toolbar.item, "--canvas-tool-hover": theme.toolbar.itemHover } as CSSProperties}
+                className={`group relative flex size-10 shrink-0 items-center justify-center ${styles.nodeToolbarAction}`}
+                data-canvas-toolbar-action={title}
+                style={{ color: danger ? theme.node.danger : theme.toolbar.item }}
                 onClick={onClick}
                 aria-label={title}
             >
-                <span
-                    className="flex size-8 items-center justify-center rounded-lg transition group-hover:bg-[var(--canvas-tool-hover)]"
-                    style={{ background: active ? theme.toolbar.activeBg : undefined, color: active ? theme.toolbar.activeText : undefined }}
-                >
+                <span className={`flex size-8 items-center justify-center rounded-lg transition ${styles.nodeToolbarActionIcon}`} style={{ background: active ? theme.toolbar.activeBg : undefined, color: active ? theme.toolbar.activeText : undefined }}>
                     {icon}
                 </span>
             </button>

@@ -28,8 +28,6 @@
 .svg {
     background: var(--ocean-glass-subtle);
     background: color-mix(in srgb, var(--ocean-air-surface) var(--glass-frost, 16%), transparent);
-    backdrop-filter: var(--filter-id, url(#glass-filter)) saturate(var(--glass-saturation, 1));
-    -webkit-backdrop-filter: var(--filter-id, url(#glass-filter)) saturate(var(--glass-saturation, 1));
     border: 1px solid color-mix(in srgb, var(--ocean-air-border) 76%, transparent);
     box-shadow: var(--ocean-glass-shadow);
 }
@@ -37,10 +35,29 @@
 .fallback {
     background: var(--ocean-glass-subtle);
     background: color-mix(in srgb, var(--ocean-air-surface) var(--glass-frost, 16%), transparent);
-    backdrop-filter: blur(var(--glass-blur, var(--ocean-glass-blur, 12px))) saturate(var(--glass-saturation, var(--ocean-glass-saturation, 1))) brightness(var(--glass-brightness, var(--ocean-glass-brightness, 100%)));
-    -webkit-backdrop-filter: blur(var(--glass-blur, var(--ocean-glass-blur, 12px))) saturate(var(--glass-saturation, var(--ocean-glass-saturation, 1))) brightness(var(--glass-brightness, var(--ocean-glass-brightness, 100%)));
     border: 1px solid var(--ocean-glass-control-edge);
     box-shadow: var(--ocean-glass-shadow);
+}
+
+/* Keep the standards and WebKit paths separate for Lightning CSS builds. */
+@supports (backdrop-filter: blur(1px)) {
+    .svg {
+        backdrop-filter: var(--filter-id, url(#glass-filter)) saturate(var(--glass-saturation, 1));
+    }
+
+    .fallback {
+        backdrop-filter: blur(var(--glass-blur, var(--ocean-glass-blur, 12px))) saturate(var(--glass-saturation, var(--ocean-glass-saturation, 1))) brightness(var(--glass-brightness, var(--ocean-glass-brightness, 100%)));
+    }
+}
+
+@supports (-webkit-backdrop-filter: blur(1px)) {
+    .svg {
+        -webkit-backdrop-filter: var(--filter-id, url(#glass-filter)) saturate(var(--glass-saturation, 1));
+    }
+
+    .fallback {
+        -webkit-backdrop-filter: blur(var(--glass-blur, var(--ocean-glass-blur, 12px))) saturate(var(--glass-saturation, var(--ocean-glass-saturation, 1))) brightness(var(--glass-brightness, var(--ocean-glass-brightness, 100%)));
+    }
 }
 
 :global(.dark) .svg {
@@ -67,20 +84,44 @@
         background: var(--ocean-glass-solid, var(--ocean-air-surface-strong));
         background-color: var(--ocean-glass-solid, var(--ocean-air-surface-strong));
         background-image: none;
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
         border-color: var(--ocean-glass-edge, var(--ocean-air-border));
+    }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+    .svg,
+    .fallback {
+        backdrop-filter: none;
+    }
+}
+
+@supports not (-webkit-backdrop-filter: blur(1px)) {
+    .svg,
+    .fallback {
+        -webkit-backdrop-filter: none;
     }
 }
 
 @media (prefers-reduced-transparency: reduce) {
     .svg,
     .fallback {
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
         background: var(--ocean-air-surface-strong);
         border: 1px solid var(--ocean-air-border);
         box-shadow: none;
+    }
+
+    @supports (backdrop-filter: blur(1px)) {
+        .svg,
+        .fallback {
+            backdrop-filter: none;
+        }
+    }
+
+    @supports (-webkit-backdrop-filter: blur(1px)) {
+        .svg,
+        .fallback {
+            -webkit-backdrop-filter: none;
+        }
     }
 }
 
@@ -90,5 +131,19 @@
         border: 1px solid CanvasText;
         box-shadow: none;
         forced-color-adjust: auto;
+    }
+
+    @supports (backdrop-filter: blur(1px)) {
+        .svg,
+        .fallback {
+            backdrop-filter: none;
+        }
+    }
+
+    @supports (-webkit-backdrop-filter: blur(1px)) {
+        .svg,
+        .fallback {
+            -webkit-backdrop-filter: none;
+        }
     }
 }

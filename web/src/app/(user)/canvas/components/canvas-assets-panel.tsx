@@ -15,6 +15,8 @@ import { useUserStore } from "@/stores/use-user-store";
 import { useCanvasStore } from "../stores/use-canvas-store";
 import { CanvasNodeType, type CanvasNodeData } from "../types";
 import { libraryAssetToInsertPayload, type InsertAssetPayload } from "./canvas-asset-insert";
+import chromeStyles from "./canvas-editor-chrome.module.css";
+import { OceanGlassCard } from "@/components/ocean";
 
 type PanelTab = "current" | "assets" | "my" | "library";
 type CurrentMediaKind = "image" | "video";
@@ -148,8 +150,8 @@ export function CanvasAssetsPanel({
     }, [nodes.length, projectId, projectSummaries, projectTitle]);
 
     const panel = (
-        <div className="flex h-full min-h-0 flex-col" style={{ background: theme.node.panel, color: theme.node.text }} aria-label="Canvas 资产面板" data-testid="canvas-assets-panel">
-            <header className="shrink-0 border-b px-3 pb-0 pt-3" style={{ borderColor: theme.toolbar.border }}>
+        <OceanGlassCard as="section" variant="panel" className="canvas-assets-panel-surface flex h-full min-h-0 flex-col" style={{ color: theme.node.text }} aria-label="Canvas 资产面板" data-testid="canvas-assets-panel" data-canvas-surface="assets-panel">
+            <header className="canvas-assets-header shrink-0 border-b px-3 pb-0 pt-3" data-canvas-surface="assets-header" style={{ borderColor: theme.toolbar.border }}>
                 <div className="mb-3 flex items-center gap-2">
                     <LibraryBig className="size-4" aria-hidden="true" />
                     <h2 className="min-w-0 flex-1 text-sm font-semibold">资产</h2>
@@ -278,18 +280,18 @@ export function CanvasAssetsPanel({
                     />
                 ) : null}
             </div>
-        </div>
+        </OceanGlassCard>
     );
 
     return (
         <>
             {open && screens.lg === true ? (
-                <aside className="h-full min-h-0 w-80 shrink-0 border-r" style={{ borderColor: theme.toolbar.border }}>
+                <aside className="canvas-assets-panel-dock h-full min-h-0 w-80 shrink-0 border-r" style={{ borderColor: theme.toolbar.border }}>
                     {panel}
                 </aside>
             ) : null}
             <Drawer
-                rootClassName="canvas-assets-drawer"
+                rootClassName={`${chromeStyles.drawerRoot} canvas-assets-drawer`}
                 placement="left"
                 size={336}
                 open={open && screens.lg !== true}
@@ -378,7 +380,7 @@ function LibraryAssets({
             />
             <CollectionState collection={collection} emptyText="没有找到素材" onRetry={onRetry} />
             {collection.items.length ? (
-                <div className="grid grid-cols-4 gap-2 pb-3" data-testid="canvas-library-assets-grid">
+                <div className="canvas-assets-grid grid grid-cols-4 gap-2 pb-3" data-testid="canvas-library-assets-grid" data-canvas-assets-grid="library">
                     {collection.items.map((asset) => {
                         const preview = assetPreview(asset);
                         return (
@@ -430,7 +432,7 @@ function PromptAssets({
             />
             <CollectionState collection={collection} emptyText="没有找到提示词" onRetry={onRetry} />
             {collection.items.length ? (
-                <div className="grid grid-cols-4 gap-2 pb-3" data-testid="canvas-prompt-assets-grid">
+                <div className="canvas-assets-grid grid grid-cols-4 gap-2 pb-3" data-testid="canvas-prompt-assets-grid" data-canvas-assets-grid="prompts">
                     {collection.items.map((item) => (
                         <ThumbnailActionCard key={item.id} title={item.title} action="插入" onAction={() => onInsert(item.prompt)} onPreview={item.coverUrl ? () => onPreview({ kind: "image", title: item.title, url: item.coverUrl }) : undefined}>
                             {item.coverUrl ? <img src={imagePreviewUrl(item.coverUrl, 320)} alt={item.title} className="size-full object-cover" loading="lazy" /> : <FallbackThumbnail icon={<Sparkles className="size-5" />} />}
@@ -460,7 +462,7 @@ function PanelFilters({
 }) {
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
     return (
-        <div className="sticky top-0 z-10 mb-3 flex gap-1.5 pb-2 pt-3 backdrop-blur-sm">
+        <div className="canvas-assets-filters sticky top-0 z-10 mb-3 flex gap-1.5 pb-2 pt-3 backdrop-blur-sm" data-canvas-surface="assets-filters">
             <Input
                 size="small"
                 allowClear
@@ -488,7 +490,7 @@ function PanelFilters({
 function PanelScroll({ children }: { children: ReactNode }) {
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
     return (
-        <div className="hide-scrollbar h-full min-h-0 overflow-y-auto px-3" style={{ background: theme.node.panel }}>
+        <div className="canvas-assets-scroll hide-scrollbar h-full min-h-0 overflow-y-auto px-3" data-canvas-surface="assets-scroll" style={{ background: theme.node.panel }}>
             {children}
         </div>
     );
@@ -519,11 +521,11 @@ function LoadMore<T>({ collection, onLoadMore }: { collection: PagedCollection<T
 function ThumbnailActionCard({ title, action, actionIcon, onAction, onPreview, children }: { title: string; action: string; actionIcon?: ReactNode; onAction: () => void; onPreview?: () => void; children: ReactNode }) {
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
     return (
-        <article className="min-w-0" title={title}>
+        <article className="canvas-asset-card min-w-0" data-canvas-asset-card title={title}>
             {onPreview ? (
                 <button
                     type="button"
-                    className="block aspect-square w-full overflow-hidden rounded-md border transition hover:opacity-85 focus-visible:outline-none focus-visible:ring-2"
+                    className="canvas-asset-preview block aspect-square w-full overflow-hidden rounded-md border transition hover:opacity-85 focus-visible:outline-none focus-visible:ring-2"
                     style={{ borderColor: theme.toolbar.border, background: theme.node.fill }}
                     onClick={onPreview}
                     aria-label={`预览${title}`}
@@ -531,11 +533,17 @@ function ThumbnailActionCard({ title, action, actionIcon, onAction, onPreview, c
                     {children}
                 </button>
             ) : (
-                <div className="aspect-square w-full overflow-hidden rounded-md border" style={{ borderColor: theme.toolbar.border, background: theme.node.fill }}>
+                <div className="canvas-asset-preview aspect-square w-full overflow-hidden rounded-md border" style={{ borderColor: theme.toolbar.border, background: theme.node.fill }}>
                     {children}
                 </div>
             )}
-            <button type="button" className="mt-1 flex h-5 w-full items-center justify-center gap-1 text-[11px] font-medium transition hover:opacity-65" style={{ color: theme.toolbar.item }} onClick={onAction} aria-label={`${action}${title}`}>
+            <button
+                type="button"
+                className="canvas-asset-action mt-1 flex h-5 w-full items-center justify-center gap-1 text-[11px] font-medium transition hover:opacity-65"
+                style={{ color: theme.toolbar.item }}
+                onClick={onAction}
+                aria-label={`${action}${title}`}
+            >
                 {actionIcon}
                 {action}
             </button>
@@ -546,7 +554,13 @@ function ThumbnailActionCard({ title, action, actionIcon, onAction, onPreview, c
 function MediaKindSwitch({ kind, imageCount, videoCount, onChange }: { kind: CurrentMediaKind; imageCount: number; videoCount: number; onChange: (kind: CurrentMediaKind) => void }) {
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
     return (
-        <div className="mx-3 mt-3 grid grid-cols-2 gap-1 rounded-lg border p-1" style={{ borderColor: theme.toolbar.border, background: theme.node.fill }} role="tablist" aria-label="当前资产类型">
+        <div
+            className="canvas-assets-kind-switch mx-3 mt-3 grid grid-cols-2 gap-1 rounded-lg border p-1"
+            data-canvas-surface="assets-kind-switch"
+            style={{ borderColor: theme.toolbar.border, background: theme.node.fill }}
+            role="tablist"
+            aria-label="当前资产类型"
+        >
             {(["image", "video"] as const).map((value) => {
                 const active = kind === value;
                 return (

@@ -1,18 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { App, Button, Drawer, Empty, Input, Select, Space, Switch, Tag } from "antd";
+import { App, Button, Empty, Input, Select, Space, Switch, Tag } from "antd";
 import { ArrowLeft, Check, CircleDollarSign, Info, Link2, PlugZap, RefreshCw, Save, WandSparkles } from "lucide-react";
 
 import { AdminChannelProtocolSetup } from "@/components/admin/admin-channel-protocol-setup";
 import { LabeledControl } from "@/components/admin/admin-settings-controls";
 import { createSystemChannel } from "@/components/admin/admin-dashboard-elements";
+import { OceanDrawer } from "@/components/ocean";
 import type { LogicalModelCapability, SystemChannelAuthMode, SystemChannelProtocol, SystemModelChannel } from "@/lib/auth/store";
 import { applyChannelProtocol, channelConnectionReady, channelProtocolDefinition, channelProtocolOptions, channelRequiresApiKey, channelSupportsModelCatalog, protocolModelConfig, resolveChannelAuthMode } from "@/lib/channel-protocol-registry";
 import { inferModelCapability, normalizeModelId } from "@/lib/model-capability";
 import { capabilityLabel, channelModelCapability, synchronizeLogicalModelsWithChannels } from "@/lib/model-routing-config";
 
 import { defaultModelField, removeChannelFromWorkspace, type ChannelWorkspaceSettings } from "./admin-channel-workspace-model";
+import styles from "./admin-channel-surfaces.module.css";
 
 type Props = {
     open: boolean;
@@ -70,6 +72,7 @@ export function AdminChannelOnboardingDrawer({ open, initialProtocol, settings, 
         modal.confirm({
             title: "退出接入向导？",
             content: "当前尚未保存的渠道草稿将被移除。",
+            rootClassName: styles.confirmRoot,
             okText: "退出并移除",
             cancelText: "继续配置",
             okButtonProps: { danger: true },
@@ -120,7 +123,9 @@ export function AdminChannelOnboardingDrawer({ open, initialProtocol, settings, 
     const nextDisabled = step === 1 ? !channel?.name.trim() || !channelConnectionReady(channel) : step === 2 ? !channel?.models.length : step === 3 ? !modelsSynchronized : false;
 
     return (
-        <Drawer
+        <OceanDrawer
+            className={styles.drawer}
+            rootClassName={styles.drawerRoot}
             title="接入新渠道"
             size={736}
             styles={{ wrapper: { maxWidth: "100vw" } }}
@@ -152,22 +157,29 @@ export function AdminChannelOnboardingDrawer({ open, initialProtocol, settings, 
                 </div>
             }
         >
-            <div className="mb-5 md:hidden">
-                <div className="mb-2 flex items-center justify-between gap-3">
-                    <span className="text-xs font-medium text-stone-500 dark:text-stone-400">
-                        步骤 {step + 1} / {steps.length}
-                    </span>
-                    <span className="text-sm font-semibold text-stone-950 dark:text-stone-100">{steps[step].title}</span>
+            <div className={styles.drawerBody} data-ocean-channel-surface="onboarding">
+                <div className="mb-5 md:hidden">
+                    <div className="mb-2 flex items-center justify-between gap-3">
+                        <span className="text-xs font-medium text-stone-500 dark:text-stone-400">
+                            步骤 {step + 1} / {steps.length}
+                        </span>
+                        <span className="text-sm font-semibold text-stone-950 dark:text-stone-100">{steps[step].title}</span>
+                    </div>
+                    <div className="grid grid-cols-5 gap-1" role="progressbar" aria-label={`接入进度：${steps[step].title}`} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1}>
+                        {steps.map((item, index) => (
+                            <span
+                                key={item.title}
+                                className={`h-1 rounded-full ${index < step ? "bg-emerald-500 dark:bg-emerald-400" : index === step ? "bg-stone-950 dark:bg-stone-100" : "bg-stone-200 dark:bg-stone-700"}`}
+                                data-ocean-progress-state={index < step ? "complete" : index === step ? "current" : "pending"}
+                                aria-hidden
+                            />
+                        ))}
+                    </div>
                 </div>
-                <div className="grid grid-cols-5 gap-1" role="progressbar" aria-label={`接入进度：${steps[step].title}`} aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1}>
-                    {steps.map((item, index) => (
-                        <span key={item.title} className={`h-1 rounded-full ${index < step ? "bg-emerald-500 dark:bg-emerald-400" : index === step ? "bg-stone-950 dark:bg-stone-100" : "bg-stone-200 dark:bg-stone-700"}`} aria-hidden />
-                    ))}
-                </div>
+                <OnboardingProgress current={step} />
+                {renderStep()}
             </div>
-            <OnboardingProgress current={step} />
-            {renderStep()}
-        </Drawer>
+        </OceanDrawer>
     );
 }
 
@@ -189,10 +201,11 @@ function OnboardingProgress({ current }: { current: number }) {
                                               ? "border-stone-950 bg-stone-950 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-950"
                                               : "border-stone-200 bg-stone-100 text-stone-500 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-400"
                                     }`}
+                                    data-ocean-step-state={completed ? "complete" : active ? "current" : "pending"}
                                     aria-label={completed ? `${item.title}已完成` : active ? `${item.title}进行中` : `${item.title}未开始`}
                                 >
                                     {completed ? (
-                                        <span className="inline-flex size-5.5 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm shadow-emerald-600/20 dark:bg-emerald-400 dark:text-emerald-950">
+                                        <span className="inline-flex size-5.5 items-center justify-center rounded-full bg-emerald-600 text-white shadow-sm shadow-emerald-600/20 dark:bg-emerald-400 dark:text-emerald-950" data-ocean-step-icon="complete">
                                             <Check className="size-3.5" aria-hidden />
                                         </span>
                                     ) : (

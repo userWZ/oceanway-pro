@@ -1,0 +1,154 @@
+.card {
+    height: 100%;
+    min-width: 0;
+}
+
+.mediaFrame {
+    aspect-ratio: 16 / 10;
+    background: var(--ocean-glass-subtle);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    min-width: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+.mediaImageContainer {
+    display: block;
+    height: 100%;
+    width: 100%;
+}
+
+.mediaImage {
+    display: block;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+    width: 100%;
+}
+
+.mediaPlaceholder {
+    align-items: center;
+    color: var(--ocean-air-text-muted);
+    display: flex;
+    font-size: 12px;
+    font-weight: 500;
+    height: 100%;
+    justify-content: center;
+    line-height: 1.45;
+    padding: 16px;
+    text-align: center;
+}
+
+.meta {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+.date,
+.category {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.category {
+    color: var(--ocean-air-text-muted);
+}
+
+.tagRail {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+}
+
+.tag {
+    background: var(--ocean-glass-subtle);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 999px;
+    color: var(--ocean-air-text-quiet);
+    display: inline-flex;
+    font-size: 10px;
+    line-height: 1.35;
+    max-width: 120px;
+    overflow: hidden;
+    padding: 2px 6px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+.extraAction {
+    min-width: 0;
+}
+
+.extraAction :global(.ant-btn) {
+    border-color: var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text-muted);
+}
+
+.extraAction :global(.ant-btn:hover) {
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+}
+
+.card[data-ocean-component="content-card"] > button {
+    min-width: 0;
+}
+
+.card[data-ocean-component="content-card"]:hover .mediaImage,
+.card[data-ocean-component="content-card"]:focus-within .mediaImage {
+    transform: scale(1.025);
+}
+
+@media (max-width: 560px) {
+    .card[data-ocean-component="content-card"] > button {
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .card[data-ocean-component="content-card"] > button > div:first-child {
+        min-width: 0;
+    }
+
+    .mediaFrame {
+        aspect-ratio: auto;
+        height: 88px;
+    }
+
+    .tagRail {
+        max-height: 22px;
+        overflow: hidden;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mediaImage {
+        transition: none;
+    }
+
+    .card[data-ocean-component="content-card"]:hover .mediaImage,
+    .card[data-ocean-component="content-card"]:focus-within .mediaImage {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .mediaFrame,
+    .tag {
+        background: var(--ocean-air-surface-strong);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}

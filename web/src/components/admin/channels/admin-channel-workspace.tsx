@@ -1,11 +1,12 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
-import { Button, Empty, Input, Popconfirm, Select, Space, Switch, Table, Tabs, Tag } from "antd";
+import { Button, Empty, Input, Popconfirm, Select, Space, Switch, Tabs, Tag } from "antd";
 import type { TableColumnsType } from "antd";
 import { Blocks, Plus, RefreshCw, Route, Search, Settings2, Trash2 } from "lucide-react";
 
 import { AdminLogicalModelManager } from "@/components/admin/admin-logical-model-manager";
+import { OceanDataTable, OceanGlassCard } from "@/components/ocean";
 import type { SystemChannelProtocol, SystemModelChannel } from "@/lib/auth/store";
 import { channelProtocolDefinitions, channelSupportsModelCatalog } from "@/lib/channel-protocol-registry";
 import { capabilityLabel, isLogicalModelResolvable } from "@/lib/model-routing-config";
@@ -14,6 +15,7 @@ import { AdminChannelDetailDrawer } from "./admin-channel-detail-drawer";
 import { AdminChannelOnboardingDrawer } from "./admin-channel-onboarding-drawer";
 import { ChannelStatusBadge } from "./admin-channel-status-badge";
 import { channelBindingCount, channelCapabilityLabels, channelProtocolLabel, channelSearchText, channelWorkspaceStatus, updateChannelInWorkspace, type ChannelWorkspaceSettings, type ChannelWorkspaceStatus } from "./admin-channel-workspace-model";
+import styles from "./admin-channel-surfaces.module.css";
 
 type Props = {
     settings: ChannelWorkspaceSettings;
@@ -102,54 +104,56 @@ export function AdminChannelWorkspace({ settings, fetchingModelId, saving, onCha
     ];
 
     return (
-        <div>
+        <div className={styles.root} data-ocean-pattern="admin-channel-workspace">
             <ChannelMetrics enabled={enabledChannels} total={settings.systemChannels.length} synchronized={synchronizedChannels} protocols={protocolCount} readyDefaults={readyDefaults} />
-            <Tabs
-                className="max-sm:[&_.ant-tabs-nav-list]:w-full max-sm:[&_.ant-tabs-tab]:!m-0 max-sm:[&_.ant-tabs-tab]:min-w-0 max-sm:[&_.ant-tabs-tab]:flex-1 max-sm:[&_.ant-tabs-tab]:justify-center max-sm:[&_.ant-tabs-tab]:!px-1"
-                activeKey={activeTab}
-                onChange={setActiveTab}
-                tabBarExtraContent={
-                    <div className="hidden sm:flex sm:items-center sm:gap-2">
-                        <Button icon={<RefreshCw className="size-4" />} loading={fetchingModelId === "all"} onClick={() => void onFetchAll()}>
-                            同步全部模型
-                        </Button>
-                        <Button type="primary" icon={<Plus className="size-4" />} onClick={() => openWizard()}>
-                            接入新渠道
-                        </Button>
-                    </div>
-                }
-                items={[
-                    {
-                        key: "channels",
-                        label: <TabLabel icon={<Settings2 className="size-4" />} text="渠道管理" />,
-                        children: (
-                            <ChannelList
-                                channels={visibleChannels}
-                                allChannels={settings.systemChannels}
-                                columns={columns}
-                                query={query}
-                                statusFilter={statusFilter}
-                                protocolFilter={protocolFilter}
-                                fetchingModelId={fetchingModelId}
-                                settings={settings}
-                                onQuery={setQuery}
-                                onStatus={setStatusFilter}
-                                onProtocol={setProtocolFilter}
-                                onOpen={setDetailId}
-                                onCreate={() => openWizard()}
-                                onFetchAll={() => void onFetchAll()}
-                                onFetch={(channel) => void onFetchModels(channel)}
-                            />
-                        ),
-                    },
-                    { key: "protocols", label: <TabLabel icon={<Blocks className="size-4" />} text="协议中心" />, children: <ProtocolCenter settings={settings} onCreate={openWizard} onOpenChannel={setDetailId} /> },
-                    {
-                        key: "logical",
-                        label: <TabLabel icon={<Route className="size-4" />} text="逻辑模型" />,
-                        children: <AdminLogicalModelManager channels={settings.systemChannels} logicalModels={settings.logicalModels} defaultModels={settings.defaultModels} onChange={(routing) => onChange({ ...settings, ...routing })} />,
-                    },
-                ]}
-            />
+            <OceanGlassCard as="section" variant="panel" className={styles.tabsSurface} data-ocean-channel-surface="tabs" aria-label="渠道配置工作区">
+                <Tabs
+                    className={styles.tabs}
+                    activeKey={activeTab}
+                    onChange={setActiveTab}
+                    tabBarExtraContent={
+                        <div className="hidden sm:flex sm:items-center sm:gap-2">
+                            <Button icon={<RefreshCw className="size-4" />} loading={fetchingModelId === "all"} onClick={() => void onFetchAll()}>
+                                同步全部模型
+                            </Button>
+                            <Button type="primary" icon={<Plus className="size-4" />} onClick={() => openWizard()}>
+                                接入新渠道
+                            </Button>
+                        </div>
+                    }
+                    items={[
+                        {
+                            key: "channels",
+                            label: <TabLabel icon={<Settings2 className="size-4" />} text="渠道管理" />,
+                            children: (
+                                <ChannelList
+                                    channels={visibleChannels}
+                                    allChannels={settings.systemChannels}
+                                    columns={columns}
+                                    query={query}
+                                    statusFilter={statusFilter}
+                                    protocolFilter={protocolFilter}
+                                    fetchingModelId={fetchingModelId}
+                                    settings={settings}
+                                    onQuery={setQuery}
+                                    onStatus={setStatusFilter}
+                                    onProtocol={setProtocolFilter}
+                                    onOpen={setDetailId}
+                                    onCreate={() => openWizard()}
+                                    onFetchAll={() => void onFetchAll()}
+                                    onFetch={(channel) => void onFetchModels(channel)}
+                                />
+                            ),
+                        },
+                        { key: "protocols", label: <TabLabel icon={<Blocks className="size-4" />} text="协议中心" />, children: <ProtocolCenter settings={settings} onCreate={openWizard} onOpenChannel={setDetailId} /> },
+                        {
+                            key: "logical",
+                            label: <TabLabel icon={<Route className="size-4" />} text="逻辑模型" />,
+                            children: <AdminLogicalModelManager channels={settings.systemChannels} logicalModels={settings.logicalModels} defaultModels={settings.defaultModels} onChange={(routing) => onChange({ ...settings, ...routing })} />,
+                        },
+                    ]}
+                />
+            </OceanGlassCard>
             <div className="mt-3 flex gap-2 sm:hidden">
                 <Button className="min-w-0 flex-1" icon={<RefreshCw className="size-4" />} loading={fetchingModelId === "all"} onClick={() => void onFetchAll()}>
                     同步模型
@@ -191,14 +195,16 @@ function ChannelMetrics({ enabled, total, synchronized, protocols, readyDefaults
         { label: "默认能力", value: `${readyDefaults}/4` },
     ];
     return (
-        <div className="grid grid-cols-2 border-b border-stone-200 sm:grid-cols-4 dark:border-stone-800">
-            {metrics.map((metric, index) => (
-                <div key={metric.label} className={`px-2 py-3 sm:px-4 ${index % 2 ? "border-l" : ""} ${index > 1 ? "border-t sm:border-t-0" : ""} sm:border-l dark:border-stone-800`}>
-                    <div className="text-xs text-stone-500 dark:text-stone-400">{metric.label}</div>
-                    <div className="mt-1 text-lg font-semibold text-stone-950 dark:text-stone-100">{metric.value}</div>
-                </div>
-            ))}
-        </div>
+        <OceanGlassCard as="section" variant="card" className={styles.metricsSurface} data-ocean-channel-surface="metrics" aria-label="渠道概览">
+            <div className={styles.metricsGrid}>
+                {metrics.map((metric) => (
+                    <div key={metric.label} className={styles.metric}>
+                        <div className={styles.metricLabel}>{metric.label}</div>
+                        <div className={styles.metricValue}>{metric.value}</div>
+                    </div>
+                ))}
+            </div>
+        </OceanGlassCard>
     );
 }
 
@@ -236,8 +242,8 @@ function ChannelList({
     onFetch: (channel: SystemModelChannel) => void;
 }) {
     return (
-        <div>
-            <div className="mb-3 flex min-w-0 flex-col gap-2 md:flex-row">
+        <div className={styles.channelList}>
+            <div className={styles.filters}>
                 <Input allowClear className="min-w-0 flex-1" prefix={<Search className="size-4 text-stone-400" />} value={query} placeholder="搜索渠道、地址、协议或模型" onChange={(event) => onQuery(event.target.value)} />
                 <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
                     <div className="min-w-0 md:w-32">
@@ -258,8 +264,9 @@ function ChannelList({
                     </div>
                 </div>
             </div>
-            <div className="hidden md:block">
-                <Table
+            <div className={styles.desktopTable}>
+                <OceanDataTable
+                    className={styles.table}
                     rowKey="id"
                     size="small"
                     pagination={{ pageSize: 12, hideOnSinglePage: true }}
@@ -269,9 +276,9 @@ function ChannelList({
                     locale={{ emptyText: <ChannelEmpty hasChannels={Boolean(allChannels.length)} onCreate={onCreate} /> }}
                 />
             </div>
-            <div className="space-y-2 md:hidden">
+            <div className={styles.mobileList}>
                 {channels.map((channel) => (
-                    <div key={channel.id} className="min-w-0 overflow-hidden rounded-md border border-stone-200 bg-white p-3 dark:border-stone-800 dark:bg-stone-950">
+                    <div key={channel.id} className={styles.mobileCard}>
                         <div className="flex min-w-0 items-start justify-between gap-2">
                             <div className="min-w-0">
                                 <div className="flex min-w-0 items-center gap-2">
@@ -287,7 +294,7 @@ function ChannelList({
                             <span>{channelCapabilityLabels(channel).join("、") || "能力待识别"}</span>
                             <span>{channelBindingCount(channel.id, settings)} 个绑定</span>
                         </div>
-                        <div className="mt-3 flex items-center gap-2 border-t border-stone-100 pt-3 dark:border-stone-900">
+                        <div className={styles.mobileActions}>
                             <Button size="small" className="min-w-0 flex-1" onClick={() => onOpen(channel.id)}>
                                 查看
                             </Button>
@@ -307,17 +314,17 @@ function ProtocolCenter({ settings, onCreate, onOpenChannel }: { settings: Chann
     const definitions = channelProtocolDefinitions.filter((definition) => !["auto", "compatible"].includes(definition.id));
     const customChannels = settings.systemChannels.filter((channel) => channel.advancedConfig?.protocol === "custom");
     return (
-        <div className="space-y-6">
-            <section>
+        <div className={styles.protocolCenter}>
+            <section className={styles.protocolSection}>
                 <div className="mb-3 flex items-center justify-between gap-3">
                     <div className="text-sm font-semibold text-stone-950 dark:text-stone-100">内置协议</div>
                     <Tag>{definitions.length} 个</Tag>
                 </div>
-                <div className="grid gap-2 lg:grid-cols-2">
+                <div className={styles.protocolGrid}>
                     {definitions.map((definition) => {
                         const used = settings.systemChannels.filter((channel) => channel.advancedConfig?.protocol === definition.id).length;
                         return (
-                            <div key={definition.id} className="rounded-md border border-stone-200 bg-white p-3 dark:border-stone-800 dark:bg-stone-950">
+                            <div key={definition.id} className={styles.protocolCard} data-ocean-channel-surface="protocol-card">
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0">
                                         <div className="flex flex-wrap items-center gap-2">
@@ -342,7 +349,7 @@ function ProtocolCenter({ settings, onCreate, onOpenChannel }: { settings: Chann
                     })}
                 </div>
             </section>
-            <section>
+            <section className={styles.protocolSection}>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <div className="text-sm font-semibold text-stone-950 dark:text-stone-100">自定义协议草稿</div>
@@ -352,7 +359,7 @@ function ProtocolCenter({ settings, onCreate, onOpenChannel }: { settings: Chann
                         创建自定义协议
                     </Button>
                 </div>
-                <div className="divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
+                <div className={styles.customProtocolList}>
                     {customChannels.map((channel) => (
                         <div key={channel.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                             <div className="min-w-0">
@@ -381,7 +388,7 @@ function ChannelStatusTag({ channel }: { channel: SystemModelChannel }) {
 
 function ChannelEmpty({ hasChannels, onCreate }: { hasChannels: boolean; onCreate: () => void }) {
     return (
-        <div className="py-10 text-center">
+        <div className={styles.emptyState}>
             <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={hasChannels ? "没有匹配的渠道" : "还没有模型渠道"} />
             {!hasChannels ? (
                 <Button type="primary" icon={<Plus className="size-4" />} onClick={onCreate}>

@@ -262,6 +262,27 @@ describe("GlobalAiOpc native text proxy", () => {
         expect(upstreamHeaders.get("x-client-request-id")).toBe("client-request-one");
     });
 
+    it("does not dispatch an already consumed idempotent request to the upstream again", async () => {
+        mocks.getAuthSettings.mockResolvedValue({
+            generationPointMultipliers: {},
+            logicalModels: [logicalModel("writer", "text", "vendor-text")],
+            systemChannels: [{ id: "channel-one", enabled: true, baseUrl: "https://api.example.com/v1", apiKey: "secret", apiFormat: "openai", models: ["vendor-text"] }],
+        });
+        mocks.consumeUserPoints
+            .mockResolvedValueOnce({ applied: true, cost: 1, recordId: "record-one", remaining: 4, permanentRemaining: 4, dailyRemaining: 0, dailyExpiresAt: "2026-08-30T15:59:59.999Z" })
+            .mockResolvedValueOnce({ applied: false, cost: 1, recordId: "record-one", remaining: 4, permanentRemaining: 4, dailyRemaining: 0, dailyExpiresAt: "2026-08-30T15:59:59.999Z" });
+        const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ choices: [{ message: { content: "OK" } }] }));
+        const headers = { "content-type": "application/json", ...systemAiBillingHeaders("writer", "same-business-request", "vendor-text") };
+        const createRequest = () => new Request("http://localhost/api/ai/system/channel-one/chat/completions", { method: "POST", headers, body: JSON.stringify({ model: "vendor-text", messages: [{ role: "user", content: "hello" }] }) });
+
+        expect((await POST(createRequest(), textContext())).status).toBe(200);
+        const replay = await POST(createRequest(), textContext());
+
+        expect(replay.status).toBe(409);
+        expect(await replay.json()).toEqual({ error: "该幂等请求已处理，不会再次发送上游" });
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
     it("ignores an unsigned client billing key and creates a new local identity for each request", async () => {
         mocks.getAuthSettings.mockResolvedValue({
             generationPointMultipliers: {},

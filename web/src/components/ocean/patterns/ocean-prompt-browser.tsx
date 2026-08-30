@@ -1,10 +1,11 @@
 "use client";
 
-import { BookOpen, Check, Eye, RefreshCw, Search } from "lucide-react";
+import { BookOpen, Check, RefreshCw, Search } from "lucide-react";
 import { type ReactNode } from "react";
 
 import { OceanAnimatedList } from "../motion/ocean-animated-list";
-import { Badge, Button, EmptyState, Input, LoadingState } from "@/components/ui";
+import { OceanPromptCard } from "./ocean-prompt-card";
+import { Button, EmptyState, Input, LoadingState } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 export type OceanPromptItem = { id: string; title: string; content: string; category?: string; tags?: readonly string[] };
@@ -137,45 +138,19 @@ export function OceanPromptBrowser({
                     className="grid gap-2"
                     maxAnimatedItems={12}
                     renderItem={(prompt) => (
-                        <article
-                            key={prompt.id}
-                            className={cn("rounded-[16px] border border-[var(--ocean-glass-control-edge)] bg-[var(--ocean-glass-subtle)] p-3", selectedId === prompt.id && "border-[color-mix(in_srgb,var(--ocean-air-primary)_42%,transparent)]")}
-                            data-prompt-id={prompt.id}
-                        >
-                            <div className="flex items-start justify-between gap-2">
-                                <div className="min-w-0">
-                                    <h4 className="truncate text-xs font-medium text-[var(--ocean-air-text)]">{prompt.title}</h4>
-                                    <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-[var(--ocean-air-text-muted)]">{prompt.content}</p>
-                                </div>
-                                <div className="flex shrink-0 items-center gap-1">
-                                    {onPreview ? (
-                                        <Button variant="ghost" size="icon" aria-label={`预览 ${prompt.title}`} title={`预览 ${prompt.title}`} onClick={() => onPreview(prompt)}>
-                                            <Eye aria-hidden="true" />
-                                        </Button>
-                                    ) : null}
-                                    {onInsert || onSelect ? (
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            aria-label={`${selectedId === prompt.id ? "已插入" : "插入"} ${prompt.title}`}
-                                            title={`插入 ${prompt.title}`}
-                                            loading={pendingIds.includes(prompt.id)}
-                                            onClick={() => insertPrompt(prompt)}
-                                        >
-                                            <Check aria-hidden="true" />
-                                        </Button>
-                                    ) : null}
-                                </div>
-                            </div>
-                            {prompt.category || prompt.tags?.length ? (
-                                <div className="mt-2 flex flex-wrap gap-1">
-                                    {prompt.category ? <Badge>{prompt.category}</Badge> : null}
-                                    {prompt.tags?.slice(0, 3).map((tag) => (
-                                        <Badge key={tag}>{tag}</Badge>
-                                    ))}
-                                </div>
-                            ) : null}
-                        </article>
+                        <OceanPromptCard
+                            item={{ id: prompt.id, title: prompt.title, content: prompt.content, category: prompt.category, tags: prompt.tags }}
+                            layout="compact"
+                            selected={selectedId === prompt.id}
+                            onPreview={onPreview ? () => onPreview(prompt) : undefined}
+                            onAction={onInsert || onSelect ? () => insertPrompt(prompt) : undefined}
+                            actionLabel={selectedId === prompt.id ? "已插入" : "插入"}
+                            actionAriaLabel={selectedId === prompt.id ? "已插入" : "插入"}
+                            actionIcon={<Check aria-hidden="true" />}
+                            actionVariant="ghost"
+                            actionLoading={pendingIds.includes(prompt.id)}
+                            motion={false}
+                        />
                     )}
                 />
             ) : null}

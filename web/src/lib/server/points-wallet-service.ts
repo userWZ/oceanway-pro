@@ -73,6 +73,8 @@ type ConsumePointsInput = WalletClockInput & {
     usageKind: PointUsageKind;
     model: string;
     description: string;
+    requestSource?: "web" | "api";
+    developerApiKeyId?: string;
     idempotencyKey: string;
     requestFingerprint?: string;
 };
@@ -317,6 +319,8 @@ async function consumePostgresPoints(input: ConsumePointsInput & { amount: numbe
             dailyBalanceAfter: snapshot.dailyPoints,
             description: input.description,
             model: input.model.trim(),
+            requestSource: input.requestSource,
+            developerApiKeyId: input.developerApiKeyId,
             idempotencyKey: input.idempotencyKey,
             requestFingerprint: input.requestFingerprint,
             sourceDate: context.clock.date,
@@ -365,6 +369,8 @@ async function refundPostgresPoints(input: RefundPointsInput & { idempotencyKey:
             dailyBalanceAfter: snapshot.dailyPoints,
             description: restored.dailyExpired ? `${input.description}（${restored.dailyExpired} 今日积分已过期）` : input.description,
             model: input.model?.trim() || source.model,
+            requestSource: source.requestSource,
+            developerApiKeyId: source.developerApiKeyId,
             idempotencyKey: input.idempotencyKey,
             sourceRecordId: source.id,
             sourceDate: source.sourceDate,
@@ -521,6 +527,8 @@ function consumeFilePoints(db: AuthDatabase, input: ConsumePointsInput & { amoun
         dailyBalanceAfter: snapshot.dailyPoints,
         description: input.description,
         model: input.model.trim(),
+        requestSource: input.requestSource,
+        developerApiKeyId: input.developerApiKeyId,
         idempotencyKey: input.idempotencyKey,
         requestFingerprint: input.requestFingerprint,
         sourceDate: clock.date,
@@ -565,6 +573,8 @@ function refundFilePoints(db: AuthDatabase, input: RefundPointsInput & { idempot
         dailyBalanceAfter: snapshot.dailyPoints,
         description: restored.dailyExpired ? `${input.description}（${restored.dailyExpired} 今日积分已过期）` : input.description,
         model: input.model?.trim() || source.model,
+        requestSource: source.requestSource,
+        developerApiKeyId: source.developerApiKeyId,
         idempotencyKey: input.idempotencyKey,
         sourceRecordId: source.id,
         sourceDate: source.sourceDate,

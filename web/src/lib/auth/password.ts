@@ -1,10 +1,13 @@
 import { pbkdf2, randomBytes, timingSafeEqual } from "node:crypto";
 
+import bcrypt from "bcryptjs";
+
 const HASH_ALGORITHM = "pbkdf2_sha256";
 const ITERATIONS = 210_000;
 const KEY_LENGTH = 32;
 const DIGEST = "sha256";
 const DUMMY_PASSWORD_HASH = `${HASH_ALGORITHM}$${ITERATIONS}$vozeb-pro-auth-dummy$bd3jzUHWM6ZtuhbdwvPKArj5YbI0kcc5Q3KjexiRKYw`;
+const LEGACY_BCRYPT_PATTERN = /^\$2[ab]\$(?:0[4-9]|[12]\d|3[01])\$[./A-Za-z0-9]{53}$/;
 
 function derivePasswordKey(password: string, salt: string, iterations: number, keyLength: number) {
     return new Promise<Buffer>((resolve, reject) => {
@@ -21,7 +24,18 @@ export async function hashPassword(password: string) {
     return `${HASH_ALGORITHM}$${ITERATIONS}$${salt}$${hash}`;
 }
 
+/**
+ * Legacy sub2api stores user passwords as bcrypt hashes. Keep this detector
+ * deliberately strict so malformed or unsupported hashes never reach the
+ * compatibility verifier.
+ */
+export function isLegacyBcryptHash(storedHash?: string) {
+    return typeof storedHash === "string" && LEGACY_BCRYPT_PATTERN.test(storedHash);
+}
+
 export async function verifyPassword(password: string, storedHash: string) {
+    if (isLegacyBcryptHash(storedHash)) return bcrypt.compare(password, storedHash);
+
     const [algorithm, iterationsRaw, salt, hash] = storedHash.split("$");
     if (algorithm !== HASH_ALGORITHM || !iterationsRaw || !salt || !hash) return false;
     const iterations = Number(iterationsRaw);

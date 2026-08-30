@@ -1,0 +1,893 @@
+.page {
+    --admin-bg: var(--ocean-air-background);
+    --admin-surface: color-mix(in srgb, var(--ocean-air-surface) 78%, transparent);
+    --admin-surface-strong: color-mix(in srgb, var(--ocean-air-surface) 90%, transparent);
+    --admin-border: color-mix(in srgb, var(--ocean-air-border) 62%, transparent);
+    --admin-text: var(--ocean-air-text);
+    --admin-muted: var(--ocean-air-text-muted);
+    --admin-quiet: var(--ocean-air-text-quiet);
+    --admin-accent: var(--ocean-air-primary);
+    min-height: 100%;
+    color: var(--admin-text);
+    background: var(--admin-bg);
+}
+
+.page :global(.admin-console-page) {
+    color: inherit;
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid var(--admin-border);
+    background: color-mix(in srgb, var(--admin-bg) 72%, transparent);
+    backdrop-filter: blur(24px) saturate(1.12);
+    -webkit-backdrop-filter: blur(24px) saturate(1.12);
+}
+
+.topbarInner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: min(1440px, 100%);
+    min-width: 0;
+    min-height: 64px;
+    margin: 0 auto;
+    padding: 12px 24px;
+}
+
+.backLink,
+.backAction {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    color: var(--admin-text);
+    font-size: 15px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.backIcon,
+.heroIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    color: var(--admin-accent);
+    border: 1px solid color-mix(in srgb, var(--admin-accent) 28%, var(--admin-border));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--admin-accent) 10%, transparent);
+}
+
+.backLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.topbarActions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    min-width: 0;
+}
+.status {
+    max-width: min(460px, 56vw);
+}
+
+.container {
+    width: min(1440px, 100%);
+    min-width: 0;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.heroReveal,
+.operationsReveal {
+    min-width: 0;
+}
+.heroSurface,
+.operationsSurface {
+    border: 1px solid var(--admin-border);
+    border-radius: 26px;
+    background: var(--admin-surface);
+    box-shadow:
+        0 20px 56px color-mix(in srgb, var(--ocean-air-shadow) 11%, transparent),
+        inset 0 1px color-mix(in srgb, white 52%, transparent);
+    backdrop-filter: blur(30px) saturate(1.13);
+    -webkit-backdrop-filter: blur(30px) saturate(1.13);
+}
+
+.heroSurface {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 28px;
+}
+.heroContent {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+}
+.heroIcon {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+}
+.heroText {
+    min-width: 0;
+}
+.title {
+    margin: 0;
+    color: var(--admin-text);
+    font-size: clamp(22px, 2.6vw, 30px);
+    font-weight: 720;
+    letter-spacing: -0.025em;
+}
+.description {
+    max-width: 720px;
+    margin: 7px 0 0;
+    color: var(--admin-muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+.backAction {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 14px;
+    color: var(--admin-muted);
+    border: 1px solid var(--admin-border);
+    border-radius: 13px;
+    background: color-mix(in srgb, var(--admin-surface-strong) 78%, transparent);
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+.backAction:hover {
+    border-color: color-mix(in srgb, var(--admin-accent) 36%, var(--admin-border));
+    background: color-mix(in srgb, var(--admin-accent) 8%, var(--admin-surface-strong));
+    transform: translateY(-1px);
+}
+.operationsReveal {
+    margin-top: 20px;
+}
+.operationsSurface {
+    padding: 10px;
+}
+
+/* BillingOperations retains its business-owned markup; this route scopes only the presentation. */
+.operationsSurface :global(.ant-card),
+.operationsSurface :global(.ant-table-wrapper),
+.operationsSurface :global(.ant-tabs-nav),
+.operationsSurface :global(.ant-segmented) {
+    color: var(--admin-text);
+    border-color: var(--admin-border);
+}
+.operationsSurface :global(.ant-card),
+.operationsSurface :global(.ant-table),
+.operationsSurface :global(.ant-table-container),
+.operationsSurface :global(.ant-tabs-content-holder) {
+    background: transparent;
+}
+.operationsSurface :global(.ant-card) {
+    border-radius: 20px;
+    box-shadow: none;
+}
+.operationsSurface :global(.ant-card-head),
+.operationsSurface :global(.ant-table-thead > tr > th) {
+    color: var(--admin-text);
+    border-color: var(--admin-border);
+    background: color-mix(in srgb, var(--admin-surface-strong) 55%, transparent);
+}
+.operationsSurface :global(.ant-card-body),
+.operationsSurface :global(.ant-table-tbody > tr > td) {
+    color: var(--admin-muted);
+    border-color: var(--admin-border);
+}
+.operationsSurface :global(.ant-table-tbody > tr > td) {
+    background: transparent;
+}
+.operationsSurface :global(.ant-table-tbody > tr:hover > td) {
+    background: color-mix(in srgb, var(--admin-accent) 6%, transparent);
+}
+.operationsSurface :global(.ant-typography),
+.operationsSurface :global(.ant-form-item-label > label),
+.operationsSurface :global(.ant-tabs-tab-btn) {
+    color: var(--admin-text);
+}
+.operationsSurface :global(.ant-typography-secondary),
+.operationsSurface :global(.ant-form-item-explain),
+.operationsSurface :global(.ant-empty-description) {
+    color: var(--admin-muted);
+}
+.operationsSurface :global(.ant-input),
+.operationsSurface :global(.ant-input-number),
+.operationsSurface :global(.ant-select-selector),
+.operationsSurface :global(.ant-picker),
+.operationsSurface :global(.ant-segmented) {
+    color: var(--admin-text);
+    border-color: var(--admin-border);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--admin-surface-strong) 72%, transparent);
+}
+.operationsSurface :global(.ant-input::placeholder),
+.operationsSurface :global(.ant-picker-input > input::placeholder) {
+    color: var(--admin-quiet);
+}
+.operationsSurface :global(.ant-btn) {
+    border-radius: 12px;
+    border-color: var(--admin-border);
+}
+.operationsSurface :global(.ant-btn-primary) {
+    color: var(--ocean-air-on-primary, white);
+    border-color: var(--admin-accent);
+    background: var(--admin-accent);
+}
+.operationsSurface :global(.ant-tabs-ink-bar) {
+    background: var(--admin-accent);
+}
+.operationsSurface :global(.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn) {
+    color: var(--admin-text);
+}
+.operationsSurface :global(.ant-progress-bg) {
+    background: var(--admin-accent);
+}
+.operationsSurface :global(.ant-tag) {
+    border-color: var(--admin-border);
+    color: var(--admin-muted);
+    background: color-mix(in srgb, var(--admin-surface-strong) 75%, transparent);
+}
+.operationsSurface :global(.text-blue-600),
+.operationsSurface :global(.text-blue-500),
+.operationsSurface :global(.text-emerald-600),
+.operationsSurface :global(.text-amber-600),
+.operationsSurface :global(.text-rose-600),
+.operationsSurface :global(.text-violet-600) {
+    color: var(--admin-muted) !important;
+}
+
+@media (max-width: 1023px) {
+    .topbarInner,
+    .container {
+        padding-right: 18px;
+        padding-left: 18px;
+    }
+    .status {
+        max-width: 48vw;
+    }
+    .heroSurface {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 640px) {
+    .topbarInner {
+        min-height: 56px;
+        padding: 10px 14px;
+    }
+    .status {
+        display: none;
+    }
+    .container {
+        padding: 14px;
+    }
+    .heroSurface {
+        gap: 16px;
+        padding: 18px;
+        border-radius: 22px;
+    }
+    .heroIcon {
+        width: 38px;
+        height: 38px;
+    }
+    .title {
+        font-size: 22px;
+    }
+    .description {
+        font-size: 13px;
+    }
+    .backAction {
+        width: 100%;
+        justify-content: center;
+    }
+    .operationsSurface {
+        padding: 4px;
+        border-radius: 22px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .backAction {
+        transition: none;
+    }
+    .backAction:hover {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .topbar,
+    .heroSurface,
+    .operationsSurface {
+        background: var(--admin-surface-strong);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .page,
+    .topbar,
+    .heroSurface,
+    .operationsSurface,
+    .backAction,
+    .backIcon,
+    .heroIcon {
+        forced-color-adjust: none;
+        border-color: CanvasText;
+        background: Canvas;
+        color: CanvasText;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+    .backAction,
+    .backLink {
+        color: LinkText;
+    }
+    .operationsSurface :global(.ant-input),
+    .operationsSurface :global(.ant-input-number),
+    .operationsSurface :global(.ant-select-selector),
+    .operationsSurface :global(.ant-picker) {
+        border-color: CanvasText;
+        background: Canvas;
+        color: CanvasText;
+    }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+    .topbar,
+    .heroSurface,
+    .operationsSurface {
+        background: var(--admin-surface-strong);
+    }
+}
+
+/* M35 inner billing surfaces: one restrained material owner for Ant-backed controls. */
+.operationsSurface :global([data-ocean-pattern="billing-operations"]) {
+    color: var(--admin-text);
+}
+
+.operationsSurface :global([data-ocean-billing-surface="billing-tabs"]),
+.operationsSurface :global([data-ocean-billing-surface="order-operations"]),
+.operationsSurface :global([data-ocean-billing-surface="product-panel"]),
+.operationsSurface :global([data-ocean-billing-surface="coupon-panel"]),
+.operationsSurface :global([data-ocean-billing-surface="promotion-panel"]),
+.operationsSurface :global([data-ocean-billing-surface="payment-config-panel"]) {
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 22px !important;
+    background: color-mix(in srgb, var(--ocean-glass) 78%, transparent) !important;
+    box-shadow: var(--ocean-glass-shadow-compact) !important;
+    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+}
+
+.operationsSurface :global([data-ocean-billing-surface="billing-tabs"]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 66%, transparent) !important;
+}
+
+.operationsSurface :global([data-ocean-embedded="true"]) {
+    box-shadow: none !important;
+    background: color-mix(in srgb, var(--ocean-glass) 54%, transparent) !important;
+}
+
+.operationsSurface :global([data-ocean-billing-surface="billing-metrics"]) {
+    gap: 12px;
+}
+
+.operationsSurface :global([data-ocean-billing-surface="billing-metric"]) {
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: 18px !important;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 64%, transparent) !important;
+    box-shadow: var(--ocean-glass-shadow-compact) !important;
+}
+
+.operationsSurface :global([data-ocean-billing-surface="billing-metric"] [data-ocean-tone]) {
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    background: color-mix(in srgb, var(--ocean-air-surface) 58%, transparent) !important;
+    color: var(--admin-muted) !important;
+}
+
+.operationsSurface :global([data-ocean-billing-surface="reconciliation-panel"]),
+.operationsSurface :global([data-ocean-billing-surface="active-products-panel"]),
+.operationsSurface :global([data-ocean-billing-surface="payment-field-section"]),
+.operationsSurface :global([data-ocean-billing-surface="payment-provider-list"]),
+.operationsSurface :global([data-ocean-billing-surface="payment-editor"]),
+.operationsSurface :global([data-ocean-billing-surface="payment-callback"]),
+.operationsSurface :global([data-ocean-billing-surface="coupon-card"]),
+.operationsSurface :global([data-ocean-billing-surface="promotion-card"]),
+.operationsSurface :global([data-ocean-billing-surface="product-card"]),
+.operationsSurface :global([data-ocean-billing-surface="payment-field"]),
+.operationsSurface :global([data-ocean-billing-surface="payment-requirements"]),
+.operationsSurface :global([data-ocean-billing-surface="active-product"]),
+.operationsSurface :global([data-ocean-billing-surface="product-fact"]),
+.operationsSurface :global([data-ocean-billing-surface="reconciliation-metric"]) {
+    border-color: var(--ocean-glass-control-edge) !important;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 54%, transparent) !important;
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--ocean-air-shadow) 26%, transparent) !important;
+}
+
+.operationsSurface :global([data-ocean-billing-surface="coupon-card"]),
+.operationsSurface :global([data-ocean-billing-surface="promotion-card"]),
+.operationsSurface :global([data-ocean-billing-surface="product-card"]) {
+    border-radius: 18px !important;
+    transition:
+        border-color 180ms ease,
+        background 180ms ease,
+        box-shadow 180ms ease,
+        transform 180ms ease;
+}
+
+.operationsSurface :global([data-ocean-billing-surface="coupon-card"]:hover),
+.operationsSurface :global([data-ocean-billing-surface="promotion-card"]:hover),
+.operationsSurface :global([data-ocean-billing-surface="product-card"]:hover) {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent) !important;
+    box-shadow: var(--ocean-glass-shadow-compact) !important;
+    transform: translateY(-1px);
+}
+
+.operationsSurface :global([data-ocean-state="selected"]) {
+    border-color: var(--ocean-air-border-strong) !important;
+    background: color-mix(in srgb, var(--ocean-air-primary) 7%, var(--ocean-glass-strong)) !important;
+}
+
+.operationsSurface :global([data-ocean-billing-surface="order-table"]) {
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 18px !important;
+    background: color-mix(in srgb, var(--ocean-glass) 42%, transparent) !important;
+}
+
+.operationsSurface :global([data-ocean-billing-surface="order-table"] .ant-table-wrapper),
+.operationsSurface :global([data-ocean-billing-surface="order-table"] .ant-table),
+.operationsSurface :global([data-ocean-billing-surface="order-table"] .ant-table-container),
+.operationsSurface :global([data-ocean-billing-surface="reconciliation-result"] .ant-table-wrapper),
+.operationsSurface :global([data-ocean-billing-surface="reconciliation-result"] .ant-table),
+.operationsSurface :global([data-ocean-billing-surface="reconciliation-result"] .ant-table-container),
+.operationsSurface :global([data-ocean-billing-surface="reconciliation-recent-runs"] .ant-table-wrapper),
+.operationsSurface :global([data-ocean-billing-surface="reconciliation-recent-runs"] .ant-table),
+.operationsSurface :global([data-ocean-billing-surface="reconciliation-recent-runs"] .ant-table-container) {
+    background: transparent !important;
+}
+
+.operationsSurface :global(.ant-table-thead > tr > th) {
+    color: var(--admin-quiet) !important;
+    border-color: var(--ocean-glass-divider) !important;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 88%, transparent) !important;
+    font-weight: 600;
+}
+
+.operationsSurface :global(.ant-table-tbody > tr > td) {
+    color: var(--admin-muted) !important;
+    border-color: var(--ocean-glass-divider) !important;
+    background: transparent !important;
+}
+
+.operationsSurface :global(.ant-table-tbody > tr:hover > td) {
+    background: color-mix(in srgb, var(--ocean-air-primary) 5%, transparent) !important;
+}
+
+.operationsSurface :global(.ant-table-cell-fix-right),
+.operationsSurface :global(.ant-table-cell-fix-left) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 42%, transparent) !important;
+}
+
+.operationsSurface :global(.ant-input),
+.operationsSurface :global(.ant-input-affix-wrapper),
+.operationsSurface :global(.ant-input-number),
+.operationsSurface :global(.ant-select-selector),
+.operationsSurface :global(.ant-picker),
+.operationsSurface :global(.ant-segmented) {
+    color: var(--admin-text) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 13px !important;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 58%, transparent) !important;
+    box-shadow:
+        inset 0 1px color-mix(in srgb, var(--ocean-glass-rim) 52%, transparent),
+        var(--ocean-glass-shadow-compact) !important;
+}
+
+.operationsSurface :global(.ant-input-affix-wrapper .ant-input),
+.operationsSurface :global(.ant-input-number-input),
+.operationsSurface :global(.ant-picker-input > input),
+.operationsSurface :global(.ant-segmented-group) {
+    border: 0 !important;
+    border-radius: inherit !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--admin-text) !important;
+}
+
+.operationsSurface :global(.ant-input:focus),
+.operationsSurface :global(.ant-input-focused),
+.operationsSurface :global(.ant-input-affix-wrapper-focused),
+.operationsSurface :global(.ant-input-number-focused),
+.operationsSurface :global(.ant-select-focused .ant-select-selector),
+.operationsSurface :global(.ant-picker-focused) {
+    border-color: var(--ocean-air-border-strong) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 13%, transparent) !important;
+}
+
+.operationsSurface :global(.ant-input::placeholder),
+.operationsSurface :global(.ant-picker-input > input::placeholder),
+.operationsSurface :global(.ant-input-number-input::placeholder) {
+    color: var(--admin-quiet) !important;
+}
+
+.operationsSurface :global(.ant-btn) {
+    min-height: 34px;
+    border-radius: 12px !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--admin-text) !important;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 52%, transparent) !important;
+    box-shadow: var(--ocean-glass-shadow-compact) !important;
+}
+
+.operationsSurface :global(.ant-btn:hover),
+.operationsSurface :global(.ant-btn:focus-visible) {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    color: var(--admin-text) !important;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 76%, transparent) !important;
+}
+
+.operationsSurface :global(.ant-btn-primary) {
+    color: var(--ocean-air-on-primary) !important;
+    border-color: var(--ocean-air-action-fill) !important;
+    background: var(--ocean-air-action-fill) !important;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--ocean-air-action-fill) 23%, transparent) !important;
+}
+
+.operationsSurface :global(.ant-btn-primary:hover),
+.operationsSurface :global(.ant-btn-primary:focus-visible) {
+    color: var(--ocean-air-on-primary) !important;
+    border-color: var(--ocean-air-action-hover) !important;
+    background: var(--ocean-air-action-hover) !important;
+}
+
+.operationsSurface :global(.ant-btn-dangerous) {
+    color: var(--ocean-air-danger-text) !important;
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 28%, var(--ocean-glass-control-edge)) !important;
+    background: color-mix(in srgb, var(--ocean-air-danger) 8%, var(--ocean-glass-strong)) !important;
+    box-shadow: none !important;
+}
+
+.operationsSurface :global(.ant-switch) {
+    border-radius: 999px !important;
+    background: var(--ocean-air-surface-strong) !important;
+}
+
+.operationsSurface :global(.ant-switch-checked) {
+    background: var(--ocean-air-action-fill) !important;
+}
+
+.operationsSurface :global(.ant-tag) {
+    border-radius: 999px !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--admin-muted) !important;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 58%, transparent) !important;
+}
+
+.operationsSurface :global(.ant-tag[data-ocean-tone="success"]) {
+    border-color: color-mix(in srgb, var(--ocean-air-success) 32%, var(--ocean-glass-control-edge)) !important;
+    color: var(--ocean-air-success-text) !important;
+    background: color-mix(in srgb, var(--ocean-air-success) 11%, var(--ocean-glass-strong)) !important;
+}
+
+.operationsSurface :global(.ant-tag[data-ocean-tone="warning"]) {
+    border-color: color-mix(in srgb, var(--ocean-air-warning) 34%, var(--ocean-glass-control-edge)) !important;
+    color: var(--ocean-air-warning-text) !important;
+    background: color-mix(in srgb, var(--ocean-air-warning) 12%, var(--ocean-glass-strong)) !important;
+}
+
+.operationsSurface :global(.ant-tag[data-ocean-tone="danger"]) {
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 30%, var(--ocean-glass-control-edge)) !important;
+    color: var(--ocean-air-danger-text) !important;
+    background: color-mix(in srgb, var(--ocean-air-danger) 10%, var(--ocean-glass-strong)) !important;
+}
+
+.operationsSurface :global(.ant-tag[data-ocean-tone="info"]) {
+    border-color: color-mix(in srgb, var(--ocean-air-primary) 30%, var(--ocean-glass-control-edge)) !important;
+    color: var(--admin-muted) !important;
+    background: color-mix(in srgb, var(--ocean-air-primary) 7%, var(--ocean-glass-strong)) !important;
+}
+
+.operationsSurface :global([data-ocean-tone="success"]:not(.ant-tag)) {
+    color: var(--ocean-air-success-text) !important;
+}
+
+.operationsSurface :global([data-ocean-tone="warning"]:not(.ant-tag)) {
+    color: var(--ocean-air-warning-text) !important;
+}
+
+.operationsSurface :global([data-ocean-tone="danger"]:not(.ant-tag)) {
+    color: var(--ocean-air-danger-text) !important;
+}
+
+:global(.admin-billing-dialog .ant-input),
+:global(.admin-billing-dialog .ant-input-affix-wrapper),
+:global(.admin-billing-dialog .ant-input-number),
+:global(.admin-billing-dialog .ant-select-selector),
+:global(.admin-billing-dialog .ant-picker),
+:global(.admin-billing-dialog .ant-segmented) {
+    color: var(--admin-text) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 13px !important;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 58%, transparent) !important;
+    box-shadow: var(--ocean-glass-shadow-compact) !important;
+}
+
+:global(.admin-billing-dialog .ant-input-affix-wrapper .ant-input),
+:global(.admin-billing-dialog .ant-input-number-input),
+:global(.admin-billing-dialog .ant-picker-input > input),
+:global(.admin-billing-dialog .ant-segmented-group) {
+    border: 0 !important;
+    border-radius: inherit !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--admin-text) !important;
+}
+
+:global(.admin-billing-dialog .ant-btn) {
+    border-radius: 12px !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--admin-text) !important;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 52%, transparent) !important;
+    box-shadow: var(--ocean-glass-shadow-compact) !important;
+}
+
+:global(.admin-billing-dialog .ant-btn-primary) {
+    color: var(--ocean-air-on-primary) !important;
+    border-color: var(--ocean-air-action-fill) !important;
+    background: var(--ocean-air-action-fill) !important;
+}
+
+:global(.admin-billing-dialog .ant-btn-dangerous) {
+    color: var(--ocean-air-danger-text) !important;
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 28%, var(--ocean-glass-control-edge)) !important;
+    background: color-mix(in srgb, var(--ocean-air-danger) 8%, var(--ocean-glass-strong)) !important;
+    box-shadow: none !important;
+}
+
+:global(.admin-billing-dialog .ant-tag) {
+    border-radius: 999px !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--admin-muted) !important;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 58%, transparent) !important;
+}
+
+:global(.admin-billing-dialog .ant-tag[data-ocean-tone="success"]) {
+    border-color: color-mix(in srgb, var(--ocean-air-success) 32%, var(--ocean-glass-control-edge)) !important;
+    color: var(--ocean-air-success-text) !important;
+    background: color-mix(in srgb, var(--ocean-air-success) 11%, var(--ocean-glass-strong)) !important;
+}
+
+:global(.admin-billing-dialog .ant-tag[data-ocean-tone="warning"]) {
+    border-color: color-mix(in srgb, var(--ocean-air-warning) 34%, var(--ocean-glass-control-edge)) !important;
+    color: var(--ocean-air-warning-text) !important;
+    background: color-mix(in srgb, var(--ocean-air-warning) 12%, var(--ocean-glass-strong)) !important;
+}
+
+:global(.admin-billing-dialog .ant-tag[data-ocean-tone="danger"]) {
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 30%, var(--ocean-glass-control-edge)) !important;
+    color: var(--ocean-air-danger-text) !important;
+    background: color-mix(in srgb, var(--ocean-air-danger) 10%, var(--ocean-glass-strong)) !important;
+}
+
+:global(.admin-billing-dialog .ant-tag[data-ocean-tone="info"]) {
+    border-color: color-mix(in srgb, var(--ocean-air-primary) 30%, var(--ocean-glass-control-edge)) !important;
+    color: var(--admin-muted) !important;
+    background: color-mix(in srgb, var(--ocean-air-primary) 7%, var(--ocean-glass-strong)) !important;
+}
+
+:global(.admin-billing-dialog [data-ocean-tone="success"]:not(.ant-tag)) {
+    color: var(--ocean-air-success-text) !important;
+}
+
+:global(.admin-billing-dialog [data-ocean-tone="warning"]:not(.ant-tag)) {
+    color: var(--ocean-air-warning-text) !important;
+}
+
+:global(.admin-billing-dialog [data-ocean-tone="danger"]:not(.ant-tag)) {
+    color: var(--ocean-air-danger-text) !important;
+}
+
+:global(.admin-billing-dialog [data-ocean-billing-surface="modal-note-warning"]) {
+    border-color: color-mix(in srgb, var(--ocean-air-warning) 34%, var(--ocean-glass-control-edge)) !important;
+    color: var(--ocean-air-warning-text) !important;
+    background: color-mix(in srgb, var(--ocean-air-warning) 10%, var(--ocean-glass-strong)) !important;
+}
+
+.operationsSurface :global([data-ocean-billing-surface="payment-provider"]) {
+    border-color: transparent !important;
+    border-radius: 17px !important;
+    color: var(--admin-text) !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.operationsSurface :global([data-ocean-billing-surface="payment-provider"][data-ocean-state="active"]) {
+    border-color: var(--ocean-air-border-strong) !important;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 76%, transparent) !important;
+    box-shadow: var(--ocean-glass-shadow-compact) !important;
+}
+
+.operationsSurface :global([data-ocean-billing-surface="payment-provider"]:hover) {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    background: color-mix(in srgb, var(--ocean-glass-strong) 56%, transparent) !important;
+}
+
+.operationsSurface :global([data-ocean-billing-surface="payment-requirements"] > div),
+.operationsSurface :global([data-ocean-billing-surface="product-fact"]) {
+    border-color: var(--ocean-glass-divider) !important;
+    border-radius: 13px !important;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 74%, transparent) !important;
+    box-shadow: none !important;
+}
+
+.operationsSurface :global([data-ocean-billing-surface="reconciliation-metric"]) {
+    border-radius: 14px !important;
+    color: var(--admin-muted) !important;
+}
+
+.operationsSurface :global(.text-stone-950),
+.operationsSurface :global(.text-stone-900),
+.operationsSurface :global(.text-stone-700),
+.operationsSurface :global(.text-stone-600),
+.operationsSurface :global(.text-stone-500),
+.operationsSurface :global(.text-stone-400),
+.operationsSurface :global(.text-stone-300),
+.operationsSurface :global(.text-stone-200),
+.operationsSurface :global(.text-sky-600),
+.operationsSurface :global(.text-blue-600),
+.operationsSurface :global(.text-emerald-600),
+.operationsSurface :global(.text-amber-600),
+.operationsSurface :global(.text-rose-600),
+.operationsSurface :global(.text-rose-700),
+.operationsSurface :global(.text-violet-600) {
+    color: var(--admin-muted) !important;
+}
+
+.operationsSurface :global(.text-stone-950),
+.operationsSurface :global(.text-stone-900),
+.operationsSurface :global(.text-stone-100) {
+    color: var(--admin-text) !important;
+}
+
+.operationsSurface :global(.border-stone-200),
+.operationsSurface :global(.border-stone-200\/80),
+.operationsSurface :global(.border-stone-300),
+.operationsSurface :global(.border-stone-400),
+.operationsSurface :global(.border-stone-800) {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.operationsSurface :global(.divide-stone-200 > :not([hidden]) ~ :not([hidden])),
+.operationsSurface :global(.border-t),
+.operationsSurface :global(.border-b) {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.operationsSurface :global(.bg-white),
+.operationsSurface :global(.bg-stone-50),
+.operationsSurface :global(.bg-stone-50\/70),
+.operationsSurface :global(.bg-stone-100),
+.operationsSurface :global(.bg-stone-900\/40),
+.operationsSurface :global(.bg-stone-900\/45),
+.operationsSurface :global(.bg-stone-900\/50),
+.operationsSurface :global(.bg-stone-950) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 48%, transparent) !important;
+}
+
+.operationsSurface :global(.shadow-sm),
+.operationsSurface :global(.shadow-lg),
+.operationsSurface :global(.shadow-black\/20),
+.operationsSurface :global(.shadow-stone-200\/40) {
+    box-shadow: var(--ocean-glass-shadow-compact) !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .operationsSurface :global([data-ocean-billing-surface]),
+    .operationsSurface :global([data-ocean-pattern="billing-operations"]) {
+        background: var(--ocean-air-surface) !important;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        box-shadow: none !important;
+    }
+
+    :global(.admin-billing-dialog .ant-input),
+    :global(.admin-billing-dialog .ant-input-affix-wrapper),
+    :global(.admin-billing-dialog .ant-input-number),
+    :global(.admin-billing-dialog .ant-select-selector),
+    :global(.admin-billing-dialog .ant-picker),
+    :global(.admin-billing-dialog .ant-segmented),
+    :global(.admin-billing-dialog .ant-btn),
+    :global(.admin-billing-dialog .ant-tag) {
+        background: var(--ocean-air-surface) !important;
+        box-shadow: none !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .operationsSurface :global([data-ocean-billing-surface]),
+    .operationsSurface :global([data-ocean-pattern="billing-operations"]),
+    .operationsSurface :global(.ant-input),
+    .operationsSurface :global(.ant-input-affix-wrapper),
+    .operationsSurface :global(.ant-input-number),
+    .operationsSurface :global(.ant-select-selector),
+    .operationsSurface :global(.ant-picker),
+    .operationsSurface :global(.ant-segmented),
+    .operationsSurface :global(.ant-btn),
+    .operationsSurface :global(.ant-tag) {
+        forced-color-adjust: none;
+        border-color: CanvasText !important;
+        background: Canvas !important;
+        color: CanvasText !important;
+        box-shadow: none !important;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .operationsSurface :global(.ant-btn-primary) {
+        background: Highlight !important;
+        color: HighlightText !important;
+    }
+
+    :global(.admin-billing-dialog .ant-input),
+    :global(.admin-billing-dialog .ant-input-affix-wrapper),
+    :global(.admin-billing-dialog .ant-input-number),
+    :global(.admin-billing-dialog .ant-select-selector),
+    :global(.admin-billing-dialog .ant-picker),
+    :global(.admin-billing-dialog .ant-segmented),
+    :global(.admin-billing-dialog .ant-btn),
+    :global(.admin-billing-dialog .ant-tag) {
+        forced-color-adjust: none;
+        border-color: CanvasText !important;
+        background: Canvas !important;
+        color: CanvasText !important;
+        box-shadow: none !important;
+    }
+
+    :global(.admin-billing-dialog .ant-btn-primary) {
+        background: Highlight !important;
+        color: HighlightText !important;
+    }
+}
+
+@supports not ((backdrop-filter: blur(1px))) {
+    .operationsSurface :global([data-ocean-billing-surface]) {
+        background: var(--ocean-air-surface) !important;
+        box-shadow: var(--ocean-glass-shadow-compact) !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .operationsSurface :global([data-ocean-billing-surface="coupon-card"]),
+    .operationsSurface :global([data-ocean-billing-surface="promotion-card"]),
+    .operationsSurface :global([data-ocean-billing-surface="product-card"]) {
+        transition: none;
+    }
+
+    .operationsSurface :global([data-ocean-billing-surface="coupon-card"]:hover),
+    .operationsSurface :global([data-ocean-billing-surface="promotion-card"]:hover),
+    .operationsSurface :global([data-ocean-billing-surface="product-card"]:hover) {
+        transform: none;
+    }
+}

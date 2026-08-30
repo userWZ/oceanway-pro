@@ -1,12 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { App, Button, Input } from "antd";
-import { ArrowLeft, Mail } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { App } from "antd";
+import { KeyRound, LockKeyhole, Mail } from "lucide-react";
+
+import { AuthPageFrame } from "@/components/auth/auth-form";
+import { OceanAuthKit, type OceanAuthField, type OceanAuthFieldId } from "@/components/ocean";
+import { SiteLogo } from "@/components/layout/site-logo";
+import { DEFAULT_SITE_TITLE, resolveSiteTitle } from "@/lib/site-brand";
+import { usePublicSessionStore } from "@/stores/use-public-session-store";
 
 export default function ForgotPasswordPage() {
+    const router = useRouter();
     const { message } = App.useApp();
+    const site = usePublicSessionStore((state) => state.payload?.settings?.site) || { title: DEFAULT_SITE_TITLE, logoUrl: "/logo.svg" };
+    const siteTitle = resolveSiteTitle(site.title);
     const [email, setEmail] = useState("");
     const [code, setCode] = useState("");
     const [newPassword, setNewPassword] = useState("");
@@ -50,27 +59,69 @@ export default function ForgotPasswordPage() {
         }
     };
 
+    const fields: OceanAuthField[] = [
+        {
+            id: "email",
+            label: "邮箱",
+            value: email,
+            type: "email",
+            placeholder: "绑定邮箱",
+            autoComplete: "email",
+            required: true,
+            leading: <Mail />,
+        },
+        {
+            id: "verificationCode",
+            label: "邮箱验证码",
+            value: code,
+            placeholder: "6 位验证码",
+            autoComplete: "one-time-code",
+            required: true,
+            leading: <KeyRound />,
+        },
+        {
+            id: "password",
+            label: "新密码",
+            value: newPassword,
+            type: "password",
+            placeholder: "新密码，至少 8 位",
+            autoComplete: "new-password",
+            required: true,
+            leading: <LockKeyhole />,
+        },
+    ];
+
+    const values: Partial<Record<OceanAuthFieldId, string>> = {
+        email,
+        verificationCode: code,
+        password: newPassword,
+    };
+
+    const handleValueChange = (field: OceanAuthFieldId, value: string) => {
+        if (field === "email") setEmail(value);
+        if (field === "verificationCode") setCode(value);
+        if (field === "password") setNewPassword(value);
+    };
+
     return (
-        <main className="auth-page-bg app-scroll-page flex items-center justify-center px-4 py-6 text-foreground sm:px-6 sm:py-10">
-            <section className="auth-reset-card w-full max-w-md border p-6 backdrop-blur">
-                <Link href="/login" className="mb-5 inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-stone-950 dark:text-stone-300 dark:hover:text-white">
-                    <ArrowLeft className="size-4" />
-                    返回登录
-                </Link>
-                <div className="mb-5">
-                    <p className="auth-form-kicker text-sm font-medium">找回账号</p>
-                    <h1 className="mt-2 text-2xl font-semibold text-stone-950 dark:text-white">重置密码</h1>
-                    <p className="mt-2 text-sm leading-6 text-stone-500 dark:text-stone-400">输入绑定邮箱，获取验证码后设置新密码。</p>
-                </div>
-                <div className="space-y-4">
-                    <Input size="large" prefix={<Mail className="size-4 text-stone-500" />} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="绑定邮箱" type="email" />
-                    <Input.Search size="large" value={code} onChange={(event) => setCode(event.target.value)} placeholder="6 位验证码" enterButton="获取验证码" loading={sendingCode} onSearch={() => void sendCode()} />
-                    <Input.Password size="large" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="新密码，至少 8 位" />
-                    <Button type="primary" size="large" block loading={submitting} onClick={() => void resetPassword()}>
-                        重置密码
-                    </Button>
-                </div>
-            </section>
-        </main>
+        <AuthPageFrame siteTitle={siteTitle} logoUrl={site.logoUrl} title="找回你的创作台" description="验证绑定邮箱后设置新密码，项目、提示词与素材仍会保留。">
+            <OceanAuthKit
+                mode="forgot-password"
+                state={submitting ? "submitting" : "ready"}
+                fields={fields}
+                values={values}
+                title="重置密码"
+                subtitle="输入绑定邮箱，获取验证码后设置新密码。"
+                showModeSwitcher={false}
+                onValueChange={handleValueChange}
+                onSendCode={() => void sendCode()}
+                sendingCode={sendingCode}
+                onSubmit={() => void resetPassword()}
+                onBack={() => router.push("/login")}
+                submitLabel="重置密码"
+                brandSlot={<SiteLogo logoUrl={site.logoUrl} className="size-10 rounded-[14px] bg-[var(--ocean-air-primary)]" />}
+                footer="验证码仅用于本次密码重置，请勿转发给他人。"
+            />
+        </AuthPageFrame>
     );
 }

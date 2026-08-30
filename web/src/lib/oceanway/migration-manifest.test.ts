@@ -7,11 +7,12 @@ describe("OceanWay migration manifest", () => {
         expect(new Set(OCEANWAY_MIGRATION_ITEMS.map((item) => item.id)).size).toBe(OCEANWAY_MIGRATION_ITEMS.length);
     });
 
-    it("keeps protected financial and real-data domains blocked", () => {
-        expect(OCEANWAY_MIGRATION_ITEMS.filter((item) => ["wallet-orders", "real-data"].includes(item.id))).toEqual([expect.objectContaining({ status: "blocked" }), expect.objectContaining({ status: "blocked" })]);
+    it("keeps real-data access blocked while exposing the local wallet candidate", () => {
+        expect(OCEANWAY_MIGRATION_ITEMS.find((item) => item.id === "wallet-orders")).toEqual(expect.objectContaining({ status: "adapted" }));
+        expect(OCEANWAY_MIGRATION_ITEMS.find((item) => item.id === "real-data")).toEqual(expect.objectContaining({ status: "blocked" }));
     });
 
     it("summarizes the current first-slice status", () => {
-        expect(summarizeOceanWayMigration()).toEqual({ adopted: 1, adapted: 2, planned: 2, blocked: 2 });
+        expect(summarizeOceanWayMigration()).toEqual({ adopted: 1, adapted: 5, planned: 0, blocked: 1 });
     });
 });

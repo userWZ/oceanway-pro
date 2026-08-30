@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { createPostgresRepositories, ensurePostgresSchema, postgresQuery } from "@/lib/server/database";
 
 import { cleanupExpiredStoredGenerationTasks } from "./generation-task-store";
-import { consumePoints } from "./points-wallet-service";
+import { consumePoints, refundPoints } from "./points-wallet-service";
 
 const postgresIt = process.env.VOZEB_PRO_RUN_POSTGRES_INTEGRATION === "1" ? it : it.skip;
 
@@ -45,9 +45,82 @@ describe("PostgreSQL points wallet idempotency", () => {
                 updatedAt: now.toISOString(),
             });
 
-            const wallet = await repositories.pointsWallet.updateRemaining(userId, "2026-08-03", 1.7);
+            const wallet = await repositories.pointsWallet.updateRemaining(userId, "2026-08-03", 1.99999999);
 
-            expect(wallet?.remainingPoints).toBe(1.7);
+            expect(wallet?.remainingPoints).toBe(1.99999999);
+        } finally {
+            await repositories.users.delete(userId);
+        }
+    });
+
+    postgresIt("persists and refunds an eight-decimal API charge", async () => {
+        await ensurePostgresSchema();
+        const repositories = createPostgresRepositories();
+        const settings = await repositories.settings.getSettings();
+        const planId = settings.settings?.defaultPlanId || settings.plans[0]?.id;
+        if (!planId) throw new Error("No entitlement plan is available for the PostgreSQL integration test");
+
+        const suffix = randomUUID();
+        const userId = `test-points-precision-${suffix}`;
+        const keyId = `test-key-precision-${suffix}`;
+        const now = new Date();
+        try {
+            await repositories.users.createWithNextAccountId({
+                id: userId,
+                username: `precision_${suffix.replaceAll("-", "").slice(0, 16)}`,
+                displayName: "API 精度测试用户",
+                bio: "",
+                role: "user",
+                adminPermissions: [],
+                status: "active",
+                planId,
+                pointsBalance: 1,
+                passwordHash: "integration-test-only",
+                createdAt: now.toISOString(),
+                updatedAt: now.toISOString(),
+            });
+            await repositories.developerApiKeys.create({
+                id: keyId,
+                userId,
+                name: "精度测试 Key",
+                prefix: "test_key",
+                lastFour: "test",
+                secretHmac: "h".repeat(64),
+                secretCiphertext: "integration-test-only",
+                status: "active",
+                ipAllowlist: [],
+                ipDenylist: [],
+                source: "native",
+                createdAt: now.toISOString(),
+                updatedAt: now.toISOString(),
+            });
+            const consumed = await consumePoints({
+                userId,
+                amount: 0.00000001,
+                units: 1,
+                usageKind: "api",
+                model: "precision-model",
+                description: "八位小数扣费",
+                requestSource: "api",
+                developerApiKeyId: keyId,
+                idempotencyKey: `precision:consume:${suffix}`,
+                now,
+            });
+            expect(consumed.snapshot.permanentPoints).toBe(0.99999999);
+            expect(consumed.record).toMatchObject({ amount: -0.00000001, requestSource: "api", developerApiKeyId: keyId });
+
+            const refunded = await refundPoints({
+                userId,
+                sourceRecordId: consumed.record.id,
+                idempotencyKey: `precision:refund:${suffix}`,
+                usageKind: "api",
+                units: 1,
+                model: "precision-model",
+                description: "八位小数退款",
+                now,
+            });
+            expect(refunded.snapshot.permanentPoints).toBe(1);
+            expect(refunded.permanentRestored).toBe(0.00000001);
         } finally {
             await repositories.users.delete(userId);
         }

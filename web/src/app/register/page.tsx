@@ -38,5 +38,5 @@ function firstValue(value: string | string[] | undefined) {
 }
 
 function safeNextPath(value: string | undefined) {
-    return value?.startsWith("/") && !value.startsWith("//") ? value : "/create";
+    return value?.startsWith("/") && !value.startsWith("//") ? value : "/";
 }

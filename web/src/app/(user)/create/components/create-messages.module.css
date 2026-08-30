@@ -1,0 +1,238 @@
+.reveal {
+    min-width: 0;
+    width: 100%;
+}
+
+.list {
+    color: var(--ocean-air-text);
+}
+
+.neutralText {
+    color: var(--ocean-air-text) !important;
+}
+
+.mutedText {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.quietText {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.sectionRule {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.entry {
+    min-width: 0;
+}
+
+.userBubble {
+    background: color-mix(in srgb, var(--ocean-air-surface-strong) 58%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px 18px 8px 18px;
+    box-shadow: 0 8px 24px var(--ocean-air-shadow-soft);
+    color: var(--ocean-air-text);
+}
+
+.assistantAvatar {
+    background: color-mix(in srgb, var(--ocean-air-surface) 72%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text-muted);
+}
+
+.userFallback {
+    background: var(--ocean-air-deep);
+    color: var(--ocean-air-on-primary);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ocean-air-on-primary) 12%, transparent);
+}
+
+.meta {
+    color: var(--ocean-air-text-quiet);
+}
+
+.metaButton {
+    border-radius: 8px;
+    color: inherit;
+    transition:
+        background-color 160ms ease,
+        color 160ms ease;
+}
+
+.metaButton:hover {
+    background: color-mix(in srgb, var(--ocean-air-surface-strong) 52%, transparent);
+    color: var(--ocean-air-text);
+}
+
+.metaButton:focus-visible,
+.infoButton:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 42%, transparent);
+    outline-offset: 2px;
+}
+
+.referenceTile {
+    background: color-mix(in srgb, var(--ocean-air-surface-soft) 62%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text-muted);
+}
+
+.runSummary {
+    color: var(--ocean-air-text-muted);
+}
+
+.runChip {
+    background: color-mix(in srgb, var(--ocean-air-surface) 48%, transparent);
+    border: 1px solid var(--ocean-glass-divider);
+    color: var(--ocean-air-text-muted);
+}
+
+.infoButton {
+    color: var(--ocean-air-text-quiet);
+    transition:
+        background-color 160ms ease,
+        color 160ms ease;
+}
+
+.infoButton:hover {
+    background: color-mix(in srgb, var(--ocean-air-surface-strong) 48%, transparent);
+    color: var(--ocean-air-text);
+}
+
+.handoff {
+    background: color-mix(in srgb, var(--ocean-air-surface-soft) 52%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+    color: var(--ocean-air-text);
+}
+
+.handoffIcon {
+    background: color-mix(in srgb, var(--ocean-air-surface) 58%, transparent);
+    border: 1px solid var(--ocean-glass-divider);
+    color: var(--ocean-air-text-muted);
+}
+
+.handoffDetail {
+    color: var(--ocean-air-text-quiet);
+}
+
+.handoffLink {
+    background: color-mix(in srgb, var(--ocean-air-surface) 58%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text);
+}
+
+.handoffLink:hover {
+    background: color-mix(in srgb, var(--ocean-air-surface-strong) 62%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+}
+
+.loading {
+    min-height: 240px;
+    padding: 24px;
+}
+
+.waiting {
+    color: var(--ocean-air-text-muted);
+}
+
+.waitingIcon {
+    color: var(--ocean-air-text-muted);
+    animation: ocean-message-pulse 2.4s ease-in-out infinite;
+}
+
+.waitingCopy {
+    color: var(--ocean-air-text-muted);
+}
+
+.mediaFrame {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 82%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    overflow: hidden;
+    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturate));
+    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturate));
+}
+
+.mediaAction {
+    border-radius: 9px;
+    color: var(--ocean-air-text-muted);
+    transition:
+        background-color 160ms ease,
+        color 160ms ease;
+}
+
+.mediaAction:hover,
+.mediaAction:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 62%, transparent);
+    color: var(--ocean-air-text);
+}
+
+.errorCopy {
+    color: var(--ocean-air-danger-text);
+}
+
+.retryButton {
+    background: color-mix(in srgb, var(--ocean-air-danger) 10%, var(--ocean-glass-subtle)) !important;
+    border: 1px solid color-mix(in srgb, var(--ocean-air-danger) 35%, var(--ocean-glass-edge)) !important;
+    color: var(--ocean-air-danger-text) !important;
+}
+
+.retryButton:hover,
+.retryButton:focus-visible {
+    background: color-mix(in srgb, var(--ocean-air-danger) 16%, var(--ocean-glass-strong)) !important;
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 54%, var(--ocean-glass-edge)) !important;
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .mediaFrame {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+.elapsed {
+    color: var(--ocean-air-text-quiet);
+}
+
+@keyframes ocean-message-pulse {
+    0%,
+    100% {
+        opacity: 0.52;
+        transform: scale(0.96);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+    .metaButton,
+    .infoButton {
+        transition: none;
+    }
+
+    .waitingIcon {
+        animation: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .userBubble,
+    .assistantAvatar,
+    .referenceTile,
+    .runChip,
+    .handoff,
+    .handoffIcon,
+    .handoffLink,
+    .mediaFrame,
+    .retryButton {
+        background: Canvas;
+        border-color: CanvasText;
+        box-shadow: none;
+        color: CanvasText;
+    }
+}

@@ -40,7 +40,7 @@ export function DramaAgentHistory({
     };
 
     return (
-        <div className="w-[min(18rem,calc(100vw-1.5rem))] overflow-hidden p-1" data-drama-agent-history>
+        <div className="w-[min(18rem,calc(100vw-1.5rem))] overflow-hidden p-1" data-drama-agent-history data-ocean-pattern="agent-history">
             <div className="flex h-8 items-center justify-between px-2">
                 <span className="text-xs font-medium text-foreground">历史对话</span>
                 <span className="text-[11px] tabular-nums text-muted-foreground">{items.length} 条</span>
@@ -54,7 +54,7 @@ export function DramaAgentHistory({
                         return (
                             <div
                                 key={item.id}
-                                className={`group flex min-h-12 w-full min-w-0 items-center gap-1 rounded-md px-1.5 py-1.5 transition-colors ${active ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted/70"}`}
+                                className={`group flex min-h-12 w-full min-w-0 items-center gap-1 rounded-md px-1.5 py-1.5 transition-colors ${active ? "bg-[color-mix(in_srgb,var(--ocean-glass-strong)_78%,transparent)] text-foreground shadow-sm" : "text-foreground hover:bg-muted/70"}`}
                                 aria-current={active ? "true" : undefined}
                             >
                                 {editingId === item.id ? (
@@ -63,7 +63,7 @@ export function DramaAgentHistory({
                                             autoFocus
                                             value={titleDraft}
                                             maxLength={120}
-                                            className="h-8 min-w-0 flex-1 rounded-md border border-primary/40 bg-background px-2 text-xs text-foreground outline-none focus:border-primary"
+                                            className="h-8 min-w-0 flex-1 rounded-md border border-[var(--ocean-glass-control-edge)] bg-background px-2 text-xs text-foreground outline-none focus:border-[var(--ocean-air-focus)] focus:ring-2 focus:ring-[color-mix(in_srgb,var(--ocean-air-focus)_22%,transparent)]"
                                             aria-label={`修改对话标题：${item.title || "新对话"}`}
                                             onChange={(event) => setTitleDraft(event.target.value)}
                                             onKeyDown={(event) => {

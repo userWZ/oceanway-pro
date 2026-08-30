@@ -208,6 +208,7 @@
         left: max(12px, env(safe-area-inset-left));
         right: max(12px, env(safe-area-inset-right));
         justify-content: flex-start;
+        overflow-x: clip;
     }
 
     .canvas-toolbar-dock {

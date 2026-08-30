@@ -6,8 +6,11 @@ import { LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { getPublicCreatorPage } from "@/services/api/work-community";
+import { cn } from "@/lib/utils";
 import { PublicCreatorProfile } from "./public-creator-profile";
 import { PublicWorkPreviewModal } from "./public-work-preview-modal";
+
+import styles from "./public-work-surfaces.module.css";
 
 export function PublicCreatorModal({ username, nextPath, onClose }: { username?: string; nextPath: string; onClose: () => void }) {
     const [activeUsername, setActiveUsername] = useState(username || "");
@@ -27,14 +30,25 @@ export function PublicCreatorModal({ username, nextPath, onClose }: { username?:
 
     return (
         <>
-            <Modal centered open={Boolean(username)} width="min(1080px, calc(100vw - 16px))" footer={null} destroyOnHidden title={null} onCancel={onClose} styles={{ container: { padding: 0, overflow: "hidden" }, body: { padding: 0 } }}>
-                <div className="max-h-[92dvh] min-w-0 overflow-y-auto bg-background text-foreground">
+            <Modal
+                className={styles.creatorDialog}
+                rootClassName={styles.creatorDialogRoot}
+                centered
+                open={Boolean(username)}
+                width="min(1080px, calc(100vw - 16px))"
+                footer={null}
+                destroyOnHidden
+                title={null}
+                onCancel={onClose}
+                styles={{ container: { padding: 0, overflow: "hidden" }, body: { padding: 0 } }}
+            >
+                <div className={cn("max-h-[92dvh] min-w-0 overflow-y-auto bg-background text-foreground", styles.creatorDialogBody)} data-ocean-public-creator>
                     {query.isLoading ? (
-                        <div className="flex min-h-[420px] items-center justify-center gap-2 text-sm text-muted-foreground">
+                        <div className={cn("flex min-h-[420px] items-center justify-center gap-2 text-sm text-muted-foreground", styles.creatorLoading)}>
                             <LoaderCircle className="size-4 animate-spin" /> 正在加载创作者主页
                         </div>
                     ) : query.error || !query.data ? (
-                        <div className="grid min-h-[360px] place-items-center px-5 text-center">
+                        <div className={cn("grid min-h-[360px] place-items-center px-5 text-center", styles.creatorError)}>
                             <div>
                                 <p className="text-sm font-semibold">创作者主页暂时无法打开</p>
                                 <p className="mt-2 text-xs text-muted-foreground">{query.error instanceof Error ? query.error.message : "主页不存在或已停止公开"}</p>

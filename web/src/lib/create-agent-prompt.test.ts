@@ -6,7 +6,7 @@ describe("Agent prompt handoff", () => {
     it("round-trips a gallery prompt through a create-page fragment", () => {
         const href = createAgentPromptHref("  生成一只阳光下的中华田园犬  ");
 
-        expect(href).toMatch(/^\/create#/);
+        expect(href).toMatch(/^\/#/);
         expect(createAgentPromptFromHash(href.slice(href.indexOf("#")))).toBe("生成一只阳光下的中华田园犬");
     });
 
@@ -20,6 +20,6 @@ describe("Agent prompt handoff", () => {
 
         expect(createAgentDraftFromHash(href.slice(href.indexOf("#")))).toEqual({ source: "home", prompt: "制作新品宣传片", mode: "video" });
         expect(createAgentDraftFromHash("#source=home&mode=unknown&prompt=保留需求")).toEqual({ source: "home", prompt: "保留需求" });
-        expect(createAgentPromptHref("", { source: "home", mode: "image" })).toBe("/create#source=home&mode=image");
+        expect(createAgentPromptHref("", { source: "home", mode: "image" })).toBe("/#source=home&mode=image");
     });
 });

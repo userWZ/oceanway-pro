@@ -116,18 +116,148 @@
 }
 
 .agentPanel {
-    border-radius: 30px;
     grid-column: 1 / -1;
     grid-row: 1;
-    min-height: 356px;
-    padding: 0;
-    transition:
-        border-color 180ms ease,
-        transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+    min-height: 0;
     justify-self: center;
-    overflow: hidden;
     position: relative;
-    width: min(100%, 820px);
+    width: min(100%, 1080px);
+}
+
+.presetRail {
+    align-items: center;
+    background:
+        linear-gradient(90deg, color-mix(in srgb, var(--ocean-glass-strong) 82%, transparent), color-mix(in srgb, var(--ocean-glass) 70%, transparent) 45%, color-mix(in srgb, var(--ocean-glass-strong) 82%, transparent)),
+        linear-gradient(105deg, transparent 28%, color-mix(in srgb, var(--ocean-air-focus) 12%, transparent) 50%, transparent 72%);
+    background-size:
+        100% 100%,
+        220% 100%;
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    box-shadow:
+        inset 0 1px 0 color-mix(in srgb, white 26%, transparent),
+        0 8px 22px color-mix(in srgb, var(--ocean-air-shadow) 8%, transparent);
+    display: flex;
+    gap: 12px;
+    margin: 10px auto 0;
+    max-width: 960px;
+    min-height: 48px;
+    overflow: hidden;
+    padding: 7px 10px;
+    position: relative;
+    -webkit-backdrop-filter: blur(22px) saturate(1.16);
+    backdrop-filter: blur(22px) saturate(1.16);
+    animation: preset-rail-shimmer 12s ease-in-out infinite;
+}
+
+.presetLabel {
+    align-items: center;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 600;
+    gap: 7px;
+    letter-spacing: 0.01em;
+    padding: 0 5px;
+}
+
+.presetLabel i {
+    background: var(--ocean-air-focus);
+    border-radius: 999px;
+    box-shadow:
+        0 0 0 4px color-mix(in srgb, var(--ocean-air-focus) 12%, transparent),
+        0 0 12px color-mix(in srgb, var(--ocean-air-focus) 30%, transparent);
+    height: 6px;
+    width: 6px;
+}
+
+.presetItems {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 7px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.presetItems::-webkit-scrollbar {
+    display: none;
+}
+
+.presetItem {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 82%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ocean-glass-control-edge) 86%, transparent);
+    border-radius: 999px;
+    color: var(--ocean-air-text-muted);
+    cursor: pointer;
+    flex: 0 0 auto;
+    font-size: 11px;
+    line-height: 30px;
+    min-height: 30px;
+    padding: 0 12px;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        transform 180ms ease;
+    white-space: nowrap;
+}
+
+.presetItem:hover,
+.presetItem:focus-visible,
+.presetItemActive {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 92%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+    transform: translateY(-1px);
+}
+
+@keyframes preset-rail-shimmer {
+    0%,
+    100% {
+        background-position:
+            0 0,
+            0 0;
+    }
+
+    50% {
+        background-position:
+            0 0,
+            100% 0;
+    }
+}
+
+@media (max-width: 760px) {
+    .presetRail {
+        gap: 7px;
+        margin-top: 8px;
+        min-height: 44px;
+        padding: 6px 8px;
+    }
+
+    .presetLabel {
+        font-size: 10px;
+        gap: 5px;
+        padding: 0 3px;
+    }
+
+    .presetItem {
+        font-size: 10px;
+        line-height: 28px;
+        min-height: 28px;
+        padding: 0 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .presetRail {
+        animation: none;
+    }
+
+    .presetItem {
+        transition: none;
+    }
 }
 
 .agentPanelContent {

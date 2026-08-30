@@ -70,7 +70,7 @@ describe("CanvasNode image border", () => {
 
         expect(markup).toContain(`border-color:${canvasThemes.light.node.stroke}`);
         expect(markup).toContain("rounded-3xl border-2");
-        expect(markup).toContain("overflow-hidden rounded-3xl");
+        expect(markup).toContain("overflow-hidden rounded-[inherit]");
         expect(markup).toContain("/api/reference-assets/permanent/generated-image.png?format=webp&amp;width=1920");
     });
 

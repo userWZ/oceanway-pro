@@ -18,7 +18,7 @@ export function DramaAgentMentionPicker({ items, selectedIds, onSelect }: { item
 
     if (!visibleKind) return <p className="w-[min(17rem,calc(100vw-1.5rem))] px-3 py-4 text-center text-xs text-muted-foreground">没有匹配的项目内容</p>;
     return (
-        <div className="flex w-[min(17rem,calc(100vw-1.5rem))] min-w-0 flex-col overflow-hidden p-1.5" data-drama-agent-mention-picker>
+        <div className="flex w-[min(17rem,calc(100vw-1.5rem))] min-w-0 flex-col overflow-hidden p-1.5" data-drama-agent-mention-picker data-ocean-pattern="agent-mention-picker">
             <div className={`mb-1.5 grid gap-1 rounded-lg bg-muted/60 p-1 ${tabColumns}`} role="tablist" aria-label="引用项目内容类型">
                 {availableKinds.map((kind) => {
                     const Icon = KIND_ICONS[kind];
@@ -29,8 +29,8 @@ export function DramaAgentMentionPicker({ items, selectedIds, onSelect }: { item
                             type="button"
                             role="tab"
                             aria-selected={active}
-                            className={`flex h-7 min-w-0 items-center justify-center gap-1 rounded-md px-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
-                                active ? "bg-background text-primary shadow-sm" : "text-muted-foreground hover:bg-background/70 hover:text-foreground"
+                            className={`flex h-7 min-w-0 items-center justify-center gap-1 rounded-md px-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-air-focus)] ${
+                                active ? "bg-[color-mix(in_srgb,var(--ocean-glass-strong)_82%,transparent)] text-foreground shadow-sm" : "text-muted-foreground hover:bg-background/70 hover:text-foreground"
                             }`}
                             onMouseDown={(event) => event.preventDefault()}
                             onClick={() => setActiveKind(kind)}
@@ -49,7 +49,7 @@ export function DramaAgentMentionPicker({ items, selectedIds, onSelect }: { item
                         <button
                             key={item.id}
                             type="button"
-                            className={`flex h-8 min-w-0 items-center rounded-md px-2.5 text-left text-[13px] font-medium transition-colors ${selected ? "bg-primary/10 text-primary" : "text-foreground hover:bg-muted/70"}`}
+                            className={`flex h-8 min-w-0 items-center rounded-md px-2.5 text-left text-[13px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-air-focus)] ${selected ? "bg-[color-mix(in_srgb,var(--ocean-glass-strong)_78%,transparent)] text-foreground shadow-sm" : "text-foreground hover:bg-muted/70"}`}
                             onMouseDown={(event) => event.preventDefault()}
                             onClick={() => onSelect(item)}
                             aria-label={`引用${dramaAgentMentionKindLabel(item.kind)}：${item.title}`}

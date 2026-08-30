@@ -5,10 +5,13 @@ import { AdminDashboard } from "@/components/admin/admin-dashboard";
 import { parseAdminSection, resolveAdminSection } from "@/components/admin/admin-sections";
 import { AdminReturnButton } from "@/components/admin/admin-return-button";
 import { UserStatusActions } from "@/components/layout/user-status-actions";
+import { OceanGlassCard, OceanReveal, OceanStatusCluster } from "@/components/ocean";
 import { getFreshAuthSettings, getPublicUserSummary } from "@/lib/auth/store";
 import { getAdminSetupSummary } from "@/lib/server/admin-setup-status";
 import { serializeAdminSettingsForUser } from "@/lib/server/admin-channel-config";
 import { getAuthenticatedPageAccess } from "@/lib/server/page-access";
+
+import styles from "./admin-page.module.css";
 
 type AdminPageProps = {
     searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -49,7 +52,7 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                 mfaEnabled: currentUser.mfaEnabled,
             }}
         >
-            <main className="admin-console-page app-scroll-page relative bg-white text-zinc-950 dark:bg-zinc-950 dark:text-zinc-100">
+            <main className={`${styles.page} admin-console-page app-scroll-page relative`} data-ocean-page="admin">
                 <AdminDashboard
                     initialUsers={[]}
                     initialUserSummary={userSummary}
@@ -60,6 +63,17 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                     setupSummary={setup}
                     headerActions={
                         <>
+                            <OceanReveal className={styles.statusReveal} delay={40} distance={8} scale={0.99}>
+                                <OceanGlassCard as="div" variant="control" className={styles.statusSurface}>
+                                    <OceanStatusCluster
+                                        label="后台运行状态"
+                                        items={[
+                                            { id: "access", label: "管理员权限", detail: "已验证", tone: "success" },
+                                            { id: "storage", label: "数据源", detail: setup.databaseProvider === "postgres" ? "PostgreSQL" : "文件模式", tone: "neutral" },
+                                        ]}
+                                    />
+                                </OceanGlassCard>
+                            </OceanReveal>
                             <AdminReturnButton />
                             <UserStatusActions initialUser={currentUser} />
                         </>

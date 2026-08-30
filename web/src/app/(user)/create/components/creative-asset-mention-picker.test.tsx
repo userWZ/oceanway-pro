@@ -15,7 +15,12 @@ describe("CreativeAssetMentionPicker", () => {
         expect(markup).toContain("图片");
         expect(markup).toContain("视频");
         expect(markup).toContain("grid-cols-2");
-        expect(markup).toContain("text-primary");
+        expect(markup).toContain("accessoryTab");
+        expect(markup).toContain("popoverSurface");
+        expect(markup).toContain("mediaTile");
+        expect(markup).not.toContain("text-primary");
+        expect(markup).not.toContain("text-[#");
+        expect(markup).not.toContain("bg-[#");
         expect(markup).not.toContain("border-b");
         expect(markup).not.toContain("bg-[#eeeeff]");
         expect(markup.indexOf('data-asset-id="image-one"')).toBeLessThan(markup.indexOf('data-asset-id="image-two"'));

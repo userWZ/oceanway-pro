@@ -95,7 +95,8 @@ function DramaEpisodePanel({ project, episode, permanent, onOpenChange, onStageC
                     return (
                         <div
                             key={item.id}
-                            className={`group flex min-w-0 items-center rounded-md border transition ${active ? "border-violet-300 bg-violet-50/70 dark:border-violet-700/70 dark:bg-violet-950/25" : "border-transparent bg-transparent hover:border-border hover:bg-muted/60"}`}
+                            className={`group flex min-w-0 items-center rounded-md border transition ${active ? "border-[var(--ocean-glass-control-edge-strong)] bg-[var(--ocean-glass-strong)]" : "border-transparent bg-transparent hover:border-border hover:bg-muted/60"}`}
+                            data-drama-episode-item={active ? "active" : "idle"}
                         >
                             <button
                                 type="button"
@@ -108,7 +109,7 @@ function DramaEpisodePanel({ project, episode, permanent, onOpenChange, onStageC
                                 aria-label={`打开${item.title}`}
                             >
                                 <span
-                                    className={`grid size-8 shrink-0 place-items-center rounded text-[11px] font-semibold tabular-nums ${active ? "bg-violet-100 text-violet-700 dark:bg-violet-900/45 dark:text-violet-300" : "border border-border bg-background text-muted-foreground"}`}
+                                    className={`grid size-8 shrink-0 place-items-center rounded text-[11px] font-semibold tabular-nums ${active ? "border border-[var(--ocean-air-focus)] bg-[var(--ocean-air-focus)] text-[var(--ocean-air-on-primary)]" : "border border-border bg-background text-muted-foreground"}`}
                                 >
                                     {String(index + 1).padStart(2, "0")}
                                 </span>
@@ -252,10 +253,11 @@ export function DramaWorkspaceHeader({
                                 onClick={() => onStageChange(item.value)}
                                 aria-label={`切换到${item.label}`}
                                 aria-current={active ? "step" : undefined}
-                                className={`relative flex h-11 min-w-[74px] items-center justify-center gap-2 px-3 text-xs font-medium transition sm:min-w-[96px] ${active ? "bg-violet-50 text-violet-700 after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-violet-600 dark:bg-violet-950/30 dark:text-violet-300 dark:after:bg-violet-400" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
+                                className={`relative flex h-11 min-w-[74px] items-center justify-center gap-2 px-3 text-xs font-medium transition sm:min-w-[96px] ${active ? "bg-[var(--ocean-glass-strong)] text-foreground after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-[var(--ocean-air-focus)]" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
+                                data-drama-stage-tab={active ? "active" : "idle"}
                             >
                                 <span
-                                    className={`grid size-5 shrink-0 place-items-center rounded-full border text-[10px] tabular-nums ${active ? "border-violet-500 bg-violet-600 text-white dark:border-violet-400 dark:bg-violet-400 dark:text-violet-950" : "border-border bg-background"}`}
+                                    className={`grid size-5 shrink-0 place-items-center rounded-full border text-[10px] tabular-nums ${active ? "border-[var(--ocean-air-focus)] bg-[var(--ocean-air-focus)] text-[var(--ocean-air-on-primary)]" : "border-border bg-background"}`}
                                 >
                                     {index + 1}
                                 </span>
@@ -287,7 +289,7 @@ export function DramaWorkspaceHeader({
                 </Tooltip>
                 <Tooltip title={agentOpen ? "收起项目 Agent" : "打开项目 Agent"}>
                     <Button
-                        className={`!size-9 !min-w-9 !px-0 ${agentOpen ? "!border-violet-300 !bg-violet-50 !text-violet-700 dark:!border-violet-700 dark:!bg-violet-950/35 dark:!text-violet-300" : ""}`}
+                        className={`!size-9 !min-w-9 !px-0 ${agentOpen ? "!border-[var(--ocean-glass-control-edge-strong)] !bg-[var(--ocean-glass-strong)] !text-foreground" : ""}`}
                         icon={<Bot className="size-4" />}
                         onClick={onToggleAgent}
                         aria-label={agentOpen ? "收起项目 Agent" : "打开项目 Agent"}
@@ -360,7 +362,7 @@ export function DramaScriptPanel({
                             <DramaSourceImport project={project} onImported={() => onStageChange("script")} />
                             <Button
                                 type="primary"
-                                className="!h-8 !px-2.5 enabled:!border-violet-600 enabled:!bg-violet-600 enabled:!text-white enabled:hover:!border-violet-500 enabled:hover:!bg-violet-500 dark:enabled:!border-violet-400 dark:enabled:!bg-violet-400 dark:enabled:!text-violet-950"
+                                className="!h-8 !px-2.5 enabled:!border-[var(--ocean-air-action-fill)] enabled:!bg-[var(--ocean-air-action-fill)] enabled:!text-[var(--ocean-air-on-primary)] enabled:hover:!border-[var(--ocean-air-action-hover)] enabled:hover:!bg-[var(--ocean-air-action-hover)]"
                                 size="small"
                                 icon={<Sparkles className="size-3.5" />}
                                 loading={analyzing}
@@ -379,7 +381,7 @@ export function DramaScriptPanel({
                     }
                 />
             </div>
-            <div className="mt-3 flex min-h-0 flex-1 overflow-hidden bg-transparent">
+            <div className="mt-3 flex min-h-0 flex-1 overflow-hidden bg-transparent" data-drama-script-surface>
                 <DramaScriptWorkspace project={project} episode={episode} selectedShotId={selectedShotId} onSelectedShotChange={onSelectedShotChange} analyzing={analyzing} onAnalyze={onAnalyze} />
             </div>
         </div>

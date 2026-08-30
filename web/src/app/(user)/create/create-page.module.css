@@ -1,0 +1,508 @@
+.root {
+    isolation: isolate;
+    position: relative;
+    background:
+        radial-gradient(ellipse at 78% 12%, color-mix(in srgb, var(--ocean-air-sky) 9%, transparent), transparent 42%), radial-gradient(ellipse at 18% 86%, color-mix(in srgb, var(--ocean-air-spotlight) 52%, transparent), transparent 44%),
+        linear-gradient(145deg, color-mix(in srgb, var(--ocean-air-background) 94%, var(--ocean-air-surface)), var(--ocean-air-background));
+    color: var(--ocean-air-text);
+}
+
+.root::before {
+    position: absolute;
+    z-index: 0;
+    inset: -18%;
+    pointer-events: none;
+    content: "";
+    background: radial-gradient(circle at 24% 28%, color-mix(in srgb, var(--ocean-air-sky) 10%, transparent), transparent 24%), radial-gradient(circle at 74% 66%, color-mix(in srgb, var(--ocean-air-primary) 7%, transparent), transparent 28%);
+    filter: blur(46px);
+    opacity: 0.58;
+    animation: ocean-create-drift 24s ease-in-out infinite alternate;
+}
+
+.root > * {
+    position: relative;
+    z-index: 1;
+}
+
+.composer {
+    color: var(--ocean-air-text);
+}
+
+.composerSurface {
+    width: 100%;
+    padding: clamp(0.35rem, 1vw, 0.75rem);
+    border-radius: 28px;
+    background: color-mix(in srgb, var(--ocean-air-surface) 72%, transparent);
+    box-shadow: 0 18px 48px color-mix(in srgb, var(--ocean-air-shadow) 12%, transparent);
+}
+
+@media (max-width: 640px) {
+    .composerSurface {
+        border-radius: 22px;
+        padding: 0.25rem;
+    }
+}
+
+.composer :global(.creative-composer-input) {
+    color: var(--ocean-air-text);
+}
+
+.composer :global(.creative-composer-input)::placeholder {
+    color: var(--ocean-air-text-quiet);
+}
+
+/*
+ * The create surface is intentionally composed from the same semantic
+ * material tokens as the rest of the Ocean Foundation.  Child workbench
+ * components still own their layout classes, while these hooks provide one
+ * predictable glass treatment for cards, controls and status affordances.
+ */
+.glassPanel {
+    background: color-mix(in srgb, var(--ocean-glass) 72%, transparent) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    box-shadow: var(--ocean-glass-shadow-compact) !important;
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturate));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturate));
+}
+
+.glassPanel:hover {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    box-shadow: var(--ocean-glass-shadow) !important;
+}
+
+.glassSubtle {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 86%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-text-muted) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(var(--ocean-glass-saturate));
+    backdrop-filter: blur(22px) saturate(var(--ocean-glass-saturate));
+}
+
+.glassControl {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 88%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-text-muted) !important;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.glassControl:hover,
+.glassControl:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 74%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    color: var(--ocean-air-text) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 12%, transparent);
+}
+
+.glassControl[data-active="true"],
+.glassControl[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 88%, transparent) !important;
+    border-color: var(--ocean-air-border-strong) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.neutralText {
+    color: var(--ocean-air-text) !important;
+}
+
+.mutedText {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.quietText {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.primaryIcon {
+    color: var(--ocean-air-primary) !important;
+}
+
+.successText {
+    color: var(--ocean-air-success-text) !important;
+}
+
+.warningText {
+    color: var(--ocean-air-warning-text) !important;
+}
+
+.dangerText {
+    color: var(--ocean-air-danger-text) !important;
+}
+
+.dangerControl {
+    background: color-mix(in srgb, var(--ocean-air-danger) 10%, var(--ocean-glass-subtle)) !important;
+    border: 1px solid color-mix(in srgb, var(--ocean-air-danger) 35%, var(--ocean-glass-edge)) !important;
+    color: var(--ocean-air-danger-text) !important;
+}
+
+.dangerControl:hover,
+.dangerControl:focus-visible {
+    background: color-mix(in srgb, var(--ocean-air-danger) 16%, var(--ocean-glass-strong)) !important;
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 54%, var(--ocean-glass-edge)) !important;
+}
+
+.primaryControl {
+    background: var(--ocean-air-action-fill) !important;
+    border-color: var(--ocean-air-action-fill) !important;
+    color: var(--ocean-air-on-primary) !important;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--ocean-air-action-fill) 24%, transparent) !important;
+}
+
+.primaryControl:hover,
+.primaryControl:focus-visible {
+    background: var(--ocean-air-action-hover) !important;
+    border-color: var(--ocean-air-action-hover) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.primaryControl:disabled {
+    background: color-mix(in srgb, var(--ocean-air-surface-strong) 82%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    box-shadow: none !important;
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.softIcon {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.mediaTile {
+    background: color-mix(in srgb, var(--ocean-air-surface-soft) 72%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+}
+
+.mediaTile:hover {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+}
+
+.mediaTile:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 34%, transparent);
+    outline-offset: 2px;
+}
+
+.accessoryTypeBar {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 92%, transparent);
+    border-color: var(--ocean-glass-control-edge);
+    -webkit-backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturate));
+    backdrop-filter: blur(18px) saturate(var(--ocean-glass-saturate));
+}
+
+.accessoryTab {
+    border: 1px solid transparent;
+    color: var(--ocean-air-text-muted);
+}
+
+.accessoryTab:hover,
+.accessoryTab:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 66%, transparent);
+    color: var(--ocean-air-text);
+}
+
+.accessoryTab[data-active="true"] {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 86%, transparent);
+    border-color: var(--ocean-glass-control-edge);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text);
+}
+
+.accessoryScrollTop,
+.accessoryScrollBottom {
+    color: var(--ocean-air-text-quiet);
+}
+
+.accessoryScrollTop {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--ocean-glass-solid) 92%, transparent), color-mix(in srgb, var(--ocean-glass-solid) 62%, transparent) 50%, transparent);
+}
+
+.accessoryScrollBottom {
+    background: linear-gradient(to top, color-mix(in srgb, var(--ocean-glass-solid) 92%, transparent), color-mix(in srgb, var(--ocean-glass-solid) 62%, transparent) 50%, transparent);
+}
+
+.mediaFallback {
+    background: color-mix(in srgb, var(--ocean-air-surface-soft) 76%, transparent);
+    color: var(--ocean-air-text-muted);
+}
+
+.mediaPreview {
+    background: var(--ocean-air-deep);
+}
+
+.frameSlot {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 70%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text-muted);
+    -webkit-backdrop-filter: blur(22px) saturate(var(--ocean-glass-saturate));
+    backdrop-filter: blur(22px) saturate(var(--ocean-glass-saturate));
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        color 180ms ease;
+}
+
+.frameSlot:hover,
+.frameSlot:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 88%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    box-shadow: var(--ocean-glass-shadow);
+    color: var(--ocean-air-text);
+}
+
+.frameSlot:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 34%, transparent);
+    outline-offset: 2px;
+}
+
+.frameSlot[data-selected="true"] {
+    border-color: var(--ocean-air-border-strong);
+}
+
+.frameRemove {
+    position: absolute;
+    top: -3px;
+    right: -2px;
+    z-index: 10;
+    display: grid;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--ocean-air-text);
+    cursor: pointer;
+}
+
+.frameRemove::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--ocean-glass-edge);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ocean-glass-solid) 94%, transparent);
+    box-shadow: 0 2px 7px var(--ocean-air-shadow-soft);
+    content: "";
+    transform: translate(-50%, -50%);
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+}
+
+.frameRemove:hover,
+.frameRemove:focus-visible {
+    color: var(--ocean-air-danger-text);
+}
+
+.frameRemove:hover::before,
+.frameRemove:focus-visible::before {
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 38%, var(--ocean-glass-edge));
+    background: color-mix(in srgb, var(--ocean-air-danger) 12%, var(--ocean-glass-solid));
+}
+
+.frameRemove svg {
+    position: relative;
+    z-index: 1;
+}
+
+.statusBadge {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 82%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.popoverSurface {
+    background: color-mix(in srgb, var(--ocean-glass-solid) 90%, transparent) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    box-shadow: var(--ocean-glass-shadow) !important;
+    color: var(--ocean-air-text) !important;
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturate));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturate));
+}
+
+.sectionRule {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.panelSurface {
+    background: color-mix(in srgb, var(--ocean-glass) 84%, transparent) !important;
+    color: var(--ocean-air-text) !important;
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturate));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturate));
+}
+
+.tabBar {
+    border-color: var(--ocean-glass-divider) !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.tabBar :global(.ant-tabs-tab-btn) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.tabBar :global(.ant-tabs-tab-active .ant-tabs-tab-btn) {
+    color: var(--ocean-air-text) !important;
+}
+
+.tabBar :global(.ant-tabs-ink-bar) {
+    background: var(--ocean-air-primary) !important;
+}
+
+.mediaOverlay {
+    background: color-mix(in srgb, var(--ocean-air-deep) 72%, transparent) !important;
+    border: 1px solid color-mix(in srgb, var(--ocean-air-on-primary) 34%, transparent);
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.assetSelected {
+    background: color-mix(in srgb, var(--ocean-air-primary) 10%, var(--ocean-glass-strong)) !important;
+    border-color: var(--ocean-air-border-strong) !important;
+}
+
+.assetAction {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.assetAction:hover,
+.assetAction[aria-pressed="true"] {
+    color: var(--ocean-air-text) !important;
+}
+
+.searchSurface :global(.ant-input-affix-wrapper),
+.searchSurface :global(.ant-input) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 90%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.searchSurface :global(.ant-input::placeholder) {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.categoryControl {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 90%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.categoryControl:hover,
+.categoryControl:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 82%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.emptyIcon {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-primary) !important;
+}
+
+.resultFrame {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 78%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    box-shadow: var(--ocean-glass-shadow-compact) !important;
+}
+
+.videoProgress {
+    --creative-progress: 0%;
+    background: linear-gradient(
+        90deg,
+        var(--ocean-air-on-primary) 0%,
+        var(--ocean-air-on-primary) var(--creative-progress),
+        color-mix(in srgb, var(--ocean-air-on-primary) 30%, transparent) var(--creative-progress),
+        color-mix(in srgb, var(--ocean-air-on-primary) 30%, transparent) 100%
+    );
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .glassPanel,
+    .glassSubtle,
+    .glassControl,
+    .popoverSurface,
+    .panelSurface,
+    .accessoryTypeBar,
+    .frameSlot {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .glassPanel,
+    .glassSubtle,
+    .glassControl,
+    .popoverSurface,
+    .panelSurface,
+    .mediaTile,
+    .statusBadge,
+    .accessoryTypeBar,
+    .accessoryTab,
+    .frameSlot,
+    .mediaFallback {
+        background: Canvas !important;
+        border-color: CanvasText !important;
+        box-shadow: none !important;
+        color: CanvasText !important;
+    }
+
+    .frameRemove::before {
+        background: Canvas;
+        border-color: CanvasText;
+        box-shadow: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .accessoryTab,
+    .frameSlot,
+    .frameRemove::before {
+        transition: none;
+    }
+}
+
+@keyframes ocean-create-drift {
+    0% {
+        transform: translate3d(-2%, -1%, 0) scale(0.98);
+    }
+
+    100% {
+        transform: translate3d(2%, 1%, 0) scale(1.02);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .root::before {
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .root {
+        background: var(--ocean-air-background);
+    }
+
+    .root::before {
+        display: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .root {
+        background: Canvas;
+        color: CanvasText;
+    }
+
+    .root::before {
+        display: none;
+    }
+}

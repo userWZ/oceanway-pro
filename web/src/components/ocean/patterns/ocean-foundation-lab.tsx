@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Box, ChevronRight, CircleCheck, Filter, Info, LayoutPanelTop, Maximize2, PanelRight, Plus, RotateCcw, Sparkles, Table2 } from "lucide-react";
+import { Bell, BookOpen, Box, Check, ChevronRight, CircleCheck, Filter, Info, LayoutPanelTop, Maximize2, PanelRight, Plus, RotateCcw, SlidersHorizontal, Sparkles, Table2 } from "lucide-react";
 import { useId, useState } from "react";
 
 import { OceanAnimatedList } from "../motion/ocean-animated-list";
@@ -21,6 +21,12 @@ import { OceanMobileDrawer } from "../layout/ocean-mobile-drawer";
 import { OceanCanvasStage } from "../foundation/ocean-canvas-stage";
 import { OceanContentCard } from "../foundation/ocean-content-card";
 import { OceanContextRail } from "../foundation/ocean-context-rail";
+import { OceanCheckbox, OceanNotice, OceanSwitch, OceanTooltip } from "../foundation/ocean-feedback";
+import { OceanPagination, OceanRangeField, OceanSegmentedControl } from "../foundation/ocean-controls";
+import { OceanPositiveNumberField, OceanSuggestedPositiveIntegerField, OceanSwitchPreference, OceanVideoQualityField } from "../foundation/ocean-preference-fields";
+import { OceanMediaBrowser } from "./ocean-media-browser";
+import { OceanPromptCard } from "./ocean-prompt-card";
+import { OceanPromptDetail } from "./ocean-prompt-detail";
 import { OceanLoadingShell } from "../foundation/ocean-loading-shell";
 import { OceanStatusCluster } from "../foundation/ocean-status-cluster";
 import { OceanUtilityControl } from "../foundation/ocean-utility-control";
@@ -49,6 +55,26 @@ const REACT_BITS_CANDIDATES = [
     { id: "gradient-text", name: "GradientText", use: "Eyebrow", runtime: "CSS / token only", status: "Ocean 适配" },
 ] as const;
 
+const PROMPT_DEMO = {
+    id: "prompt-coastal-brand",
+    title: "清透海岸品牌视觉",
+    content: "以清晨海岸为灵感，保留克制留白、柔和蓝灰层次与轻微胶片颗粒，输出一组可延展的品牌视觉参考。",
+    cover: { src: "/oceanway-workspace/brand-visual-board.webp", alt: "清透海岸品牌视觉参考" },
+    category: "品牌",
+    tags: ["海岸", "留白", "品牌"],
+    createdLabel: "2025-05-20",
+    updatedLabel: "刚刚",
+    sourceLabel: "OceanWay 组件实验室 · view model",
+} as const;
+
+const MEDIA_DEMO = [
+    { id: "wave", kind: "image" as const, src: "/oceanway-workspace/particle-wave-premium.webp", thumbnailSrc: "/oceanway-workspace/particle-wave.webp", alt: "海浪粒子背景", label: "海浪背景", aspectRatio: "16 / 10" },
+    { id: "board", kind: "image" as const, src: "/oceanway-workspace/product-concept-board.webp", alt: "产品概念板", label: "产品概念", aspectRatio: "4 / 3" },
+    { id: "video", kind: "video" as const, poster: "/oceanway-workspace/particle-wave.webp", alt: "产品短片预览", label: "短片预览", aspectRatio: "16 / 9" },
+    { id: "voice", kind: "audio" as const, alt: "品牌旁白音频", label: "品牌旁白", aspectRatio: "16 / 9" },
+    { id: "brief", kind: "document" as const, alt: "品牌方案文档", label: "品牌方案", aspectRatio: "4 / 3" },
+] as const;
+
 /** Gate 1 contract playground for the shared shell, overlays and data controls. */
 export function OceanFoundationLab() {
     const titleId = useId();
@@ -60,6 +86,17 @@ export function OceanFoundationLab() {
     const [filter, setFilter] = useState("all");
     const [tableState, setTableState] = useState<"ready" | "loading" | "empty" | "error">("ready");
     const [event, setEvent] = useState("等待交互");
+    const [settingsEnabled, setSettingsEnabled] = useState(true);
+    const [termsAccepted, setTermsAccepted] = useState(false);
+    const [noticeVisible, setNoticeVisible] = useState(true);
+    const [rangePreview, setRangePreview] = useState(0.62);
+    const [modePreview, setModePreview] = useState("image");
+    const [pagePreview, setPagePreview] = useState(3);
+    const [qualityPreview, setQualityPreview] = useState("1080p");
+    const [durationPreview, setDurationPreview] = useState(10);
+    const [strengthPreview, setStrengthPreview] = useState(1.25);
+    const [autoEnhance, setAutoEnhance] = useState(true);
+    const [mediaPreviewId, setMediaPreviewId] = useState<string>(MEDIA_DEMO[0].id);
 
     const filteredRows = filter === "all" ? DEMO_ROWS : DEMO_ROWS.filter((row) => row.state === filter);
 
@@ -135,7 +172,117 @@ export function OceanFoundationLab() {
                     />
                     <p className={styles.note}>活动项使用中性材质填充；蓝色只保留给图形动作、焦点和实心操作。</p>
                 </OceanGlassCard>
+
+                <OceanGlassCard as="section" variant="card" className={styles.panel}>
+                    <div className={styles.panelTitle}>
+                        <Info aria-hidden="true" />
+                        <strong>反馈与设置原子</strong>
+                        <small>Notice · Tooltip · Switch · Checkbox</small>
+                    </div>
+                    <div className={styles.feedbackStack}>
+                        {noticeVisible ? (
+                            <OceanNotice
+                                tone="info"
+                                title="组件状态已同步"
+                                description="这是内联提示，不拥有全局 toast 或定时器。"
+                                dismissible
+                                onDismiss={() => setNoticeVisible(false)}
+                                action={
+                                    <OceanTooltip content="只演示回调边界" side="bottom">
+                                        <Button size="sm" variant="ghost" onClick={() => setEvent("Notice action 已触发")}>
+                                            查看说明
+                                        </Button>
+                                    </OceanTooltip>
+                                }
+                            />
+                        ) : (
+                            <Button size="sm" variant="ghost" onClick={() => setNoticeVisible(true)}>
+                                恢复提示
+                            </Button>
+                        )}
+                        <OceanSwitch label="启用动态反馈" description="保留轻量过渡；reduced-motion 时自动静态化。" checked={settingsEnabled} onCheckedChange={setSettingsEnabled} />
+                        <OceanCheckbox label="接受组件使用规范" description="原子组件只接 props 和回调，不读取页面业务状态。" checked={termsAccepted} onCheckedChange={setTermsAccepted} />
+                    </div>
+                </OceanGlassCard>
+
+                <OceanGlassCard as="section" variant="card" className={styles.panel}>
+                    <div className={styles.panelTitle}>
+                        <SlidersHorizontal aria-hidden="true" />
+                        <strong>输入与浏览控件</strong>
+                        <small>无业务副作用</small>
+                    </div>
+                    <div className={styles.controlPreviewGrid}>
+                        <OceanRangeField id="lab-softness" label="背景柔化" description="原生 range + token track" value={rangePreview} min={0} max={1} step={0.01} formatValue={(value) => `${Math.round(value * 100)}%`} onValueChange={setRangePreview} />
+                        <OceanSegmentedControl
+                            label="创作模式"
+                            value={modePreview}
+                            onValueChange={setModePreview}
+                            options={[
+                                { value: "agent", label: "Agent" },
+                                { value: "image", label: "图片" },
+                                { value: "video", label: "视频" },
+                            ]}
+                        />
+                        <OceanPagination currentPage={pagePreview} totalPages={12} onPageChange={setPagePreview} label="组件实验分页" />
+                        <OceanVideoQualityField
+                            value={qualityPreview}
+                            options={[
+                                { value: "720p", label: "高清 720p", shortLabel: "720p" },
+                                { value: "1080p", label: "全高清 1080p", shortLabel: "1080p" },
+                                { value: "1440p", label: "超清 1440p", shortLabel: "1440p" },
+                            ]}
+                            onValueChange={setQualityPreview}
+                        />
+                        <OceanSuggestedPositiveIntegerField
+                            label="视频时长"
+                            ariaLabel="输入视频时长"
+                            value={durationPreview}
+                            suffix="秒"
+                            options={[
+                                { value: 5, label: "5 秒" },
+                                { value: 10, label: "10 秒" },
+                            ]}
+                            onValueChange={setDurationPreview}
+                        />
+                        <OceanPositiveNumberField label="采样强度" ariaLabel="输入采样强度" value={strengthPreview} suffix="x" onValueChange={setStrengthPreview} />
+                        <OceanSwitchPreference label="自动增强" description="仅展示受控回调，不触发生成。" checked={autoEnhance} onCheckedChange={setAutoEnhance} />
+                    </div>
+                    <p className={styles.note}>这些控件只承载 props、键盘语义和回调；产品限制、模型能力与计费规则由页面 adapter 决定。</p>
+                </OceanGlassCard>
             </div>
+
+            <OceanGlassCard as="section" variant="card" className={styles.panelWide} data-ocean-candidate-preview="true">
+                <div className={styles.panelTitle}>
+                    <BookOpen aria-hidden="true" />
+                    <strong>Prompt / Media view models</strong>
+                    <small>adapter 边界 · 无业务请求</small>
+                </div>
+                <div className={styles.collectionPreviewGrid}>
+                    <OceanPromptCard
+                        item={PROMPT_DEMO}
+                        layout="card"
+                        motion
+                        onOpen={() => setEvent("PromptCard 已打开 · 仅回调边界")}
+                        onPreview={() => setEvent("PromptCard 预览已触发")}
+                        onAction={() => setEvent("PromptCard 操作已触发")}
+                        actionLabel="插入提示词"
+                        actionAriaLabel="插入"
+                        actionIcon={<Check aria-hidden="true" />}
+                    />
+                    <OceanPromptDetail prompt={PROMPT_DEMO} motion onAction={() => setEvent("PromptDetail 复制已触发")} onSave={() => setEvent("PromptDetail 保存已触发")} />
+                    <OceanMediaBrowser
+                        items={MEDIA_DEMO}
+                        activeId={mediaPreviewId}
+                        motion
+                        onActiveChange={(item) => {
+                            setMediaPreviewId(item.id);
+                            setEvent(`MediaBrowser 已切换 · ${item.label}`);
+                        }}
+                        title="媒体浏览器示例"
+                    />
+                </div>
+                <p className={styles.note}>卡片、详情和媒体轨道只接收已整理的 view model；图片 URL、日期格式化、权限、复制和保存由页面 adapter 负责。缩略图使用 OceanGlareHover，集合进入使用 AnimatedList，均可在 reduced-motion / transparency 下静态化。</p>
+            </OceanGlassCard>
 
             <OceanGlassCard as="section" variant="card" className={styles.panel}>
                 <div className={styles.panelTitle}>

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 describe("create Agent home layout", () => {
     it("keeps Agent input, recent work and reusable public inspiration in one flow", async () => {
         const [page, composer, messages, conversationList, generationControls, preferences, overview, inspiration, previewModal] = await Promise.all([
-            readFile(resolve(process.cwd(), "src/app/(user)/create/page.tsx"), "utf8"),
+            readFile(resolve(process.cwd(), "src/app/home/home-agent-workspace.tsx"), "utf8"),
             readFile(resolve(process.cwd(), "src/app/(user)/create/components/creative-composer.tsx"), "utf8"),
             readFile(resolve(process.cwd(), "src/app/(user)/create/components/creative-messages.tsx"), "utf8"),
             readFile(resolve(process.cwd(), "src/app/(user)/create/components/creative-conversation-list.tsx"), "utf8"),
@@ -41,13 +41,17 @@ describe("create Agent home layout", () => {
         expect(pageTools).not.toContain("bg-");
         expect(page).toContain("w-[min(280px,24vw)]");
         expect(page).not.toContain("w-[320px]");
-        expect(conversationList).toContain('className="flex h-9 w-full');
+        expect(conversationList).toContain("flex h-9 w-full");
         expect(conversationList).toContain("group flex min-h-13");
         expect(page).not.toContain("最近创作");
         expect(page).toContain("<CreateInspirationGallery");
         expect(page.indexOf("<CreateWorkbenchOverview")).toBeLessThan(page.indexOf("<CreateInspirationGallery"));
         expect(page).toContain("usePublicImage");
         expect(composer).toContain('centered ? "max-w-[1080px]"');
+        expect(composer).toContain("<OceanGlassSurface");
+        expect(composer).toContain('surfaceId="create-agent"');
+        expect(composer).toContain('surfaceId="create-agent-compact"');
+        expect(composer).toContain('className="flex min-w-0 flex-1 items-center gap-2"');
         expect(composer).toContain('data-compact="true"');
         expect(composer).toContain('data-compact="false"');
         expect(composer).toContain("allMediaAttachments.map");

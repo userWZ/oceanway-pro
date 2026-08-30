@@ -4,10 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { Dropdown, Modal } from "antd";
 import { BookOpen, Bot, LibraryBig, Menu, Redo2, Sparkles, Trash2, Undo2, Upload } from "lucide-react";
 
+import { OceanGlassCard } from "@/components/ocean";
 import { UserStatusActions } from "@/components/layout/user-status-actions";
 import { canvasThemes } from "@/lib/canvas-theme";
+import { cn } from "@/lib/utils";
 import { useThemeStore } from "@/stores/use-theme-store";
 import type { CanvasProjectSaveState } from "../stores/use-canvas-store";
+
+import styles from "./canvas-editor-chrome.module.css";
 
 export function CanvasTopBar({
     title,
@@ -83,8 +87,8 @@ export function CanvasTopBar({
 
     return (
         <>
-            <div className="canvas-topbar pointer-events-none absolute left-0 right-0 top-0 z-50 flex h-16 items-center justify-between gap-2 px-3 sm:h-20 sm:px-6" data-save-status={saveState?.status || "saved"}>
-                <div className="canvas-topbar-left pointer-events-auto flex min-w-0 items-center gap-2 sm:gap-3">
+            <div className="canvas-topbar pointer-events-none absolute left-0 right-0 top-0 z-50 flex h-16 items-center justify-between gap-2 px-3 sm:h-20 sm:px-6" data-save-status={saveState?.status || "saved"} data-ocean-chrome="topbar">
+                <OceanGlassCard as="div" variant="card" className={cn("canvas-topbar-left pointer-events-auto flex min-w-0 items-center gap-2 sm:gap-3", styles.topbarGroup)} data-ocean-chrome-surface="topbar-left">
                     <Dropdown
                         open={menuOpen}
                         onOpenChange={setMenuOpen}
@@ -104,7 +108,7 @@ export function CanvasTopBar({
                             ],
                         }}
                     >
-                        <button ref={menuTriggerRef} type="button" className="grid size-9 place-items-center rounded-full transition hover:bg-black/5 dark:hover:bg-white/10" style={{ color: theme.node.text }} aria-label="打开画布菜单">
+                        <button ref={menuTriggerRef} type="button" className={cn("grid size-9 place-items-center rounded-full transition", styles.iconButton)} style={{ color: theme.node.text }} aria-label="打开画布菜单">
                             <Menu className="size-5" />
                         </button>
                     </Dropdown>
@@ -126,7 +130,7 @@ export function CanvasTopBar({
                         ) : (
                             <button
                                 type="button"
-                                className="canvas-topbar-title-button max-w-[min(34vw,280px)] truncate border-b border-dashed border-transparent text-left text-sm font-semibold tracking-normal transition hover:border-current sm:text-base"
+                                className="canvas-topbar-title-button max-w-[min(34vw,280px)] truncate !overflow-hidden border-b border-dashed border-transparent text-left text-sm font-semibold tracking-normal transition hover:border-current sm:text-base"
                                 onDoubleClick={onStartTitleEditing}
                                 title="双击修改画布名称"
                             >
@@ -134,11 +138,11 @@ export function CanvasTopBar({
                             </button>
                         )}
                     </div>
-                    <span className="h-4 w-px shrink-0" style={{ background: theme.toolbar.border }} aria-hidden="true" />
+                    <span className={cn("h-4 w-px shrink-0", styles.divider)} aria-hidden="true" />
                     <button
                         type="button"
-                        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium transition hover:opacity-70 focus-visible:outline-none focus-visible:ring-2"
-                        style={{ background: assetsOpen ? theme.toolbar.itemHover : "transparent", color: theme.node.text }}
+                        className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg px-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2", styles.assetButton, assetsOpen && styles.activeControl)}
+                        style={{ color: theme.node.text }}
                         onClick={onToggleAssets}
                         aria-label={assetsOpen ? "关闭资产面板" : "打开资产面板"}
                         aria-expanded={assetsOpen}
@@ -146,16 +150,19 @@ export function CanvasTopBar({
                         <LibraryBig className="size-4" aria-hidden="true" />
                         <span className="hidden sm:inline">资产</span>
                     </button>
-                </div>
+                </OceanGlassCard>
 
-                <div className="canvas-topbar-actions pointer-events-auto flex min-w-0 items-center gap-1.5">
+                <OceanGlassCard as="div" variant="card" className={cn("canvas-topbar-actions pointer-events-auto flex min-w-0 items-center gap-1.5", styles.topbarGroup, styles.topbarActions)} data-ocean-chrome-surface="topbar-right">
                     {compactAgentStatus ? <CompactAgentStatus status={compactAgentStatus} onClick={onToggleAgent} /> : null}
                     <UserStatusActions variant="canvas" onOpenShortcuts={() => setShortcutsOpen(true)} />
                     {!agentOpen ? (
                         <button
                             type="button"
-                            className="canvas-agent-button inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl border px-2.5 text-sm font-medium shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/35 [&_svg]:size-4"
-                            style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.toolbar.item, boxShadow: colorTheme === "dark" ? "0 10px 30px rgba(0,0,0,.28)" : "0 10px 24px rgba(28,25,23,.08)" }}
+                            className={cn(
+                                "canvas-agent-button inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-xl px-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 [&_svg]:size-4",
+                                styles.agentButton,
+                            )}
+                            style={{ color: theme.toolbar.item }}
                             onClick={onToggleAgent}
                             aria-label="打开 Agent"
                         >
@@ -163,7 +170,7 @@ export function CanvasTopBar({
                             <span>Agent</span>
                         </button>
                     ) : null}
-                </div>
+                </OceanGlassCard>
             </div>
             <Modal title="快捷键" open={shortcutsOpen} onCancel={() => setShortcutsOpen(false)} footer={null} centered width={640}>
                 <div className="max-h-[min(72vh,620px)] space-y-0.5 overflow-y-auto border-t pt-3 text-sm" style={{ borderColor: theme.node.stroke }}>
@@ -199,11 +206,11 @@ function CompactAgentStatus({ status, onClick }: { status: { connected: boolean;
     const colorTheme = useThemeStore((state) => state.theme);
     const theme = canvasThemes[colorTheme];
     const label = status.connected ? "已连接到本地 Codex" : status.enabled ? status.activity || "连接中" : "正在连接本地 Codex";
-    const dotColor = status.connected ? "#22c55e" : status.enabled ? "#f59e0b" : theme.node.muted;
+    const dotColor = status.connected ? theme.node.successText : status.enabled ? theme.node.warningText : theme.node.muted;
     return (
         <button
             type="button"
-            className="flex h-9 min-w-0 items-center gap-2 rounded-lg px-2 text-sm font-medium transition hover:bg-black/5 dark:hover:bg-white/10"
+            className={cn("flex h-9 min-w-0 items-center gap-2 rounded-lg px-2 text-sm font-medium transition", styles.compactAgentStatus)}
             style={{ background: "transparent", color: theme.node.text }}
             onClick={onClick}
             title="打开本地 Codex 面板"
@@ -221,10 +228,7 @@ function Shortcut({ keys, value, theme }: { keys: string[]; value: string; theme
                 {keys.map((key, index) => (
                     <span key={`${key}-${index}`} className="flex items-center gap-1">
                         {index ? <span className="text-xs opacity-35">+</span> : null}
-                        <kbd
-                            className="min-w-9 rounded-md border px-2 py-1 text-center text-xs font-medium leading-4 shadow-[inset_0_-1px_0_rgba(0,0,0,.08),0_1px_2px_rgba(0,0,0,.06)]"
-                            style={{ borderColor: theme.toolbar.border, background: theme.toolbar.itemHover, color: theme.toolbar.item }}
-                        >
+                        <kbd className={cn("min-w-9 rounded-md border px-2 py-1 text-center text-xs font-medium leading-4", styles.shortcutKey)} style={{ borderColor: theme.toolbar.border, background: theme.toolbar.itemHover, color: theme.toolbar.item }}>
                             {key}
                         </kbd>
                     </span>

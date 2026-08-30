@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { App, Button, DatePicker, Form, Input, InputNumber, Modal, Pagination, Select, Switch, Tag } from "antd";
+import { App, Button, DatePicker, Form, Input, InputNumber, Pagination, Select, Switch, Tag } from "antd";
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import { Gift, Pencil, Plus, RefreshCw, Save, Send, TicketPercent, Trash2 } from "lucide-react";
@@ -9,6 +9,7 @@ import { Gift, Pencil, Plus, RefreshCw, Save, Send, TicketPercent, Trash2 } from
 import { AdminUserSearchSelect } from "@/components/admin/admin-user-identity";
 import type { BillingProduct, CouponTemplate } from "@/services/api/billing";
 import { adminProductLabel, createAdminCouponTemplate, deleteAdminCouponTemplate, grantAdminCoupon, listAdminCouponTemplates, type CouponTemplateInput, updateAdminCouponTemplate } from "@/services/api/admin-billing-commerce";
+import { OceanDialog, OceanGlassCard } from "@/components/ocean";
 
 const PAGE_SIZE = 12;
 
@@ -158,6 +159,7 @@ export function CouponTemplatePanel({ products, productsLoading }: { products: B
         modal.confirm({
             title: `删除“${template.name}”？`,
             content: "已发放的模板会受到保护；停止领取或使用时请改为停用。",
+            rootClassName: "admin-billing-dialog",
             okText: "确认删除",
             cancelText: "取消",
             okButtonProps: { danger: true },
@@ -179,7 +181,7 @@ export function CouponTemplatePanel({ products, productsLoading }: { products: B
     };
 
     return (
-        <section className="overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm shadow-stone-200/40 dark:border-stone-800 dark:bg-stone-950 dark:shadow-black/20">
+        <OceanGlassCard as="section" variant="panel" className="overflow-hidden" data-ocean-billing-surface="coupon-panel">
             <div className="flex items-start justify-between gap-3 border-b border-stone-200 p-3 sm:items-center sm:p-4 dark:border-stone-800">
                 <div className="min-w-0">
                     <h2 className="text-base font-semibold text-stone-950 dark:text-stone-100">优惠券</h2>
@@ -204,13 +206,18 @@ export function CouponTemplatePanel({ products, productsLoading }: { products: B
                     templates.map((template) => {
                         const state = templateState(template);
                         return (
-                            <article key={template.id} className="min-w-0 rounded-lg border border-stone-200 bg-stone-50/70 p-3 dark:border-stone-800 dark:bg-stone-900/40 sm:p-4">
+                            <article
+                                key={template.id}
+                                className="min-w-0 rounded-lg border border-stone-200 bg-stone-50/70 p-3 dark:border-stone-800 dark:bg-stone-900/40 sm:p-4"
+                                data-ocean-billing-surface="coupon-card"
+                                data-ocean-state={template.enabled ? "enabled" : "disabled"}
+                            >
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0">
                                         <div className="flex min-w-0 flex-wrap items-center gap-2">
                                             <TicketPercent className="size-4 shrink-0 text-rose-600 dark:text-rose-400" />
                                             <h3 className="truncate text-sm font-semibold text-stone-950 dark:text-stone-100">{template.name}</h3>
-                                            <Tag className="m-0" color={state.color}>
+                                            <Tag className="m-0" data-ocean-tone={state.tone}>
                                                 {state.label}
                                             </Tag>
                                         </div>
@@ -228,10 +235,10 @@ export function CouponTemplatePanel({ products, productsLoading }: { products: B
                                 </div>
                                 <div className="mt-3 flex min-w-0 flex-wrap gap-1.5">
                                     <Tag className="m-0">{template.productIds.length ? `${template.productIds.length} 个指定商品` : "全部商品"}</Tag>
-                                    <Tag className="m-0" color={template.stackWithPromotion ? "green" : "default"}>
+                                    <Tag className="m-0" data-ocean-tone={template.stackWithPromotion ? "success" : "neutral"}>
                                         {template.stackWithPromotion ? "可叠加活动" : "不叠加活动"}
                                     </Tag>
-                                    <Tag className="m-0" color={template.claimable ? "blue" : "default"}>
+                                    <Tag className="m-0" data-ocean-tone={template.claimable ? "info" : "neutral"}>
                                         {template.claimable ? "可主动领取" : "仅后台发放"}
                                     </Tag>
                                 </div>
@@ -253,13 +260,14 @@ export function CouponTemplatePanel({ products, productsLoading }: { products: B
             </div>
             {total > PAGE_SIZE ? <Pagination className="px-3 pb-4 sm:px-4" size="small" current={page} pageSize={PAGE_SIZE} total={total} showSizeChanger={false} onChange={setPage} /> : null}
 
-            <Modal
+            <OceanDialog
                 title={editing ? "编辑优惠券" : "创建优惠券"}
                 open={open}
                 width={820}
                 centered
                 destroyOnHidden
                 onCancel={() => (saving ? undefined : setOpen(false))}
+                rootClassName="admin-billing-dialog"
                 styles={{ body: { maxHeight: "min(72dvh, 720px)", overflowY: "auto", paddingTop: 8 } }}
                 footer={[
                     <Button key="cancel" disabled={saving} onClick={() => setOpen(false)}>
@@ -272,7 +280,7 @@ export function CouponTemplatePanel({ products, productsLoading }: { products: B
             >
                 <Form form={form} layout="vertical" onFinish={(value) => void save(value)}>
                     {editing?.issuedCount ? (
-                        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200">
+                        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/30 dark:text-amber-200" data-ocean-billing-surface="modal-note-warning">
                             优惠券已经发行，折扣、门槛、范围和有效期不可修改，只能调整说明、开关和发行总量。
                         </div>
                     ) : null}
@@ -341,15 +349,16 @@ export function CouponTemplatePanel({ products, productsLoading }: { products: B
                         </Form.Item>
                     </div>
                 </Form>
-            </Modal>
+            </OceanDialog>
 
-            <Modal
+            <OceanDialog
                 title="向用户发放优惠券"
                 open={grantOpen}
                 width={520}
                 centered
                 destroyOnHidden
                 onCancel={() => (granting ? undefined : setGrantOpen(false))}
+                rootClassName="admin-billing-dialog"
                 footer={[
                     <Button key="cancel" disabled={granting} onClick={() => setGrantOpen(false)}>
                         取消
@@ -367,18 +376,18 @@ export function CouponTemplatePanel({ products, productsLoading }: { products: B
                         <Select optionFilterProp="label" options={templates.filter((item) => item.enabled).map((item) => ({ value: item.id, label: `${item.name} · ${item.code}` }))} />
                     </Form.Item>
                 </Form>
-            </Modal>
-        </section>
+            </OceanDialog>
+        </OceanGlassCard>
     );
 }
 
 function templateState(template: CouponTemplate) {
     const now = Date.now();
-    if (!template.enabled) return { label: "已停用", color: "default" };
-    if (Date.parse(template.startsAt) > now) return { label: "待生效", color: "blue" };
-    if (Date.parse(template.endsAt) <= now) return { label: "已过期", color: "default" };
-    if (template.totalLimit > 0 && template.issuedCount >= template.totalLimit) return { label: "已领完", color: "orange" };
-    return { label: "发行中", color: "green" };
+    if (!template.enabled) return { label: "已停用", tone: "neutral" };
+    if (Date.parse(template.startsAt) > now) return { label: "待生效", tone: "info" };
+    if (Date.parse(template.endsAt) <= now) return { label: "已过期", tone: "neutral" };
+    if (template.totalLimit > 0 && template.issuedCount >= template.totalLimit) return { label: "已领完", tone: "warning" };
+    return { label: "发行中", tone: "success" };
 }
 
 function discountLabel(template: CouponTemplate) {
@@ -405,12 +414,16 @@ function Fact({ label, value }: { label: string; value: string }) {
 
 function Loading() {
     return (
-        <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-stone-200 px-3 py-10 text-sm text-stone-500 lg:col-span-2 dark:border-stone-800 dark:text-stone-400">
+        <div className="flex items-center justify-center gap-2 rounded-lg border border-dashed border-stone-200 px-3 py-10 text-sm text-stone-500 lg:col-span-2 dark:border-stone-800 dark:text-stone-400" data-ocean-billing-surface="coupon-loading">
             <RefreshCw className="size-4 animate-spin" /> 正在加载优惠券
         </div>
     );
 }
 
 function Empty() {
-    return <div className="rounded-lg border border-dashed border-stone-200 px-3 py-10 text-center text-sm text-stone-500 lg:col-span-2 dark:border-stone-800 dark:text-stone-400">暂无优惠券模板</div>;
+    return (
+        <div className="rounded-lg border border-dashed border-stone-200 px-3 py-10 text-center text-sm text-stone-500 lg:col-span-2 dark:border-stone-800 dark:text-stone-400" data-ocean-billing-surface="coupon-empty">
+            暂无优惠券模板
+        </div>
+    );
 }

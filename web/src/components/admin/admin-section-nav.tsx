@@ -26,7 +26,6 @@ import {
     PanelLeftOpen,
     PlugZap,
     ReceiptText,
-    Replace,
     SlidersHorizontal,
     Sparkles,
     TicketPercent,
@@ -41,6 +40,7 @@ import { SiteLogo } from "@/components/layout/site-logo";
 import type { PublicUser } from "@/lib/auth/store";
 import { DEFAULT_SITE_TITLE } from "@/lib/site-brand";
 import { usePublicSessionStore } from "@/stores/use-public-session-store";
+import styles from "./admin-shell.module.css";
 
 type AdminSection = { key: AdminSectionKey; label: string; description: string; shortDescription: string; icon: ReactNode };
 type AdminSectionGroup = { title: string; items: AdminSection[] };
@@ -90,7 +90,7 @@ export function AdminSectionNav({
                     type="button"
                     title={desktopCollapsed ? section.label : undefined}
                     aria-label={section.label}
-                    className={`admin-section-nav-item relative flex h-9 w-full min-w-0 items-center gap-2.5 rounded-md px-2.5 text-left text-sm transition ${active ? "is-active bg-zinc-100 font-medium text-zinc-950 dark:bg-zinc-900 dark:text-zinc-50" : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"}`}
+                    className={`admin-section-nav-item ${styles.navItem} relative flex h-9 w-full min-w-0 items-center gap-2.5 px-2.5 text-left text-sm transition ${active ? `is-active ${styles.navItemActive} font-medium` : ""}`}
                     onPointerEnter={() => onIntent?.(section.key)}
                     onPointerDown={() => onIntent?.(section.key)}
                     onFocus={() => onIntent?.(section.key)}
@@ -99,44 +99,44 @@ export function AdminSectionNav({
                         onMobileClose();
                     }}
                 >
-                    <span className="admin-section-nav-icon flex size-4 shrink-0 items-center justify-center">{section.icon}</span>
+                    <span className={`${styles.navIcon} admin-section-nav-icon flex size-4 shrink-0 items-center justify-center`}>{section.icon}</span>
                     <span className="admin-section-nav-copy min-w-0 truncate">{section.label}</span>
                 </button>
             );
         });
 
     return (
-        <aside className={`admin-section-nav h-dvh min-w-0 border-r border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950 lg:sticky lg:top-0 lg:z-40 ${mobileOpen ? "is-open" : ""} ${desktopCollapsed ? "is-collapsed" : ""}`}>
-            <div className="admin-section-nav-shell flex h-full max-w-full flex-col overflow-hidden">
-                <div className="admin-section-mobile-head flex h-[58px] shrink-0 items-center justify-between border-b border-zinc-200 px-3 dark:border-zinc-800 lg:hidden">
+        <aside className={`${styles.nav} admin-section-nav h-dvh min-w-0 lg:sticky lg:top-0 lg:z-40 ${mobileOpen ? "is-open" : ""} ${desktopCollapsed ? "is-collapsed" : ""}`}>
+            <div className={`${styles.navShell} admin-section-nav-shell flex h-full max-w-full flex-col overflow-hidden`}>
+                <div className={`${styles.navHead} admin-section-mobile-head flex h-[58px] shrink-0 items-center justify-between px-3 lg:hidden`}>
                     <button
                         type="button"
-                        className="admin-section-nav-toggle flex size-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-700 transition hover:bg-zinc-50 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900"
+                        className={`${styles.navToggle} admin-section-nav-toggle flex size-8 shrink-0 items-center justify-center transition`}
                         aria-label={mobileOpen ? "收起后台侧边栏" : "展开后台侧边栏"}
                         aria-expanded={mobileOpen}
                         onClick={onMobileToggle}
                     >
                         {mobileOpen ? <X className="size-4" /> : <Menu className="size-4" />}
                     </button>
-                    <Link href="/" className="admin-section-mobile-brand flex min-w-0 flex-1 items-center gap-2.5 px-1 text-zinc-950 dark:text-zinc-100" onClick={onMobileClose}>
+                    <Link href="/" className={`${styles.navBrand} admin-section-mobile-brand flex min-w-0 flex-1 items-center gap-2.5 px-1`} onClick={onMobileClose}>
                         <SiteLogo logoUrl={site.logoUrl} className="size-7" />
                         <span className="min-w-0">
                             <span className="block truncate text-sm font-semibold">{site.title}</span>
-                            <span className="block truncate text-[10px] text-zinc-400 dark:text-zinc-500">管理控制台</span>
+                            <span className={`${styles.navBrandSecondary} block truncate text-[10px]`}>管理控制台</span>
                         </span>
                     </Link>
                 </div>
-                <div className="admin-section-desktop-head hidden h-[58px] shrink-0 min-w-0 items-center gap-2 border-b border-zinc-200 px-3 dark:border-zinc-800 lg:flex">
-                    <Link href="/" className="admin-section-brand flex min-w-0 flex-1 items-center gap-2.5 text-zinc-950 dark:text-zinc-100">
+                <div className={`${styles.navHead} admin-section-desktop-head hidden h-[58px] shrink-0 min-w-0 items-center gap-2 px-3 lg:flex`}>
+                    <Link href="/" className={`${styles.navBrand} admin-section-brand flex min-w-0 flex-1 items-center gap-2.5`}>
                         <SiteLogo logoUrl={site.logoUrl} className="size-7" />
                         <span className="admin-section-brand-copy min-w-0">
                             <span className="block truncate text-sm font-semibold">{site.title}</span>
-                            <span className="block truncate text-[10px] text-zinc-400 dark:text-zinc-500">管理控制台</span>
+                            <span className={`${styles.navBrandSecondary} block truncate text-[10px]`}>管理控制台</span>
                         </span>
                     </Link>
                     <button
                         type="button"
-                        className="admin-section-desktop-toggle flex size-8 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-zinc-500 transition hover:bg-zinc-50 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white"
+                        className={`${styles.navToggle} admin-section-desktop-toggle flex size-8 shrink-0 items-center justify-center transition disabled:cursor-not-allowed disabled:opacity-50`}
                         aria-label={desktopCollapsed ? "展开后台侧边栏" : "收起后台侧边栏"}
                         aria-expanded={!desktopCollapsed}
                         title={desktopCollapsed ? "展开侧边栏" : "收起侧边栏"}
@@ -145,14 +145,14 @@ export function AdminSectionNav({
                         {desktopCollapsed ? <PanelLeftOpen className="size-4" /> : <PanelLeftClose className="size-4" />}
                     </button>
                 </div>
-                <div className="admin-section-nav-list flex flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 py-4">
+                <div className={`${styles.navList} admin-section-nav-list flex flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 py-4`}>
                     {allowedGroups.map((group) => {
                         const collapsed = Boolean(collapsedGroups[group.title]) && !desktopCollapsed;
                         return (
                             <div key={group.title} className="admin-section-nav-group block min-w-0">
                                 <button
                                     type="button"
-                                    className="admin-section-nav-group-title relative flex w-full items-center rounded-md px-2 pb-1.5 pr-7 text-left text-[10px] font-semibold text-zinc-400 transition hover:text-zinc-700 dark:text-zinc-600 dark:hover:text-zinc-300"
+                                    className={`${styles.navGroupTitle} admin-section-nav-group-title relative flex w-full items-center rounded-md px-2 pb-1.5 pr-7 text-left text-[10px] font-semibold transition`}
                                     aria-expanded={!collapsed}
                                     aria-controls={`admin-section-group-${group.title}`}
                                     onClick={() => setCollapsedGroups((current) => ({ ...current, [group.title]: !current[group.title] }))}
@@ -179,7 +179,6 @@ export const adminSections: AdminSection[] = [
     { key: "users", label: "用户运营", description: "管理用户角色、账号状态、套餐归属和积分余额。", shortDescription: "账户与权益", icon: <UsersRound className="size-4" /> },
     { key: "logs", label: "调用记录", description: "追踪用户生成任务、模型调用、入口来源和失败原因。", shortDescription: "生成与模型", icon: <Film className="size-4" /> },
     { key: "generationOperations", label: "生成运维", description: "统一排查生成任务、会话、项目、渠道健康、失败原因和积分成本。", shortDescription: "任务排障", icon: <Activity className="size-4" /> },
-    { key: "retailMigration", label: "Retail 迁移中心", description: "查看 OceanWay 既有内容、接口与业务域迁入 VOZEB 基座的状态和安全边界。", shortDescription: "迁移状态", icon: <Replace className="size-4" /> },
     { key: "products", label: "套餐管理", description: "配置充值中心展示的套餐、价格、积分权益和有效期。", shortDescription: "商品与权益", icon: <CreditCard className="size-4" /> },
     { key: "promotions", label: "促销活动", description: "配置限时活动价、促销标签、生效时间和适用商品。", shortDescription: "活动价", icon: <BadgePercent className="size-4" /> },
     { key: "coupons", label: "优惠券", description: "管理优惠券规则、领取库存、适用商品和定向发放。", shortDescription: "领券与核销", icon: <TicketPercent className="size-4" /> },
@@ -210,7 +209,7 @@ export const adminSectionGroups: AdminSectionGroup[] = [
     { title: "营销推广", items: sectionsFor(["promotions", "coupons", "referrals"]) },
     { title: "财务管理", items: sectionsFor(["points", "payments", "cdk", "wallet"]) },
     { title: "上游配置", items: sectionsFor(["channels", "skills"]) },
-    { title: "系统管理", items: sectionsFor(["site", "settings", "retailMigration", "accountDeletion"]) },
+    { title: "系统管理", items: sectionsFor(["site", "settings", "accountDeletion"]) },
     { title: "存储与备份", items: sectionsFor(["mediaStorage", "externalStorage", "backup"]) },
     { title: "内容运营", items: sectionsFor(["works", "announcements", "prompts"]) },
     { title: "帮助与支持", items: sectionsFor(["updates", "adminHelp"]) },

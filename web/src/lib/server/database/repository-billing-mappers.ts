@@ -37,6 +37,7 @@ export function mapBillingOrder(row: Record<string, unknown>): BillingOrderRecor
     return {
         id: stringValue(row.id),
         orderNo: stringValue(row.order_no),
+        ...(row.is_legacy === true ? { isLegacy: true, legacySourceId: optionalString(row.legacy_source_id) } : {}),
         productId: optionalString(row.product_id),
         userId: optionalString(row.user_id),
         userAccountId: row.user_account_id === undefined || row.user_account_id === null ? undefined : formatAccountId(row.user_account_id),

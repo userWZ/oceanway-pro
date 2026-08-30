@@ -10,6 +10,7 @@ import {
     OceanFilterBar,
     OceanGradientText,
     OceanGradualBlur,
+    OceanGlassCard,
     OceanLoadingShell,
     OceanLogoLoop,
     OceanPixelSwap,
@@ -31,6 +32,9 @@ describe("Ocean Foundation v1 contracts", () => {
                 <OceanStatusCluster items={[{ id: "service", label: "服务正常", detail: "在线", tone: "success" }]} />
                 <OceanLoadingShell label="准备中" />
                 <OceanCanvasStage toolbar={<OceanUtilityControl label="添加" />} />
+                <OceanGlassCard material={{ blurAmount: 0.7, saturation: 118 }}>
+                    <span>自定义材质</span>
+                </OceanGlassCard>
             </div>,
         );
 
@@ -40,6 +44,7 @@ describe("Ocean Foundation v1 contracts", () => {
         expect(markup).toContain('role="status"');
         expect(markup).toContain('aria-busy="true"');
         expect(markup).toContain('role="toolbar"');
+        expect(markup).toContain('data-ocean-glass-material="custom"');
     });
 
     it("keeps filter and table semantics explicit for keyboard and state transitions", () => {

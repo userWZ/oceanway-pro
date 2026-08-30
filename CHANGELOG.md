@@ -2,13 +2,17 @@
 
 ## OceanWay 本地候选（未发布）
 
+- [运行时] 启动 OceanWay 单体切换：新登录只使用 `oceanway_session` 并清除旧产品 Cookie；模型目录改为同源 `/api/developer/models`，直接读取本项目已配置的逻辑模型与 new-api 绑定，不再依赖 Retail Portal Session。
+- [开发者] API Key 管理改为 OceanWay 同源运行时：新增本地 Key 表、独立 HMAC/AES-GCM、创建/列表/明确取回/撤销与认证入口，`/keys` 不再依赖 Retail Portal；当前仅为未迁移、未部署的本地候选。
+- [迁移] 用量页面改为 OceanWay 同源 `/api/developer/usage`，统一展示当前积分流水与已导入旧站 Token 历史，并把旧成本明确标记为原始计量；旧 Key Apply 可进入正式 Key 表并按原值认证，余额 opening、显式套餐映射和只读历史订单投影已在隔离 PostgreSQL 合成用户上完成首次/重复 Apply 与 Verify。积分余额、流水、退款和权益的内部精度提升至八位，旧余额可原精度平移而界面总额仍固定显示两位。公开 `/v1` 模型查询与生成创建已接入现有模型路由、积分幂等/失败退款和 Key 归属用量流水，并迁移执行旧 Key 的 IP、RPM 与并发限制；冻结余额、未终态订单责任、异步公开任务和真实旧库/new-api 验收仍受迁移闸门保护。
+- [组件] 组件实验室新增 PromptCard、PromptDetail 与多模态 MediaBrowser 低层候选；统一使用 Ocean view model、局部 React Bits 动效和静态降级，未接入业务路由或副作用。
 - [界面] 首页玻璃材质改为低透明度 tint + macOS 风格边缘高光与分层阴影；Agent 指令台接入 SSR 安全的 `simple-liquid-glass` SVG 折射与 flow 液态动效，保留 CSS 与降低透明度回退。
 - [界面] 首页 Agent 指令台调整为桌面端居中的 820px 主焦点宽度：消除左对齐空区，也避免整行铺满造成的横向压迫；窄屏仍自适应占满容器，不新增虚构通知数据。
 - [界面] 修复首页粒子背景“代码在运行但肉眼近似静态”的问题：浅蓝雾白底色改为分层渐变，旧海浪图仅以 17% 透明度保留材质底噪；实时 Canvas 增加可见的六层浪带、移动光团、196/92 个分层粒子、脉冲光晕与速度拖尾，并继续遵循帧率、像素密度、后台暂停和减少动态效果限制。
 - [界面] 按反馈恢复上一版浅蓝雾白 `particle-wave.webp` 首页背景，同时保留实时 Canvas 海浪与粒子运动；浅色粒子改为低对比蓝灰，不改变 Agent、侧栏、Liquid Glass 材质、深色模式或业务流程。
 - [界面] 首页 Agent 指令台重新吸收 VOZEB 原生 Composer 细节：恢复四个真实创作模式，采用输入区、示例提示词、底部模式工具栏和圆形发送动作的成熟层级，补充 4000 字限制、IME 安全的 Enter 发送与 Shift+Enter 换行；继续使用 OceanWay 中性文字与 Liquid Glass 材质，不引入无后端语义的假模型选项。
 - [界面] 在不改动 VOZEB-PRO 路由、登录门禁、Agent 提交、Canvas 持久化和后台权限的前提下，以 OceanWay“无限进化”Logo 重做 Liquid Glass 工作空间：桌面沿用左侧菜单，首页统一使用墨黑/石墨灰文字、连续圆角、实时 Canvas 粒子海浪和真实项目/素材状态，蓝色只保留给 Logo 图形、少量图标与主操作背景；动画限制像素密度和帧率、移动端减少粒子、隐藏标签页自动暂停并遵循减少动态效果，移动端保留响应式抽屉，浅深主题共享同一材质体系。
-- [迁移] 以 VOZEB-PRO v0.0.6（`4de8360`）建立 OceanWay Studio 独立本地项目，沿用首页 Agent 与原生 Canvas，并新增后台“Retail 迁移中心”、单一 Retail 网关约束和 AGPL 对应源码说明页；真实身份、Key、钱包、订单、历史数据、模型调用与生产部署均未接入。
+- [整合] 以 VOZEB-PRO v0.0.6（`4de8360`）建立 OceanWay Studio 独立本地项目，沿用首页 Agent、原生 Canvas 与后台能力，并补齐 Key、模型和用量入口；用户界面不再展示账户绑定或迁移中心，当前候选仅供内部使用。
 
 ## v0.0.6
 

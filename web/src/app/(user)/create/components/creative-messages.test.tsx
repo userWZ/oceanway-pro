@@ -56,6 +56,9 @@ describe("CreativeMessages", () => {
         };
         const markup = renderMessages(message);
 
+        expect(markup).toContain('data-ocean-pattern="agent-conversation"');
+        expect(markup).toContain('data-ocean-motion="reveal"');
+        expect(markup).toContain('data-ocean-message-status="completed"');
         expect(markup).toContain("<strong");
         expect(markup).toContain("通用专业简历报告模板</strong>");
         expect(markup).toContain("<hr");
@@ -696,8 +699,9 @@ describe("CreativeMessages", () => {
         expect(markup).toContain('data-testid="creative-assistant-avatar"');
         expect(markup).toContain("size-11");
         expect(markup).toContain("!size-8");
-        expect(markup).toContain("rounded-[14px]");
-        expect(markup).toContain("bg-[linear-gradient(135deg,#f3f1ff_0%,#ebeaff_100%)]");
+        expect(markup).toContain("rounded-[18px]");
+        expect(markup).toContain('data-ocean-message-role="user"');
+        expect(markup).not.toContain("bg-[linear-gradient(135deg,#f3f1ff_0%,#ebeaff_100%)]");
         expect(markup).toContain("1970");
         expect(markup).toContain('aria-label="复制输入内容"');
         expect(markup).toContain('aria-label="复制消息"');

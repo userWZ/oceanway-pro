@@ -685,7 +685,7 @@ export function legacyPointUsageKindFromModel(model: string): PointUsageKind {
     return "api";
 }
 
-export async function consumeUserPoints(userId: string, model: string, amount = 1, usageKind: PointUsageKind = "api", idempotencyKey?: string, requestFingerprint?: string) {
+export async function consumeUserPoints(userId: string, model: string, amount = 1, usageKind: PointUsageKind = "api", idempotencyKey?: string, requestFingerprint?: string, requestContext?: { source: "web" | "api"; developerApiKeyId?: string }) {
     const normalizedModel = model.trim();
     const db = isPostgresDatabaseEnabled() ? null : await readAuthDb();
     const user = db?.users.find((item) => item.id === userId);
@@ -702,6 +702,8 @@ export async function consumeUserPoints(userId: string, model: string, amount = 
         usageKind,
         model: normalizedModel,
         description: buildPointRecordDescription(normalizedModel, usageKind, "consume"),
+        requestSource: requestContext?.source,
+        developerApiKeyId: requestContext?.developerApiKeyId,
         idempotencyKey: operationKey,
         requestFingerprint,
     });
@@ -718,6 +720,7 @@ export async function consumeUserPoints(userId: string, model: string, amount = 
         planId: result.snapshot.activePlanId || (db && user ? resolveUserPlan(db, user).id : DEFAULT_ENTITLEMENT_PLAN_ID),
         recordId: result.record.id,
         idempotencyKey: result.record.idempotencyKey,
+        applied: result.applied,
     };
 }
 

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
 import { AppWorkspaceShell } from "@/components/layout/app-workspace-shell";
 import { getInstallStatus } from "@/lib/server/install-status";
@@ -15,7 +16,9 @@ export default async function HomePage() {
     return (
         <HomeActionsProvider initialSite={site}>
             <AppWorkspaceShell>
-                <HomeWorkspace />
+                <Suspense fallback={<div className="h-full min-h-0" aria-busy="true" />}>
+                    <HomeWorkspace />
+                </Suspense>
             </AppWorkspaceShell>
         </HomeActionsProvider>
     );

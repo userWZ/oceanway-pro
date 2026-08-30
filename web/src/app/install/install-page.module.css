@@ -1,0 +1,1055 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100dvh;
+    overflow-x: clip;
+    overflow-y: auto;
+    padding: clamp(12px, 3vw, 34px);
+    position: relative;
+    isolation: isolate;
+    color: var(--ocean-air-text);
+    background:
+        radial-gradient(ellipse 70% 56% at 88% 8%, color-mix(in srgb, var(--ocean-air-sky) 10%, transparent), transparent 72%), radial-gradient(ellipse 58% 52% at 4% 92%, color-mix(in srgb, var(--ocean-air-primary) 7%, transparent), transparent 74%),
+        var(--ocean-air-background);
+}
+
+.page::before {
+    background:
+        radial-gradient(circle at 16% 24%, color-mix(in srgb, var(--ocean-air-on-primary) 22%, transparent) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 78% 70%, color-mix(in srgb, var(--ocean-air-on-primary) 14%, transparent) 0 1px, transparent 1.5px);
+    background-size:
+        104px 104px,
+        136px 136px;
+    content: "";
+    inset: 0;
+    opacity: 0.16;
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+}
+
+.container {
+    margin: 0 auto;
+    max-width: 1180px;
+    min-width: 0;
+    width: 100%;
+}
+
+.kit {
+    min-width: 0;
+    width: 100%;
+}
+
+.kitBrand {
+    align-items: center;
+    display: inline-flex;
+    gap: 8px;
+    min-width: 0;
+    vertical-align: middle;
+}
+
+.kitLogo {
+    background: var(--ocean-air-primary);
+    border-radius: 8px;
+    box-shadow: 0 5px 14px var(--ocean-air-glow);
+    height: 22px;
+    width: 22px;
+}
+
+.kit :global([data-ocean-pattern="install-wizard-kit"]) {
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    border-radius: 28px;
+    min-width: 0;
+    padding: clamp(16px, 2.6vw, 28px);
+}
+
+.kit :global([data-ocean-pattern="install-wizard-kit"] > header) {
+    align-items: center;
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    padding-bottom: 18px;
+}
+
+.kit :global([data-ocean-pattern="install-wizard-kit"] > header p:first-child) {
+    align-items: center;
+    display: flex;
+    min-height: 24px;
+}
+
+.kit :global([data-ocean-pattern="install-wizard-kit"] > header h2) {
+    font-size: clamp(22px, 2.6vw, 31px);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+}
+
+.kit :global([data-ocean-pattern="install-wizard-kit"] > header p:last-child) {
+    font-size: 13px;
+    line-height: 1.65;
+    max-width: 650px;
+}
+
+.kit :global([data-ocean-pattern="install-wizard-kit"] > div) {
+    gap: clamp(14px, 2vw, 22px);
+}
+
+.kit :global([data-ocean-pattern="install-wizard-kit"] aside[aria-label="安装步骤"]) {
+    align-self: start;
+    border-radius: 20px;
+    padding: 8px;
+    position: sticky;
+    top: 10px;
+}
+
+.kit :global([data-ocean-pattern="install-wizard-kit"] aside[aria-label="安装步骤"] button) {
+    min-height: 58px;
+    padding: 10px;
+}
+
+.kit :global([data-ocean-pattern="install-wizard-kit"] aside[aria-label="安装步骤"] button strong) {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.kit :global([data-ocean-pattern="install-wizard-kit"] aside[aria-label="安装步骤"] button small) {
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+.kit :global([data-ocean-pattern="install-wizard-kit"] > div > div:last-child) {
+    min-width: 0;
+}
+
+.kit :global([data-ocean-pattern="install-wizard-kit"] [data-ocean-pattern="loading-shell"]) {
+    min-height: 110px;
+}
+
+.kit :global([data-ocean-pattern="install-wizard-kit"] input) {
+    min-width: 0;
+}
+
+.stepContent {
+    min-width: 0;
+}
+
+.stepHeader {
+    min-width: 0;
+}
+
+.stepEyebrow {
+    align-items: center;
+    color: var(--ocean-air-text-quiet);
+    display: flex;
+    font-size: 11px;
+    font-weight: 600;
+    gap: 8px;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+.stepEyebrow::before {
+    background: var(--ocean-air-primary);
+    border-radius: 999px;
+    content: "";
+    display: inline-block;
+    height: 6px;
+    opacity: 0.72;
+    width: 6px;
+}
+
+.stepTitle {
+    color: var(--ocean-air-text);
+    font-size: clamp(20px, 2.3vw, 28px);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 1.24;
+    margin: 10px 0 0;
+    text-wrap: balance;
+}
+
+.titleLink {
+    color: var(--ocean-air-text);
+    text-decoration: none;
+}
+
+.titleLink:hover,
+.titleLink:focus-visible {
+    color: var(--ocean-air-text-muted);
+}
+
+.titleLink:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 34%, transparent);
+    outline-offset: 4px;
+    border-radius: 5px;
+}
+
+.stepDescription {
+    color: var(--ocean-air-text-muted);
+    font-size: 13px;
+    line-height: 1.75;
+    margin: 10px 0 0;
+    max-width: 720px;
+}
+
+.processList {
+    border-top: 1px solid var(--ocean-glass-divider);
+    display: grid;
+    gap: 0;
+    margin-top: 24px;
+}
+
+.processRow {
+    align-items: start;
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 32px minmax(0, 1fr);
+    padding: 17px 0;
+}
+
+.processRow:last-child {
+    border-bottom: 0;
+}
+
+.processIndex {
+    align-items: center;
+    background: var(--ocean-glass-subtle);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 10px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    height: 32px;
+    justify-content: center;
+    width: 32px;
+}
+
+.processTitle {
+    color: var(--ocean-air-text);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.processText {
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 4px 0 0;
+}
+
+.stepNote {
+    align-items: flex-start;
+    background: color-mix(in srgb, var(--ocean-air-surface-soft) 52%, transparent);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 14px;
+    color: var(--ocean-air-text-muted);
+    display: flex;
+    font-size: 12px;
+    gap: 9px;
+    line-height: 1.65;
+    margin-top: 22px;
+    padding: 12px 14px;
+}
+
+.stepNoteIcon {
+    color: var(--ocean-air-text-quiet);
+    flex: 0 0 auto;
+    margin-top: 2px;
+}
+
+.completeAction {
+    align-items: center;
+    color: var(--ocean-air-text);
+    display: inline-flex;
+    font-weight: 650;
+    gap: 5px;
+    margin-left: 8px;
+    white-space: nowrap;
+}
+
+.completeAction:hover,
+.completeAction:focus-visible {
+    color: var(--ocean-air-text-muted);
+}
+
+.completeAction:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 34%, transparent);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.databaseContent,
+.adminContent {
+    min-width: 0;
+}
+
+.databaseBuilder {
+    margin-top: 20px;
+    min-width: 0;
+}
+
+.databaseBuilder > :global(section) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 31%, transparent) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 22px !important;
+    box-shadow: var(--ocean-glass-shadow-compact) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(28px) saturate(var(--ocean-glass-saturation));
+}
+
+.databaseSurface {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.databaseHeader {
+    align-items: center;
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 18px;
+    justify-content: space-between;
+    padding: 17px 20px;
+}
+
+.databaseHeaderIcon {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-air-primary) 10%, var(--ocean-glass-subtle));
+    border: 1px solid color-mix(in srgb, var(--ocean-air-primary) 20%, var(--ocean-glass-control-edge));
+    border-radius: 13px;
+    color: var(--ocean-air-primary);
+    display: inline-flex;
+    height: 38px;
+    justify-content: center;
+    width: 38px;
+}
+
+.databaseTitle,
+.databaseSectionTitle {
+    color: var(--ocean-air-text);
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+}
+
+.databaseSubtitle,
+.databaseSectionHint {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    line-height: 1.55;
+    margin-top: 3px;
+}
+
+.databaseBadge {
+    align-items: center;
+    background: var(--ocean-glass-subtle);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 999px;
+    color: var(--ocean-air-text-quiet);
+    display: inline-flex;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.045em;
+    padding: 6px 10px;
+}
+
+.databaseBody {
+    min-width: 0;
+    padding: 18px 20px 20px;
+}
+
+.databaseModeTabs,
+.snippetTabs {
+    background: color-mix(in srgb, var(--ocean-air-surface-soft) 45%, transparent);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 14px;
+    display: grid;
+    gap: 4px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 4px;
+}
+
+.databaseModeTabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.databaseModeTab,
+.snippetTab {
+    align-items: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 600;
+    justify-content: center;
+    min-height: 36px;
+    min-width: 0;
+    padding: 7px 10px;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease,
+        transform 160ms ease;
+}
+
+.databaseModeTab:hover,
+.databaseModeTab:focus-visible,
+.snippetTab:hover,
+.snippetTab:focus-visible {
+    background: color-mix(in srgb, var(--ocean-air-surface) 42%, transparent);
+    color: var(--ocean-air-text);
+}
+
+.databaseModeTab:focus-visible,
+.snippetTab:focus-visible,
+.databaseSecretButton:focus-visible,
+.snippetCopyButton:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 35%, transparent);
+    outline-offset: 2px;
+}
+
+.databaseModeTabActive,
+.snippetTabActive {
+    background: var(--ocean-air-surface-strong);
+    border-color: var(--ocean-glass-control-edge);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text);
+}
+
+.databaseModeDescription {
+    border-left: 2px solid color-mix(in srgb, var(--ocean-air-primary) 42%, transparent);
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    line-height: 1.65;
+    margin: 12px 2px 0;
+    padding-left: 11px;
+}
+
+.databaseField {
+    display: block;
+    min-width: 0;
+}
+
+.databaseFieldLabel {
+    color: var(--ocean-air-text-muted);
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+    line-height: 1.4;
+    margin-bottom: 6px;
+}
+
+.databaseInput,
+.databaseSecretInput {
+    background: color-mix(in srgb, var(--ocean-air-surface) 58%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: 12px !important;
+    box-sizing: border-box;
+    color: var(--ocean-air-text) !important;
+    font-size: 13px;
+    height: 43px;
+    min-width: 0;
+    outline: none;
+    padding: 0 12px;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        box-shadow 160ms ease;
+    width: 100%;
+}
+
+.databaseSecretInput {
+    background: color-mix(in srgb, var(--ocean-air-surface-soft) 42%, transparent) !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+}
+
+.databaseInput::placeholder {
+    color: var(--ocean-air-text-quiet);
+}
+
+.databaseInput:focus,
+.databaseSecretInput:focus {
+    background: color-mix(in srgb, var(--ocean-air-surface) 74%, transparent) !important;
+    border-color: var(--ocean-air-border-strong) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 13%, transparent);
+}
+
+.databaseSecretButton {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-air-surface) 56%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 12px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    flex: 0 0 43px;
+    height: 43px;
+    justify-content: center;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease,
+        transform 160ms ease;
+}
+
+.databaseSecretButton:hover {
+    background: var(--ocean-air-surface-strong);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+    transform: translateY(-1px);
+}
+
+.databaseSslToggle {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-air-surface) 28%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    min-height: 61px;
+    padding: 10px 13px;
+}
+
+.databaseSslTitle {
+    color: var(--ocean-air-text);
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.databaseSslHint {
+    color: var(--ocean-air-text-quiet);
+    display: block;
+    font-size: 10px;
+    line-height: 1.5;
+    margin-top: 3px;
+}
+
+.databaseCheckbox {
+    accent-color: var(--ocean-air-action-fill);
+    height: 16px;
+    width: 16px;
+}
+
+.databaseNotes {
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    border-top: 1px solid var(--ocean-glass-divider);
+    display: grid;
+    gap: 0 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 18px;
+    padding: 5px 0;
+}
+
+.databaseNote {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+    line-height: 1.65;
+    padding: 7px 2px;
+}
+
+.databaseNoteTitle {
+    color: var(--ocean-air-text-muted);
+    font-weight: 650;
+}
+
+.databaseSnippets,
+.databaseDeployment {
+    border-top: 1px solid var(--ocean-glass-divider);
+    margin-top: 20px;
+    padding-top: 18px;
+}
+
+.databaseAlert {
+    align-items: flex-start;
+    background: color-mix(in srgb, var(--ocean-air-warning) 9%, var(--ocean-glass-subtle));
+    border: 1px solid color-mix(in srgb, var(--ocean-air-warning) 26%, var(--ocean-glass-divider));
+    border-radius: 14px;
+    color: var(--ocean-air-warning-text);
+    display: flex;
+    gap: 10px;
+    margin: 16px 0 12px;
+    padding: 12px 13px;
+}
+
+.databaseAlertIcon {
+    flex: 0 0 auto;
+    margin-top: 2px;
+    height: 17px;
+    width: 17px;
+}
+
+.databaseAlertTitle {
+    color: var(--ocean-air-text);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.databaseAlertText {
+    color: var(--ocean-air-warning-text);
+    font-size: 11px;
+    line-height: 1.6;
+    margin-top: 4px;
+}
+
+.snippetTabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 13px;
+}
+
+.snippetTabsReady {
+    margin-top: 0;
+}
+
+.snippetPanel {
+    background: var(--ocean-air-deep);
+    border: 1px solid color-mix(in srgb, var(--ocean-air-on-primary) 13%, transparent);
+    border-radius: 16px;
+    color: var(--ocean-air-on-primary);
+    margin-top: 10px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.snippetPanelHeader {
+    align-items: center;
+    border-bottom: 1px solid color-mix(in srgb, var(--ocean-air-on-primary) 12%, transparent);
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    min-width: 0;
+    padding: 12px 13px;
+}
+
+.snippetPanelIcon {
+    color: color-mix(in srgb, var(--ocean-air-on-primary) 72%, transparent);
+    flex: 0 0 auto;
+    height: 16px;
+    width: 16px;
+}
+
+.snippetPanelTitle,
+.snippetPanelDescription {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.snippetPanelTitle {
+    color: var(--ocean-air-on-primary);
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.snippetPanelDescription {
+    color: color-mix(in srgb, var(--ocean-air-on-primary) 62%, transparent);
+    font-size: 10px;
+    line-height: 1.5;
+    margin-top: 2px;
+}
+
+.snippetCopyButton {
+    align-items: center;
+    background: var(--ocean-air-surface);
+    border: 1px solid color-mix(in srgb, var(--ocean-air-on-primary) 18%, transparent);
+    border-radius: 9px;
+    display: inline-flex;
+    flex: 0 0 auto;
+    gap: 6px;
+    height: 31px;
+    justify-content: center;
+    padding: 0 10px;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        transform 160ms ease;
+}
+
+.snippetCopyButton:hover:not(:disabled) {
+    background: var(--ocean-air-surface-strong);
+    border-color: var(--ocean-air-on-primary);
+    transform: translateY(-1px);
+}
+
+.snippetCopyButton:disabled {
+    cursor: not-allowed;
+    opacity: 0.58;
+}
+
+.snippetPre {
+    box-sizing: border-box;
+    color: color-mix(in srgb, var(--ocean-air-on-primary) 86%, transparent);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.65;
+    margin: 0;
+    max-height: 20rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.databaseDeploymentList {
+    display: grid;
+    gap: 14px 22px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    margin: 13px 0 0;
+    padding: 0;
+}
+
+.databaseStepIndex {
+    align-items: center;
+    background: var(--ocean-air-action-fill);
+    border-radius: 9px;
+    color: var(--ocean-air-on-primary);
+    display: inline-flex;
+    flex: 0 0 25px;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    height: 25px;
+    justify-content: center;
+    width: 25px;
+}
+
+.databaseStepTitle {
+    color: var(--ocean-air-text);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.databaseStepText {
+    color: var(--ocean-air-text-muted);
+    font-size: 11px;
+    line-height: 1.65;
+    margin: 3px 0 0;
+}
+
+.databaseCommand {
+    background: var(--ocean-glass-subtle);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 8px;
+    color: var(--ocean-air-text-muted);
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    line-height: 1.5;
+    margin-top: 6px;
+    overflow-x: auto;
+    padding: 6px 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@supports not ((backdrop-filter: blur(1px))) {
+    .databaseBuilder > :global(section) {
+        background: var(--ocean-glass-solid) !important;
+    }
+}
+
+.databaseBuilder :global(input),
+.databaseBuilder :global(button),
+.databaseBuilder :global(code) {
+    border-radius: 11px;
+}
+
+.databaseBuilder :global(input) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 58%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.databaseBuilder :global(input:focus) {
+    border-color: var(--ocean-air-focus) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 15%, transparent) !important;
+}
+
+.databaseBuilder :global(button) {
+    color: var(--ocean-air-text-muted);
+}
+
+.databaseBuilder :global(button:hover),
+.databaseBuilder :global(button:focus-visible) {
+    color: var(--ocean-air-text);
+}
+
+.databaseBuilder :global(code) {
+    background: var(--ocean-glass-subtle) !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.databaseBuilder :global(pre) {
+    max-width: 100%;
+}
+
+.databaseBuilder :global([role="tabpanel"]) {
+    background: var(--ocean-air-deep) !important;
+    border: 1px solid color-mix(in srgb, var(--ocean-air-on-primary) 10%, transparent);
+    border-radius: 15px !important;
+}
+
+.authContent {
+    min-width: 0;
+}
+
+.authContent :global([data-ocean-pattern="auth-kit"]) {
+    margin: 0;
+    width: 100%;
+}
+
+.sideStack {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+.sidePanel {
+    background: color-mix(in srgb, var(--ocean-air-surface) 28%, transparent);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 15px;
+    min-width: 0;
+    padding: 13px;
+}
+
+.sidePanel[data-tone="success"] {
+    background: color-mix(in srgb, var(--ocean-air-success) 9%, var(--ocean-glass-subtle));
+    border-color: color-mix(in srgb, var(--ocean-air-success) 24%, var(--ocean-glass-divider));
+}
+
+.sidePanel[data-tone="warning"] {
+    background: color-mix(in srgb, var(--ocean-air-warning) 9%, var(--ocean-glass-subtle));
+    border-color: color-mix(in srgb, var(--ocean-air-warning) 24%, var(--ocean-glass-divider));
+}
+
+.sidePanel[data-tone="danger"] {
+    background: color-mix(in srgb, var(--ocean-air-danger) 8%, var(--ocean-glass-subtle));
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 24%, var(--ocean-glass-divider));
+}
+
+.sidePanelHeader {
+    align-items: center;
+    color: var(--ocean-air-text);
+    display: flex;
+    font-size: 12px;
+    font-weight: 650;
+    gap: 8px;
+}
+
+.sidePanelIcon {
+    color: var(--ocean-air-text-muted);
+    flex: 0 0 auto;
+}
+
+.sidePanel[data-tone="success"] .sidePanelIcon {
+    color: var(--ocean-air-success);
+}
+
+.sidePanel[data-tone="warning"] .sidePanelIcon {
+    color: var(--ocean-air-warning-text);
+}
+
+.sidePanel[data-tone="danger"] .sidePanelIcon {
+    color: var(--ocean-air-danger-text);
+}
+
+.sidePanelText {
+    color: var(--ocean-air-text-muted);
+    font-size: 11px;
+    line-height: 1.65;
+    margin: 7px 0 0;
+}
+
+.sidePanelDetail {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+    line-height: 1.55;
+    margin: 6px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.sideChecklist {
+    border-top: 1px solid var(--ocean-glass-divider);
+    display: grid;
+    gap: 9px;
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 12px 0 0;
+}
+
+.sideChecklist li {
+    color: var(--ocean-air-text-muted);
+    display: grid;
+    font-size: 11px;
+    gap: 8px;
+    grid-template-columns: 19px minmax(0, 1fr);
+    line-height: 1.55;
+}
+
+.checkIndex {
+    align-items: center;
+    background: var(--ocean-glass-subtle);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 7px;
+    color: var(--ocean-air-text-quiet);
+    display: inline-flex;
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+    height: 19px;
+    justify-content: center;
+    width: 19px;
+}
+
+.errorNotice {
+    background: color-mix(in srgb, var(--ocean-air-danger) 9%, var(--ocean-glass-subtle));
+    border: 1px solid color-mix(in srgb, var(--ocean-air-danger) 28%, var(--ocean-glass-divider));
+    border-radius: 12px;
+    color: var(--ocean-air-danger-text);
+    font-size: 11px;
+    line-height: 1.6;
+    margin-top: 10px;
+    padding: 10px 11px;
+}
+
+.footer {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    justify-content: space-between;
+}
+
+.footerText {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.footerLink {
+    color: var(--ocean-air-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    transition: color 160ms ease;
+}
+
+.footerLink:hover,
+.footerLink:focus-visible {
+    color: var(--ocean-air-text);
+}
+
+.footerLink:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 34%, transparent);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+@media (max-width: 760px) {
+    .page {
+        padding: 8px;
+    }
+
+    .kit :global([data-ocean-pattern="install-wizard-kit"]) {
+        border-radius: 23px;
+        padding: 14px;
+    }
+
+    .kit :global([data-ocean-pattern="install-wizard-kit"] aside[aria-label="安装步骤"]) {
+        position: static;
+    }
+
+    .kit :global([data-ocean-pattern="install-wizard-kit"] > header) {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .kit :global([data-ocean-pattern="install-wizard-kit"] > header h2) {
+        font-size: 22px;
+    }
+
+    .kit :global([data-ocean-pattern="install-wizard-kit"] > header p:last-child) {
+        font-size: 12px;
+    }
+
+    .databaseBuilder :global([role="tablist"]) {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .databaseHeader {
+        padding: 15px 16px;
+    }
+
+    .databaseBody {
+        padding: 15px 16px 17px;
+    }
+
+    .databaseNotes,
+    .databaseDeploymentList {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 430px) {
+    .kitBrand {
+        gap: 6px;
+    }
+
+    .kitLogo {
+        height: 19px;
+        width: 19px;
+    }
+
+    .processRow {
+        gap: 9px;
+        grid-template-columns: 28px minmax(0, 1fr);
+        padding-block: 14px;
+    }
+
+    .processIndex {
+        height: 28px;
+        width: 28px;
+    }
+
+    .stepTitle {
+        font-size: 20px;
+    }
+
+    .stepDescription {
+        font-size: 12px;
+    }
+
+    .kit :global([data-ocean-pattern="install-wizard-kit"] aside[aria-label="安装步骤"] button) {
+        min-height: 52px;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .page::before {
+        display: none;
+    }
+
+    .kit :global([data-ocean-pattern="install-wizard-kit"]),
+    .sidePanel,
+    .stepNote {
+        background: var(--ocean-air-surface);
+        box-shadow: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .footerLink {
+        transition: none;
+    }
+}

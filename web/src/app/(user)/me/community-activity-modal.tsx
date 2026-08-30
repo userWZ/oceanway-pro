@@ -1,15 +1,18 @@
 "use client";
 
-import { App, Button, Modal, Pagination, Spin } from "antd";
+import { App, Button, Modal, Pagination } from "antd";
 import { Ban, Heart, UserMinus, Video } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { CompactEmptyState } from "@/components/compact-empty-state";
 import { LazyMediaImage } from "@/components/media/lazy-media-image";
+import { OceanLoadingShell } from "@/components/ocean";
 import { imagePreviewUrl } from "@/lib/media-image-url";
 import { userAvatarFallback } from "@/lib/user-avatar";
+import { cn } from "@/lib/utils";
 import { listCommunityActivity, setPublicCreatorFollow, setPublicUserBlock, setWorkLike, type CommunityActivityPage, type CommunityActivitySummary, type CommunityUser } from "@/services/api/work-community";
 import type { PublicGalleryItem } from "@/services/api/work-governance";
+import styles from "./me-profile-page.module.css";
 
 const PAGE_SIZE = 12;
 
@@ -117,13 +120,9 @@ export function CommunityActivityModal({ view, onClose, onChanged, onOpenCreator
     };
 
     return (
-        <Modal open={Boolean(view)} title={view ? MODAL_META[view].title : "社区记录"} width={640} centered footer={null} destroyOnHidden onCancel={onClose} styles={{ body: { maxHeight: "min(64vh, 620px)", overflowY: "auto", padding: "12px 0 0" } }}>
-            <div className="min-h-40">
-                {loading && !activityPage ? (
-                    <div className="grid min-h-40 place-items-center">
-                        <Spin size="small" />
-                    </div>
-                ) : null}
+        <Modal open={Boolean(view)} title={view ? MODAL_META[view].title : "社区记录"} width={640} centered footer={null} destroyOnHidden onCancel={onClose} className={styles.activityDialog} rootClassName={styles.activityDialogRoot}>
+            <div className={styles.activityDialogBody}>
+                {loading && !activityPage ? <OceanLoadingShell className={styles.activityLoading} label="正在加载社区记录" /> : null}
                 {view && activityPage?.view === view && activityPage.items.length ? (
                     view === "likes" ? (
                         <LikedWorkList items={activityPage.items as Array<PublicGalleryItem & { likedAt: string }>} actionKey={actionKey} onOpen={openWork} onUnlike={unlike} />
@@ -154,11 +153,11 @@ function CommunityUserList({
     onBlock: (item: CommunityUser) => void;
 }) {
     return (
-        <div className="divide-y divide-border">
+        <div className={cn("divide-y divide-border", styles.activityList)}>
             {items.map((item) => {
                 const identity = (
                     <>
-                        <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full bg-foreground text-xs font-semibold text-background">
+                        <span className={cn("grid size-10 shrink-0 place-items-center overflow-hidden rounded-full text-xs font-semibold", styles.activityAvatar)}>
                             {item.avatarUrl ? <img src={item.avatarUrl} alt="" className="size-full object-cover" loading="lazy" /> : userAvatarFallback(item.displayName || item.username)}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -171,15 +170,19 @@ function CommunityUserList({
                     </>
                 );
                 return (
-                    <div key={item.username} className="flex min-w-0 items-center gap-2 py-3 first:pt-0 last:pb-0 sm:gap-3">
+                    <div key={item.username} className={cn("flex min-w-0 items-center gap-2 py-3 first:pt-0 last:pb-0 sm:gap-3", styles.activityRow)}>
                         {item.publicProfileAvailable ? (
-                            <button type="button" className="flex min-w-0 flex-1 items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => onOpenProfile(item.username)}>
+                            <button
+                                type="button"
+                                className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", styles.activityIdentity)}
+                                onClick={() => onOpenProfile(item.username)}
+                            >
                                 {identity}
                             </button>
                         ) : (
-                            <div className="flex min-w-0 flex-1 items-center gap-3">{identity}</div>
+                            <div className={cn("flex min-w-0 flex-1 items-center gap-3", styles.activityIdentity)}>{identity}</div>
                         )}
-                        <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+                        <div className={cn("flex shrink-0 items-center gap-0.5 sm:gap-1", styles.activityActions)}>
                             <time className="hidden text-[10px] text-muted-foreground md:block" title={relation === "following" ? "关注时间" : "成为粉丝时间"}>
                                 {formatShortTime(item.relatedAt)}
                             </time>
@@ -201,11 +204,11 @@ function CommunityUserList({
 
 function LikedWorkList({ items, actionKey, onOpen, onUnlike }: { items: Array<PublicGalleryItem & { likedAt: string }>; actionKey: string; onOpen: (slug: string) => void; onUnlike: (item: PublicGalleryItem) => void }) {
     return (
-        <div className="divide-y divide-border">
+        <div className={cn("divide-y divide-border", styles.activityList)}>
             {items.map((item) => (
-                <div key={item.slug} className="flex min-w-0 items-center gap-2 py-3 first:pt-0 last:pb-0">
-                    <button type="button" className="flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => onOpen(item.slug)}>
-                        <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-md bg-muted text-muted-foreground">
+                <div key={item.slug} className={cn("flex min-w-0 items-center gap-2 py-3 first:pt-0 last:pb-0", styles.activityRow)}>
+                    <button type="button" className={cn("flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", styles.activityIdentity)} onClick={() => onOpen(item.slug)}>
+                        <span className={cn("grid size-14 shrink-0 place-items-center overflow-hidden rounded-md bg-muted text-muted-foreground", styles.activityMedia)}>
                             {item.preview?.mediaType === "image" ? <LazyMediaImage src={imagePreviewUrl(item.preview.url, 192)} alt="" containerClassName="size-full" imageClassName="size-full object-cover" /> : <Video className="size-5" />}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -214,9 +217,11 @@ function LikedWorkList({ items, actionKey, onOpen, onUnlike }: { items: Array<Pu
                             <span className="mt-1 block text-[10px] text-muted-foreground">点赞于 {formatShortTime(item.likedAt)}</span>
                         </span>
                     </button>
-                    <Button type="text" danger size="small" icon={<Heart className="size-3.5 fill-current" />} loading={actionKey === `unlike:${item.slug}`} disabled={Boolean(actionKey)} onClick={() => onUnlike(item)}>
-                        取消点赞
-                    </Button>
+                    <div className={styles.activityActions}>
+                        <Button type="text" danger size="small" icon={<Heart className="size-3.5 fill-current" />} loading={actionKey === `unlike:${item.slug}`} disabled={Boolean(actionKey)} onClick={() => onUnlike(item)}>
+                            取消点赞
+                        </Button>
+                    </div>
                 </div>
             ))}
         </div>

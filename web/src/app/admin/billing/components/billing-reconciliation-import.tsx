@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { App, Button, Input, Modal, Select, Table, Tag } from "antd";
+import { App, Button, Input, Select, Tag } from "antd";
 import type { TableColumnsType } from "antd";
 import { AlertTriangle, FileUp, RefreshCw, Search } from "lucide-react";
 
 import type { BillingReconciliationResult, BillingReconciliationRow, BillingReconciliationRun } from "@/lib/admin-billing-types";
+import { OceanDataTable, OceanDialog, OceanGlassCard } from "@/components/ocean";
 
 type BillingReconciliationImportProps = {
     open: boolean;
@@ -100,13 +101,14 @@ export function BillingReconciliationImport({ open, onClose }: BillingReconcilia
     };
 
     return (
-        <Modal
+        <OceanDialog
             title="导入支付商账单对账"
             open={open}
             width={980}
             centered
             destroyOnHidden
             onCancel={close}
+            rootClassName="admin-billing-dialog"
             footer={[
                 <Button key="close" onClick={close} disabled={loading}>
                     关闭
@@ -117,7 +119,7 @@ export function BillingReconciliationImport({ open, onClose }: BillingReconcilia
             ]}
             styles={{ body: { maxHeight: "min(72dvh, 720px)", overflowY: "auto", paddingTop: 8 } }}
         >
-            <div className="space-y-4">
+            <div className="space-y-4" data-ocean-billing-modal="reconciliation-import">
                 <div className="grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)_auto] sm:items-end">
                     <label className="block text-sm font-medium text-stone-700 dark:text-stone-200">
                         支付渠道
@@ -154,16 +156,16 @@ export function BillingReconciliationImport({ open, onClose }: BillingReconcilia
                 {result ? <ReconciliationResultView result={result} /> : null}
                 <RecentRunsTable runs={recentRuns} loading={recentLoading} detailLoadingId={detailLoadingId} onRefresh={loadRecentRuns} onOpen={(runId) => void loadRunDetail(runId)} />
             </div>
-        </Modal>
+        </OceanDialog>
     );
 }
 
 function ReconciliationResultView({ result }: { result: BillingReconciliationResult }) {
     return (
-        <div className="space-y-4">
+        <div className="space-y-4" data-ocean-billing-surface="reconciliation-result">
             {result.runId ? (
                 <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-stone-400">
-                    <Tag color={result.issueRows ? "red" : "green"} className="m-0">
+                    <Tag data-ocean-tone={result.issueRows ? "danger" : "success"} className="m-0">
                         已保存批次
                     </Tag>
                     <span className="font-mono">{result.runId}</span>
@@ -182,7 +184,7 @@ function ReconciliationResultView({ result }: { result: BillingReconciliationRes
                 <ResultMetric label="支付商退款" value={formatMoney(result.totals.statementRefundedAmountCents)} />
                 <ResultMetric label="差额" value={formatMoney(result.totals.differenceAmountCents)} tone={result.totals.differenceAmountCents ? "rose" : "slate"} />
             </div>
-            <Table rowKey={(row) => `${row.rowNumber}:${row.key}`} size="small" columns={columns} dataSource={result.rows} scroll={{ x: 980 }} pagination={{ pageSize: 8, showSizeChanger: false }} />
+            <OceanDataTable rowKey={(row) => `${row.rowNumber}:${row.key}`} size="small" columns={columns} dataSource={result.rows} scroll={{ x: 980 }} pagination={{ pageSize: 8, showSizeChanger: false }} />
         </div>
     );
 }
@@ -230,14 +232,14 @@ function RecentRunsTable({ runs, loading, detailLoadingId, onRefresh, onOpen }: 
     ];
 
     return (
-        <div className="space-y-2">
+        <div className="space-y-2" data-ocean-billing-surface="reconciliation-recent-runs">
             <div className="flex items-center justify-between gap-3">
                 <div className="text-sm font-semibold text-stone-950 dark:text-stone-100">最近对账批次</div>
                 <Button size="small" icon={<RefreshCw className="size-3.5" />} loading={loading} onClick={() => onRefresh()}>
                     刷新
                 </Button>
             </div>
-            <Table rowKey="id" size="small" columns={runColumns} dataSource={runs} loading={loading} scroll={{ x: 720 }} pagination={false} locale={{ emptyText: "暂无对账记录" }} />
+            <OceanDataTable rowKey="id" size="small" columns={runColumns} dataSource={runs} loading={loading} scroll={{ x: 720 }} pagination={false} locale={{ emptyText: "暂无对账记录" }} />
         </div>
     );
 }
@@ -279,13 +281,13 @@ const columns: TableColumnsType<BillingReconciliationRow> = [
             row.issues.length ? (
                 <div className="flex flex-wrap gap-1.5">
                     {row.issues.map((item) => (
-                        <Tag key={`${row.rowNumber}:${item.code}:${item.message}`} color={item.severity === "error" ? "red" : "gold"} className="m-0">
+                        <Tag key={`${row.rowNumber}:${item.code}:${item.message}`} data-ocean-tone={item.severity === "error" ? "danger" : "warning"} className="m-0">
                             {item.message}
                         </Tag>
                     ))}
                 </div>
             ) : (
-                <Tag color="green" className="m-0">
+                <Tag data-ocean-tone="success" className="m-0">
                     一致
                 </Tag>
             ),
@@ -294,15 +296,13 @@ const columns: TableColumnsType<BillingReconciliationRow> = [
 
 function ResultMetric({ label, value, tone = "slate" }: { label: string; value: string | number; tone?: "slate" | "rose" | "emerald" }) {
     return (
-        <div
-            className={`rounded-lg border px-3 py-2 ${tone === "rose" ? "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-200" : tone === "emerald" ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/30 dark:text-emerald-200" : "border-stone-200 bg-stone-50 text-stone-700 dark:border-stone-800 dark:bg-stone-900/40 dark:text-stone-200"}`}
-        >
+        <OceanGlassCard as="div" variant="card" className="px-3 py-2" data-ocean-billing-surface="reconciliation-metric" data-ocean-tone={tone === "rose" ? "danger" : tone === "emerald" ? "success" : "neutral"}>
             <div className="flex items-center gap-1.5 text-xs">
                 {tone === "rose" ? <AlertTriangle className="size-3.5" /> : null}
                 {label}
             </div>
             <div className="mt-1 text-lg font-semibold tracking-normal">{value}</div>
-        </div>
+        </OceanGlassCard>
     );
 }
 

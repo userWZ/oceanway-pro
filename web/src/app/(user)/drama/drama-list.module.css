@@ -1,0 +1,581 @@
+.page {
+    color: var(--ocean-air-text);
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.container {
+    margin: 0 auto;
+    max-width: 1280px;
+    min-width: 0;
+    padding: 28px 32px 48px;
+    width: 100%;
+}
+
+.header {
+    align-items: flex-end;
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.eyebrow {
+    align-items: center;
+    color: var(--ocean-air-text-muted);
+    display: flex;
+    font-size: 12px;
+    font-weight: 500;
+    gap: 9px;
+    line-height: 1.35;
+}
+
+.eyebrowIcon {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 78%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 11px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    height: 30px;
+    justify-content: center;
+    width: 30px;
+}
+
+.title {
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.25;
+    margin-top: 12px;
+}
+
+.description {
+    color: var(--ocean-air-text-muted);
+    font-size: 13px;
+    line-height: 1.65;
+    margin-top: 8px;
+    max-width: 640px;
+}
+
+.overview {
+    align-items: stretch;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(260px, 1.28fr);
+    margin-top: 28px;
+}
+
+.metricCard {
+    height: 100%;
+    min-height: 112px;
+    padding: 14px;
+}
+
+.metricMedia {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 84%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 13px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    height: 34px;
+    justify-content: center;
+    width: 34px;
+}
+
+.metricValue {
+    color: var(--ocean-air-text);
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+}
+
+.metricMeta {
+    display: inline;
+}
+
+.actionPanel {
+    align-items: center;
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    min-width: 0;
+    padding: 16px;
+}
+
+.actionCopy {
+    min-width: 0;
+}
+
+.actionLabel {
+    color: var(--ocean-air-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.actionHint {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    line-height: 1.5;
+    margin-top: 4px;
+}
+
+.syncError {
+    align-items: flex-start;
+    background: color-mix(in srgb, var(--ocean-air-warning) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ocean-air-warning) 28%, transparent);
+    border-radius: 16px;
+    color: var(--ocean-air-warning-text);
+    display: flex;
+    font-size: 12px;
+    gap: 8px;
+    line-height: 1.5;
+    margin-top: 16px;
+    padding: 10px 12px;
+}
+
+.syncIcon {
+    flex: 0 0 auto;
+    margin-top: 1px;
+}
+
+.stateCard {
+    margin-top: 20px;
+    min-height: 260px;
+    padding: 12px;
+}
+
+.projectSection {
+    margin-top: 34px;
+}
+
+.sectionHeading {
+    align-items: flex-end;
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.sectionLabel {
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.sectionTitle {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.4;
+    margin-top: 4px;
+}
+
+.sectionMeta {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cardReveal {
+    height: 100%;
+    min-width: 0;
+}
+
+.projectCard {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    height: 100%;
+    min-height: 214px;
+    padding: 18px;
+}
+
+.projectLink {
+    border-radius: inherit;
+    inset: 0;
+    outline: none;
+    position: absolute;
+    z-index: 0;
+}
+
+.projectLink:focus-visible {
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ocean-air-focus) 66%, transparent);
+}
+
+.projectBody {
+    align-items: flex-start;
+    display: flex;
+    gap: 12px;
+    min-width: 0;
+    pointer-events: none;
+    position: relative;
+    z-index: 1;
+}
+
+.projectIcon {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 86%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 40px;
+    justify-content: center;
+    width: 40px;
+}
+
+.projectCopy {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-top: 1px;
+}
+
+.projectTitle {
+    color: var(--ocean-air-text);
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.projectSummary {
+    color: var(--ocean-air-text-muted);
+    display: -webkit-box;
+    font-size: 12px;
+    line-height: 1.55;
+    margin-top: 4px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.projectBadges {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: flex-start;
+    pointer-events: none;
+    position: relative;
+    z-index: 1;
+}
+
+.statusBadge {
+    align-items: center;
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+    min-height: 24px;
+    padding: 0 8px;
+    white-space: nowrap;
+}
+
+.statusBadgePending {
+    background: color-mix(in srgb, var(--ocean-air-warning) 11%, transparent);
+    border-color: color-mix(in srgb, var(--ocean-air-warning) 28%, transparent);
+    color: var(--ocean-air-warning-text);
+}
+
+.statusBadgeFailed {
+    background: color-mix(in srgb, var(--ocean-air-danger) 10%, transparent);
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 28%, transparent);
+    color: var(--ocean-air-danger-text);
+}
+
+.statusBadgeNeutral {
+    background: var(--ocean-glass-subtle);
+    color: var(--ocean-air-text-quiet);
+}
+
+.statusBadgeActive {
+    background: color-mix(in srgb, var(--ocean-air-success) 10%, transparent);
+    border-color: color-mix(in srgb, var(--ocean-air-success) 24%, transparent);
+    color: var(--ocean-air-success-text);
+}
+
+.projectArrow {
+    color: var(--ocean-air-text-quiet);
+    flex: 0 0 auto;
+    margin-top: 5px;
+    transition:
+        color 180ms ease,
+        transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.projectCard:hover .projectArrow,
+.projectCard:focus-within .projectArrow {
+    color: var(--ocean-air-text);
+    transform: translate(1px, -1px);
+}
+
+.projectFooter {
+    align-items: flex-end;
+    border-top: 1px solid var(--ocean-glass-divider);
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin-top: auto;
+    min-width: 0;
+    padding-top: 12px;
+    position: relative;
+    z-index: 2;
+}
+
+.projectMeta {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    line-height: 1.45;
+    min-width: 0;
+}
+
+.projectActions {
+    align-items: center;
+    display: flex;
+    flex: 0 0 auto;
+    gap: 4px;
+    pointer-events: auto;
+}
+
+.dangerControl {
+    color: var(--ocean-air-danger-text) !important;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: 22px;
+}
+
+.emptyCard {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    margin-top: 28px;
+    min-height: 280px;
+    padding: 42px 24px;
+    text-align: center;
+}
+
+.emptyIcon {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 76%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 16px;
+    color: var(--ocean-air-text-muted);
+    display: flex;
+    height: 48px;
+    justify-content: center;
+    width: 48px;
+}
+
+.emptyTitle {
+    font-size: 17px;
+    font-weight: 600;
+    margin-top: 16px;
+}
+
+.emptyDescription {
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 6px;
+    max-width: 420px;
+}
+
+.form {
+    display: grid;
+    gap: 14px;
+    padding-top: 2px;
+}
+
+.field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.fieldLabel {
+    color: var(--ocean-air-text);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.customSize {
+    align-items: center;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.sizeSeparator {
+    color: var(--ocean-air-text-quiet);
+}
+
+@media (max-width: 1080px) {
+    .overview {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .actionPanel {
+        grid-column: 1 / -1;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .container {
+        padding: 20px 20px 36px;
+    }
+
+    .header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .header :global([data-ocean-component="status-cluster"]) {
+        width: 100%;
+    }
+
+    .overview {
+        gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 22px;
+    }
+
+    .actionPanel {
+        grid-column: 1 / -1;
+    }
+
+    .projectCard {
+        min-height: 204px;
+        padding: 16px;
+    }
+}
+
+@media (max-width: 640px) {
+    .container {
+        padding: 16px 12px 28px;
+    }
+
+    .title {
+        font-size: 26px;
+    }
+
+    .description {
+        font-size: 12px;
+    }
+
+    .overview {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .metricCard {
+        gap: 9px;
+        min-height: 116px;
+        padding: 10px;
+    }
+
+    .metricMedia {
+        border-radius: 11px;
+        height: 30px;
+        width: 30px;
+    }
+
+    .metricValue {
+        font-size: 18px;
+    }
+
+    .metricMeta {
+        display: none;
+    }
+
+    .actionPanel {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px;
+    }
+
+    .actionPanel :global([data-ui="button"]) {
+        width: 100%;
+    }
+
+    .sectionHeading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .projectBody {
+        gap: 10px;
+    }
+
+    .projectFooter {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .projectActions {
+        align-self: flex-end;
+    }
+}
+
+.page :global([data-ui="button"][data-variant="primary"]) {
+    color: var(--ocean-air-on-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .projectArrow {
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .metricMedia,
+    .projectIcon,
+    .statusBadgeNeutral {
+        background: var(--ocean-air-surface-soft);
+    }
+}
+
+@media (forced-colors: active) {
+    .eyebrowIcon,
+    .metricMedia,
+    .projectIcon,
+    .statusBadge,
+    .emptyIcon {
+        background: Canvas;
+        border-color: CanvasText;
+        color: CanvasText;
+    }
+
+    .projectLink:focus-visible {
+        box-shadow: inset 0 0 0 2px Highlight;
+    }
+}

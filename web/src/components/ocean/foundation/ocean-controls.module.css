@@ -1,0 +1,303 @@
+.rangeField {
+    --ocean-range-progress: 0%;
+    display: grid;
+    gap: 9px;
+    min-width: 0;
+    width: 100%;
+}
+
+.rangeHeader {
+    align-items: start;
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.rangeCopy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.rangeLabel {
+    color: var(--ocean-air-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.rangeDescription {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.rangeValue {
+    color: var(--ocean-air-text-muted);
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+}
+
+.rangeInput {
+    appearance: none;
+    background: linear-gradient(to right, var(--ocean-air-action-fill) 0 var(--ocean-range-progress), var(--ocean-glass-divider) var(--ocean-range-progress) 100%);
+    border-radius: 999px;
+    cursor: pointer;
+    height: 5px;
+    margin: 4px 0;
+    outline: none;
+    width: 100%;
+}
+
+.rangeInput::-webkit-slider-thumb {
+    appearance: none;
+    background: var(--ocean-air-surface);
+    border: 1px solid var(--ocean-air-focus);
+    border-radius: 50%;
+    box-shadow: 0 2px 8px var(--ocean-air-shadow-soft);
+    height: 16px;
+    transition:
+        box-shadow 160ms ease,
+        transform 160ms ease;
+    width: 16px;
+}
+
+.rangeInput::-moz-range-thumb {
+    background: var(--ocean-air-surface);
+    border: 1px solid var(--ocean-air-focus);
+    border-radius: 50%;
+    box-shadow: 0 2px 8px var(--ocean-air-shadow-soft);
+    height: 16px;
+    transition:
+        box-shadow 160ms ease,
+        transform 160ms ease;
+    width: 16px;
+}
+
+.rangeInput:hover::-webkit-slider-thumb,
+.rangeInput:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+        0 0 0 4px color-mix(in srgb, var(--ocean-air-focus) 16%, transparent),
+        0 2px 8px var(--ocean-air-shadow-soft);
+    transform: scale(1.08);
+}
+
+.rangeInput:hover::-moz-range-thumb,
+.rangeInput:focus-visible::-moz-range-thumb {
+    box-shadow:
+        0 0 0 4px color-mix(in srgb, var(--ocean-air-focus) 16%, transparent),
+        0 2px 8px var(--ocean-air-shadow-soft);
+    transform: scale(1.08);
+}
+
+.rangeInput:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 22%, transparent);
+}
+
+.rangeInput:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.rangeField[data-disabled="true"] {
+    opacity: 0.62;
+}
+
+.segmented {
+    align-items: stretch;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 78%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 15px;
+    display: flex;
+    gap: 3px;
+    min-width: 0;
+    overflow-x: auto;
+    padding: 3px;
+    width: 100%;
+}
+
+.segmentedVertical {
+    flex-direction: column;
+    overflow-x: visible;
+    overflow-y: auto;
+}
+
+.segment {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 11px;
+    color: var(--ocean-air-text-muted);
+    cursor: pointer;
+    display: grid;
+    gap: 2px;
+    min-height: 34px;
+    min-width: 0;
+    padding: 6px 12px;
+    text-align: center;
+    transition:
+        background-color 160ms ease,
+        color 160ms ease,
+        box-shadow 160ms ease;
+    white-space: nowrap;
+}
+
+.segment:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 48%, transparent);
+    color: var(--ocean-air-text);
+}
+
+.segment:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 32%, transparent);
+    outline-offset: 1px;
+}
+
+.segment:disabled {
+    cursor: not-allowed;
+    opacity: 0.42;
+}
+
+.segmentSelected {
+    background: color-mix(in srgb, var(--ocean-air-surface) 86%, transparent);
+    box-shadow: 0 2px 8px var(--ocean-air-shadow-soft);
+    color: var(--ocean-air-text);
+}
+
+.segmentLabel {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.segmentDescription {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+    line-height: 1.35;
+}
+
+.pagination {
+    align-items: center;
+    display: inline-flex;
+    gap: 4px;
+    max-width: 100%;
+}
+
+.pageList {
+    align-items: center;
+    display: inline-flex;
+    gap: 3px;
+    min-width: 0;
+}
+
+.pageButton {
+    align-items: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    color: var(--ocean-air-text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    height: 30px;
+    justify-content: center;
+    min-width: 30px;
+    padding: 0 8px;
+    transition:
+        background-color 160ms ease,
+        border-color 160ms ease,
+        color 160ms ease;
+}
+
+.pageButton svg {
+    height: 15px;
+    width: 15px;
+}
+
+.pageButton:hover:not(:disabled) {
+    background: var(--ocean-glass-subtle);
+    border-color: var(--ocean-glass-divider);
+    color: var(--ocean-air-text);
+}
+
+.pageButton:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 32%, transparent);
+    outline-offset: 1px;
+}
+
+.pageButton:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+}
+
+.pageButtonCurrent {
+    background: var(--ocean-glass-subtle);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+    font-weight: 600;
+}
+
+.ellipsis {
+    align-items: center;
+    color: var(--ocean-air-text-quiet);
+    display: inline-flex;
+    height: 30px;
+    justify-content: center;
+    min-width: 24px;
+}
+
+.ellipsis svg {
+    height: 15px;
+    width: 15px;
+}
+
+@media (max-width: 480px) {
+    .segment {
+        flex: 1 0 auto;
+        padding-inline: 9px;
+    }
+
+    .pagination {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+    .rangeInput::-webkit-slider-thumb,
+    .rangeInput::-moz-range-thumb,
+    .segment,
+    .pageButton {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .rangeInput {
+        background: CanvasText;
+    }
+
+    .rangeInput::-webkit-slider-thumb,
+    .rangeInput::-moz-range-thumb,
+    .segmented,
+    .segmentSelected,
+    .pageButtonCurrent {
+        background: Canvas;
+        border-color: CanvasText;
+        box-shadow: none;
+        color: CanvasText;
+    }
+
+    .segment,
+    .pageButton,
+    .rangeLabel,
+    .rangeDescription,
+    .rangeValue,
+    .segmentDescription,
+    .ellipsis {
+        color: CanvasText;
+    }
+}

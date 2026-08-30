@@ -15,6 +15,7 @@ import { useThemeStore } from "@/stores/use-theme-store";
 import { useUserStore } from "@/stores/use-user-store";
 import { CREATIVE_RUN_MODEL_LIMIT, type CreativeGenerationPreferences } from "@/lib/creative-runtime-contract";
 import { CreativeAgentControls, CreativeAgentSkillCard, type CreativeAgentModelOption } from "@/components/agent/creative-agent-controls";
+import { OceanGlassCard } from "@/components/ocean";
 import { useCreativeAgentOptions } from "@/hooks/use-creative-agent-options";
 import { watchCanvasAgentRun } from "./canvas-agent-run-client";
 import { withCanvasAgentRunWatch } from "./canvas-agent-run-watch-guard";
@@ -578,7 +579,13 @@ export function CanvasAssistantPanel({ nodes, selectedNodeIds, snapshot, session
                         </>
                     ) : (
                         <div className="canvas-agent-empty space-y-5 pb-4">
-                            <section data-canvas-agent-welcome className="grid min-w-0 grid-cols-[minmax(0,1fr)_64px] items-center gap-3 rounded-2xl border px-4 py-4" style={{ borderColor: theme.node.stroke, background: theme.node.fill }}>
+                            <OceanGlassCard
+                                as="section"
+                                variant="card"
+                                data-canvas-agent-welcome
+                                className="canvas-agent-welcome-card grid min-w-0 grid-cols-[minmax(0,1fr)_64px] items-center gap-3 rounded-2xl border px-4 py-4"
+                                style={{ borderColor: theme.node.stroke, background: theme.node.fill }}
+                            >
                                 <div className="min-w-0">
                                     <h2 className="text-base font-semibold leading-6" style={{ color: theme.node.text }}>
                                         你好，我是你的画布助手
@@ -598,7 +605,7 @@ export function CanvasAssistantPanel({ nodes, selectedNodeIds, snapshot, session
                                 <div className="pointer-events-none grid size-16 place-items-center rounded-2xl border" style={{ borderColor: theme.node.stroke, color: theme.node.muted }} aria-hidden="true">
                                     <Sparkles className="size-8" />
                                 </div>
-                            </section>
+                            </OceanGlassCard>
                             <section data-canvas-agent-suggestions>
                                 <div className="mb-2.5 flex items-center justify-between">
                                     <h3 className="text-xs font-semibold" style={{ color: theme.node.text }}>
@@ -747,6 +754,7 @@ export function CanvasAssistantPanel({ nodes, selectedNodeIds, snapshot, session
         >
             <motion.aside
                 className="canvas-agent-panel relative flex shrink-0 flex-col border-l"
+                data-canvas-surface="agent-panel"
                 aria-label="Canvas Agent 对话面板"
                 initial={{ x: 48 }}
                 animate={{ x: closing ? 28 : 0 }}
@@ -754,7 +762,7 @@ export function CanvasAssistantPanel({ nodes, selectedNodeIds, snapshot, session
                 style={{ width, background: theme.node.panel, borderColor: theme.node.stroke, color: theme.node.text }}
             >
                 <button type="button" className="canvas-agent-resize-handle absolute inset-y-0 left-0 z-40 w-4 -translate-x-1/2 cursor-col-resize" onMouseDown={startResize} aria-label="调整右侧面板宽度" />
-                <header className="flex h-16 items-center justify-between border-b px-4" style={{ borderColor: theme.node.stroke }}>
+                <header className="canvas-agent-header flex h-16 items-center justify-between border-b px-4" data-canvas-surface="agent-header" style={{ borderColor: theme.node.stroke }}>
                     <div className="flex min-w-0 items-center gap-2">
                         <span className="grid size-8 place-items-center rounded-lg" style={{ color: theme.toolbar.item, background: theme.toolbar.itemHover }}>
                             <Bot className="size-4" />
@@ -767,7 +775,7 @@ export function CanvasAssistantPanel({ nodes, selectedNodeIds, snapshot, session
                         </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
-                        <Tooltip title="收起对话">
+                        <Tooltip title="收起对话" placement="bottomRight">
                             <Button type="text" shape="circle" className="!h-8 !w-8 !min-w-8" style={iconButtonStyle} icon={<PanelRightClose className="size-4" />} onClick={collapse} aria-label="收起 Agent 面板" />
                         </Tooltip>
                     </div>

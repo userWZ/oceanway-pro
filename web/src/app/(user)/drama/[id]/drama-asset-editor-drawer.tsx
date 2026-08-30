@@ -363,6 +363,7 @@ export function DramaAssetEditorDrawer({ project, kind, assetId, open, onClose }
             <Modal
                 title={`新建${definition.title}`}
                 open={open}
+                rootClassName="drama-asset-editor-modal"
                 width={640}
                 centered
                 destroyOnHidden
@@ -377,7 +378,18 @@ export function DramaAssetEditorDrawer({ project, kind, assetId, open, onClose }
     }
 
     return (
-        <Drawer title={`编辑${definition.title}`} placement="right" size={620} open={open} destroyOnHidden mask={{ closable: false }} onClose={onClose} styles={{ wrapper: { maxWidth: "100vw" }, body: { padding: 0 } }} footer={actions}>
+        <Drawer
+            title={`编辑${definition.title}`}
+            placement="right"
+            size={620}
+            open={open}
+            destroyOnHidden
+            mask={{ closable: false }}
+            onClose={onClose}
+            rootClassName="drama-asset-editor-drawer"
+            styles={{ wrapper: { maxWidth: "100vw" }, body: { padding: 0 } }}
+            footer={actions}
+        >
             {editorContent}
         </Drawer>
     );

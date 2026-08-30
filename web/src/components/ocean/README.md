@@ -10,7 +10,7 @@ data, routes, and model/credit behavior.
 OceanAmbientBackground  one page-wide OGL SoftAurora-inspired field + CSS fallback
 MoltenMetal              React Bits OGL snapshot adapted for the component lab
 OceanAgentComposer      reusable multimodal prompt surface (Agent/image/video/audio)
-OceanGlassCard          static glass surface for panels, cards and controls
+OceanGlassCard          static CSS-only glass surface for panels, cards and controls (optional material overrides)
 OceanGlassSurface       active React Bits GlassSurface adapter for one focal surface
 OceanWorkspaceShell     slot-based viewport/background/sidebar/content frame
 OceanSidebar             desktop destination shell + neutral sidebar link
@@ -22,6 +22,20 @@ OceanUtilityControl     icon/segment/secondary action control
 OceanContentCard        recent canvas/project/media content card
 OceanContextRail        bounded project/asset/notice auxiliary rail
 OceanStatusCluster      text-backed health and operation summary
+OceanNotice             inline success/warning/error/permission notice
+OceanTooltip            CSS-first hover/focus contextual hint
+OceanSwitch             accessible setting toggle
+OceanCheckbox           native checkbox with indeterminate fallback
+OceanRangeField         token-backed native range with value output
+OceanSegmentedControl   single-select segmented control with roving focus
+OceanPagination         bounded page navigation with explicit current semantics
+OceanVideoQualityField  preset/custom quality preference field
+OceanSuggestedPositiveIntegerField  preset/custom positive integer field
+OceanPositiveNumberField open positive number preference field
+OceanSwitchPreference   compact preference row built on OceanSwitch
+OceanPromptCard         prompt view-model card with explicit open/preview/action callbacks
+OceanPromptDetail       prompt detail surface; modal, clipboard and persistence stay outside
+OceanMediaBrowser       responsive image/video/audio/document rail with controlled selection
 OceanLoadingShell       final-geometry loading placeholder
 OceanCanvasStage        visual canvas viewport/toolbar contract
 OceanCanvasKit           stage + node shell + control dock view-model composition
@@ -69,11 +83,12 @@ role through a CSS variable (or the matching `oceanAirPalette` value for a
 renderer such as OGL).
 
 The live showcase is available at `/components`. It exposes the four material
-controls, the motion playground, the shared Foundation contracts and a no-op
-Agent composer so visual tuning can be done without triggering a real generation
-or billing operation. Source-catalog entries that are not yet safe to share
-remain visible as candidate/domain/controller/legacy/planned records; they are
-not silently replaced by old page UI.
+controls, the input/browsing controls, extracted generation preference fields,
+the motion playground, the shared Foundation contracts and a no-op Agent
+composer so visual tuning can be done without triggering a real generation or
+billing operation. Source-catalog entries that are not yet safe to share remain
+visible as candidate/domain/controller/legacy/planned records; they are not
+silently replaced by old page UI.
 
 The same route also mounts the shared UI foundation and the exhaustive VOZEB
 source catalog. Components that are not yet safe to share are intentionally
@@ -106,6 +121,16 @@ use that kind rather than guessing from a URL, so audio and document entries
 keep a truthful thumbnail/label and video entries do not become broken images.
 `OceanAssetPicker` can receive `selectedItems` for selections that are on a
 different page; IDs remain the authoritative selection contract.
+
+`OceanPromptCard`, `OceanPromptDetail`, and `OceanMediaBrowser` are the first
+low-level Prompt/Media view-model surfaces. Their props contain only
+serializable display data and callbacks: date formatting, signed URL creation,
+permission checks, clipboard, save/insert actions, downloads, and persistence
+remain in a page adapter. `OceanPromptCard` uses a keyboard-operable body
+action instead of nesting buttons; `OceanPromptDetail` is deliberately not a
+dialog; `OceanMediaBrowser` exposes an explicit media kind and active item,
+uses poster/thumbnail sources without starting video thumbnails, and keeps
+selection controlled or local without mutating external state.
 
 Each inventory entry also renders a non-functional contract preview generated
 from its layer/readiness. It shows the expected visual boundary without

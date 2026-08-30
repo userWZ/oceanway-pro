@@ -6,7 +6,7 @@ import { ChevronRight, CreditCard, Crown, Gift, Keyboard, LogOut, ShieldCheck, U
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { MenuProps } from "antd";
-import { App, Button, Dropdown, Input } from "antd";
+import { App, Button, Dropdown, Input, Popover } from "antd";
 
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { BillingPlansModal } from "@/components/billing/billing-plans-modal";
@@ -17,8 +17,10 @@ import { userAvatarFallback } from "@/lib/user-avatar";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useThemeStore } from "@/stores/use-theme-store";
 import { useUserStore, type LocalUser } from "@/stores/use-user-store";
+import { usePublicSessionStore } from "@/stores/use-public-session-store";
 import { resetClientSessionState } from "@/lib/client-session-reset";
-import { OceanPopover } from "@/components/ocean";
+
+import shellStyles from "./app-workspace-shell.module.css";
 
 type UserStatusActionsProps = {
     variant?: "default" | "canvas";
@@ -37,13 +39,16 @@ export function UserStatusActions({ variant = "default", onOpenShortcuts, initia
     const [plansOpen, setPlansOpen] = useState(false);
     const rootRef = useRef<HTMLDivElement>(null);
     const storeUser = useUserStore((state) => state.user);
-    const user = storeUser || initialUser || null;
+    const publicUser = usePublicSessionStore((state) => state.payload?.user);
+    const sessionReady = usePublicSessionStore((state) => state.ready);
+    const user = storeUser || initialUser || publicUser || null;
+    const accountState = user ? "authenticated" : sessionReady ? "anonymous" : "checking";
     const theme = useThemeStore((state) => state.theme);
     const setTheme = useThemeStore((state) => state.setTheme);
     const canvasTheme = canvasThemes[theme];
     const defaultControlClass = "liquid-glass-control inline-flex h-9 shrink-0 items-center justify-center rounded-full text-sm font-medium";
     const canvasControlClass =
-        "inline-flex h-9 shrink-0 items-center justify-center rounded-xl border px-2.5 text-sm font-medium shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/35 [&_svg]:size-4";
+        "inline-flex h-9 shrink-0 items-center justify-center rounded-xl border px-2.5 text-sm font-medium shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--ocean-air-focus)_35%,transparent)] [&_svg]:size-4";
     const canvasIconClass = cn(canvasControlClass, "w-9 px-0");
     const canvasControlStyle: CSSProperties | undefined =
         variant === "canvas"
@@ -68,28 +73,30 @@ export function UserStatusActions({ variant = "default", onOpenShortcuts, initia
                 <div className="w-full py-0.5">
                     <div className="flex items-center gap-2.5">
                         {avatarUrl ? (
-                            <img src={avatarUrl} alt="" className="size-9 rounded-lg object-cover" referrerPolicy="no-referrer" />
+                            <img src={avatarUrl} alt="" className="size-9 rounded-[12px] object-cover ring-1 ring-[var(--ocean-glass-control-edge)]" referrerPolicy="no-referrer" />
                         ) : (
-                            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#66758e] text-[11px] font-semibold text-white dark:bg-[#d8dee8] dark:text-[#252b33]">{avatarFallback}</span>
+                            <span className="grid size-9 shrink-0 place-items-center rounded-[12px] border border-[var(--ocean-glass-control-edge)] bg-[var(--ocean-air-surface-strong)] text-[11px] font-semibold text-[var(--ocean-air-text)]">
+                                {avatarFallback}
+                            </span>
                         )}
                         <div className="min-w-0 flex-1">
-                            <div className="truncate text-sm font-semibold text-stone-950 dark:text-stone-100">{accountName}</div>
+                            <div className="truncate text-sm font-semibold text-[var(--ocean-air-text)]">{accountName}</div>
                             {accountSecondary ? (
-                                <div className="mt-0.5 truncate text-xs text-stone-400 dark:text-stone-500" title={accountSecondary}>
+                                <div className="mt-0.5 truncate text-xs text-[var(--ocean-air-text-quiet)]" title={accountSecondary}>
                                     {accountSecondary}
                                 </div>
                             ) : null}
                         </div>
                     </div>
-                    <div className="mt-2.5 rounded-lg border border-stone-200 bg-stone-50 p-2.5 dark:border-stone-800 dark:bg-stone-900/70">
+                    <div className="mt-2.5 rounded-[14px] border border-[var(--ocean-glass-control-edge)] bg-[color-mix(in_srgb,var(--ocean-air-surface)_38%,transparent)] p-2.5">
                         <div className="flex items-center justify-between gap-3">
                             <div className="min-w-0">
-                                <div className="text-[11px] text-stone-400 dark:text-stone-500">当前套餐</div>
-                                <div className="mt-0.5 truncate text-sm font-semibold text-stone-900 dark:text-stone-100">{user?.planName || user?.planId || "免费版"}</div>
+                                <div className="text-[11px] text-[var(--ocean-air-text-quiet)]">当前套餐</div>
+                                <div className="mt-0.5 truncate text-sm font-semibold text-[var(--ocean-air-text)]">{user?.planName || user?.planId || "免费版"}</div>
                             </div>
                             <button
                                 type="button"
-                                className="account-upgrade-button inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md bg-stone-950 px-2.5 text-[11px] font-semibold transition hover:bg-black dark:bg-white dark:hover:bg-stone-100"
+                                className="account-upgrade-button ocean-account-upgrade inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-[9px] bg-[var(--ocean-air-action-fill)] px-2.5 text-[11px] font-semibold text-[var(--ocean-air-on-primary)] shadow-sm transition hover:bg-[var(--ocean-air-action-hover)]"
                                 aria-label={planActionLabel}
                                 title={planActionLabel}
                                 onClick={(event) => {
@@ -102,10 +109,10 @@ export function UserStatusActions({ variant = "default", onOpenShortcuts, initia
                                 <Crown className="size-3.5" /> {planActionLabel}
                             </button>
                         </div>
-                        <div className="mt-2 flex items-center justify-between gap-3 border-t border-stone-200 pt-2 text-xs dark:border-stone-800">
-                            <span className="text-stone-500 dark:text-stone-400">积分余额</span>
-                            <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-stone-900 dark:text-stone-100">
-                                <CreditSymbol className="text-sm text-[#66758e] dark:text-[#d8dee8]" />
+                        <div className="mt-2 flex items-center justify-between gap-3 border-t border-[var(--ocean-glass-divider)] pt-2 text-xs">
+                            <span className="text-[var(--ocean-air-text-muted)]">积分余额</span>
+                            <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[var(--ocean-air-text)]">
+                                <CreditSymbol className="text-sm text-[var(--ocean-air-text-muted)]" />
                                 {formatCreditAmount(user?.pointsBalance || 0)}
                             </span>
                         </div>
@@ -216,6 +223,7 @@ export function UserStatusActions({ variant = "default", onOpenShortcuts, initia
             className={cn(variant === "canvas" ? canvasControlClass : defaultControlClass, "gap-1 px-2 text-xs font-semibold sm:gap-1.5 sm:px-2.5", variant === "canvas" ? "canvas-points-action" : "app-points-action shrink-0")}
             style={iconStyle}
             title="积分余额"
+            data-ocean-points-trigger
         >
             <CreditSymbol className="text-sm" />
             {formatCreditAmount(user.pointsBalance)}
@@ -223,10 +231,10 @@ export function UserStatusActions({ variant = "default", onOpenShortcuts, initia
     ) : null;
 
     return (
-        <div ref={rootRef} className={cn("user-status-actions inline-flex max-w-full items-center gap-1.5 sm:gap-2", variant === "canvas" ? "canvas-user-status-actions shrink-0" : "app-user-status-actions min-w-0")}>
+        <div ref={rootRef} className={cn("user-status-actions inline-flex max-w-full items-center gap-1.5 sm:gap-2", variant === "canvas" ? "canvas-user-status-actions shrink-0" : "app-user-status-actions min-w-0")} data-ocean-status-actions={variant}>
             {user ? (
-                <OceanPopover
-                    rootClassName="user-points-popover"
+                <Popover
+                    rootClassName={cn("user-points-popover ocean-user-points-popover", shellStyles.pointsPopover)}
                     open={pointsOpen}
                     onOpenChange={(open) => {
                         setPointsOpen(open);
@@ -246,7 +254,7 @@ export function UserStatusActions({ variant = "default", onOpenShortcuts, initia
                     }
                 >
                     {pointsButton}
-                </OceanPopover>
+                </Popover>
             ) : null}
             <AnnouncementNotificationCenter
                 compact={isCompactViewport}
@@ -269,7 +277,14 @@ export function UserStatusActions({ variant = "default", onOpenShortcuts, initia
             ) : null}
             {user ? (
                 <>
-                    <Dropdown rootClassName="account-menu-dropdown" open={accountOpen} onOpenChange={handleAccountOpenChange} menu={{ items: accountItems, onClick: handleAccountMenuClick }} trigger={["click"]} placement="bottomRight">
+                    <Dropdown
+                        rootClassName={cn("account-menu-dropdown ocean-account-menu-dropdown", shellStyles.accountMenuDropdown)}
+                        open={accountOpen}
+                        onOpenChange={handleAccountOpenChange}
+                        menu={{ items: accountItems, onClick: handleAccountMenuClick }}
+                        trigger={["click"]}
+                        placement="bottomRight"
+                    >
                         <button
                             type="button"
                             className={cn(
@@ -281,13 +296,15 @@ export function UserStatusActions({ variant = "default", onOpenShortcuts, initia
                             style={iconStyle}
                             aria-label="账户菜单"
                             title={user.displayName || user.username}
+                            data-ocean-account-trigger
+                            data-auth-state={accountState}
                         >
                             {avatarUrl ? (
                                 <img src={avatarUrl} alt="" className="size-full rounded-full object-cover" referrerPolicy="no-referrer" />
                             ) : (
                                 <span
                                     aria-hidden="true"
-                                    className="user-avatar-fallback grid size-full place-items-center rounded-full bg-[#66758e] text-[11px] font-semibold leading-none text-white ring-1 ring-black/5 transition hover:bg-[#586983] dark:bg-[#d8dee8] dark:text-[#252b33] dark:ring-white/10 dark:hover:bg-white"
+                                    className="user-avatar-fallback grid size-full place-items-center rounded-full border border-[var(--ocean-glass-control-edge)] bg-[var(--ocean-air-surface-strong)] text-[11px] font-semibold leading-none text-[var(--ocean-air-text)] ring-1 ring-[var(--ocean-glass-control-edge)] transition hover:bg-[var(--ocean-air-surface)]"
                                 >
                                     {avatarFallback}
                                 </span>
@@ -296,7 +313,15 @@ export function UserStatusActions({ variant = "default", onOpenShortcuts, initia
                     </Dropdown>
                 </>
             ) : (
-                <Link href="/login" aria-label="登录" title="登录" className={cn(variant === "canvas" ? canvasControlClass : defaultControlClass, "gap-2 px-2.5", variant === "canvas" && "canvas-account-action")} style={iconStyle}>
+                <Link
+                    href="/login"
+                    aria-label={accountState === "checking" ? "正在检查登录状态" : "登录"}
+                    title={accountState === "checking" ? "检查登录状态" : "登录"}
+                    aria-busy={accountState === "checking"}
+                    data-auth-state={accountState}
+                    className={cn(variant === "canvas" ? canvasControlClass : defaultControlClass, "gap-2 px-2.5", variant === "canvas" && "canvas-account-action")}
+                    style={iconStyle}
+                >
                     <UserCircle className="size-4" />
                     <span className="hidden sm:inline">登录</span>
                 </Link>
@@ -358,36 +383,36 @@ function PointsSummaryPanel({ user, onClose, onUpgrade }: { user: LocalUser; onC
     };
 
     return (
-        <div className="user-points-panel w-[min(19rem,calc(100vw-2rem))] text-stone-950 dark:text-stone-100">
+        <div className="user-points-panel w-[min(19rem,calc(100vw-2rem))] text-[var(--ocean-air-text)]">
             <div className="flex items-start justify-between gap-3 px-0.5 pb-2.5">
                 <div className="min-w-0">
                     <div className="text-base font-semibold leading-6">积分记录</div>
-                    <div className="mt-0.5 text-[11px] leading-4 text-stone-500 dark:text-stone-400">{recordTotal === undefined ? "余额与使用记录" : `共 ${recordTotal} 条记录，按时间倒序`}</div>
+                    <div className="mt-0.5 text-[11px] leading-4 text-[var(--ocean-air-text-muted)]">{recordTotal === undefined ? "余额与使用记录" : `共 ${recordTotal} 条记录，按时间倒序`}</div>
                 </div>
-                <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-2.5 text-xs font-medium text-stone-600 dark:border-stone-800 dark:bg-stone-900/70 dark:text-stone-300">
-                    <CreditSymbol className="text-sm text-sky-600 dark:text-sky-300" /> 余额 <strong className="text-sm text-stone-950 dark:text-stone-100">{formatCreditAmount(user.pointsBalance)}</strong>
+                <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-[var(--ocean-glass-control-edge)] bg-[color-mix(in_srgb,var(--ocean-air-surface)_38%,transparent)] px-2.5 text-xs font-medium text-[var(--ocean-air-text-muted)]">
+                    <CreditSymbol className="text-sm text-[var(--ocean-air-text-muted)]" /> 余额 <strong className="text-sm text-[var(--ocean-air-text)]">{formatCreditAmount(user.pointsBalance)}</strong>
                 </span>
             </div>
-            <div className="grid grid-cols-2 border-y border-stone-200 py-2 dark:border-stone-800">
-                <div className="border-r border-stone-200 pr-3 dark:border-stone-800">
+            <div className="grid grid-cols-2 border-y border-[var(--ocean-glass-divider)] py-2">
+                <div className="border-r border-[var(--ocean-glass-divider)] pr-3">
                     <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[11px] text-stone-500 dark:text-stone-400">今日可用</span>
+                        <span className="text-[11px] text-[var(--ocean-air-text-muted)]">今日可用</span>
                         <strong className="shrink-0 text-sm font-semibold tabular-nums">{formatCreditAmount(user.dailyPointsBalance || 0)}</strong>
                     </div>
                 </div>
                 <div className="pl-3">
                     <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[11px] text-stone-500 dark:text-stone-400">永久积分</span>
+                        <span className="text-[11px] text-[var(--ocean-air-text-muted)]">永久积分</span>
                         <strong className="shrink-0 text-sm font-semibold tabular-nums">{formatCreditAmount(user.permanentPointsBalance ?? Math.max(0, user.pointsBalance - (user.dailyPointsBalance || 0)))}</strong>
                     </div>
                 </div>
             </div>
             <div className="py-2.5">
                 <div className="mb-2 flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-stone-800 dark:text-stone-100">
-                        <Gift className="size-4 text-sky-600 dark:text-sky-300" /> CDK 兑换
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--ocean-air-text)]">
+                        <Gift className="size-4 text-[var(--ocean-air-text-muted)]" /> CDK 兑换
                     </span>
-                    <span className="text-[11px] text-stone-400 dark:text-stone-500">兑换后自动刷新</span>
+                    <span className="text-[11px] text-[var(--ocean-air-text-quiet)]">兑换后自动刷新</span>
                 </div>
                 <Input.Search
                     className="points-cdk-search"
@@ -408,13 +433,17 @@ function PointsSummaryPanel({ user, onClose, onUpgrade }: { user: LocalUser; onC
                 type="primary"
                 icon={<CreditCard className="size-4" />}
                 onClick={onUpgrade}
-                className="points-summary-purchase !flex !h-9 !items-center !justify-center !gap-2 !rounded-lg !border-stone-950 !bg-stone-950 !px-3 !text-xs !font-semibold !text-white !shadow-none hover:!border-black hover:!bg-black hover:!text-white dark:!border-white dark:!bg-white dark:!text-stone-950 dark:hover:!border-stone-100 dark:hover:!bg-stone-100 dark:hover:!text-stone-950"
+                className="points-summary-purchase !flex !h-9 !items-center !justify-center !gap-2 !rounded-[11px] !border-[var(--ocean-air-action-fill)] !bg-[var(--ocean-air-action-fill)] !px-3 !text-xs !font-semibold !text-[var(--ocean-air-on-primary)] !shadow-sm hover:!border-[var(--ocean-air-action-hover)] hover:!bg-[var(--ocean-air-action-hover)] hover:!text-[var(--ocean-air-on-primary)]"
             >
                 购买积分与套餐
             </Button>
-            <Link href="/profile?section=consume" onClick={onClose} className="mt-1 flex min-h-9 items-center justify-between rounded-lg px-2 text-sm font-medium text-stone-800 transition hover:bg-stone-100 dark:text-stone-100 dark:hover:bg-stone-800/80">
+            <Link
+                href="/profile?section=consume"
+                onClick={onClose}
+                className="mt-1 flex min-h-9 items-center justify-between rounded-[11px] px-2 text-sm font-medium text-[var(--ocean-air-text)] transition hover:bg-[color-mix(in_srgb,var(--ocean-air-surface)_44%,transparent)]"
+            >
                 使用详情
-                <ChevronRight className="size-4 text-stone-400" />
+                <ChevronRight className="size-4 text-[var(--ocean-air-text-muted)]" />
             </Link>
         </div>
     );

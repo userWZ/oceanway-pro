@@ -18,6 +18,7 @@ describe("shared component foundation", () => {
         );
 
         expect(markup).toContain('data-ui="button"');
+        expect(markup).toContain("color:var(--ocean-air-on-primary");
         expect(markup).toContain('aria-busy="true"');
         expect(markup).toContain("disabled");
         expect(markup).toContain('data-ui="status-badge"');

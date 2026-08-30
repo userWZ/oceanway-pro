@@ -33,6 +33,10 @@ services:
         value: "1"
       - key: VOZEB_PRO_ENCRYPTION_KEY
         generateValue: true
+      - key: OCEANWAY_API_KEY_ENCRYPTION_KEY
+        generateValue: true
+      - key: OCEANWAY_API_KEY_HMAC_PEPPER
+        generateValue: true
       - key: VOZEB_PRO_INSTALL_TOKEN
         generateValue: true
       - key: VOZEB_PRO_MAINTENANCE_TOKEN

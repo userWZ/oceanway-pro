@@ -153,6 +153,28 @@ export type SystemModelChannelRecord = {
     updatedAt: string;
 };
 
+export type DeveloperApiKeyRecord = {
+    id: string;
+    userId: string;
+    name: string;
+    prefix: string;
+    lastFour: string;
+    secretHmac: string;
+    secretCiphertext: string;
+    status: "active" | "disabled";
+    expiresAt?: string;
+    ipAllowlist: string[];
+    ipDenylist: string[];
+    requestsPerMinute?: number;
+    maxConcurrency?: number;
+    lastUsedAt?: string;
+    source: "native" | "migration";
+    sourceId?: string;
+    revokedAt?: string;
+    createdAt: string;
+    updatedAt: string;
+};
+
 export type PointRecord = {
     id: string;
     userId: string;
@@ -165,6 +187,8 @@ export type PointRecord = {
     dailyBalanceAfter: number;
     description: string;
     model?: string;
+    requestSource?: "web" | "api";
+    developerApiKeyId?: string;
     idempotencyKey?: string;
     requestFingerprint?: string;
     sourceRecordId?: string;
@@ -331,6 +355,8 @@ export type AuditLogRecord = {
 export type BillingOrderRecord = {
     id: string;
     orderNo: string;
+    isLegacy?: boolean;
+    legacySourceId?: string;
     productId?: string;
     userId?: string;
     userAccountId?: string;

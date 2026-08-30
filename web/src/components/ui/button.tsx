@@ -31,12 +31,20 @@ const sizeClasses: Record<ButtonSize, string> = {
     icon: "size-9 rounded-[12px] p-0",
 };
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ children, className, variant = "secondary", size = "md", loading = false, disabled, leadingIcon, trailingIcon, type = "button", ...props }, ref) {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({ children, className, variant = "secondary", size = "md", loading = false, disabled, leadingIcon, trailingIcon, type = "button", style, ...props }, ref) {
+    const resolvedStyle =
+        variant === "primary"
+            ? {
+                  ...style,
+                  color: "var(--ocean-air-on-primary, #ffffff)",
+              }
+            : style;
     return (
         <button
             {...props}
             ref={ref}
             type={type}
+            style={resolvedStyle}
             disabled={disabled || loading}
             aria-busy={loading || undefined}
             data-ui="button"

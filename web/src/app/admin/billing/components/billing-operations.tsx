@@ -1,18 +1,18 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { App, Button, DatePicker, Form, Input, InputNumber, Modal, Select, Segmented, Space, Switch, Table, Tag } from "antd";
+import { App, Button, DatePicker, Form, Input, InputNumber, Select, Segmented, Space, Switch, Tag } from "antd";
 import type { TableColumnsType } from "antd";
-import dayjs, { type Dayjs } from "dayjs";
-import { AlertTriangle, CheckCircle2, CircleDollarSign, Copy, CreditCard, FileText, FileUp, Landmark, Package, Pencil, Plus, QrCode, ReceiptText, RefreshCw, Save, Search, Settings2, Trash2, Undo2, WalletCards, XCircle } from "lucide-react";
+import type { Dayjs } from "dayjs";
+import { AlertTriangle, CheckCircle2, CircleDollarSign, Pencil, Plus, ReceiptText, RefreshCw, Save, Search, Trash2, Undo2, WalletCards, XCircle } from "lucide-react";
 
-import type { PaymentConfigRequirement, PaymentConfigSummary, PaymentProviderConfig, PaymentProviderConfigField } from "@/lib/payment-config-types";
+import type { PaymentConfigSummary } from "@/lib/payment-config-types";
 import { AdminUserIdentity } from "@/components/admin/admin-user-identity";
 import type { AdminBillingSummary as BillingSummary } from "@/lib/admin-billing-types";
 import type { BillingOrder, BillingOrderStatus, BillingProduct } from "@/services/api/billing";
 import { allowedAdminBillingTabs, type AdminBillingTab } from "@/lib/admin-permissions";
 import { useUserStore } from "@/stores/use-user-store";
+import { OceanDataTable, OceanDialog, OceanGlassCard } from "@/components/ocean";
 import { BillingReconciliationImport } from "./billing-reconciliation-import";
 import { CouponTemplatePanel } from "./coupon-template-panel";
 import { PromotionCampaignPanel } from "./promotion-campaign-panel";
@@ -67,30 +67,7 @@ function defaultProductFormValue(sortOrder: number): ProductFormValue {
     };
 }
 
-import {
-    ReconciliationPanel,
-    ActiveProductsPanel,
-    ProductFact,
-    PaymentConfigPanel,
-    PaymentProviderCard,
-    PaymentFieldSection,
-    sortPaymentFields,
-    isWidePaymentField,
-    PaymentConfigFieldControl,
-    PaymentFieldHeader,
-    RequirementGrid,
-    providerIcon,
-    normalizePaymentFormValue,
-    copyText,
-    Metric,
-    CheckLine,
-    metricTone,
-    statusLabel,
-    statusColor,
-    providerLabel,
-    formatMoney,
-    formatTime,
-} from "./billing-operation-elements";
+import { ReconciliationPanel, ActiveProductsPanel, ProductFact, PaymentConfigPanel, copyText, Metric, statusLabel, statusColor, providerLabel, formatMoney, formatTime } from "./billing-operation-elements";
 
 export function BillingOperations({ initialTab = "orders", initialPaymentConfig, embedded = false, hideTabs = false }: { initialTab?: AdminBillingTab; initialPaymentConfig?: PaymentConfigSummary; embedded?: boolean; hideTabs?: boolean }) {
     const { message, modal } = App.useApp();
@@ -218,6 +195,7 @@ export function BillingOperations({ initialTab = "orders", initialPaymentConfig,
             modal.confirm({
                 title: "确认这笔订单已收款？",
                 content: "确认后会开通套餐并发放积分，请先核实支付商或线下收款记录。",
+                rootClassName: "admin-billing-dialog",
                 okText: "确认收款",
                 cancelText: "取消",
                 onOk: () => runOrderAction(order, action),
@@ -228,6 +206,7 @@ export function BillingOperations({ initialTab = "orders", initialPaymentConfig,
         let reason = "";
         modal.confirm({
             title: action === "close" ? "关闭这笔待支付订单？" : "标记这笔订单为已退款？",
+            rootClassName: "admin-billing-dialog",
             content: (
                 <Input.TextArea
                     rows={3}
@@ -315,6 +294,7 @@ export function BillingOperations({ initialTab = "orders", initialPaymentConfig,
         modal.confirm({
             title: `删除“${product.name}”？`,
             content: "未产生订单的商品会永久删除；已有订单的商品会被保护，请改为编辑后下架。",
+            rootClassName: "admin-billing-dialog",
             okText: "确认删除",
             okButtonProps: { danger: true },
             cancelText: "取消",
@@ -327,6 +307,7 @@ export function BillingOperations({ initialTab = "orders", initialPaymentConfig,
                         modal.warning({
                             title: "该套餐已有订单，不能删除",
                             content: payload?.error || "为保留订单和财务记录，该套餐只能下架。请在编辑商品中关闭上架状态。",
+                            rootClassName: "admin-billing-dialog",
                             okText: "去编辑下架",
                             onOk: () => editProduct(product),
                         });
@@ -361,7 +342,7 @@ export function BillingOperations({ initialTab = "orders", initialPaymentConfig,
             title: "状态",
             dataIndex: "status",
             width: 110,
-            render: (value: BillingOrderStatus) => <Tag color={statusColor(value)}>{statusLabel(value)}</Tag>,
+            render: (value: BillingOrderStatus) => <Tag data-ocean-tone={statusColor(value)}>{statusLabel(value)}</Tag>,
         },
         {
             title: "渠道",
@@ -426,9 +407,9 @@ export function BillingOperations({ initialTab = "orders", initialPaymentConfig,
     ];
 
     return (
-        <div className="space-y-3 sm:space-y-5">
+        <div className="space-y-3 sm:space-y-5" data-ocean-pattern="billing-operations">
             {!hideTabs ? (
-                <section className="rounded-lg border border-stone-200 bg-white p-3 shadow-sm shadow-stone-200/40 dark:border-stone-800 dark:bg-stone-950 dark:shadow-black/20">
+                <OceanGlassCard as="section" variant="card" className="p-3" data-ocean-billing-surface="billing-tabs">
                     <Segmented
                         block
                         value={activeTab}
@@ -436,25 +417,19 @@ export function BillingOperations({ initialTab = "orders", initialPaymentConfig,
                         onChange={(value) => setActiveTab(value as AdminBillingTab)}
                         className="[&_.ant-segmented-group]:!flex [&_.ant-segmented-item]:!min-w-0 [&_.ant-segmented-item]:!flex-1 [&_.ant-segmented-item-label]:!text-center"
                     />
-                </section>
+                </OceanGlassCard>
             ) : null}
 
             {allowedTabs.includes(activeTab) && activeTab === "orders" ? (
                 <>
-                    <section className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-2 xl:grid-cols-4">
+                    <section className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-2 xl:grid-cols-4" data-ocean-billing-surface="billing-metrics">
                         <Metric title="实收金额" value={formatMoney(summary?.orders.paidAmountCents || 0)} icon={<CircleDollarSign className="size-4" />} tone="emerald" />
                         <Metric title="待支付金额" value={formatMoney(summary?.orders.pendingAmountCents || 0)} icon={<WalletCards className="size-4" />} tone="amber" />
                         <Metric title="已支付订单" value={summary?.orders.paid || 0} icon={<ReceiptText className="size-4" />} tone="blue" />
                         <Metric title="对账异常" value={reconciliationIssues} icon={<AlertTriangle className="size-4" />} tone={reconciliationIssues ? "rose" : "slate"} />
                     </section>
 
-                    <section
-                        className={
-                            embedded
-                                ? "rounded-lg border border-stone-200 bg-white p-3 dark:border-stone-800 dark:bg-stone-950 sm:p-4"
-                                : "rounded-lg border border-stone-200 bg-white p-3 shadow-sm shadow-stone-200/40 dark:border-stone-800 dark:bg-stone-950 dark:shadow-black/20 sm:p-4"
-                        }
-                    >
+                    <OceanGlassCard as="section" variant="panel" className="p-3 sm:p-4" data-ocean-billing-surface="order-operations" data-ocean-embedded={embedded ? "true" : "false"}>
                         <div>
                             <div>
                                 <h2 className="text-base font-semibold text-stone-950 dark:text-stone-100">运营筛选</h2>
@@ -502,8 +477,8 @@ export function BillingOperations({ initialTab = "orders", initialPaymentConfig,
                         </div>
 
                         <div className="mt-4 grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_360px]">
-                            <div className="min-w-0 overflow-hidden rounded-lg border border-stone-200 dark:border-stone-800">
-                                <Table
+                            <div className="min-w-0 overflow-hidden rounded-lg border border-stone-200 dark:border-stone-800" data-ocean-billing-surface="order-table">
+                                <OceanDataTable
                                     rowKey="id"
                                     size="middle"
                                     columns={columns}
@@ -525,7 +500,7 @@ export function BillingOperations({ initialTab = "orders", initialPaymentConfig,
                                 <ActiveProductsPanel activeProducts={activeProducts} />
                             </aside>
                         </div>
-                    </section>
+                    </OceanGlassCard>
                     <BillingReconciliationImport open={reconciliationImportOpen} onClose={() => setReconciliationImportOpen(false)} />
                 </>
             ) : null}
@@ -533,9 +508,7 @@ export function BillingOperations({ initialTab = "orders", initialPaymentConfig,
             {allowedTabs.includes(activeTab) && activeTab === "products" ? (
                 <>
                     <section className="grid min-w-0 items-start gap-4">
-                        <div
-                            className={`min-w-0 overflow-hidden ${embedded ? "rounded-lg border border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-950" : "rounded-lg border border-stone-200 bg-white shadow-sm shadow-stone-200/40 dark:border-stone-800 dark:bg-stone-950 dark:shadow-black/20"}`}
-                        >
+                        <OceanGlassCard as="section" variant="panel" className="min-w-0 overflow-hidden" data-ocean-billing-surface="product-panel" data-ocean-embedded={embedded ? "true" : "false"}>
                             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1.5 border-b border-stone-200 p-3 sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:p-4 dark:border-stone-800">
                                 <div className="contents sm:block">
                                     <h2 className="text-base font-semibold text-stone-950 dark:text-stone-100">套餐商品</h2>
@@ -562,6 +535,8 @@ export function BillingOperations({ initialTab = "orders", initialPaymentConfig,
                                         <article
                                             key={product.id}
                                             className={`min-w-0 rounded-lg border p-3 text-left transition sm:p-4 ${productModalOpen && editingProductId === product.id ? "border-stone-400 bg-stone-100/80 dark:border-stone-500 dark:bg-stone-800/55" : "border-stone-200 bg-stone-50/70 hover:border-stone-300 dark:border-stone-800 dark:bg-stone-900/40 dark:hover:border-stone-700"}`}
+                                            data-ocean-billing-surface="product-card"
+                                            data-ocean-state={productModalOpen && editingProductId === product.id ? "selected" : "idle"}
                                         >
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="min-w-0">
@@ -569,17 +544,19 @@ export function BillingOperations({ initialTab = "orders", initialPaymentConfig,
                                                     <div className="mt-1 line-clamp-2 text-xs leading-5 text-stone-500 dark:text-stone-400">{product.description || (product.productKind === "points" ? "积分充值商品" : product.planId || "未关联套餐")}</div>
                                                     {product.pricing.discountCents > 0 ? (
                                                         <div className="mt-2 flex min-w-0 flex-wrap items-center gap-1.5 text-xs">
-                                                            <Tag className="m-0" color="red">
+                                                            <Tag className="m-0" data-ocean-tone="danger">
                                                                 {product.pricing.promotion?.label || "活动进行中"}
                                                             </Tag>
-                                                            <span className="font-semibold text-rose-600 dark:text-rose-300">活动价 {formatMoney(product.pricing.saleUnitAmountCents, product.currency)}</span>
+                                                            <span data-ocean-tone="danger" className="font-semibold text-rose-600 dark:text-rose-300">
+                                                                活动价 {formatMoney(product.pricing.saleUnitAmountCents, product.currency)}
+                                                            </span>
                                                             <span className="text-stone-400 line-through dark:text-stone-500">日常价 {formatMoney(product.amountCents, product.currency)}</span>
                                                         </div>
                                                     ) : null}
                                                 </div>
                                                 <div className="flex shrink-0 items-center gap-1.5">
-                                                    <Tag color={product.productKind === "points" ? "gold" : "blue"}>{product.productKind === "points" ? "积分" : "套餐"}</Tag>
-                                                    <Tag color={product.enabled ? "green" : "default"}>{product.enabled ? "上架" : "下架"}</Tag>
+                                                    <Tag data-ocean-tone={product.productKind === "points" ? "warning" : "info"}>{product.productKind === "points" ? "积分" : "套餐"}</Tag>
+                                                    <Tag data-ocean-tone={product.enabled ? "success" : "neutral"}>{product.enabled ? "上架" : "下架"}</Tag>
                                                 </div>
                                             </div>
                                             <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-stone-500 sm:mt-4 sm:grid-cols-4 dark:text-stone-400">
@@ -604,15 +581,16 @@ export function BillingOperations({ initialTab = "orders", initialPaymentConfig,
                                     </div>
                                 )}
                             </div>
-                        </div>
+                        </OceanGlassCard>
                     </section>
-                    <Modal
+                    <OceanDialog
                         title={editingProductId ? "编辑商品" : "创建商品"}
                         open={productModalOpen}
                         width={760}
                         centered
                         destroyOnHidden
                         onCancel={closeProductModal}
+                        rootClassName="admin-billing-dialog"
                         styles={{ body: { maxHeight: "min(68dvh, 640px)", overflowY: "auto", paddingTop: 8 } }}
                         footer={[
                             <Button key="cancel" onClick={closeProductModal} disabled={productSaving}>
@@ -678,7 +656,7 @@ export function BillingOperations({ initialTab = "orders", initialPaymentConfig,
                                 <Switch checkedChildren="上架" unCheckedChildren="下架" />
                             </Form.Item>
                         </Form>
-                    </Modal>
+                    </OceanDialog>
                 </>
             ) : null}
 

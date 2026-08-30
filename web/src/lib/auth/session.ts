@@ -6,7 +6,8 @@ import { authorizedWorkerUserId } from "@/lib/server/maintenance-auth";
 import { getTrustedProxyHops } from "@/lib/server/trusted-proxy";
 import { parseSessionCookie } from "./store-normalizers";
 
-const SESSION_COOKIE_NAME = "vozeb_pro_session";
+export const SESSION_COOKIE_NAME = "oceanway_session";
+export const RETIRED_SESSION_COOKIE_NAME = "vozeb_pro_session";
 
 type CurrentUser = PublicUser;
 
@@ -33,6 +34,7 @@ export async function getCurrentSessionId() {
 }
 
 export function setSessionCookie(response: NextResponse, value: string, request?: Request) {
+    expireRetiredSessionCookie(response, request);
     response.cookies.set(SESSION_COOKIE_NAME, value, {
         httpOnly: true,
         sameSite: "lax",
@@ -51,10 +53,21 @@ export function clearSessionCookie(response: NextResponse, request?: Request) {
         maxAge: 0,
         path: "/",
     });
+    expireRetiredSessionCookie(response, request);
+}
+
+function expireRetiredSessionCookie(response: NextResponse, request?: Request) {
+    response.cookies.set(RETIRED_SESSION_COOKIE_NAME, "", {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: shouldUseSecureSessionCookie(request),
+        maxAge: 0,
+        path: "/",
+    });
 }
 
 function shouldUseSecureSessionCookie(request?: Request) {
-    const override = process.env.VOZEB_PRO_COOKIE_SECURE?.trim().toLowerCase();
+    const override = process.env.OCEANWAY_COOKIE_SECURE?.trim().toLowerCase();
     if (["1", "true", "yes", "on"].includes(override || "")) return true;
     if (["0", "false", "no", "off"].includes(override || "")) return false;
 

@@ -57,6 +57,7 @@ COPY web/scripts/disaster-recovery-core.mjs /app/web/scripts/disaster-recovery-c
 COPY web/scripts/disaster-object-storage.mjs /app/web/scripts/disaster-object-storage.mjs
 COPY web/scripts/disaster-backup.mjs /app/web/scripts/disaster-backup.mjs
 COPY web/scripts/disaster-restore.mjs /app/web/scripts/disaster-restore.mjs
+COPY web/scripts/sub2api-migration.mjs /app/web/scripts/sub2api-migration.mjs
 
 RUN cd /app/web && node -e "require('sharp')"
 RUN mkdir -p /app/web/.data && chown -R node:node /app/web

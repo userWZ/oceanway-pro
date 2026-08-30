@@ -1,17 +1,20 @@
 "use client";
 
-import type { FormEvent, ReactNode } from "react";
-import { useState } from "react";
+import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Gift, LockKeyhole, Mail, ShieldCheck, UserRound } from "lucide-react";
-import { App, Button, Checkbox, Input } from "antd";
+import { ArrowLeft, Gift, LockKeyhole, Mail, ShieldCheck, UserRound } from "lucide-react";
+import { App } from "antd";
 
+import { OceanAuthKit, type OceanAuthField, type OceanAuthFieldId, type OceanAuthMode } from "@/components/ocean";
 import { SiteLogo } from "@/components/layout/site-logo";
 import { DEFAULT_SITE_TITLE, resolveSiteTitle } from "@/lib/site-brand";
 import { usePublicSessionStore } from "@/stores/use-public-session-store";
 import { type LocalUser, useUserStore } from "@/stores/use-user-store";
 import { cn } from "@/lib/utils";
+
+import styles from "./auth-page.module.css";
 
 type AuthFormProps = {
     mode: "login" | "register";
@@ -30,9 +33,59 @@ type AuthFormProps = {
     inviteError?: string;
 };
 
+export type AuthPageFrameProps = {
+    siteTitle: string;
+    logoUrl: string;
+    title: ReactNode;
+    description: ReactNode;
+    children: ReactNode;
+    className?: string;
+};
+
+/** Shared standalone auth shell. It owns only presentation; route adapters keep auth semantics. */
+export function AuthPageFrame({ siteTitle, logoUrl, title, description, children, className }: AuthPageFrameProps) {
+    return (
+        <main className={cn(styles.page, "app-scroll-page", className)} data-ocean-page="auth">
+            <div className={styles.layout}>
+                <section className={styles.brand} aria-label="OceanWay 创作平台">
+                    <div className={styles.brandHeader}>
+                        <Link href="/" className={styles.brandHeader} aria-label={`${siteTitle} 首页`}>
+                            <SiteLogo logoUrl={logoUrl} className={styles.brandLogo} />
+                            <span className={styles.brandName}>{siteTitle}</span>
+                        </Link>
+                    </div>
+                    <div className={styles.brandCopy}>
+                        <h1 className={styles.brandTitle}>{title}</h1>
+                        <p className={styles.brandDescription}>{description}</p>
+                    </div>
+                    <div>
+                        <ul className={styles.featureList}>
+                            {["图片、视频与音频统一创作", "画布、短剧和提示词持续保存", "从同一个安全会话继续工作"].map((item) => (
+                                <li key={item} className={styles.featureItem}>
+                                    <span className={styles.featureDot} aria-hidden="true" />
+                                    <span>{item}</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <div className={styles.brandFooter}>
+                            <span>OceanWay Studio</span>
+                            <span aria-hidden="true">·</span>
+                            <Link href="/" className={styles.homeLink}>
+                                <ArrowLeft aria-hidden="true" />
+                                返回首页
+                            </Link>
+                        </div>
+                    </div>
+                </section>
+                <div className={styles.formColumn}>{children}</div>
+            </div>
+        </main>
+    );
+}
+
 export function AuthForm({
     mode,
-    nextPath = "/create",
+    nextPath = "/",
     registrationEnabled = true,
     emailRegistrationEnabled = false,
     firstUser = false,
@@ -66,9 +119,13 @@ export function AuthForm({
     const disabled = isRegister && !registrationEnabled;
     const installTokenReady = !firstUser || installToken.trim().length >= 32;
 
-    const submit = async (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (disabled) return;
+    useEffect(() => {
+        if (isRegister || !mfaRequired) return;
+        document.querySelector<HTMLInputElement>('input[name="totpCode"]')?.focus();
+    }, [isRegister, mfaRequired]);
+
+    const submit = async () => {
+        if (disabled || submitting) return;
         setSubmitting(true);
         try {
             const response = await fetch(isRegister ? "/api/auth/register" : "/api/auth/login", {
@@ -128,238 +185,157 @@ export function AuthForm({
         }
     };
 
-    const form = (
-        <section className={cn("auth-panel flex min-h-full items-center", variant === "embedded" ? "p-6 sm:p-7" : "p-8 sm:p-10", className)}>
-            <form onSubmit={submit} className={cn("auth-form-body w-full", variant === "embedded" ? "space-y-4" : "space-y-6")}>
-                {headerSlot}
-                <div className="auth-form-header">
-                    <p className="auth-form-kicker text-sm font-medium">{firstUser ? "首次初始化" : isRegister ? "创建创作账号" : "欢迎回来"}</p>
-                    <h2 className={cn("mt-2 font-semibold tracking-normal text-stone-950 dark:text-white", variant === "embedded" ? "text-2xl" : "text-3xl")}>{firstUser ? "创建首个管理员" : isRegister ? `注册 ${siteTitle}` : `登录 ${siteTitle}`}</h2>
-                    <p className="auth-form-description mt-3 text-sm leading-6 text-stone-500 dark:text-stone-400">{isRegister ? "保存创作项目、提示词和常用风格，从同一个入口继续。" : "继续你的电商、短剧、美颜与画布创作。"}</p>
-                </div>
+    const fields: OceanAuthField[] = [
+        {
+            id: "username",
+            label: isRegister ? "用户名" : "用户名或邮箱",
+            value: username,
+            placeholder: isRegister ? "设置登录用户名" : "输入用户名或已绑定邮箱",
+            autoComplete: "username",
+            required: true,
+            hint: isRegister ? "用于登录，注册后不可修改；创作昵称可随时调整。" : undefined,
+            leading: <UserRound />,
+        },
+        ...(isRegister && emailRegistrationEnabled
+            ? [
+                  { id: "email" as const, label: "邮箱", value: email, type: "email" as const, placeholder: "绑定邮箱", autoComplete: "email", required: true, leading: <Mail /> },
+                  { id: "emailCode" as const, label: "邮箱验证码", value: emailCode, placeholder: "6 位验证码", autoComplete: "one-time-code", required: true, leading: <ShieldCheck /> },
+              ]
+            : []),
+        ...(isRegister ? [{ id: "displayName" as const, label: "创作昵称", value: displayName, placeholder: "显示在账号菜单，可留空", autoComplete: "name" }] : []),
+        ...(isRegister && !firstUser ? [{ id: "referralCode" as const, label: "邀请码（选填）", value: referralCode, placeholder: "通过邀请链接进入时会自动填写", autoComplete: "off", leading: <Gift /> }] : []),
+        {
+            id: "password",
+            label: "密码",
+            value: password,
+            type: "password",
+            placeholder: isRegister ? "至少 8 位" : "请输入密码",
+            autoComplete: isRegister ? "new-password" : "current-password",
+            required: true,
+            leading: <LockKeyhole />,
+        },
+        ...(!isRegister && mfaRequired ? [{ id: "totpCode" as const, label: "动态验证码", value: totpCode, placeholder: "输入身份验证器动态码", autoComplete: "one-time-code", required: true, leading: <ShieldCheck /> }] : []),
+    ];
 
-                {authError ? <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-400/20 dark:bg-red-400/10 dark:text-red-100">{authError}</div> : null}
+    const values: Partial<Record<OceanAuthFieldId, string>> = {
+        username,
+        email,
+        emailCode,
+        displayName,
+        password,
+        totpCode,
+        referralCode,
+        installToken,
+    };
 
-                {isRegister && inviteError ? <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-100">{inviteError}</div> : null}
+    const handleValueChange = (field: OceanAuthFieldId, value: string) => {
+        switch (field) {
+            case "username":
+                setUsername(value);
+                setMfaRequired(false);
+                setTotpCode("");
+                break;
+            case "email":
+                setEmail(value);
+                break;
+            case "emailCode":
+                setEmailCode(value);
+                break;
+            case "displayName":
+                setDisplayName(value);
+                break;
+            case "password":
+                setPassword(value);
+                setMfaRequired(false);
+                setTotpCode("");
+                break;
+            case "totpCode":
+                setTotpCode(value);
+                break;
+            case "referralCode":
+                setReferralCode(value.toUpperCase().slice(0, 24));
+                break;
+            case "installToken":
+                onInstallTokenChange?.(value);
+                break;
+            default:
+                break;
+        }
+    };
 
-                {disabled ? <div className="rounded-md border border-cyan-200 bg-cyan-50 px-4 py-3 text-sm text-cyan-900 dark:border-cyan-300/20 dark:bg-cyan-300/8 dark:text-cyan-50">当前站点已关闭注册，请联系管理员开通账号。</div> : null}
+    const navigateAuthMode = (nextMode: OceanAuthMode) => {
+        if (nextMode !== "login" && nextMode !== "register") return;
+        const query = nextPath === "/" ? "" : `?next=${encodeURIComponent(nextPath)}`;
+        router.push(`/${nextMode}${query}`);
+    };
 
-                {firstUser ? (
-                    <label className="block space-y-3">
-                        <span className="text-sm font-medium text-stone-700 dark:text-stone-200">一次性安装令牌</span>
-                        <Input.Password
-                            size="large"
-                            prefix={<LockKeyhole className="size-4 text-stone-500" />}
-                            value={installToken}
-                            onChange={(event) => onInstallTokenChange?.(event.target.value)}
-                            placeholder="从服务器 .env 中粘贴 VOZEB_PRO_INSTALL_TOKEN"
-                            autoComplete="off"
-                            disabled={submitting}
-                            required
-                        />
-                        <span className="block text-xs leading-5 text-stone-500 dark:text-stone-400">令牌只保存在当前页面内存中，不会写入浏览器存储。</span>
-                    </label>
-                ) : null}
-
-                <label className="block space-y-3">
-                    <span className="text-sm font-medium text-stone-700 dark:text-stone-200">{isRegister ? "用户名" : "用户名或邮箱"}</span>
-                    <Input
-                        size="large"
-                        prefix={<UserRound className="size-4 text-stone-500" />}
-                        value={username}
-                        onChange={(event) => {
-                            setUsername(event.target.value);
-                            setMfaRequired(false);
-                            setTotpCode("");
-                        }}
-                        placeholder={isRegister ? "设置登录用户名" : "输入用户名或已绑定邮箱"}
-                        autoComplete="username"
-                        disabled={submitting || disabled}
-                        required
-                    />
-                    {isRegister ? <span className="block text-xs leading-5 text-stone-500 dark:text-stone-400">用于登录，注册后不可修改；创作昵称可随时调整。</span> : null}
-                </label>
-
-                {isRegister && emailRegistrationEnabled ? (
-                    <div className="space-y-3">
-                        <label className="block space-y-3">
-                            <span className="text-sm font-medium text-stone-700 dark:text-stone-200">邮箱</span>
-                            <Input
-                                size="large"
-                                prefix={<Mail className="size-4 text-stone-500" />}
-                                value={email}
-                                onChange={(event) => setEmail(event.target.value)}
-                                placeholder="csyqlz@gmail.com"
-                                autoComplete="email"
-                                type="email"
-                                disabled={submitting || disabled}
-                                required
-                            />
-                        </label>
-                        <label className="block space-y-3">
-                            <span className="text-sm font-medium text-stone-700 dark:text-stone-200">邮箱验证码</span>
-                            <Input.Search
-                                size="large"
-                                value={emailCode}
-                                onChange={(event) => setEmailCode(event.target.value)}
-                                placeholder="6 位验证码"
-                                enterButton={sendingCode ? "发送中" : "获取验证码"}
-                                loading={sendingCode}
-                                disabled={submitting || disabled}
-                                onSearch={() => void sendEmailCode()}
-                                required
-                            />
-                        </label>
-                    </div>
-                ) : null}
-
-                {isRegister ? (
-                    <label className="block space-y-3">
-                        <span className="text-sm font-medium text-stone-700 dark:text-stone-200">创作昵称</span>
-                        <Input size="large" value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="显示在账号菜单，可留空" autoComplete="name" disabled={submitting || disabled} />
-                    </label>
-                ) : null}
-
-                {isRegister && !firstUser ? (
-                    <label className="block space-y-3">
-                        <span className="text-sm font-medium text-stone-700 dark:text-stone-200">邀请码（选填）</span>
-                        <Input
-                            size="large"
-                            prefix={<Gift className="size-4 text-stone-500" />}
-                            value={referralCode}
-                            onChange={(event) => setReferralCode(event.target.value.toUpperCase())}
-                            placeholder="通过邀请链接进入时会自动填写"
-                            autoComplete="off"
-                            maxLength={24}
-                            disabled={submitting || disabled}
-                        />
-                    </label>
-                ) : null}
-
-                <label className="block space-y-3">
-                    <span className="text-sm font-medium text-stone-700 dark:text-stone-200">密码</span>
-                    <Input.Password
-                        size="large"
-                        prefix={<LockKeyhole className="size-4 text-stone-500" />}
-                        value={password}
-                        onChange={(event) => {
-                            setPassword(event.target.value);
-                            setMfaRequired(false);
-                            setTotpCode("");
-                        }}
-                        placeholder={isRegister ? "至少 8 位" : "请输入密码"}
-                        autoComplete={isRegister ? "new-password" : "current-password"}
-                        disabled={submitting || disabled}
-                        required
-                    />
-                </label>
-
-                {!isRegister && mfaRequired ? (
-                    <label className="block space-y-3">
-                        <span className="text-sm font-medium text-stone-700 dark:text-stone-200">动态验证码</span>
-                        <Input
-                            size="large"
-                            prefix={<ShieldCheck className="size-4 text-stone-500" />}
-                            value={totpCode}
-                            autoFocus
-                            autoComplete="one-time-code"
-                            inputMode="numeric"
-                            placeholder="输入身份验证器动态码"
-                            disabled={submitting}
-                            onChange={(event) => setTotpCode(event.target.value)}
-                            required
-                        />
-                    </label>
-                ) : null}
-
-                {isRegister && !firstUser ? (
-                    <Checkbox checked={policyAccepted} disabled={submitting || disabled} onChange={(event) => setPolicyAccepted(event.target.checked)}>
-                        <span className="text-sm leading-6 text-stone-600 dark:text-stone-300">
-                            我已阅读并同意
-                            <a className="mx-1 font-medium text-stone-950 hover:underline dark:text-white" href={site.termsUrl || "/terms"} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
-                                服务条款
-                            </a>
-                            和
-                            <a className="ml-1 font-medium text-stone-950 hover:underline dark:text-white" href={site.privacyUrl || "/privacy"} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
-                                隐私政策
-                            </a>
-                        </span>
-                    </Checkbox>
-                ) : null}
-
-                <Button
-                    className="auth-submit-button"
-                    type="primary"
-                    htmlType="submit"
-                    size="large"
-                    block
-                    loading={submitting}
-                    disabled={disabled || !installTokenReady || (isRegister && !firstUser && !policyAccepted)}
-                    icon={<ArrowRight className="size-4" />}
-                    iconPlacement="end"
-                >
-                    {firstUser ? "创建管理员并进入后台" : isRegister ? "注册并开始创作" : mfaRequired ? "验证并登录" : "登录并继续"}
-                </Button>
-
-                <div className="auth-switch-link pt-2 text-center text-sm text-stone-500 dark:text-stone-400">
-                    {isRegister ? (
-                        <>
-                            已有账号？{" "}
-                            <Link href="/login" className="font-medium text-stone-950 hover:underline dark:text-white">
-                                直接登录
-                            </Link>
-                        </>
-                    ) : (
-                        <>
-                            还没有账号？{" "}
-                            <Link href="/register" className="font-medium text-stone-950 hover:underline dark:text-white">
-                                立即注册
-                            </Link>
-                            <span className="mx-2 text-stone-300 dark:text-stone-700">/</span>
-                            <Link href="/forgot-password" className="font-medium text-stone-950 hover:underline dark:text-white">
-                                忘记密码
-                            </Link>
-                        </>
-                    )}
-                </div>
-            </form>
-        </section>
+    const authKit = (
+        <OceanAuthKit
+            mode={mode}
+            state={submitting ? "submitting" : authError ? "error" : "ready"}
+            fields={fields}
+            values={values}
+            title={firstUser ? "创建首个管理员" : isRegister ? `注册 ${siteTitle}` : `登录 ${siteTitle}`}
+            subtitle={isRegister ? "保存创作项目、提示词和常用风格，从同一个入口继续。" : "继续你的电商、短剧、美颜与画布创作。"}
+            error={authError}
+            registrationEnabled={registrationEnabled}
+            emailRegistrationEnabled={emailRegistrationEnabled}
+            firstUser={firstUser}
+            mfaRequired={mfaRequired}
+            inviteError={inviteError}
+            policyAccepted={policyAccepted}
+            policyLabel={
+                <>
+                    我已阅读并同意{" "}
+                    <a href={site.termsUrl || "/terms"} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
+                        服务条款
+                    </a>{" "}
+                    和{" "}
+                    <a href={site.privacyUrl || "/privacy"} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
+                        隐私政策
+                    </a>
+                </>
+            }
+            termsHref={site.termsUrl || "/terms"}
+            privacyHref={site.privacyUrl || "/privacy"}
+            showModeSwitcher={!firstUser}
+            onValueChange={handleValueChange}
+            onPolicyChange={setPolicyAccepted}
+            onSubmit={() => void submit()}
+            onModeChange={!firstUser ? navigateAuthMode : undefined}
+            onSendCode={isRegister && emailRegistrationEnabled ? () => void sendEmailCode() : undefined}
+            sendingCode={sendingCode}
+            submitLabel={firstUser ? "创建管理员并进入后台" : isRegister ? "注册并开始创作" : mfaRequired ? "验证并登录" : "登录并继续"}
+            submitDisabled={disabled || !installTokenReady}
+            auxiliaryAction={
+                !isRegister ? (
+                    <Link href="/forgot-password" className="text-xs font-medium text-[var(--ocean-air-text-muted)] underline-offset-2 hover:text-[var(--ocean-air-text)] hover:underline">
+                        忘记密码
+                    </Link>
+                ) : undefined
+            }
+            brandSlot={<SiteLogo logoUrl={site.logoUrl} className="size-10 rounded-[14px] bg-[var(--ocean-air-primary)]" />}
+            className={cn(variant === "embedded" && styles.embeddedKit, className)}
+        />
     );
 
-    if (variant === "embedded") return form;
+    if (variant === "embedded") {
+        return (
+            <div className={cn("min-w-0", headerSlot && "grid gap-3", className)}>
+                {headerSlot}
+                {authKit}
+            </div>
+        );
+    }
 
     return (
-        <main className="auth-page-bg app-scroll-page flex items-center justify-center px-4 py-6 text-foreground sm:px-6 sm:py-10">
-            <div className="auth-page-card grid w-full max-w-5xl overflow-hidden border backdrop-blur md:grid-cols-[0.9fr_1fr]">
-                <section className="auth-page-brand-panel flex min-h-[220px] flex-col justify-between gap-5 border-b p-5 text-stone-950 sm:min-h-[360px] sm:gap-8 sm:p-8 md:border-b-0 md:border-r dark:text-white">
-                    <div className="flex items-start justify-between gap-4">
-                        <Link href="/" className="inline-flex items-center gap-4 text-base font-semibold">
-                            <SiteLogo logoUrl={site.logoUrl} className="size-16 sm:size-20" />
-                            <span className="text-3xl">{site.title}</span>
-                        </Link>
-                        <Link
-                            href="/"
-                            className="auth-back-home inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-stone-200 bg-white/70 px-3 text-sm font-medium text-stone-700 transition hover:border-stone-300 hover:text-stone-950 dark:border-white/10 dark:bg-white/5 dark:text-stone-200 dark:hover:border-white/20 dark:hover:text-white"
-                        >
-                            <ArrowLeft className="size-4" />
-                            <span>返回首页</span>
-                        </Link>
-                    </div>
-                    <div className="auth-page-brand-copy">
-                        <h1 className="text-balance text-2xl font-semibold tracking-normal sm:text-3xl">{firstUser ? "创建首个管理员" : isRegister ? "从一个入口开始视觉创作" : "回到你的视觉创作台"}</h1>
-                    </div>
-                    <div className="auth-page-feature-list grid gap-2 text-sm text-stone-600 dark:text-stone-300">
-                        {["电商、短剧与美颜创作", "画布项目与提示词复用", "图片、视频与音频统一创作"].map((item) => (
-                            <div key={item} className="flex items-center gap-2">
-                                <span className="auth-feature-dot size-1.5 rounded-full" />
-                                <span>{item}</span>
-                            </div>
-                        ))}
-                    </div>
-                    <p className="auth-page-brand-description max-w-sm text-sm leading-6 text-stone-500 dark:text-stone-400">登录后从首页场景入口继续创作，项目、提示词和常用风格都能随时接着使用。</p>
-                </section>
-                {form}
-            </div>
-        </main>
+        <AuthPageFrame
+            siteTitle={siteTitle}
+            logoUrl={site.logoUrl}
+            title={firstUser ? "创建首个管理员" : isRegister ? "从一个入口开始视觉创作" : "回到你的视觉创作台"}
+            description={isRegister ? "保存创作项目、提示词和常用风格，从同一个入口继续。" : "登录后从首页场景入口继续创作，项目、提示词和常用风格都能随时接着使用。"}
+        >
+            {authKit}
+        </AuthPageFrame>
     );
 }

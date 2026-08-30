@@ -5,6 +5,7 @@ import { App, Button, Empty } from "antd";
 import { ArrowRight, History } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 
+import { OceanGlassCard, OceanLoadingShell, OceanSpotlight } from "@/components/ocean";
 import { createImageGenerationTask, waitForImageGenerationTask } from "@/services/api/image";
 import { createServerVideoGenerationTask } from "@/services/api/video";
 import { syncUserPointsFromHeaders } from "@/services/api/points";
@@ -25,6 +26,8 @@ import { dramaGenerationSize, estimateTaskPoints, referenceImage, shotReferenceI
 import { useGenerationCapacityRetry } from "./use-generation-capacity-retry";
 import { DramaEpisodeSidebar, DramaScriptPanel, DramaWorkspaceHeader, type DramaProjectStage } from "./drama-project-sections";
 
+import styles from "./drama-editor-chrome.module.css";
+
 export default function DramaProjectPage() {
     const router = useRouter();
     const projectId = String(useParams<{ id: string }>().id || "");
@@ -44,13 +47,20 @@ export default function DramaProjectPage() {
             active = false;
         };
     }, [loadProject, projectId, userId]);
-    if (loading && !project) return <main className="grid h-full place-items-center bg-background text-sm text-muted-foreground">正在加载短剧项目…</main>;
+    if (loading && !project)
+        return (
+            <main className={styles.statePage} data-ocean-page="drama-editor" data-drama-state="loading" aria-label="短剧制作工作区">
+                <OceanLoadingShell className={styles.loadingShell} label="正在加载短剧项目…" />
+            </main>
+        );
     if (!project)
         return (
-            <main className="grid h-full place-items-center bg-background">
-                <Empty description={loadError || "短剧项目不存在"}>
-                    <Button onClick={() => router.push("/drama")}>返回项目列表</Button>
-                </Empty>
+            <main className={styles.statePage} data-ocean-page="drama-editor" data-drama-state="not-found" aria-label="短剧制作工作区">
+                <OceanGlassCard as="section" variant="panel" className={styles.stateSurface}>
+                    <Empty description={loadError || "短剧项目不存在"}>
+                        <Button onClick={() => router.push("/drama")}>返回项目列表</Button>
+                    </Empty>
+                </OceanGlassCard>
             </main>
         );
     return <DramaProjectEditor project={project} />;
@@ -354,7 +364,7 @@ function DramaProjectEditor({ project }: { project: DramaProject }) {
     }, [config, episode.id, episode.shots, isCapacityWaiting, project, scheduleCapacityRetry, updateShot]);
 
     return (
-        <main className="flex h-full min-h-0 flex-col overflow-hidden bg-background text-foreground" data-drama-workspace aria-label="短剧制作工作区">
+        <main className={`flex h-full min-h-0 flex-col overflow-hidden text-foreground ${styles.page}`} data-ocean-page="drama-editor" data-ocean-editor-chrome="foundation" data-drama-workspace aria-label="短剧制作工作区">
             <DramaWorkspaceHeader
                 project={project}
                 episode={episode}
@@ -373,9 +383,9 @@ function DramaProjectEditor({ project }: { project: DramaProject }) {
                 onToggleAgent={() => setAgentOpen((open) => !open)}
                 onOpenVersions={() => void openVersions()}
             />
-            <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden" data-drama-workspace-body>
+            <OceanSpotlight className="flex min-h-0 min-w-0 flex-1 overflow-hidden" radius={520} intensity={0.1} spotlightColor="var(--ocean-air-spotlight)" data-ocean-fullscreen-atmosphere data-drama-workspace-body aria-label="短剧制作动态氛围">
                 <DramaEpisodeSidebar project={project} episode={episode} open={episodeNavigatorOpen && !assetsOpen} onOpenChange={setEpisodeNavigatorOpen} onStageChange={changeStage} />
-                <div className="relative flex min-h-0 min-w-0 flex-1 flex-col" data-drama-production-surface>
+                <OceanGlassCard as="section" variant="panel" className={`relative flex min-h-0 min-w-0 flex-1 flex-col ${styles.productionSurface}`} data-drama-production-surface>
                     <div className="min-h-0 min-w-0 flex-1 overflow-y-auto" data-drama-production-scroll>
                         <section
                             className={`mx-auto flex min-h-full min-w-0 flex-col px-3 py-3 ${stage === "script" ? "max-w-none min-[1366px]:px-3 min-[1366px]:pb-3 min-[1366px]:pt-3" : "max-w-[1440px] sm:px-5 sm:py-4"}`}
@@ -390,7 +400,7 @@ function DramaProjectEditor({ project }: { project: DramaProject }) {
                             {!assetsOpen && stage === "review" ? <DramaReviewPanel project={project} episode={episode} designing={designing} onDesignVisuals={() => void designVisuals()} onStageChange={changeStage} /> : null}
 
                             {!assetsOpen && stage === "storyboard" ? (
-                                <div>
+                                <div data-drama-storyboard-surface data-ocean-pattern="drama-storyboard">
                                     <DramaStageHeader
                                         step="03"
                                         title="分镜编辑"
@@ -436,7 +446,7 @@ function DramaProjectEditor({ project }: { project: DramaProject }) {
                                             ))}
                                         </div>
                                     ) : (
-                                        <div className="mt-2.5 flex min-h-14 items-center rounded-lg border border-dashed border-border bg-card/25 px-3 py-2.5">
+                                        <div className="mt-2.5 flex min-h-14 items-center rounded-lg border border-dashed border-border bg-card/25 px-3 py-2.5" data-drama-storyboard-empty>
                                             <div className="min-w-0">
                                                 <h3 className="text-sm font-medium">还没有可编辑的分镜</h3>
                                                 <p className="mt-0.5 truncate text-xs text-muted-foreground">先从剧本提取内容结构，并在内容审核阶段确认镜头事实与视觉方案。</p>
@@ -449,7 +459,7 @@ function DramaProjectEditor({ project }: { project: DramaProject }) {
                             {!assetsOpen && stage === "generate" ? <DramaGenerationPanel project={project} episode={episode} onStageChange={changeStage} onOpenAssets={() => setAssetsOpen(true)} /> : null}
                         </section>
                     </div>
-                </div>
+                </OceanGlassCard>
                 <DramaAgentPanel
                     project={project}
                     episode={episode}
@@ -459,7 +469,7 @@ function DramaProjectEditor({ project }: { project: DramaProject }) {
                     onOpenChange={setAgentOpen}
                     onConversationChange={(creativeConversationId) => updateProject(project.id, { creativeConversationId })}
                 />
-            </div>
+            </OceanSpotlight>
             {stage === "script" ? (
                 <DramaScriptGlobalBar
                     project={project}
@@ -535,14 +545,7 @@ function DramaScriptGlobalBar({
                     <span className="sm:hidden">保存</span>
                     <span className="hidden sm:inline">保存草稿</span>
                 </Button>
-                <Button
-                    type="primary"
-                    className="!h-10 !px-3 enabled:!border-violet-600 enabled:!bg-violet-600 enabled:!text-white enabled:hover:!border-violet-500 enabled:hover:!bg-violet-500 dark:enabled:!border-violet-400 dark:enabled:!bg-violet-400 dark:enabled:!text-violet-950 sm:!px-6"
-                    icon={<ArrowRight className="size-4" />}
-                    disabled={!episode.script.trim()}
-                    loading={analyzing}
-                    onClick={onContinue}
-                >
+                <Button type="primary" className={`${styles.primaryAction} !h-10 !px-3 sm:!px-6`} icon={<ArrowRight className="size-4" />} disabled={!episode.script.trim()} loading={analyzing} onClick={onContinue}>
                     <span className="sm:hidden">进入内容审核</span>
                     <span className="hidden sm:inline">完成剧本，进入内容审核</span>
                 </Button>

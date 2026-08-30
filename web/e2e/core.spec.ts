@@ -187,7 +187,7 @@ test("image task persists a real media result and reuses the same request identi
 });
 
 test("unified creative page reaches the local planning and image protocols", async ({ page, request }) => {
-    await page.goto("/create", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(page.locator(".creative-composer")).toHaveAttribute("data-ready", "true", { timeout: 45_000 });
 
     await page.getByRole("button", { name: "当前创作类型：Agent 模式" }).click();
@@ -244,9 +244,9 @@ test("video request replay and cancellation keep one upstream task", async ({ re
 test("legacy image and video routes hand off to the unified creative Agent", async ({ page }) => {
     for (const route of ["/image", "/video"]) {
         await page.goto(route, { waitUntil: "domcontentloaded" });
-        await expect(page).toHaveURL(/\/create$/);
-        await expect(page.getByRole("heading", { name: "VOZEB PRO 创作 Agent" })).toBeVisible();
-        await expect(page.getByRole("button", { name: /生成模型：/ })).toBeVisible();
+        await expect(page).toHaveURL(/\/$/);
+        await expect(page.getByRole("heading", { name: /欢迎回来/ })).toBeVisible();
+        await expect(page.getByRole("region", { name: "Agent 指令台", exact: true })).toBeVisible();
     }
 });
 
@@ -293,7 +293,7 @@ test("new Agent Skill is saved before leaving the administrator page", async ({ 
         await expect(page.getByLabel("当前密码")).toHaveCount(0);
         await expect(page.getByText("Agent Skill 已添加并保存", { exact: true })).toBeVisible();
 
-        await page.goto("/create");
+        await page.goto("/");
         await page.goto("/admin?section=skills");
         await expect(page.getByRole("main").getByText(skillName, { exact: true })).toBeVisible();
 

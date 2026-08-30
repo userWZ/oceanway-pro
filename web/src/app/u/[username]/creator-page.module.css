@@ -1,0 +1,586 @@
+.page {
+    box-sizing: border-box;
+    color: var(--ocean-air-text);
+    height: 100%;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.page::-webkit-scrollbar {
+    display: none;
+}
+
+.topbar {
+    background: color-mix(in srgb, var(--ocean-air-background) 74%, transparent);
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.topbarInner {
+    align-items: center;
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    margin: 0 auto;
+    max-width: 1440px;
+    min-height: 64px;
+    padding: 10px 32px;
+    width: 100%;
+}
+
+.brand {
+    align-items: center;
+    color: var(--ocean-air-text);
+    display: inline-flex;
+    gap: 10px;
+    min-width: 0;
+    text-decoration: none;
+    transition: opacity 160ms ease;
+}
+
+.brand:hover {
+    color: var(--ocean-air-text);
+    opacity: 0.78;
+}
+
+.brand:focus-visible,
+.headerLink:focus-visible,
+.returnLink:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 54%, transparent);
+    outline-offset: 3px;
+}
+
+.brandName {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.headerActions {
+    align-items: center;
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+}
+
+.headerLink {
+    align-items: center;
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 14px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 500;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 12px;
+    text-decoration: none;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.headerLink:hover {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 64%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+    transform: translateY(-1px);
+}
+
+.container {
+    margin: 0 auto;
+    max-width: 1240px;
+    min-width: 0;
+    padding: 24px 28px 52px;
+    width: 100%;
+}
+
+.intro {
+    align-items: flex-end;
+    display: flex;
+    gap: 24px;
+    justify-content: space-between;
+    min-width: 0;
+    padding: 2px 2px 0;
+}
+
+.introCopy,
+.headingCopy {
+    min-width: 0;
+}
+
+.eyebrow {
+    align-items: center;
+    color: var(--ocean-air-text-muted);
+    display: flex;
+    font-size: 12px;
+    font-weight: 500;
+    gap: 9px;
+    letter-spacing: 0.01em;
+    line-height: 1.35;
+}
+
+.eyebrowIcon,
+.unavailableIcon,
+.unavailableCardIcon {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 84%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    justify-content: center;
+}
+
+.eyebrowIcon {
+    border-radius: 11px;
+    flex: 0 0 auto;
+    height: 30px;
+    width: 30px;
+}
+
+.description {
+    color: var(--ocean-air-text-muted);
+    font-size: 13px;
+    line-height: 1.65;
+    margin: 10px 0 0;
+    max-width: 650px;
+}
+
+.status {
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+.profileReveal {
+    min-width: 0;
+    margin-top: 22px;
+}
+
+.emptyCard {
+    margin-top: 14px;
+}
+
+.emptyCardIcon {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 84%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 12px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    height: 34px;
+    justify-content: center;
+    width: 34px;
+}
+
+.profileSurface {
+    min-width: 0;
+    padding: 0;
+}
+
+/* PublicCreatorProfile remains the behavior owner. These structural selectors
+   only provide the page-local material and spacing contract. */
+.profileSurface > div {
+    min-width: 0;
+}
+
+.profileSurface > div > section:first-child {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 58%, transparent);
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    margin: 0;
+    padding: 30px 24px 26px;
+}
+
+.profileSurface > div > section:first-child > span:first-child {
+    background: color-mix(in srgb, var(--ocean-air-surface) 58%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text) !important;
+    height: 88px;
+    width: 88px;
+}
+
+.profileSurface > div > section:first-child h1 {
+    color: var(--ocean-air-text);
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.25;
+}
+
+.profileSurface > div > section:first-child p {
+    color: var(--ocean-air-text-muted) !important;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.profileSurface > div > section:first-child dl {
+    border-color: var(--ocean-glass-divider) !important;
+    margin-top: 20px;
+    max-width: 520px;
+}
+
+.profileSurface > div > section:first-child dl > div {
+    border-color: var(--ocean-glass-divider) !important;
+    padding-inline: 14px;
+}
+
+.profileSurface > div > section:first-child dl dd {
+    color: var(--ocean-air-text);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.profileSurface > div > section:first-child dl dt {
+    color: var(--ocean-air-text-quiet) !important;
+    font-size: 11px;
+}
+
+.profileSurface > div > section:first-child :global(.ant-btn) {
+    border-radius: 14px;
+    box-shadow: none;
+    min-height: 38px;
+}
+
+.profileSurface > div > section:first-child :global(.ant-btn-primary) {
+    background: var(--ocean-air-action-fill);
+    border-color: var(--ocean-air-action-fill);
+    color: var(--ocean-air-on-primary);
+}
+
+.profileSurface > div > section:first-child :global(.ant-btn-primary:hover),
+.profileSurface > div > section:first-child :global(.ant-btn-primary:focus-visible) {
+    background: var(--ocean-air-action-hover);
+    border-color: var(--ocean-air-action-hover);
+    color: var(--ocean-air-on-primary);
+}
+
+.profileSurface > div > section:first-child :global(.ant-btn-default) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+}
+
+.profileSurface > div > section:first-child :global(.ant-btn-default:hover),
+.profileSurface > div > section:first-child :global(.ant-btn-default:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 88%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+}
+
+.profileSurface > div > section:nth-child(2) {
+    min-width: 0;
+    padding: 20px 24px 28px;
+}
+
+.profileSurface > div > section:nth-child(2) > div:first-child {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.profileSurface > div > section:nth-child(2) h2 {
+    color: var(--ocean-air-text);
+}
+
+.profileSurface > div > section:nth-child(2) h2 > span:not(.absolute) {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.profileSurface > div > section:nth-child(2) h2 > span.absolute {
+    background: var(--ocean-air-text) !important;
+}
+
+.profileSurface [aria-label="创作者作品列表"] {
+    min-width: 0;
+    padding: 16px 0 4px !important;
+}
+
+.profileSurface [aria-label="创作者作品列表"] > div > div > article {
+    background: color-mix(in srgb, var(--ocean-air-surface) 28%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 18px;
+    color: var(--ocean-air-text);
+    padding: 7px 7px 8px;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.profileSurface [aria-label="创作者作品列表"] > div > div > article:hover {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 52%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    transform: translateY(-2px);
+}
+
+.profileSurface [aria-label="创作者作品列表"] > div > div > article > button {
+    border-radius: 14px;
+}
+
+.profileSurface [aria-label="创作者作品列表"] > div > div > article > div {
+    padding: 7px 1px 0;
+}
+
+.profileSurface [aria-label="创作者作品列表"] :global(.text-muted-foreground) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.profileSurface [aria-label="创作者作品列表"] :global(.text-foreground) {
+    color: var(--ocean-air-text) !important;
+}
+
+.profileSurface [aria-label="创作者作品列表"] a,
+.profileSurface [aria-label="创作者作品列表"] button {
+    outline-offset: 2px;
+}
+
+.profileSurface [aria-label="创作者作品列表"] > div > div > article > div button:hover,
+.profileSurface [aria-label="创作者作品列表"] > div > div > article > div a:hover {
+    color: var(--ocean-air-text) !important;
+}
+
+.unavailable {
+    margin: clamp(32px, 10vh, 96px) auto 0;
+    max-width: 620px;
+    padding: 24px;
+}
+
+.unavailableHeading {
+    align-items: center;
+    display: flex;
+    gap: 13px;
+}
+
+.unavailableIcon {
+    border-radius: 14px;
+    flex: 0 0 auto;
+    height: 42px;
+    width: 42px;
+}
+
+.unavailable .title {
+    font-size: clamp(20px, 3vw, 26px);
+    margin: 8px 0 0;
+}
+
+.unavailableCardIcon {
+    border-radius: 12px;
+    height: 34px;
+    width: 34px;
+}
+
+.unavailableMessage {
+    align-items: center;
+    border-top: 1px solid var(--ocean-glass-divider);
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 20px;
+}
+
+.unavailableCopy {
+    min-width: 0;
+}
+
+.unavailableLabel {
+    color: var(--ocean-air-text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.unavailableDescription,
+.unavailableMeta {
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    line-height: 1.55;
+    margin: 4px 0 0;
+}
+
+.unavailableMeta {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+}
+
+.returnLink {
+    align-items: center;
+    background: var(--ocean-air-text);
+    border: 1px solid var(--ocean-air-text);
+    border-radius: 14px;
+    color: var(--ocean-air-background);
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 36px;
+    padding: 0 14px;
+    text-decoration: none;
+    transition:
+        opacity 160ms ease,
+        transform 180ms ease;
+}
+
+.returnLink:hover {
+    color: var(--ocean-air-background);
+    opacity: 0.82;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 560px) {
+    .unavailableMessage {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .returnLink {
+        margin-left: 46px;
+    }
+}
+
+@media (max-width: 920px) {
+    .topbarInner,
+    .container {
+        padding-left: 24px;
+        padding-right: 24px;
+    }
+
+    .intro {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .status {
+        width: 100%;
+    }
+}
+
+@media (max-width: 640px) {
+    .topbarInner {
+        min-height: 58px;
+        padding: 8px 14px;
+    }
+
+    .brandName {
+        max-width: 34vw;
+    }
+
+    .headerActions {
+        gap: 4px;
+    }
+
+    .headerLink {
+        min-height: 34px;
+        padding: 0 9px;
+    }
+
+    .container {
+        padding: 18px 12px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    .profileReveal {
+        margin-top: 16px;
+    }
+
+    .emptyCard {
+        margin-top: 12px;
+    }
+
+    .profileSurface > div > section:first-child {
+        padding: 24px 14px 22px;
+    }
+
+    .profileSurface > div > section:first-child > span:first-child {
+        height: 76px;
+        width: 76px;
+    }
+
+    .profileSurface > div > section:first-child dl > div {
+        padding-inline: 6px;
+    }
+
+    .profileSurface > div > section:nth-child(2) {
+        padding: 16px 14px 22px;
+    }
+
+    .profileSurface [aria-label="创作者作品列表"] > div > div > article {
+        border-radius: 16px;
+        padding: 5px 5px 7px;
+    }
+
+    .profileSurface [aria-label="创作者作品列表"] > div > div > article > div {
+        padding-top: 6px;
+    }
+
+    .unavailable {
+        padding: 18px 14px;
+    }
+}
+
+@media (max-width: 420px) {
+    .headerLink span {
+        display: none;
+    }
+
+    .headerLink {
+        justify-content: center;
+        width: 34px;
+    }
+
+    .profileSurface > div > section:first-child dl dd {
+        font-size: 13px;
+    }
+
+    .profileSurface > div > section:first-child dl dt {
+        font-size: 10px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brand,
+    .headerLink,
+    .returnLink,
+    .profileSurface [aria-label="创作者作品列表"] > div > div > article,
+    .profileSurface [aria-label="创作者作品列表"] > div > div > article:hover {
+        transform: none;
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .topbar,
+    .profileSurface > div > section:first-child,
+    .profileSurface [aria-label="创作者作品列表"] > div > div > article {
+        background: var(--ocean-air-surface-strong);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .topbar,
+    .headerLink,
+    .profileSurface,
+    .profileSurface > div > section:first-child,
+    .profileSurface [aria-label="创作者作品列表"] > div > div > article,
+    .unavailable {
+        background: Canvas;
+        border: 1px solid CanvasText;
+        forced-color-adjust: auto;
+    }
+
+    .returnLink {
+        background: CanvasText;
+        border-color: CanvasText;
+        color: Canvas;
+    }
+}

@@ -1,0 +1,730 @@
+/* Shared inner surfaces for public works, creator dialogs and activity rows.
+   The surrounding route owns the page background; these rules only add one
+   quiet material layer to the content that sits inside it. */
+
+.galleryCard {
+    background: color-mix(in srgb, var(--ocean-glass) 84%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 22px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    contain: layout paint;
+    min-width: 0;
+    overflow: hidden;
+    padding: 7px 7px 9px;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 240ms ease,
+        transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.galleryCard:hover,
+.galleryCard:focus-within {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 76%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    box-shadow: var(--ocean-glass-shadow);
+    transform: translateY(-2px);
+}
+
+.galleryMediaButton {
+    isolation: isolate;
+    background: color-mix(in srgb, var(--ocean-air-surface) 30%, transparent);
+    border: 1px solid transparent;
+    border-radius: 16px;
+}
+
+.galleryMediaButton:hover,
+.galleryMediaButton:focus-visible {
+    border-color: var(--ocean-glass-control-edge-strong);
+    outline: none;
+}
+
+.galleryMediaButton:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 18%, transparent);
+}
+
+.galleryMediaButton :global(img),
+.galleryMediaButton :global(video) {
+    border-radius: 15px;
+}
+
+.galleryPlaceholder {
+    aspect-ratio: 4 / 3;
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 80%, transparent);
+    border-radius: 15px;
+    color: var(--ocean-air-text-quiet);
+}
+
+.mediaBadge,
+.featuredBadge {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-air-deep) 58%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ocean-air-on-primary) 24%, transparent);
+    border-radius: 999px;
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--ocean-air-deep) 16%, transparent);
+    color: var(--ocean-air-on-primary);
+    display: inline-flex;
+    gap: 5px;
+    justify-content: center;
+    min-height: 25px;
+    padding: 0 8px;
+    backdrop-filter: blur(14px) saturate(118%);
+    -webkit-backdrop-filter: blur(14px) saturate(118%);
+}
+
+.mediaBadge {
+    min-width: 25px;
+    padding: 0 6px;
+}
+
+.featuredBadge {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.cardTitle {
+    padding: 9px 10px 10px;
+}
+
+.cardTitle :global(strong) {
+    color: var(--ocean-air-on-primary) !important;
+    text-shadow: 0 1px 12px color-mix(in srgb, var(--ocean-air-deep) 52%, transparent) !important;
+}
+
+.authorMeta {
+    align-items: center;
+    display: flex;
+    gap: 7px;
+    min-width: 0;
+}
+
+.authorLink {
+    border-radius: 9px;
+    color: var(--ocean-air-text-muted);
+    min-width: 0;
+    padding: 3px 4px;
+    transition:
+        background-color 160ms ease,
+        color 160ms ease;
+}
+
+.authorLink:hover,
+.authorLink:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent);
+    color: var(--ocean-air-text);
+    outline: none;
+}
+
+.authorAvatar {
+    background: var(--ocean-air-deep);
+    border: 1px solid var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-on-primary);
+}
+
+.cardStats {
+    align-items: center;
+    color: var(--ocean-air-text-quiet);
+    display: flex;
+    gap: 5px;
+    min-width: 0;
+}
+
+.cardStats :global(button) {
+    background: transparent !important;
+    border-radius: 9px !important;
+    color: var(--ocean-air-text-muted) !important;
+    min-height: 28px;
+}
+
+.cardStats :global(button:hover),
+.cardStats :global(button:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent) !important;
+    color: var(--ocean-air-text) !important;
+    outline: none;
+}
+
+.cardStats :global(button[aria-pressed="true"]) {
+    color: var(--ocean-air-danger-text) !important;
+}
+
+.communityActions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+.communityActions :global(.ant-btn) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 78%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.communityActions :global(.ant-btn:hover),
+.communityActions :global(.ant-btn:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.communityActions :global(.ant-btn-primary) {
+    background: var(--ocean-air-action-fill) !important;
+    border-color: var(--ocean-air-action-fill) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.communityActions :global(.ant-btn-primary:hover),
+.communityActions :global(.ant-btn-primary:focus-visible) {
+    background: var(--ocean-air-action-hover) !important;
+    border-color: var(--ocean-air-action-hover) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.followButton {
+    min-width: 0;
+}
+
+.previewDialog :global(.ant-modal-container),
+.previewDialog :global(.ant-modal-content),
+.creatorDialog :global(.ant-modal-container),
+.creatorDialog :global(.ant-modal-content) {
+    background: var(--ocean-glass-strong) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 28px !important;
+    box-shadow: var(--ocean-glass-shadow) !important;
+    color: var(--ocean-air-text);
+    overflow: hidden;
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+}
+
+.previewDialogRoot :global(.ant-modal-mask),
+.creatorDialogRoot :global(.ant-modal-mask) {
+    background: color-mix(in srgb, var(--ocean-air-deep) 24%, transparent) !important;
+    backdrop-filter: blur(7px) saturate(110%);
+    -webkit-backdrop-filter: blur(7px) saturate(110%);
+}
+
+.previewDialog :global(.ant-modal-body),
+.creatorDialog :global(.ant-modal-body) {
+    color: var(--ocean-air-text-muted);
+    padding: 0 !important;
+}
+
+.previewDialogBody,
+.creatorDialogBody {
+    background: color-mix(in srgb, var(--ocean-air-surface) 12%, transparent);
+    color: var(--ocean-air-text);
+    min-width: 0;
+}
+
+.creatorDialogBody > div {
+    color: var(--ocean-air-text);
+    padding-inline: clamp(14px, 3vw, 28px) !important;
+}
+
+.creatorDialogBody > div > section:first-child {
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    padding-bottom: 22px;
+    padding-top: 24px;
+}
+
+.creatorDialogBody > div > section:first-child > span:first-child {
+    background: var(--ocean-air-deep);
+    border: 1px solid var(--ocean-glass-control-edge-strong);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-on-primary);
+}
+
+.creatorDialogBody > div > section:first-child dl {
+    border-color: var(--ocean-glass-divider);
+}
+
+.creatorDialogBody > div > section:first-child dl > div {
+    border-color: var(--ocean-glass-divider);
+}
+
+.creatorDialogBody > div > section:nth-child(2) {
+    padding-top: 18px;
+}
+
+.creatorDialogBody > div > section:nth-child(2) > div:first-child {
+    border-bottom-color: var(--ocean-glass-divider);
+}
+
+.creatorDialogBody > div > section:nth-child(2) > div:first-child h2 {
+    color: var(--ocean-air-text);
+}
+
+.creatorDialogBody > div > section:nth-child(2) > div:first-child h2 > span {
+    background: var(--ocean-air-text);
+}
+
+.creatorDialogBody :global(.ant-btn) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 78%, transparent);
+    border-color: var(--ocean-glass-control-edge);
+    border-radius: 12px;
+    box-shadow: none;
+    color: var(--ocean-air-text-muted);
+}
+
+.creatorDialogBody :global(.ant-btn:hover),
+.creatorDialogBody :global(.ant-btn:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+}
+
+.creatorDialogBody :global(.ant-btn-primary) {
+    background: var(--ocean-air-action-fill);
+    border-color: var(--ocean-air-action-fill);
+    color: var(--ocean-air-on-primary);
+}
+
+.creatorDialogBody :global(.ant-btn-primary:hover),
+.creatorDialogBody :global(.ant-btn-primary:focus-visible) {
+    background: var(--ocean-air-action-hover);
+    border-color: var(--ocean-air-action-hover);
+    color: var(--ocean-air-on-primary);
+}
+
+.previewDialogBody {
+    max-height: 92dvh;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.previewDialogBody::-webkit-scrollbar,
+.creatorDialogBody::-webkit-scrollbar {
+    display: none;
+}
+
+.previewLoading,
+.previewError,
+.creatorLoading,
+.creatorError {
+    min-height: 360px;
+}
+
+.previewLoading {
+    color: var(--ocean-air-text-muted);
+}
+
+.previewLayout {
+    min-width: 0;
+}
+
+.previewMediaPane {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 72%, transparent);
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    min-width: 0;
+    padding: 10px;
+}
+
+.previewDetails {
+    min-width: 0;
+    padding: 18px 20px 20px;
+}
+
+.previewHeader {
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    min-width: 0;
+    padding-bottom: 14px;
+}
+
+.previewAuthorLink {
+    border-radius: 13px;
+    min-width: 0;
+    padding: 4px;
+    transition: background-color 160ms ease;
+}
+
+.previewAuthorLink:hover,
+.previewAuthorLink:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 64%, transparent);
+    outline: none;
+}
+
+.previewAuthorAvatar {
+    background: var(--ocean-air-deep);
+    border: 1px solid var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-on-primary);
+}
+
+.previewToolbar :global(.ant-btn) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 64%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.previewToolbar :global(.ant-btn:hover),
+.previewToolbar :global(.ant-btn:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 70%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.previewSection {
+    min-width: 0;
+}
+
+.previewPrompt {
+    background: color-mix(in srgb, var(--ocean-air-surface) 42%, transparent) !important;
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 14px !important;
+    color: var(--ocean-air-text) !important;
+    scrollbar-width: none;
+}
+
+.previewPrompt::-webkit-scrollbar {
+    display: none;
+}
+
+.previewTags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.previewTag {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 82%, transparent);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 999px;
+    color: var(--ocean-air-text-muted);
+    max-width: 9rem;
+    overflow: hidden;
+    padding: 4px 8px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.previewRemix {
+    background: var(--ocean-air-action-fill) !important;
+    border: 1px solid var(--ocean-air-action-fill) !important;
+    border-radius: 14px !important;
+    color: var(--ocean-air-on-primary) !important;
+    min-height: 40px;
+}
+
+.previewRemix:hover,
+.previewRemix:focus-visible {
+    background: var(--ocean-air-action-hover) !important;
+    border-color: var(--ocean-air-action-hover) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.previewDetails [data-ocean-public-work-remix] {
+    background: var(--ocean-air-action-fill) !important;
+    border: 1px solid var(--ocean-air-action-fill) !important;
+    border-radius: 14px !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.previewDetails [data-ocean-public-work-remix]:hover,
+.previewDetails [data-ocean-public-work-remix]:focus-visible {
+    background: var(--ocean-air-action-hover) !important;
+    border-color: var(--ocean-air-action-hover) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.previewTags,
+.previewDetails [data-ocean-public-work-tags] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.previewTag,
+.previewDetails [data-ocean-public-work-tag] {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 82%, transparent) !important;
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 999px !important;
+    color: var(--ocean-air-text-muted) !important;
+    max-width: 9rem;
+    overflow: hidden;
+    padding: 4px 8px !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mediaBrowser {
+    min-width: 0;
+}
+
+.mediaEmpty {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 70%, transparent);
+    border-color: var(--ocean-glass-divider) !important;
+    border-radius: 16px;
+    min-height: 14rem;
+}
+
+.thumbnailRail {
+    scrollbar-width: none;
+}
+
+.thumbnailRail::-webkit-scrollbar {
+    display: none;
+}
+
+.thumbnailButton {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 84%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: 14px !important;
+    box-shadow: none;
+}
+
+.thumbnailButton:hover,
+.thumbnailButton:focus-visible {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ocean-air-focus) 13%, transparent);
+    outline: none;
+}
+
+.thumbnailButton[data-active="true"] {
+    border-color: var(--ocean-air-text) !important;
+    box-shadow: 0 0 0 1px var(--ocean-air-text);
+}
+
+.thumbnailBadge {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-air-deep) 54%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ocean-air-on-primary) 22%, transparent);
+    border-radius: 999px;
+    color: var(--ocean-air-on-primary);
+    display: grid;
+    height: 17px;
+    place-items: center;
+    width: 17px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.mediaFrame {
+    background: color-mix(in srgb, var(--ocean-air-surface) 28%, transparent) !important;
+    border: 1px solid var(--ocean-glass-divider) !important;
+    border-radius: 20px !important;
+}
+
+.mediaFrame :global(img),
+.mediaFrame :global(video) {
+    border-radius: 15px;
+}
+
+.activityList {
+    min-width: 0;
+}
+
+.activityRow {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px 4px;
+}
+
+.activityRow:first-child {
+    padding-top: 2px;
+}
+
+.activityRow:last-child {
+    padding-bottom: 2px;
+}
+
+.activityIdentity {
+    align-items: center;
+    border-radius: 13px;
+    display: flex;
+    gap: 10px;
+    min-width: 0;
+    padding: 5px;
+    transition: background-color 160ms ease;
+}
+
+.activityIdentity:hover,
+.activityIdentity:focus-visible {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 64%, transparent);
+    outline: none;
+}
+
+.activityAvatar {
+    background: var(--ocean-air-deep) !important;
+    border: 1px solid var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.activityMedia {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 82%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: 14px !important;
+}
+
+.activityActions {
+    align-items: center;
+    display: flex;
+    flex: 0 0 auto;
+    gap: 3px;
+}
+
+.activityActions :global(.ant-btn) {
+    border-radius: 10px !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.activityActions :global(.ant-btn:hover),
+.activityActions :global(.ant-btn:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 70%, transparent) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.activityActions :global(.ant-btn-dangerous) {
+    color: var(--ocean-air-danger-text) !important;
+}
+
+.activityActions :global(.ant-btn-dangerous:hover),
+.activityActions :global(.ant-btn-dangerous:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-air-danger) 12%, transparent) !important;
+    color: var(--ocean-air-danger-text) !important;
+}
+
+@media (min-width: 768px) {
+    .previewDialogBody {
+        overflow: hidden;
+    }
+
+    .previewLayout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+    }
+
+    .previewMediaPane {
+        border-bottom: 0;
+        border-right: 1px solid var(--ocean-glass-divider);
+    }
+
+    .previewDetails {
+        max-height: 92dvh;
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+
+    .previewDetails::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .galleryCard {
+        border-radius: 18px;
+        padding: 6px 6px 8px;
+    }
+
+    .galleryMediaButton,
+    .galleryMediaButton :global(img),
+    .galleryMediaButton :global(video),
+    .galleryPlaceholder {
+        border-radius: 13px;
+    }
+
+    .previewDetails {
+        padding: 16px 15px 18px;
+    }
+
+    .activityRow {
+        gap: 6px;
+        padding-inline: 1px;
+    }
+
+    .activityActions :global(.ant-btn) {
+        padding-inline: 6px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .galleryCard,
+    .galleryCard:hover,
+    .authorLink,
+    .previewAuthorLink,
+    .activityIdentity {
+        transform: none;
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .galleryCard,
+    .mediaBadge,
+    .featuredBadge,
+    .previewDialog :global(.ant-modal-container),
+    .previewDialog :global(.ant-modal-content),
+    .creatorDialog :global(.ant-modal-container),
+    .creatorDialog :global(.ant-modal-content),
+    .previewDialogBody,
+    .creatorDialogBody,
+    .previewPrompt,
+    .thumbnailButton,
+    .mediaFrame,
+    .activityMedia {
+        background: var(--ocean-air-surface-strong) !important;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        box-shadow: none !important;
+    }
+
+    .previewDialogRoot :global(.ant-modal-mask),
+    .creatorDialogRoot :global(.ant-modal-mask) {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .mediaBadge,
+    .featuredBadge,
+    .previewDialog :global(.ant-modal-container),
+    .previewDialog :global(.ant-modal-content),
+    .creatorDialog :global(.ant-modal-container),
+    .creatorDialog :global(.ant-modal-content) {
+        background: var(--ocean-glass-solid) !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .galleryCard,
+    .galleryMediaButton,
+    .previewDialog :global(.ant-modal-container),
+    .previewDialog :global(.ant-modal-content),
+    .creatorDialog :global(.ant-modal-container),
+    .creatorDialog :global(.ant-modal-content),
+    .thumbnailButton,
+    .mediaFrame,
+    .activityMedia {
+        background: Canvas !important;
+        border-color: CanvasText !important;
+        box-shadow: none !important;
+        color: CanvasText !important;
+        forced-color-adjust: auto;
+    }
+
+    .mediaBadge,
+    .featuredBadge,
+    .thumbnailBadge,
+    .activityAvatar,
+    .authorAvatar,
+    .previewAuthorAvatar {
+        background: Canvas !important;
+        border-color: CanvasText;
+        color: CanvasText !important;
+    }
+
+    .previewDialogRoot :global(.ant-modal-mask),
+    .creatorDialogRoot :global(.ant-modal-mask) {
+        background: Canvas !important;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}

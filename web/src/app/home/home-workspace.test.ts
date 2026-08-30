@@ -1,14 +1,24 @@
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 describe("OceanWay Liquid Glass home workspace", () => {
+    it("owns the Agent result stream while removing the standalone create route", async () => {
+        const [homePage, homeAgent] = await Promise.all([readFile(resolve(process.cwd(), "src/app/page.tsx"), "utf8"), readFile(resolve(process.cwd(), "src/app/home/home-agent-workspace.tsx"), "utf8")]);
+
+        await expect(access(resolve(process.cwd(), "src/app/(user)/create/page.tsx"))).rejects.toThrow();
+        expect(homePage).toContain("<HomeWorkspace />");
+        expect(homeAgent).toContain('data-ocean-page="home-agent"');
+        expect(homeAgent).toContain('router.replace("/")');
+        expect(homeAgent).toContain("createConversationHref(agent.conversationId)");
+    });
+
     it("keeps the existing VOZEB data and creation flows behind the redesigned UI", async () => {
         const source = await readFile(resolve(process.cwd(), "src/app/home/home-workspace.tsx"), "utf8");
 
         expect(source).toContain("useHomeActions()");
-        expect(source).toContain("<OceanAgentComposer");
-        expect(source).toContain("onSubmit={(prompt, mode) => startCreating(prompt, mode)}");
+        expect(source).toContain("<HomeAgentPanel");
+        expect(source).toContain('aria-label="Agent 指令台"');
         expect(source).toContain("listCanvasProjectSummaries");
         expect(source).toContain("listLibraryAssetPage");
         expect(source).toContain('openProtectedPath("/assets")');
@@ -37,17 +47,21 @@ describe("OceanWay Liquid Glass home workspace", () => {
         expect(composer).toContain("event.nativeEvent.isComposing");
         expect(composer).toContain("Enter 发送 · Shift + Enter 换行");
         expect(composer).toContain('data-ready={prompt.trim() ? "true" : "false"}');
-        expect(source).toContain("<OceanAgentComposer");
+        expect(source).toContain("<HomeAgentPanel");
+        const homeAgent = await readFile(resolve(process.cwd(), "src/app/home/home-agent-panel.tsx"), "utf8");
         expect(source).toContain('from "@/components/ocean"');
         expect(source).toContain("<UserStatusActions showThemeToggle={false} />");
         expect(source).toContain("OceanReveal");
         expect(source).toContain("OceanTilt");
         expect(composer).toContain("OceanSpotlight");
         expect(composer).toContain("OceanReveal");
+        expect(homeAgent).toContain("<CreativeComposer");
+        expect(homeAgent).toContain("useCreateAgent");
+        expect(homeAgent).toContain("createConversationHref");
         expect(styles).toContain("backdrop-filter");
         expect(styles).toContain(".agentPanelContent");
         expect(styles).toContain(".composerSurface:focus-within");
-        expect(styles).toMatch(/\.agentPanel \{[\s\S]*?grid-column: 1 \/ -1;[\s\S]*?justify-self: center;[\s\S]*?width: min\(100%, 820px\);/);
+        expect(styles).toMatch(/\.agentPanel \{[\s\S]*?grid-column: 1 \/ -1;[\s\S]*?justify-self: center;[\s\S]*?width: min\(100%, 1080px\);/);
         expect(styles).toContain("prefers-reduced-motion: reduce");
         expect(lens).toContain('className={cn("ocean-glass-surface", className)}');
         expect(lens).toContain("data-ocean-glass-surface={surfaceId}");

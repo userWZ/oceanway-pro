@@ -1,0 +1,911 @@
+.page {
+    --drama-editor-gap: 10px;
+    background: var(--ocean-air-background);
+    color: var(--ocean-air-text);
+    min-width: 0;
+}
+
+.page :global(button),
+.page :global(input),
+.page :global(textarea),
+.page :global(select) {
+    font-family: inherit;
+}
+
+.statePage {
+    align-items: center;
+    background: var(--ocean-air-background);
+    color: var(--ocean-air-text);
+    display: grid;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    padding: 24px;
+    place-items: center;
+}
+
+.loadingShell {
+    max-width: min(560px, 100%);
+    width: 100%;
+}
+
+.stateSurface {
+    max-width: min(560px, 100%);
+    padding: 34px 24px;
+    width: 100%;
+}
+
+.stateSurface :global(.ant-empty-description) {
+    color: var(--ocean-air-text-muted);
+}
+
+.stateSurface :global(.ant-btn) {
+    border-color: var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text);
+}
+
+.stateSurface :global(.ant-btn:hover),
+.stateSurface :global(.ant-btn:focus-visible) {
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+}
+
+.productionSurface {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 56%, transparent);
+    box-shadow: var(--ocean-glass-shadow-compact);
+    margin: var(--drama-editor-gap) var(--drama-editor-gap) var(--drama-editor-gap) 0;
+}
+
+.primaryAction {
+    background: var(--ocean-air-action-fill) !important;
+    border-color: var(--ocean-air-action-fill) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.primaryAction:hover,
+.primaryAction:focus-visible {
+    background: var(--ocean-air-action-hover) !important;
+    border-color: var(--ocean-air-action-hover) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.primaryAction:disabled {
+    background: color-mix(in srgb, var(--ocean-air-action-fill) 48%, var(--ocean-air-surface)) !important;
+    border-color: transparent !important;
+    color: color-mix(in srgb, var(--ocean-air-on-primary) 72%, transparent) !important;
+}
+
+.productionSurface :global([data-drama-production-scroll]) {
+    scrollbar-width: none;
+}
+
+.productionSurface :global([data-drama-production-scroll]::-webkit-scrollbar) {
+    display: none;
+}
+
+/* The header and footer are full-width editor rails. They use the same
+   material math as OceanGlassCard but keep their existing DOM and callbacks. */
+.page :global([data-drama-workspace-header]) {
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    background: var(--ocean-glass) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 20px;
+    box-shadow: var(--ocean-glass-shadow);
+    margin: var(--drama-editor-gap) var(--drama-editor-gap) 0;
+    overflow: hidden;
+}
+
+.page :global([data-drama-workspace-header] [data-drama-stage-navigation]) {
+    border-top-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-drama-workspace-header] > div:first-child),
+.page :global([data-drama-workspace-header] > div:last-child) {
+    background: transparent !important;
+}
+
+.page :global([data-drama-workspace-header] button) {
+    color: var(--ocean-air-text-muted);
+}
+
+.page :global([data-drama-workspace-header] button:hover),
+.page :global([data-drama-workspace-header] button:focus-visible) {
+    color: var(--ocean-air-text);
+}
+
+.page :global([data-drama-workspace-header] [aria-current="step"]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 78%, transparent) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.page :global([data-drama-workspace-header] [aria-current="step"]::after) {
+    background: var(--ocean-air-focus) !important;
+}
+
+.page :global([data-drama-workspace-header] [aria-current="step"] span:first-child) {
+    background: var(--ocean-air-action-fill) !important;
+    border-color: var(--ocean-air-action-fill) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+.page :global([data-drama-episode-sidebar]) {
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    background: var(--ocean-glass) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    margin: var(--drama-editor-gap) 0 var(--drama-editor-gap) var(--drama-editor-gap);
+    overflow: hidden;
+}
+
+.page :global([data-drama-episode-panel]) {
+    background: transparent !important;
+}
+
+.page :global([data-drama-episode-panel] > div),
+.page :global([data-drama-episode-panel] > nav),
+.page :global([data-drama-episode-panel] > div:last-child) {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-drama-episode-panel] [aria-current="page"]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 72%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+}
+
+.page :global([data-drama-agent-panel-frame]) {
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    background: var(--ocean-glass) !important;
+    border: 1px solid var(--ocean-glass-edge);
+    border-radius: 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    margin: var(--drama-editor-gap) var(--drama-editor-gap) var(--drama-editor-gap) 0;
+}
+
+.page :global([data-drama-agent-panel-frame] > aside) {
+    background: transparent !important;
+    border-left: 0 !important;
+    border-radius: inherit;
+}
+
+.page :global([data-drama-agent-panel-frame][aria-hidden="true"]) {
+    border-color: transparent;
+    box-shadow: none;
+    margin: 0;
+}
+
+.page :global([data-drama-agent-panel-frame] [data-drama-agent-composer]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 66%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    box-shadow: none !important;
+}
+
+.page :global([data-drama-script-global-bar]) {
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    background: var(--ocean-glass) !important;
+    border: 1px solid var(--ocean-glass-edge) !important;
+    border-radius: 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    margin: 0 var(--drama-editor-gap) var(--drama-editor-gap);
+}
+
+.page :global([data-drama-script-global-bar] button:not(.ant-btn-primary)) {
+    border-color: var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text-muted);
+}
+
+.page :global([data-drama-script-global-bar] button:not(.ant-btn-primary):hover),
+.page :global([data-drama-script-global-bar] button:not(.ant-btn-primary):focus-visible) {
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+}
+
+.page :global([data-drama-stage-header]) {
+    border-bottom-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-drama-stage-header] [data-drama-stage-metrics]) {
+    color: var(--ocean-air-text-quiet);
+}
+
+.page :global([data-drama-stage-header] [data-drama-stage-metrics] > div) {
+    border-left-color: var(--ocean-glass-divider) !important;
+}
+
+/* M28: inner production surfaces use the same single-layer material as the
+   editor shell. These selectors deliberately decorate existing DOM so the
+   drama runtime, callbacks and responsive structure stay untouched. */
+.page :global([data-drama-agent-panel-content]) {
+    color: var(--ocean-air-text);
+}
+
+.page :global([data-drama-agent-panel-header]) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 78%, transparent);
+    border-bottom-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-drama-agent-message-scroll]) {
+    scrollbar-width: none;
+}
+
+.page :global([data-drama-agent-message-scroll]::-webkit-scrollbar) {
+    display: none;
+}
+
+.page :global([data-drama-agent-message]) {
+    border-radius: 16px;
+    transition:
+        background-color 180ms ease,
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.page :global([data-drama-agent-message="user"] [data-drama-agent-message-bubble]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 78%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: 18px 18px 7px 18px;
+    box-shadow: 0 8px 22px var(--ocean-air-shadow-soft);
+    color: var(--ocean-air-text) !important;
+    padding: 10px 13px;
+}
+
+.page :global([data-drama-agent-message="assistant"] [data-drama-agent-message-bubble]) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 48%, transparent) !important;
+    border: 1px solid var(--ocean-glass-divider) !important;
+    border-radius: 7px 18px 18px 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+    color: var(--ocean-air-text) !important;
+    padding: 10px 13px;
+}
+
+.page :global([data-drama-agent-message-status="failed"] [data-drama-agent-message-bubble]) {
+    background: color-mix(in srgb, var(--ocean-air-danger) 8%, var(--ocean-glass-strong)) !important;
+    border-color: color-mix(in srgb, var(--ocean-air-danger) 28%, transparent) !important;
+    color: var(--ocean-air-danger-text) !important;
+}
+
+.page :global([data-drama-agent-message] [data-drama-agent-reference]) {
+    border-color: var(--ocean-glass-control-edge) !important;
+    background: var(--ocean-glass-subtle) !important;
+    border-radius: 11px;
+}
+
+.page :global([data-drama-agent-composer]) {
+    -webkit-backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation));
+    background: color-mix(in srgb, var(--ocean-glass-strong) 76%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    border-radius: 22px;
+    box-shadow: var(--ocean-glass-control-shadow) !important;
+}
+
+.page :global([data-drama-agent-composer] textarea) {
+    color: var(--ocean-air-text) !important;
+}
+
+.page :global([data-drama-agent-composer] textarea::placeholder) {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+.page :global([data-drama-agent-toolbar]) {
+    border-top-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-drama-agent-composer] .ant-btn:not(.ant-btn-primary)) {
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.page :global([data-drama-agent-composer] .ant-btn:not(.ant-btn-primary):hover),
+.page :global([data-drama-agent-composer] .ant-btn:not(.ant-btn-primary):focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 66%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.page :global([data-drama-assets-library]) {
+    color: var(--ocean-air-text);
+}
+
+.page :global([data-drama-assets-toolbar]) {
+    border-bottom-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-drama-asset-tab]) {
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.page :global([data-drama-asset-tab]:hover),
+.page :global([data-drama-asset-tab]:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 82%, transparent) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+.page :global([data-drama-asset-tab="active"]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 84%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    box-shadow: 0 6px 16px var(--ocean-air-shadow-soft);
+    color: var(--ocean-air-text) !important;
+}
+
+.page :global([data-drama-asset-tab="active"] svg),
+.page :global([data-drama-asset-tab="active"] span) {
+    color: inherit !important;
+}
+
+.page :global([data-drama-asset-card]) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 88%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+}
+
+.page :global([data-drama-asset-card]:hover),
+.page :global([data-drama-asset-card]:focus-within) {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    box-shadow: var(--ocean-glass-shadow);
+    transform: translateY(-1px);
+}
+
+.page :global([data-drama-asset-media]) {
+    background: color-mix(in srgb, var(--ocean-air-surface-soft) 68%, transparent) !important;
+}
+
+.page :global([data-drama-asset-card-details]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 18%, transparent);
+}
+
+.page :global([data-drama-source-assets]) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 74%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 16px;
+}
+
+.page :global([data-drama-source-assets] > button:hover),
+.page :global([data-drama-source-assets] > button:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 52%, transparent) !important;
+}
+
+.page :global([data-drama-source-asset]) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 42%, transparent) !important;
+    border-color: var(--ocean-glass-divider) !important;
+    border-radius: 12px;
+}
+
+.page :global([data-drama-generation-panel]) {
+    color: var(--ocean-air-text);
+}
+
+.page :global([data-drama-generation-progress] .ant-progress-inner) {
+    background: color-mix(in srgb, var(--ocean-air-surface-strong) 58%, transparent);
+}
+
+.page :global([data-drama-generation-progress] .ant-progress-bg) {
+    background: var(--ocean-air-action-fill) !important;
+}
+
+.page :global([data-drama-generation-readiness]) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 72%, transparent);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 16px;
+    padding: 12px;
+}
+
+.page :global([data-drama-readiness-item]) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 40%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 13px;
+}
+
+.page :global([data-drama-readiness-item]:hover),
+.page :global([data-drama-readiness-item]:focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 62%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+}
+
+.page :global([data-drama-generation-tools]) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 48%, transparent);
+    border-bottom-color: var(--ocean-glass-divider) !important;
+    border-top-color: var(--ocean-glass-divider) !important;
+    border-radius: 16px;
+    padding: 0 12px;
+}
+
+.page :global([data-drama-tool-group]) {
+    border-bottom-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-drama-shot-task-list]) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 84%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+}
+
+.page :global([data-drama-shot-task]) {
+    border-bottom-color: var(--ocean-glass-divider) !important;
+    background: transparent !important;
+    transition: background-color 180ms ease;
+}
+
+.page :global([data-drama-shot-task]:hover) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 34%, transparent) !important;
+}
+
+.page :global([data-drama-shot-media] > *) {
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 12px;
+}
+
+.page :global([data-drama-shot-errors]) {
+    border-left-color: color-mix(in srgb, var(--ocean-air-danger) 48%, transparent) !important;
+    color: var(--ocean-air-danger-text) !important;
+}
+
+.page :global([data-drama-visual-review]) {
+    border-bottom-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-drama-render-task]) {
+    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 86%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+}
+
+.page :global([data-drama-render-task] video) {
+    background: var(--ocean-air-deep) !important;
+    border: 1px solid var(--ocean-glass-control-edge);
+}
+
+.page :global([data-drama-render-task] a) {
+    color: var(--ocean-air-text) !important;
+}
+
+.page :global([data-drama-storyboard-surface]),
+.page :global([data-drama-script-surface]) {
+    color: var(--ocean-air-text);
+}
+
+.page :global([data-drama-storyboard-card]) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 86%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+}
+
+.page :global([data-drama-storyboard-card]:hover),
+.page :global([data-drama-storyboard-card]:focus-within) {
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    box-shadow: var(--ocean-glass-shadow);
+}
+
+.page :global([data-drama-storyboard-content]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 42%, transparent) !important;
+    border-color: var(--ocean-glass-divider) !important;
+    border-radius: 14px;
+}
+
+.page :global([data-drama-storyboard-empty]) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 58%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 14px;
+}
+
+.page :global([data-drama-script-scene-panel]),
+.page :global([data-drama-scene-structure]) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 66%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+}
+
+.page :global([data-drama-scene-item="active"]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 78%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+}
+
+.page :global([data-drama-script-editor]) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 72%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+}
+
+.page :global([data-drama-script-toolbar]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 34%, transparent);
+    border-bottom-color: var(--ocean-glass-divider) !important;
+}
+
+.page :global([data-drama-script-content]) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 42%, transparent) !important;
+}
+
+.page :global([data-drama-script-editor] .ProseMirror) {
+    color: var(--ocean-air-text) !important;
+}
+
+.page :global([data-drama-episode-item]) {
+    border-radius: 13px;
+}
+
+.page :global([data-drama-stage-tab="active"]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 78%, transparent) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+/* Ant portals sit outside the editor page node. Keep their existing
+   interaction model, but opt the high-visibility Agent and asset editor
+   surfaces into the same single material contract. */
+:global(.drama-agent-drawer .ant-drawer-content),
+:global(.drama-agent-drawer .ant-drawer-section) {
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    background: var(--ocean-glass) !important;
+    border-left: 1px solid var(--ocean-glass-edge);
+    color: var(--ocean-air-text);
+    box-shadow: var(--ocean-glass-shadow);
+}
+
+/* Ant Design 6 renders the material on `.ant-drawer-section`; retain the
+   legacy content selector only as a transparent compatibility wrapper so a
+   portal can never paint two nested borders. */
+:global(.drama-agent-drawer .ant-drawer-content) {
+    background: transparent !important;
+    border: 0;
+    box-shadow: none;
+}
+
+:global(.drama-agent-drawer .ant-drawer-header) {
+    background: transparent;
+    border-bottom-color: var(--ocean-glass-divider);
+    color: var(--ocean-air-text);
+}
+
+:global(.drama-agent-drawer .ant-drawer-body),
+:global(.drama-agent-drawer [data-drama-agent-panel-content]) {
+    color: var(--ocean-air-text);
+}
+
+:global(.drama-agent-drawer [data-drama-agent-panel-header]) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 78%, transparent);
+    border-bottom-color: var(--ocean-glass-divider) !important;
+}
+
+:global(.drama-agent-drawer [data-drama-agent-message-scroll]) {
+    scrollbar-width: none;
+}
+
+:global(.drama-agent-drawer [data-drama-agent-message-scroll]::-webkit-scrollbar) {
+    display: none;
+}
+
+:global(.drama-agent-drawer [data-drama-agent-message="user"] [data-drama-agent-message-bubble]),
+:global(.drama-agent-drawer [data-drama-agent-message="assistant"] [data-drama-agent-message-bubble]) {
+    border-radius: 18px;
+    color: var(--ocean-air-text) !important;
+}
+
+:global(.drama-agent-drawer [data-drama-agent-message="user"] [data-drama-agent-message-bubble]) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 78%, transparent) !important;
+    border: 1px solid var(--ocean-glass-control-edge) !important;
+    border-radius: 18px 18px 7px 18px;
+    box-shadow: 0 8px 22px var(--ocean-air-shadow-soft);
+}
+
+:global(.drama-agent-drawer [data-drama-agent-message="assistant"] [data-drama-agent-message-bubble]) {
+    background: color-mix(in srgb, var(--ocean-air-surface) 48%, transparent) !important;
+    border: 1px solid var(--ocean-glass-divider) !important;
+    border-radius: 7px 18px 18px 18px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+}
+
+:global(.drama-agent-drawer [data-drama-agent-composer]) {
+    -webkit-backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation));
+    background: color-mix(in srgb, var(--ocean-glass-strong) 76%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    border-radius: 22px;
+    box-shadow: var(--ocean-glass-control-shadow) !important;
+}
+
+:global(.drama-agent-drawer [data-drama-agent-toolbar]) {
+    border-top-color: var(--ocean-glass-divider) !important;
+}
+
+:global(.drama-agent-drawer [data-drama-agent-composer] textarea) {
+    color: var(--ocean-air-text) !important;
+}
+
+:global(.drama-agent-drawer [data-drama-agent-composer] textarea::placeholder) {
+    color: var(--ocean-air-text-quiet) !important;
+}
+
+:global(.drama-agent-drawer [data-drama-agent-composer] .ant-btn:not(.ant-btn-primary)) {
+    border-color: var(--ocean-glass-control-edge) !important;
+    color: var(--ocean-air-text-muted) !important;
+}
+
+:global(.drama-agent-drawer [data-drama-agent-composer] .ant-btn:not(.ant-btn-primary):hover),
+:global(.drama-agent-drawer [data-drama-agent-composer] .ant-btn:not(.ant-btn-primary):focus-visible) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 66%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge-strong) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+:global(.drama-asset-editor-modal .ant-modal-container),
+:global(.drama-asset-editor-modal .ant-modal-content),
+:global(.drama-asset-editor-drawer .ant-drawer-content),
+:global(.drama-asset-editor-drawer .ant-drawer-section) {
+    -webkit-backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(var(--ocean-glass-blur)) saturate(var(--ocean-glass-saturation));
+    background: var(--ocean-glass-strong) !important;
+    border: 1px solid var(--ocean-glass-edge);
+    color: var(--ocean-air-text);
+    box-shadow: var(--ocean-glass-shadow);
+}
+
+/* `.ant-modal-container` and `.ant-drawer-section` are the actual panels in
+   the current Ant Design runtime. Older aliases stay transparent to avoid a
+   second edge/shadow when they are present in a host shell. */
+:global(.drama-asset-editor-modal .ant-modal-content),
+:global(.drama-asset-editor-drawer .ant-drawer-content) {
+    background: transparent !important;
+    border: 0;
+    box-shadow: none;
+}
+
+:global(.drama-asset-editor-modal .ant-modal-header),
+:global(.drama-asset-editor-modal .ant-modal-footer),
+:global(.drama-asset-editor-drawer .ant-drawer-header),
+:global(.drama-asset-editor-drawer .ant-drawer-footer) {
+    background: transparent;
+    border-color: var(--ocean-glass-divider);
+}
+
+:global(.drama-asset-editor-modal .ant-modal-title),
+:global(.drama-asset-editor-modal .ant-modal-close),
+:global(.drama-asset-editor-drawer .ant-drawer-title),
+:global(.drama-asset-editor-drawer .ant-drawer-close),
+:global(.drama-asset-editor-modal [data-drama-asset-editor-content]),
+:global(.drama-asset-editor-drawer [data-drama-asset-editor-content]) {
+    color: var(--ocean-air-text);
+}
+
+:global(.drama-asset-editor-modal [data-drama-asset-editor-content] > section),
+:global(.drama-asset-editor-drawer [data-drama-asset-editor-content] > section) {
+    border-color: var(--ocean-glass-divider) !important;
+}
+
+:global(.drama-asset-editor-modal [data-drama-asset-editor-content] article),
+:global(.drama-asset-editor-drawer [data-drama-asset-editor-content] article) {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 88%, transparent) !important;
+    border-color: var(--ocean-glass-control-edge) !important;
+    border-radius: 16px;
+    box-shadow: var(--ocean-glass-shadow-compact);
+}
+
+:global(.drama-asset-editor-modal [data-drama-asset-editor-content] article > div:last-child),
+:global(.drama-asset-editor-drawer [data-drama-asset-editor-content] article > div:last-child) {
+    border-top-color: var(--ocean-glass-divider) !important;
+}
+
+:global(.drama-asset-editor-modal [data-drama-asset-editor-content] article button[aria-pressed="true"]),
+:global(.drama-asset-editor-drawer [data-drama-asset-editor-content] article button[aria-pressed="true"]) {
+    background: var(--ocean-air-deep) !important;
+    color: var(--ocean-air-on-primary) !important;
+}
+
+:global(.drama-asset-editor-modal [data-drama-asset-editor-content] article button[aria-pressed="false"]:hover),
+:global(.drama-asset-editor-drawer [data-drama-asset-editor-content] article button[aria-pressed="false"]:hover) {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 70%, transparent) !important;
+    color: var(--ocean-air-text) !important;
+}
+
+:global(.drama-agent-history-popover .ant-popover-inner),
+:global(.drama-agent-mention-popover .ant-popover-inner) {
+    -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
+    background: var(--ocean-glass-strong) !important;
+    border: 1px solid var(--ocean-glass-edge);
+    border-radius: 16px;
+    box-shadow: var(--ocean-glass-control-shadow);
+    color: var(--ocean-air-text);
+}
+
+:global(.drama-agent-history-popover [data-drama-agent-history]),
+:global(.drama-agent-mention-popover [data-drama-agent-mention-picker]) {
+    color: var(--ocean-air-text);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .page :global([data-drama-agent-composer]),
+    .page :global([data-drama-render-task]),
+    :global(.drama-agent-drawer .ant-drawer-content),
+    :global(.drama-agent-drawer .ant-drawer-section),
+    :global(.drama-agent-drawer [data-drama-agent-composer]),
+    :global(.drama-agent-history-popover .ant-popover-inner),
+    :global(.drama-agent-mention-popover .ant-popover-inner),
+    :global(.drama-asset-editor-modal .ant-modal-container),
+    :global(.drama-asset-editor-modal .ant-modal-content),
+    :global(.drama-asset-editor-drawer .ant-drawer-content),
+    :global(.drama-asset-editor-drawer .ant-drawer-section) {
+        background: var(--ocean-glass-solid) !important;
+    }
+
+    :global(.drama-agent-drawer .ant-drawer-content),
+    :global(.drama-asset-editor-modal .ant-modal-content),
+    :global(.drama-asset-editor-drawer .ant-drawer-content) {
+        background: transparent !important;
+        border: 0;
+        box-shadow: none;
+    }
+}
+
+@media (max-width: 767px) {
+    .statePage {
+        padding: 16px;
+    }
+
+    .stateSurface {
+        padding: 28px 18px;
+    }
+
+    .page :global([data-drama-workspace-header]) {
+        border-radius: 16px;
+        margin: 8px 8px 0;
+    }
+
+    .productionSurface {
+        border-radius: 18px;
+        margin: 8px;
+    }
+
+    .page :global([data-drama-agent-panel-frame]) {
+        border-radius: 16px;
+        margin: 8px;
+    }
+
+    .page :global([data-drama-script-global-bar]) {
+        border-radius: 16px;
+        margin: 0 8px 8px;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1365px) {
+    /* Without the desktop episode sidebar, the production surface should
+       occupy the complete workspace body instead of leaving the sidebar gap. */
+    .productionSurface {
+        margin-right: 0;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .page :global([data-drama-workspace-header]),
+    .page :global([data-drama-episode-sidebar]),
+    .page :global([data-drama-agent-panel-frame]),
+    .page :global([data-drama-script-global-bar]) {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--ocean-air-surface-strong) !important;
+        box-shadow: none;
+    }
+
+    .productionSurface {
+        background: var(--ocean-air-surface-strong);
+        box-shadow: none;
+    }
+
+    .page :global([data-drama-agent-composer]),
+    .page :global([data-drama-render-task]),
+    :global(.drama-agent-drawer .ant-drawer-content),
+    :global(.drama-agent-drawer .ant-drawer-section),
+    :global(.drama-agent-drawer [data-drama-agent-composer]),
+    :global(.drama-asset-editor-modal .ant-modal-container),
+    :global(.drama-asset-editor-modal .ant-modal-content),
+    :global(.drama-asset-editor-drawer .ant-drawer-content),
+    :global(.drama-asset-editor-drawer .ant-drawer-section),
+    :global(.drama-agent-history-popover .ant-popover-inner),
+    :global(.drama-agent-mention-popover .ant-popover-inner) {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--ocean-air-surface-strong) !important;
+        box-shadow: none !important;
+    }
+
+    .page :global([data-drama-agent-message="assistant"] [data-drama-agent-message-bubble]),
+    .page :global([data-drama-agent-message="user"] [data-drama-agent-message-bubble]),
+    .page :global([data-drama-asset-card]),
+    .page :global([data-drama-shot-task-list]),
+    .page :global([data-drama-storyboard-card]),
+    .page :global([data-drama-script-editor]),
+    :global(.drama-agent-drawer [data-drama-agent-message="assistant"] [data-drama-agent-message-bubble]),
+    :global(.drama-agent-drawer [data-drama-agent-message="user"] [data-drama-agent-message-bubble]),
+    :global(.drama-agent-drawer [data-drama-agent-reference]),
+    :global(.drama-asset-editor-modal [data-drama-asset-editor-content] article),
+    :global(.drama-asset-editor-drawer [data-drama-asset-editor-content] article),
+    :global(.drama-agent-history-popover .ant-popover-inner),
+    :global(.drama-agent-mention-popover .ant-popover-inner) {
+        background: var(--ocean-air-surface-strong) !important;
+        box-shadow: none !important;
+    }
+
+    :global(.drama-agent-drawer .ant-drawer-content),
+    :global(.drama-asset-editor-modal .ant-modal-content),
+    :global(.drama-asset-editor-drawer .ant-drawer-content) {
+        background: transparent !important;
+        border: 0;
+        box-shadow: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page :global([data-drama-workspace-header]),
+    .page :global([data-drama-episode-sidebar]),
+    .page :global([data-drama-agent-panel-frame]),
+    .page :global([data-drama-script-global-bar]),
+    .page :global([data-drama-agent-message]),
+    .page :global([data-drama-asset-card]),
+    .page :global([data-drama-shot-task]),
+    .page :global([data-drama-storyboard-card]),
+    :global(.drama-agent-drawer [data-drama-agent-message]),
+    :global(.drama-asset-editor-modal .ant-modal-wrap),
+    :global(.drama-asset-editor-drawer .ant-drawer-content-wrapper) {
+        transition: none !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .page,
+    .statePage {
+        background: Canvas;
+        color: CanvasText;
+    }
+
+    .page :global([data-drama-workspace-header]),
+    .page :global([data-drama-episode-sidebar]),
+    .page :global([data-drama-agent-panel-frame]),
+    .page :global([data-drama-script-global-bar]),
+    .page :global([data-drama-agent-composer]),
+    .page :global([data-drama-render-task]),
+    .page :global([data-drama-asset-card]),
+    .page :global([data-drama-shot-task-list]),
+    .page :global([data-drama-storyboard-card]),
+    .page :global([data-drama-script-editor]),
+    .productionSurface,
+    .stateSurface,
+    :global(.drama-agent-drawer .ant-drawer-content),
+    :global(.drama-agent-drawer .ant-drawer-section),
+    :global(.drama-agent-drawer [data-drama-agent-composer]),
+    :global(.drama-asset-editor-modal .ant-modal-container),
+    :global(.drama-asset-editor-modal .ant-modal-content),
+    :global(.drama-asset-editor-drawer .ant-drawer-content),
+    :global(.drama-asset-editor-drawer .ant-drawer-section),
+    :global(.drama-asset-editor-modal [data-drama-asset-editor-content] article),
+    :global(.drama-asset-editor-drawer [data-drama-asset-editor-content] article),
+    :global(.drama-agent-history-popover .ant-popover-inner),
+    :global(.drama-agent-mention-popover .ant-popover-inner) {
+        background: Canvas !important;
+        border: 1px solid CanvasText !important;
+        box-shadow: none;
+        forced-color-adjust: auto;
+    }
+
+    :global(.drama-agent-history-popover .ant-popover-inner),
+    :global(.drama-agent-mention-popover .ant-popover-inner) {
+        color: CanvasText;
+    }
+
+    :global(.drama-agent-drawer .ant-drawer-content),
+    :global(.drama-asset-editor-modal .ant-modal-content),
+    :global(.drama-asset-editor-drawer .ant-drawer-content) {
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+}

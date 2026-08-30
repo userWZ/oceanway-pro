@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { App, Button, Pagination } from "antd";
-import { Download, FileUp, Plus } from "lucide-react";
+import { App, Pagination } from "antd";
+import { Download, FileUp, FolderKanban, Plus } from "lucide-react";
 
+import { OceanGlassCard, OceanLoadingShell, OceanReveal, OceanStatusCluster } from "@/components/ocean";
+import { Button as UiButton } from "@/components/ui";
 import { readZip } from "@/lib/zip";
 import { APP_EXPORT_ID } from "@/lib/storage-keys";
 import { uploadMediaFile } from "@/services/file-storage";
@@ -18,6 +20,8 @@ import { resolveSiteTitle } from "@/lib/site-brand";
 import { usePublicSessionStore } from "@/stores/use-public-session-store";
 import { useUserStore } from "@/stores/use-user-store";
 import { exportCanvasProjects } from "./utils/canvas-export";
+
+import styles from "./canvas-list.module.css";
 
 export default function CanvasPage() {
     const { message } = App.useApp();
@@ -123,71 +127,120 @@ export default function CanvasPage() {
         })();
     }, [createProject, message, mode, projects, ready, siteTitle, total]);
 
-    if (ready && (mode === "new" || mode === "recent")) return <main className="flex h-full items-center justify-center bg-background text-sm text-stone-500">正在打开画布...</main>;
+    if (ready && (mode === "new" || mode === "recent")) {
+        return (
+            <main className={styles.opening} data-ocean-page="canvas-list-opening">
+                <OceanLoadingShell label="正在打开画布..." />
+            </main>
+        );
+    }
 
     return (
-        <main className="h-full overflow-auto bg-background text-stone-950 dark:text-stone-100">
-            <div className="mx-auto flex w-full max-w-7xl flex-col gap-2 px-2 py-2 sm:gap-6 sm:px-6 sm:py-8">
-                <header className="flex flex-wrap items-end justify-between gap-2.5 border-b border-border pb-3 sm:gap-4 sm:pb-5">
-                    <div>
-                        <p className="text-xs text-stone-500">画布库</p>
-                        <h1 className="mt-1 text-xl font-semibold sm:mt-2 sm:text-2xl">我的画布</h1>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        {selectedIds.length ? (
-                            <>
-                                <Button disabled={!ready} loading={exporting} icon={<Download className="size-4" />} onClick={() => void exportSelectedProjects()}>
-                                    导出选中
-                                </Button>
-                                <Button disabled={!ready} onClick={() => setDeleteIds(selectedIds)}>
-                                    删除选中
-                                </Button>
-                            </>
-                        ) : null}
-                        {projects.length ? (
-                            <Button disabled={!ready} onClick={() => setDeleteIds(projects.map((project) => project.id))}>
-                                删除当前页
-                            </Button>
-                        ) : null}
-                        <Button disabled={!ready} icon={<FileUp className="size-4" />} onClick={() => inputRef.current?.click()}>
-                            导入画布
-                        </Button>
-                        <Button disabled={!ready} loading={creating} type="primary" icon={<Plus className="size-4" />} onClick={() => void createAndEnter()}>
-                            新建画布
-                        </Button>
-                    </div>
-                </header>
+        <main className={styles.page} data-ocean-page="canvas-list">
+            <div className={styles.container}>
+                <OceanReveal>
+                    <header className={styles.header}>
+                        <div className="min-w-0">
+                            <div className={styles.eyebrow}>
+                                <span className={styles.eyebrowIcon}>
+                                    <FolderKanban className="size-4" aria-hidden="true" />
+                                </span>
+                                创作空间
+                            </div>
+                            <h1 className={styles.title}>我的画布</h1>
+                            <p className={styles.description}>集中管理你的创作节点与连接。列表只展示当前账号拥有的画布摘要，打开后继续在无限画布中工作。</p>
+                        </div>
+                        <OceanStatusCluster
+                            label="画布库状态"
+                            items={[
+                                { id: "sync", label: "同步状态", detail: ready ? "已同步" : syncError ? "需要重试" : "同步中", tone: ready ? "success" : syncError ? "danger" : "info", loading: !ready && !syncError },
+                                { id: "count", label: "当前页", detail: ready ? `${projects.length} 个画布` : "等待加载", tone: "neutral" },
+                                ...(selectedIds.length ? [{ id: "selected", label: "已选择", detail: `${selectedIds.length} 个`, tone: "neutral" as const }] : []),
+                            ]}
+                        />
+                    </header>
+                </OceanReveal>
+
+                <OceanReveal delay={60}>
+                    <OceanGlassCard as="section" variant="panel" className={styles.toolbar} aria-label="画布库操作">
+                        <div className={styles.toolbarCopy}>
+                            <p className={styles.toolbarLabel}>画布管理</p>
+                            <p className={styles.toolbarHint}>导入和导出保留原始节点、连线及媒体引用。</p>
+                        </div>
+                        <div className={styles.toolbarActions}>
+                            {selectedIds.length ? (
+                                <>
+                                    <UiButton variant="secondary" size="sm" disabled={!ready} loading={exporting} leadingIcon={<Download aria-hidden="true" />} onClick={() => void exportSelectedProjects()}>
+                                        导出选中
+                                    </UiButton>
+                                    <UiButton variant="danger" size="sm" disabled={!ready} onClick={() => setDeleteIds(selectedIds)}>
+                                        删除选中
+                                    </UiButton>
+                                </>
+                            ) : null}
+                            {projects.length ? (
+                                <UiButton variant="ghost" size="sm" disabled={!ready} onClick={() => setDeleteIds(projects.map((project) => project.id))}>
+                                    删除当前页
+                                </UiButton>
+                            ) : null}
+                            <UiButton variant="secondary" size="sm" disabled={!ready} leadingIcon={<FileUp aria-hidden="true" />} onClick={() => inputRef.current?.click()}>
+                                导入画布
+                            </UiButton>
+                            <UiButton variant="primary" size="sm" disabled={!ready} loading={creating} leadingIcon={<Plus aria-hidden="true" />} onClick={() => void createAndEnter()}>
+                                新建画布
+                            </UiButton>
+                        </div>
+                    </OceanGlassCard>
+                </OceanReveal>
 
                 {!ready ? (
-                    <section className="flex min-h-24 flex-col items-center justify-center gap-3 border-y border-stone-200 px-4 text-center text-sm text-stone-500 sm:min-h-48 dark:border-stone-800">
-                        <span>{syncError || "正在加载画布..."}</span>
+                    <OceanGlassCard as="section" variant="panel" className={styles.stateCard} aria-live="polite" aria-busy={!syncError}>
+                        {syncError ? <p className="text-center text-sm text-[var(--ocean-air-danger-text)]">{syncError}</p> : <OceanLoadingShell label="正在加载画布..." />}
                         {syncError ? (
-                            <Button size="small" onClick={() => void hydrate(true)}>
-                                重新加载
-                            </Button>
+                            <div className="mt-4 flex justify-center">
+                                <UiButton variant="secondary" size="sm" onClick={() => void hydrate(true)}>
+                                    重新加载
+                                </UiButton>
+                            </div>
                         ) : null}
-                    </section>
+                    </OceanGlassCard>
                 ) : projects.length ? (
                     <>
-                        <div className="grid gap-2 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
-                            {projects.map((project) => (
-                                <CanvasProjectCard key={project.id} project={project} />
-                            ))}
-                        </div>
+                        <section className={styles.section} aria-labelledby="canvas-list-title">
+                            <div className={styles.sectionHeading}>
+                                <div>
+                                    <p className={styles.sectionLabel}>已保存空间</p>
+                                    <h2 id="canvas-list-title" className={styles.sectionTitle}>
+                                        继续你的创作
+                                    </h2>
+                                </div>
+                                <span className={styles.sectionMeta}>{total} 个画布</span>
+                            </div>
+                            <div className={styles.grid}>
+                                {projects.map((project, index) => (
+                                    <OceanReveal key={project.id} className={styles.cardReveal} delay={Math.min(index * 35, 210)}>
+                                        <CanvasProjectCard project={project} />
+                                    </OceanReveal>
+                                ))}
+                            </div>
+                        </section>
                         {total > pageSize ? (
-                            <div className="flex justify-center py-2 sm:py-0">
+                            <div className={styles.pagination}>
                                 <Pagination current={page} pageSize={pageSize} total={total} showSizeChanger={false} onChange={(nextPage) => void hydrate(true, nextPage)} />
                             </div>
                         ) : null}
                     </>
                 ) : (
-                    <section className="flex min-h-24 flex-col items-center justify-center border-y border-stone-200 px-3 py-5 text-center sm:min-h-56 sm:py-8 dark:border-stone-800">
-                        <h2 className="text-lg font-medium sm:text-xl">还没有画布</h2>
-                        <p className="mt-1.5 text-xs text-stone-500 sm:mt-3 sm:text-sm">新建一个画布后，就可以独立保存节点、连线和画布外观。</p>
-                        <Button type="primary" size="small" className="mt-3 sm:mt-5" loading={creating} icon={<Plus className="size-4" />} onClick={() => void createAndEnter()}>
+                    <OceanGlassCard as="section" variant="panel" className={styles.emptyCard}>
+                        <span className={styles.emptyIcon}>
+                            <FolderKanban className="size-5" aria-hidden="true" />
+                        </span>
+                        <h2 className={styles.emptyTitle}>还没有画布</h2>
+                        <p className={styles.emptyDescription}>新建一个画布后，就可以独立保存节点、连线和画布外观。</p>
+                        <UiButton variant="primary" size="sm" className="mt-5" loading={creating} leadingIcon={<Plus aria-hidden="true" />} onClick={() => void createAndEnter()}>
                             新建画布
-                        </Button>
-                    </section>
+                        </UiButton>
+                    </OceanGlassCard>
                 )}
             </div>
 

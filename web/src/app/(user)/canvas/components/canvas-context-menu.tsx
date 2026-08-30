@@ -7,6 +7,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { canvasThemes } from "@/lib/canvas-theme";
 import { useThemeStore } from "@/stores/use-theme-store";
 import type { ContextMenuState } from "../types";
+import styles from "./canvas-editor-chrome.module.css";
 
 export function CanvasNodeContextMenu({ menu, onClose, onDuplicate, onDelete }: { menu: ContextMenuState; onClose: () => void; onDuplicate: () => void; onDelete: () => void }) {
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
@@ -36,7 +37,8 @@ export function CanvasNodeContextMenu({ menu, onClose, onDuplicate, onDelete }: 
         <div
             ref={menuRef}
             role="menu"
-            className="fixed z-[80] min-w-44 overflow-hidden rounded-xl border py-1 shadow-2xl"
+            className={`${styles.portalSurface} canvas-context-menu fixed z-[80] min-w-44 overflow-hidden rounded-xl border py-1`}
+            data-canvas-surface="context-menu"
             style={{ left: position.x, top: position.y, background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.node.text }}
             onPointerDown={(event) => event.stopPropagation()}
         >
@@ -50,7 +52,14 @@ function MenuButton({ icon, label, onClick, danger = false }: { icon: ReactNode;
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
 
     return (
-        <button type="button" role="menuitem" className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs transition-colors hover:opacity-80" style={{ color: danger ? "#f87171" : theme.node.text }} onClick={onClick}>
+        <button
+            type="button"
+            role="menuitem"
+            className={`${styles.portalItem} canvas-context-menu-item flex w-full items-center gap-2 px-3 py-2 text-left text-xs transition-colors`}
+            data-danger={danger || undefined}
+            style={{ color: danger ? theme.node.danger : theme.node.text }}
+            onClick={onClick}
+        >
             {icon}
             <span>{label}</span>
         </button>

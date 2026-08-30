@@ -9,6 +9,9 @@ import type { CreativeAsset } from "@/lib/creative-runtime-contract";
 import { imagePreviewUrl } from "@/lib/media-image-url";
 import { listMyPrompts } from "@/services/api/my-prompts";
 import { ALL_PROMPTS_OPTION, fetchPrompts, promptCategoryLabel, type Prompt } from "@/services/api/prompts";
+import { cn } from "@/lib/utils";
+
+import styles from "../create-page.module.css";
 
 type PromptCollection = {
     items: Prompt[];
@@ -88,10 +91,10 @@ export function CreativeAssetsPanel({
     }, [activeTab, libraryPromptCategory, libraryPromptKeyword, libraryPrompts, loadPromptPage, myPromptCategory, myPromptKeyword, myPrompts, open]);
 
     const panel = (
-        <div className="flex h-full min-h-0 flex-col bg-white dark:bg-[#15181c]">
-            <div className="hidden h-14 shrink-0 items-center gap-2 border-b border-[#eceef1] px-4 lg:flex dark:border-[#2b3036]">
-                <LibraryBig className="size-4 text-[#5b61cf] dark:text-[#b4b7ff]" />
-                <h2 className="min-w-0 flex-1 text-sm font-semibold text-[#20242a] dark:text-[#f3f5f7]">资产</h2>
+        <div className={cn("flex h-full min-h-0 flex-col", styles.panelSurface)}>
+            <div className={cn("hidden h-14 shrink-0 items-center gap-2 border-b px-4 lg:flex", styles.sectionRule)}>
+                <LibraryBig className={cn("size-4", styles.primaryIcon)} />
+                <h2 className={cn("min-w-0 flex-1 text-sm font-semibold", styles.neutralText)}>资产</h2>
                 <Tooltip title="关闭资产面板">
                     <Button type="text" shape="circle" icon={<X className="size-4" />} onClick={onClose} aria-label="关闭资产面板" />
                 </Tooltip>
@@ -101,7 +104,10 @@ export function CreativeAssetsPanel({
                     activeKey={activeTab}
                     onChange={(key) => setActiveTab(key as AssetPanelTab)}
                     tabBarGutter={0}
-                    className="creative-assets-tabs !flex !h-full !min-h-0 !flex-col px-3 [&_.ant-tabs-body-holder]:!min-h-0 [&_.ant-tabs-body-holder]:!flex-1 [&_.ant-tabs-body-holder]:!overflow-hidden [&_.ant-tabs-body]:!h-full [&_.ant-tabs-body]:!min-h-0 [&_.ant-tabs-content]:!h-full [&_.ant-tabs-content]:!min-h-0 [&_.ant-tabs-ink-bar]:!bg-[#6268d8] [&_.ant-tabs-nav-list]:w-full [&_.ant-tabs-nav]:!shrink-0 [&_.ant-tabs-tab]:!mx-0 [&_.ant-tabs-tab]:!flex-1 [&_.ant-tabs-tab]:!justify-center [&_.ant-tabs-tab]:!px-1 [&_.ant-tabs-tab-btn]:!text-[#747d88] [&_.ant-tabs-tab-active_.ant-tabs-tab-btn]:!text-[#555bc7] [&_.ant-tabs-tab-active_.ant-tabs-tab-btn]:dark:!text-[#b7baff] [&_.ant-tabs-tab-btn]:dark:!text-[#959eaa] [&_.ant-tabs-tabpane]:!h-full [&_.ant-tabs-tabpane]:!min-h-0 [&_.ant-tabs-tabpane]:!overflow-hidden"
+                    className={cn(
+                        "creative-assets-tabs !flex !h-full !min-h-0 !flex-col px-3 [&_.ant-tabs-body-holder]:!min-h-0 [&_.ant-tabs-body-holder]:!flex-1 [&_.ant-tabs-body-holder]:!overflow-hidden [&_.ant-tabs-body]:!h-full [&_.ant-tabs-body]:!min-h-0 [&_.ant-tabs-content]:!h-full [&_.ant-tabs-content]:!min-h-0 [&_.ant-tabs-nav-list]:w-full [&_.ant-tabs-nav]:!shrink-0 [&_.ant-tabs-tab]:!mx-0 [&_.ant-tabs-tab]:!flex-1 [&_.ant-tabs-tab]:!justify-center [&_.ant-tabs-tab]:!px-1 [&_.ant-tabs-tab]:!text-[var(--ocean-air-text-muted)] [&_.ant-tabs-tabpane]:!h-full [&_.ant-tabs-tabpane]:!min-h-0 [&_.ant-tabs-tabpane]:!overflow-hidden",
+                        styles.tabBar,
+                    )}
                     items={[
                         {
                             key: "assets",
@@ -162,7 +168,7 @@ export function CreativeAssetsPanel({
 
     return (
         <>
-            {open && screens.lg ? <aside className="h-full min-h-0 w-[352px] shrink-0 border-l border-[#eceef1] dark:border-[#2b3036]">{panel}</aside> : null}
+            {open && screens.lg ? <aside className="h-full min-h-0 w-[352px] shrink-0 border-l border-[var(--ocean-glass-divider)]">{panel}</aside> : null}
             <Drawer title="资产" placement="right" size={360} open={open && screens.lg !== true} onClose={onClose} styles={{ wrapper: { maxWidth: "100vw" }, body: { height: "100%", padding: 0, overflow: "hidden" } }}>
                 {screens.lg !== true ? panel : null}
             </Drawer>
@@ -193,7 +199,7 @@ export function ConversationAssets({
     const selected = new Set(selectedAssetIds);
     return (
         <div className="flex h-full min-h-0 flex-col" data-testid="creative-conversation-assets">
-            <div className="mx-3 mb-2 grid grid-cols-2 gap-1 rounded-lg border border-[#e4e7eb] bg-[#f5f6f8] p-1 dark:border-[#343a42] dark:bg-[#20242a]" role="tablist" aria-label="当前对话资产类型">
+            <div className={cn("mx-3 mb-2 grid grid-cols-2 gap-1 rounded-xl border p-1", styles.glassSubtle)} role="tablist" aria-label="当前对话资产类型">
                 <ConversationAssetTypeTab label="图片" count={imageAssets.length} active={visibleType === "image"} disabled={!imageAssets.length} onClick={() => setActiveType("image")} />
                 <ConversationAssetTypeTab label="视频" count={videoAssets.length} active={visibleType === "video"} disabled={!videoAssets.length} onClick={() => setActiveType("video")} />
             </div>
@@ -202,14 +208,10 @@ export function ConversationAssets({
                     const active = selected.has(asset.id);
                     return (
                         <article key={asset.id} className="group min-w-0" title={asset.title}>
-                            <div
-                                className={`relative aspect-square overflow-hidden rounded-md border-2 transition ${
-                                    active ? "border-[#6268d8] bg-[#f1f1ff] dark:border-[#9ca0ff] dark:bg-[#292b47]" : "border-transparent bg-[#f1f3f5] group-hover:border-[#c9ccef] dark:bg-[#24282e] dark:group-hover:border-[#666b9c]"
-                                }`}
-                            >
+                            <div className={cn("relative aspect-square overflow-hidden rounded-xl border-2 transition", active ? styles.assetSelected : cn("border-transparent", styles.mediaTile))} data-ocean-asset-state={active ? "selected" : "idle"}>
                                 <button
                                     type="button"
-                                    className="block size-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6268d8]"
+                                    className="block size-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ocean-air-focus)]"
                                     onClick={() => {
                                         const url = asset.serverUrl || asset.remoteUrl;
                                         if (!url || (asset.type !== "image" && asset.type !== "video")) return;
@@ -221,7 +223,7 @@ export function ConversationAssets({
                                     <AssetPreview asset={asset} />
                                 </button>
                                 {asset.type === "video" ? (
-                                    <span className="pointer-events-none absolute bottom-1.5 left-1.5 grid size-6 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm">
+                                    <span className={cn("pointer-events-none absolute bottom-1.5 left-1.5 grid size-6 place-items-center rounded-full", styles.mediaOverlay)}>
                                         <Play className="ml-0.5 size-3 fill-current" />
                                     </span>
                                 ) : null}
@@ -229,9 +231,10 @@ export function ConversationAssets({
                             <button
                                 type="button"
                                 data-testid="creative-asset-reference-action"
-                                className={`mt-1 flex h-5 w-full items-center justify-center gap-1 rounded-sm !bg-transparent !text-[11px] font-medium transition-colors hover:!bg-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6268d8] ${
-                                    active ? "!text-[#555bc7] dark:!text-[#c3c5ff]" : "!text-[#68727e] hover:!text-[#555bc7] dark:!text-[#aab3bd] dark:hover:!text-[#c3c5ff]"
-                                }`}
+                                className={cn(
+                                    "mt-1 flex h-5 w-full items-center justify-center gap-1 rounded-sm !bg-transparent !text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-air-focus)]",
+                                    styles.assetAction,
+                                )}
                                 onClick={() => onToggle(asset.id)}
                                 aria-pressed={active}
                                 aria-label={`${active ? "取消引用" : "引用"}${asset.title}`}
@@ -250,18 +253,7 @@ export function ConversationAssets({
 
 function ConversationAssetTypeTab({ label, count, active, disabled, onClick }: { label: "图片" | "视频"; count: number; active: boolean; disabled: boolean; onClick: () => void }) {
     return (
-        <button
-            type="button"
-            role="tab"
-            aria-selected={active}
-            disabled={disabled}
-            className={`flex h-8 items-center justify-center gap-1 rounded-md text-xs font-medium transition ${
-                active
-                    ? "bg-white text-[#555bc7] shadow-[0_1px_3px_rgba(32,36,42,0.08)] dark:bg-[#30343b] dark:text-[#c3c5ff]"
-                    : "text-[#68727e] hover:bg-white/70 hover:text-[#303844] disabled:cursor-default disabled:opacity-35 dark:text-[#aab3bd] dark:hover:bg-[#2a2f36] dark:hover:text-white"
-            }`}
-            onClick={onClick}
-        >
+        <button type="button" role="tab" aria-selected={active} disabled={disabled} className={cn("flex h-8 items-center justify-center gap-1 rounded-lg text-xs font-medium transition", styles.glassControl)} onClick={onClick}>
             {label}
             <span className="text-[10px] font-normal opacity-60">{count}</span>
         </button>
@@ -297,17 +289,17 @@ export function PromptList({
     const categories = [ALL_PROMPTS_OPTION, ...collection.categories];
     return (
         <div data-testid="creative-prompt-scroll" className="hide-scrollbar h-full min-h-0 overflow-y-auto overscroll-contain px-3 pb-4">
-            <div className="sticky top-0 z-20 mb-2 flex min-w-0 gap-1.5 bg-white pb-2 dark:bg-[#15181c]">
+            <div className={cn("sticky top-0 z-20 mb-2 flex min-w-0 gap-1.5 pb-2", styles.panelSurface)}>
                 <Input
                     value={searchValue}
                     allowClear
                     prefix={
-                        <button type="button" className="grid size-6 place-items-center text-[#7a8490] transition hover:text-[#555bc7] dark:text-[#929ca8] dark:hover:text-[#c3c5ff]" onClick={() => onSearch(searchValue.trim())} aria-label="搜索提示词">
+                        <button type="button" className={cn("grid size-6 place-items-center rounded-md transition", styles.glassControl)} onClick={() => onSearch(searchValue.trim())} aria-label="搜索提示词">
                             <Search className="size-4" />
                         </button>
                     }
                     placeholder="搜索提示词"
-                    className="min-w-0 flex-1 !rounded-md [&_.ant-input]:!text-xs"
+                    className={cn("min-w-0 flex-1 !rounded-xl [&_.ant-input]:!text-xs", styles.searchSurface)}
                     onChange={(event) => {
                         const next = event.target.value;
                         setSearchValue(next);
@@ -320,7 +312,13 @@ export function PromptList({
                     <Dropdown
                         trigger={["click"]}
                         popupRender={(menu) => (
-                            <div className="[&_.ant-dropdown-menu]:!rounded-md [&_.ant-dropdown-menu]:!border [&_.ant-dropdown-menu]:!border-[#e3e7eb] [&_.ant-dropdown-menu]:!p-1 [&_.ant-dropdown-menu]:!shadow-[0_10px_28px_rgba(31,35,41,0.12)] [&_.ant-dropdown-menu-item]:!min-h-8 [&_.ant-dropdown-menu-item]:!rounded [&_.ant-dropdown-menu-item]:!px-2.5 [&_.ant-dropdown-menu-item]:!text-xs [&_.ant-dropdown-menu-item-active]:!bg-[#f3f5f7] [&_.ant-dropdown-menu-item:hover]:!bg-[#f3f5f7] dark:[&_.ant-dropdown-menu]:!border-[#343a42] dark:[&_.ant-dropdown-menu]:!bg-[#20242a] dark:[&_.ant-dropdown-menu-item]:!text-[#c8cfd7] dark:[&_.ant-dropdown-menu-item-active]:!bg-[#2b3036] dark:[&_.ant-dropdown-menu-item:hover]:!bg-[#2b3036]">
+                            <div
+                                className={cn(
+                                    "rounded-xl",
+                                    styles.popoverSurface,
+                                    "[&_.ant-dropdown-menu]:!rounded-xl [&_.ant-dropdown-menu]:!border-0 [&_.ant-dropdown-menu]:!bg-transparent [&_.ant-dropdown-menu]:!p-1 [&_.ant-dropdown-menu-item]:!min-h-8 [&_.ant-dropdown-menu-item]:!rounded-lg [&_.ant-dropdown-menu-item]:!px-2.5 [&_.ant-dropdown-menu-item]:!text-xs [&_.ant-dropdown-menu-item-active]:!bg-[color-mix(in_srgb,var(--ocean-glass-strong)_70%,transparent)] [&_.ant-dropdown-menu-item:hover]:!bg-[color-mix(in_srgb,var(--ocean-glass-strong)_70%,transparent)]",
+                                )}
+                            >
                                 {menu}
                             </div>
                         )}
@@ -331,10 +329,13 @@ export function PromptList({
                     >
                         <button
                             type="button"
-                            className="flex h-8 max-w-28 shrink-0 items-center gap-1.5 rounded-md border border-[#e1e5e9] bg-transparent px-2.5 text-xs font-medium text-[#596572] transition hover:border-[#bec2eb] hover:bg-[#f7f7ff] hover:text-[#4f55bd] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6268d8] dark:border-[#343a42] dark:text-[#b4bdc7] dark:hover:border-[#666b9c] dark:hover:bg-[#24263e] dark:hover:text-[#c3c5ff]"
+                            className={cn(
+                                "flex h-8 max-w-28 shrink-0 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-air-focus)]",
+                                styles.categoryControl,
+                            )}
                             aria-label="提示词分类"
                         >
-                            <ListFilter className="size-3.5 shrink-0 text-[#6268d8] dark:text-[#b7baff]" />
+                            <ListFilter className={cn("size-3.5 shrink-0", styles.primaryIcon)} />
                             <span className="truncate">{promptCategoryLabel(activeCategory)}</span>
                             <ChevronDown className="size-3.5 shrink-0 opacity-55" />
                         </button>
@@ -362,18 +363,18 @@ export function PromptList({
                     <div className="grid grid-cols-4 gap-1.5" data-testid="creative-prompt-thumbnails">
                         {collection.items.map((item) => (
                             <article key={item.id} className="group min-w-0" title={item.title}>
-                                <div className="aspect-square overflow-hidden rounded-md border border-[#e3e7eb] bg-[#f1f3f5] dark:border-[#30363e] dark:bg-[#24282e]">
+                                <div className={cn("aspect-square overflow-hidden rounded-xl border", styles.mediaTile)}>
                                     {item.coverUrl ? (
                                         <button
                                             type="button"
-                                            className="block size-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#6268d8]"
+                                            className="block size-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ocean-air-focus)]"
                                             onClick={() => onPreview({ type: "image", url: item.coverUrl, title: item.title })}
                                             aria-label={`展开查看${item.title}`}
                                         >
                                             <LazyMediaImage src={imagePreviewUrl(item.coverUrl, 480)} alt="" containerClassName="size-full" imageClassName="size-full object-cover transition-transform duration-200 group-hover:scale-[1.02]" />
                                         </button>
                                     ) : (
-                                        <span className="grid size-full place-items-center text-[#929ba6] dark:text-[#78828e]" aria-hidden="true">
+                                        <span className={cn("grid size-full place-items-center", styles.quietText)} aria-hidden="true">
                                             <Sparkles className="size-5" />
                                         </span>
                                     )}
@@ -381,7 +382,10 @@ export function PromptList({
                                 <button
                                     type="button"
                                     data-testid="creative-prompt-insert-action"
-                                    className="mt-1 flex h-5 w-full items-center justify-center gap-1 rounded-sm !bg-transparent !text-[11px] !text-[#68727e] font-medium transition-colors hover:!bg-transparent hover:!text-[#555bc7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6268d8] dark:!text-[#aab3bd] dark:hover:!text-[#c3c5ff]"
+                                    className={cn(
+                                        "mt-1 flex h-5 w-full items-center justify-center gap-1 rounded-sm !bg-transparent !text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ocean-air-focus)]",
+                                        styles.assetAction,
+                                    )}
                                     onClick={() => onUse(item.prompt)}
                                     aria-label={`插入：${item.title}`}
                                 >
@@ -404,8 +408,8 @@ export function PromptList({
 
 function PanelEmpty({ icon, text, action }: { icon: React.ReactNode; text: string; action?: React.ReactNode }) {
     return (
-        <div className="flex h-48 flex-col items-center justify-center gap-2 px-5 text-center text-xs text-[#8b949f] dark:text-[#7f8996]">
-            <span className="grid size-10 place-items-center rounded-md bg-[#f0f0ff] text-[#6066d2] dark:bg-[#2b2d49] dark:text-[#b7baff]">{icon}</span>
+        <div className={cn("flex h-48 flex-col items-center justify-center gap-2 px-5 text-center text-xs", styles.quietText)}>
+            <span className={cn("grid size-10 place-items-center rounded-xl", styles.emptyIcon)}>{icon}</span>
             <span>{text}</span>
             {action}
         </div>
@@ -420,7 +424,7 @@ function AssetPreview({ asset }: { asset: CreativeAsset }) {
     if (asset.type === "video" && url) return <video src={url} aria-label={asset.title} className="size-full bg-black object-cover" muted playsInline preload="metadata" />;
     const Icon = asset.type === "video" ? FileVideo : ImageIcon;
     return (
-        <span className="grid size-full place-items-center text-[#7b8490] dark:text-[#aab3bf]">
+        <span className={cn("grid size-full place-items-center", styles.quietText)}>
             <Icon className="size-5" />
         </span>
     );
@@ -429,7 +433,7 @@ function AssetPreview({ asset }: { asset: CreativeAsset }) {
 function AssetPreviewModal({ preview, onClose }: { preview?: PanelPreview; onClose: () => void }) {
     return (
         <Modal title="预览" open={Boolean(preview)} footer={null} centered width="fit-content" destroyOnHidden onCancel={onClose} style={{ maxWidth: "calc(100vw - 32px)" }}>
-            <div className="overflow-hidden rounded-md border border-[#e3e7eb] bg-white dark:border-[#343a42] dark:bg-[#111316]">
+            <div className={cn("overflow-hidden rounded-2xl border", styles.resultFrame)}>
                 {preview?.type === "image" ? <img src={imagePreviewUrl(preview.url, 2048)} alt={preview.title} className="block h-auto max-h-[78dvh] w-auto max-w-[calc(100vw-80px)] object-contain" /> : null}
                 {preview?.type === "video" ? (
                     <video

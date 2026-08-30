@@ -143,6 +143,8 @@ export function mapPointRecord(row: Record<string, unknown>): PointRecord {
         dailyBalanceAfter: numberValue(row.daily_balance_after),
         description: stringValue(row.description),
         model: optionalString(row.model),
+        requestSource: row.request_source === "api" ? "api" : "web",
+        developerApiKeyId: optionalString(row.developer_api_key_id),
         idempotencyKey: optionalString(row.idempotency_key),
         requestFingerprint: optionalString(row.request_fingerprint),
         sourceRecordId: optionalString(row.source_record_id),

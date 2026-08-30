@@ -8,8 +8,10 @@ import { CreditCard, Download, History, ReceiptText, RefreshCw, ShieldCheck, Wal
 
 import { CreditSymbol, formatCreditAmount } from "@/constant/credits";
 import { CompactEmptyState } from "@/components/compact-empty-state";
+import { OceanGlassCard, OceanReveal, OceanStatusCluster } from "@/components/ocean";
 import { resetClientSessionState } from "@/lib/client-session-reset";
 import { downloadUserDataExport } from "@/services/api/user-data-export";
+import { cn } from "@/lib/utils";
 import { useUserStore, type LocalUser } from "@/stores/use-user-store";
 
 import { AccountDeletionPanel } from "./account-deletion-panel";
@@ -36,6 +38,7 @@ import {
     parseProfileSection,
 } from "./profile-elements";
 import { useProfileData } from "./use-profile-data";
+import styles from "./profile-page.module.css";
 
 export default function ProfilePage() {
     const router = useRouter();
@@ -174,48 +177,70 @@ export default function ProfilePage() {
     };
 
     return (
-        <main className="profile-page-scroll h-full min-h-0 overflow-x-hidden overflow-y-auto px-2 py-2 text-foreground sm:px-6 sm:py-6" style={{ backgroundColor: "var(--background)" }}>
-            <div className="mx-auto w-full max-w-[1280px] pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:pb-[calc(2rem+env(safe-area-inset-bottom))]">
-                <div className="mb-1 flex items-center justify-end gap-1.5 sm:mb-5 sm:justify-between sm:gap-3 sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-6 sm:text-card-foreground">
-                    <div className="hidden min-w-0 sm:block">
-                        <h1 className="text-lg font-semibold text-stone-950 sm:text-2xl dark:text-white">个人中心</h1>
-                        <p className="mt-2 hidden max-w-2xl text-sm leading-6 text-stone-500 sm:block dark:text-stone-400">个人资料、套餐优惠、订单记录、消费记录和积分流水统一放在一个用户后台里。</p>
-                    </div>
-                    <div className="flex shrink-0 gap-2">
-                        <Button size="small" className={profileSecondaryButtonClass} icon={<RefreshCw className="size-3.5 sm:size-4" />} loading={accountLoading} onClick={() => void refreshAccount()}>
-                            <span className="sm:hidden">刷新</span>
-                            <span className="hidden sm:inline">刷新记录</span>
-                        </Button>
-                        <Button size="small" className={profilePrimaryButtonClass} type="primary" icon={<CreditCard className="size-3.5 sm:size-4" />} onClick={() => switchSection("billing")}>
-                            <span className="sm:hidden">套餐</span>
-                            <span className="hidden sm:inline">购买套餐</span>
-                        </Button>
-                    </div>
-                </div>
+        <main className={cn(styles.page, "profile-page-scroll")} data-ocean-page="profile">
+            <div className={styles.container}>
+                <OceanReveal>
+                    <OceanGlassCard as="section" variant="panel" className={styles.header} aria-labelledby="profile-page-title">
+                        <div className={styles.headerCopy}>
+                            <div className={styles.eyebrow}>
+                                <span className={styles.eyebrowIcon}>
+                                    <WalletCards className="size-4" aria-hidden="true" />
+                                </span>
+                                账户空间
+                            </div>
+                            <h1 id="profile-page-title" className={styles.title}>
+                                个人中心
+                            </h1>
+                            <p className={styles.description}>个人资料、套餐优惠、订单记录、消费记录和积分流水统一放在一个用户后台里。</p>
+                        </div>
+                        <div className={styles.headerActions}>
+                            <Button size="small" className={profileSecondaryButtonClass} icon={<RefreshCw className="size-3.5 sm:size-4" />} loading={accountLoading} onClick={() => void refreshAccount()}>
+                                <span className="sm:hidden">刷新</span>
+                                <span className="hidden sm:inline">刷新记录</span>
+                            </Button>
+                            <Button size="small" className={profilePrimaryButtonClass} type="primary" icon={<CreditCard className="size-3.5 sm:size-4" />} onClick={() => switchSection("billing")}>
+                                <span className="sm:hidden">套餐</span>
+                                <span className="hidden sm:inline">购买套餐</span>
+                            </Button>
+                        </div>
+                    </OceanGlassCard>
+                </OceanReveal>
 
-                <div className="mb-1.5 xl:hidden sm:mb-5">
+                <OceanStatusCluster
+                    className={styles.statusBar}
+                    label="账户状态"
+                    items={[
+                        { id: "account", label: "账户状态", detail: user ? "已登录" : "正在同步", tone: user ? "success" : "info", loading: !user },
+                        { id: "plan", label: "当前套餐", detail: user?.planName || user?.planId || "尚未选择", tone: "neutral" },
+                        { id: "data", label: "账户数据", detail: accountLoading ? "同步中" : "已就绪", tone: accountLoading ? "info" : "neutral", loading: accountLoading },
+                    ]}
+                />
+
+                <div className={styles.mobileNavWrap}>
                     <ProfileSectionNav activeKey={activeSection} onChange={switchSection} mode="mobile" />
                 </div>
 
                 {activeSection === "overview" ? (
-                    <section className="mb-2 grid grid-cols-2 gap-1 overflow-hidden rounded-lg border border-border bg-card p-1 sm:mb-5 xl:grid-cols-4 xl:gap-3 xl:overflow-visible xl:rounded-none xl:border-0 xl:bg-transparent xl:p-0">
-                        <AccountMetric label="当前套餐" value={user?.planName || user?.planId || "未加载"} icon={<WalletCards className="size-4" />} />
-                        <AccountMetric
-                            label="积分余额"
-                            value={`${formatCreditAmount(user?.pointsBalance || 0)} 积分`}
-                            detail={`今日 ${formatCreditAmount(user?.dailyPointsBalance || 0)} · 永久 ${formatCreditAmount(user?.permanentPointsBalance ?? user?.pointsBalance ?? 0)}`}
-                            icon={<CreditSymbol className="text-base" />}
-                        />
-                        <AccountMetric label="充值订单" value={`${orders.total} 笔`} icon={<ReceiptText className="size-4" />} />
-                        <AccountMetric label="积分流水" value={`${points.total} 条`} icon={<History className="size-4" />} />
-                    </section>
+                    <OceanReveal delay={50}>
+                        <section className={styles.metrics} aria-label="账户概览">
+                            <AccountMetric label="当前套餐" value={user?.planName || user?.planId || "未加载"} icon={<WalletCards className="size-4" />} />
+                            <AccountMetric
+                                label="积分余额"
+                                value={`${formatCreditAmount(user?.pointsBalance || 0)} 积分`}
+                                detail={`今日 ${formatCreditAmount(user?.dailyPointsBalance || 0)} · 永久 ${formatCreditAmount(user?.permanentPointsBalance ?? user?.pointsBalance ?? 0)}`}
+                                icon={<CreditSymbol className="text-base" />}
+                            />
+                            <AccountMetric label="充值订单" value={`${orders.total} 笔`} icon={<ReceiptText className="size-4" />} />
+                            <AccountMetric label="积分流水" value={`${points.total} 条`} icon={<History className="size-4" />} />
+                        </section>
+                    </OceanReveal>
                 ) : null}
 
-                <div className="grid min-w-0 gap-1.5 sm:gap-5 xl:grid-cols-[210px_minmax(0,1fr)]">
-                    <div className="hidden xl:block">
+                <div className={styles.layout}>
+                    <div className={styles.desktopNav}>
                         <ProfileSectionNav activeKey={activeSection} onChange={switchSection} mode="desktop" />
                     </div>
-                    <div className="min-w-0 space-y-1.5 sm:space-y-5">
+                    <div className={styles.content}>
                         {activeSection === "overview" ? (
                             <div className="grid gap-1.5 sm:gap-5 lg:grid-cols-2">
                                 <AccountPanel title="最近积分流水" description="展示最近的积分变化，更多记录在积分记录分区。">
@@ -243,19 +268,21 @@ export default function ProfilePage() {
                         ) : null}
 
                         {activeSection === "coupons" ? (
-                            <CouponWalletSection
-                                coupons={coupons.items}
-                                templates={coupons.templates}
-                                templatesTotal={coupons.templatesTotal}
-                                templatePage={coupons.templatePage}
-                                total={coupons.total}
-                                page={coupons.page}
-                                loading={coupons.loading}
-                                onRefresh={coupons.refresh}
-                                onTemplatePageChange={coupons.setTemplatePage}
-                                onPageChange={coupons.setPage}
-                                onClaimed={coupons.refreshAfterClaim}
-                            />
+                            <div className={styles.legacySection} data-profile-section="coupons">
+                                <CouponWalletSection
+                                    coupons={coupons.items}
+                                    templates={coupons.templates}
+                                    templatesTotal={coupons.templatesTotal}
+                                    templatePage={coupons.templatePage}
+                                    total={coupons.total}
+                                    page={coupons.page}
+                                    loading={coupons.loading}
+                                    onRefresh={coupons.refresh}
+                                    onTemplatePageChange={coupons.setTemplatePage}
+                                    onPageChange={coupons.setPage}
+                                    onClaimed={coupons.refreshAfterClaim}
+                                />
+                            </div>
                         ) : null}
 
                         {activeSection === "referrals" ? <ProfileReferralCenter /> : null}
@@ -298,7 +325,7 @@ export default function ProfilePage() {
 
                         {activeSection === "security" ? (
                             <AccountPanel title="账户与安全" description="管理绑定邮箱、登录密码和个人数据。">
-                                <div className="max-w-2xl space-y-6">
+                                <div className="min-w-0 space-y-6">
                                     <AccountEmailForm
                                         boundEmail={boundEmail}
                                         emailChanged={emailChanged}
@@ -316,17 +343,17 @@ export default function ProfilePage() {
 
                                     <LoginSecurityPanel />
 
-                                    <div className="max-w-xl space-y-4 border-t border-stone-200 pt-5 dark:border-stone-800">
+                                    <div className={cn(styles.sectionDivider, "max-w-xl space-y-4")}>
                                         <div>
-                                            <h3 className="text-sm font-semibold text-stone-950 dark:text-white">登录密码</h3>
-                                            <p className="mt-1 text-sm leading-6 text-stone-500 dark:text-stone-400">修改密码后会退出当前登录，需要使用新密码重新登录。</p>
+                                            <h3 className={styles.panelTitle}>登录密码</h3>
+                                            <p className={styles.panelDescription}>修改密码后会退出当前登录，需要使用新密码重新登录。</p>
                                         </div>
-                                        <label className="block space-y-2">
-                                            <span className="text-sm font-medium text-stone-700 dark:text-stone-200">当前密码</span>
+                                        <label className={styles.field}>
+                                            <span className={styles.fieldLabel}>当前密码</span>
                                             <Input.Password value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
                                         </label>
-                                        <label className="block space-y-2">
-                                            <span className="text-sm font-medium text-stone-700 dark:text-stone-200">新密码</span>
+                                        <label className={styles.field}>
+                                            <span className={styles.fieldLabel}>新密码</span>
                                             <Input.Password value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="至少 8 位" />
                                         </label>
                                         <Button danger className={profileDangerButtonClass} loading={savingPassword} icon={<ShieldCheck className="size-4" />} onClick={() => void savePassword()}>
@@ -334,11 +361,11 @@ export default function ProfilePage() {
                                         </Button>
                                     </div>
 
-                                    <div className="border-t border-stone-200 pt-5 dark:border-stone-800">
+                                    <div className={styles.sectionDivider}>
                                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                             <div className="min-w-0">
-                                                <h3 className="text-sm font-semibold text-stone-950 dark:text-white">个人数据</h3>
-                                                <p className="mt-1 text-sm leading-6 text-stone-500 dark:text-stone-400">导出账户、积分、订单和创作记录。媒体原文件与安全凭据不包含在 JSON 中。</p>
+                                                <h3 className={styles.panelTitle}>个人数据</h3>
+                                                <p className={styles.panelDescription}>导出账户、积分、订单和创作记录。媒体原文件与安全凭据不包含在 JSON 中。</p>
                                             </div>
                                             <Button className={`${profileSecondaryButtonClass} shrink-0`} loading={exportingData} icon={<Download className="size-4" />} onClick={() => void exportUserData()}>
                                                 导出我的数据

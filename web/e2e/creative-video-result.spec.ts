@@ -46,7 +46,7 @@ test("image results shrink to their real 1:1, 9:16, 16:9 and long-image sizes", 
 
     for (let index = 0; index < IMAGE_SIZES.length; index += 1) {
         const fixture = await mockCreativeRound(page, { type: "image", sizes: [IMAGE_SIZES[index]] });
-        await page.goto(`/create?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
+        await page.goto(`/?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
         const result = page.getByTestId("creative-media-result");
         const primary = result.getByTestId("creative-primary-result");
         await expect(primary).toBeVisible({ timeout: 45_000 });
@@ -66,7 +66,7 @@ test("multiple image results share one switcher and actions follow the selected 
     test.skip(testInfo.project.name !== "chromium", "完整多结果交互在桌面基准项目验证");
     await preparePage(page, testInfo);
     const fixture = await mockCreativeRound(page, { type: "image", sizes: IMAGE_SIZES });
-    await page.goto(`/create?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
 
     const round = page.getByTestId("creative-media-round");
     const result = round.getByTestId("creative-media-result");
@@ -184,7 +184,7 @@ test("copy prompt refreshes a restored run whose cached details omit the public 
     test.skip(testInfo.project.name !== "chromium", "旧会话提示词刷新由桌面基准项目验证");
     await preparePage(page, testInfo);
     const fixture = await mockCreativeRound(page, { type: "image", sizes: [IMAGE_SIZES[0]], withholdPrompts: true });
-    await page.goto(`/create?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
 
     const round = page.getByTestId("creative-media-round");
     const moreButton = round.getByRole("button", { name: "更多本轮创作操作" });
@@ -203,7 +203,7 @@ test("a 100-result batch stays complete inside the bounded result rail", async (
     await preparePage(page, testInfo);
     const desktop = testInfo.project.name === "chromium";
     const fixture = await mockCreativeRound(page, { type: "image", sizes: Array.from({ length: 100 }, () => IMAGE_SIZES[0]) });
-    await page.goto(`/create?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
 
     const result = page.getByTestId("creative-media-result");
     const primary = result.getByTestId("creative-primary-result");
@@ -242,7 +242,7 @@ test("a long-running media task uses warm elapsed-time feedback", async ({ page 
     const fixture = await mockPendingCreativeRound(page, "video");
 
     try {
-        await page.goto(`/create?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
+        await page.goto(`/?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
         const waiting = page.getByTestId("creative-generation-waiting");
         await expect(waiting).toBeVisible({ timeout: 45_000 });
         await expect(waiting).toContainText("主人，久等了");
@@ -267,7 +267,7 @@ test("single video results keep real ratios and retain complete player controls"
 
     for (let index = 0; index < VIDEO_SIZES.length; index += 1) {
         const fixture = await mockCreativeRound(page, { type: "video", sizes: [VIDEO_SIZES[index]] });
-        await page.goto(`/create?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
+        await page.goto(`/?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
         const result = page.getByTestId("creative-video-result");
         const primary = result.getByTestId("creative-primary-result");
         const player = result.getByTestId("creative-video-player");
@@ -307,7 +307,7 @@ test("natural media dimensions replace stale ratio metadata when persisted dimen
     await preparePage(page, testInfo);
 
     const imageFixture = await mockCreativeRound(page, { type: "image", sizes: [IMAGE_SIZES[1]], omitDimensions: true, reportedRatio: "1:1" });
-    await page.goto(`/create?conversationId=${imageFixture.id}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?conversationId=${imageFixture.id}`, { waitUntil: "domcontentloaded" });
     const imageResult = page.getByTestId("creative-media-result");
     const imagePrimary = imageResult.getByTestId("creative-primary-result");
     await expect(imagePrimary).toHaveAttribute("data-rendered-width", "300", { timeout: 45_000 });
@@ -316,7 +316,7 @@ test("natural media dimensions replace stale ratio metadata when persisted dimen
     await expectShrinkToFitShell(imageResult, 300);
 
     const videoFixture = await mockCreativeRound(page, { type: "video", sizes: [VIDEO_SIZES[0]], omitDimensions: true, reportedRatio: "1:1" });
-    await page.goto(`/create?conversationId=${videoFixture.id}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?conversationId=${videoFixture.id}`, { waitUntil: "domcontentloaded" });
     const videoResult = page.getByTestId("creative-video-result");
     const videoPrimary = videoResult.getByTestId("creative-primary-result");
     const video = videoResult.getByTestId("creative-video-player").locator("video").first();
@@ -332,7 +332,7 @@ test("multiple videos switch src, poster and size while releasing the previous p
     test.skip(testInfo.project.name !== "chromium", "完整视频切换在桌面基准项目验证");
     await preparePage(page, testInfo);
     const fixture = await mockCreativeRound(page, { type: "video", sizes: [VIDEO_SIZES[0], VIDEO_SIZES[1]] });
-    await page.goto(`/create?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`/?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
 
     const round = page.getByTestId("creative-media-round");
     const result = round.getByTestId("creative-video-result");
@@ -364,7 +364,7 @@ test("failed image and video generations expose only in-place retry", async ({ p
     await preparePage(page, testInfo);
     for (const type of ["image", "video"] as const) {
         const fixture = await mockCreativeRound(page, { type, sizes: [], failed: true });
-        await page.goto(`/create?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
+        await page.goto(`/?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
 
         const round = page.getByTestId("creative-media-round");
         await expect(round).toBeVisible({ timeout: 45_000 });
@@ -384,7 +384,7 @@ test("partial image and video runs keep every successful result visible with a f
 
     for (const type of ["image", "video"] as const) {
         const fixture = await mockCreativeRound(page, { type, sizes: type === "image" ? IMAGE_SIZES.slice(0, 2) : VIDEO_SIZES.slice(0, 2), partialFailure: true });
-        await page.goto(`/create?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
+        await page.goto(`/?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
         const round = page.getByTestId("creative-media-round");
         const result = round.getByTestId(type === "image" ? "creative-media-result" : "creative-video-result");
 
@@ -403,7 +403,7 @@ test("asset mentions stay as inline thumbnail references while the editor is foc
     for (const type of ["image", "video"] as const) {
         const fixture = await mockCreativeRound(page, { type, sizes: (type === "image" ? IMAGE_SIZES : VIDEO_SIZES).slice(0, 2) });
         const label = type === "image" ? "图片" : "视频";
-        await page.goto(`/create?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
+        await page.goto(`/?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
 
         const composer = page.locator(".creative-composer");
         const input = composer.getByRole("textbox", { name: "输入你的创作想法、脚本或画面要求" });
@@ -500,7 +500,7 @@ test("prompt library searches, filters and scrolls through bounded server pages"
         await route.fulfill({ json: { items, tags: [], categories: currentPage === 1 ? ["海报", "摄影"] : [], total: 40 } });
     });
 
-    await page.goto("/create", { waitUntil: "domcontentloaded" });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: "打开资产面板" }).click();
     await page.getByRole("tab", { name: /提示词库/ }).click();
     const scroll = page.getByTestId("creative-prompt-scroll");
@@ -539,7 +539,7 @@ test("result layouts remain contained at 390px and 430px", async ({ page }, test
 
     for (const type of ["image", "video"] as const) {
         const fixture = await mockCreativeRound(page, { type, sizes: type === "image" ? IMAGE_SIZES : [VIDEO_SIZES[1], VIDEO_SIZES[0]] });
-        await page.goto(`/create?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
+        await page.goto(`/?conversationId=${fixture.id}`, { waitUntil: "domcontentloaded" });
         const result = page.getByTestId(type === "image" ? "creative-media-result" : "creative-video-result");
         const primary = result.getByTestId("creative-primary-result");
         await expect(primary).toBeVisible({ timeout: 45_000 });

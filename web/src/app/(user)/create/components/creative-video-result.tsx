@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { creativeAssetLayout } from "./creative-asset-layout";
 import { CreativeResultSwitcher, useSelectedCreativeResult } from "./creative-result-switcher";
 import { creativeVideoPresentation, formatVideoTime } from "./creative-video-presentation";
+import styles from "../create-page.module.css";
 
 export function CreativeVideoResult({
     assets,
@@ -47,7 +48,7 @@ export function CreativeVideoResult({
                 data-rendered-width={layout?.width}
                 data-rendered-height={layout?.height}
                 style={layout?.container}
-                className="col-start-1 row-start-1 max-w-full flex-none overflow-hidden rounded-xl border border-[#30343b] bg-black shadow-[0_4px_18px_rgba(15,23,42,0.08)] dark:border-[#3a4049] dark:shadow-black/25"
+                className={cn("col-start-1 row-start-1 max-w-full flex-none overflow-hidden rounded-2xl border bg-black", styles.resultFrame)}
             >
                 <CreativeVideoPlayer
                     key={activeAsset.id}
@@ -105,7 +106,7 @@ function CreativeVideoPlayer({ asset, coverUrl, resolution, onDimensions }: { as
         <div
             ref={playback.playerRef}
             data-testid="creative-video-player"
-            className="group/player relative size-full overflow-hidden bg-black text-white outline-none [container-type:inline-size] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#817cff]"
+            className="group/player relative size-full overflow-hidden bg-black text-white outline-none [container-type:inline-size] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--ocean-air-focus)]"
             tabIndex={0}
             onKeyDown={playback.handleKeyboard}
         >
@@ -271,8 +272,11 @@ function VideoControls({ resolution, playback }: { resolution?: string; playback
                 value={Math.min(playback.currentTime, Math.max(playback.safeDuration, 0.01))}
                 onChange={(event) => playback.seekTo(Number(event.currentTarget.value))}
                 aria-label="视频播放进度"
-                className="h-1 min-w-8 flex-1 cursor-pointer appearance-none rounded-full bg-white/30 [&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white"
-                style={{ background: `linear-gradient(90deg, #ffffff 0%, #ffffff ${playback.progress}%, rgba(255,255,255,.3) ${playback.progress}%, rgba(255,255,255,.3) 100%)` }}
+                className={cn(
+                    "h-1 min-w-8 flex-1 cursor-pointer appearance-none rounded-full bg-white/30 [&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white [&::-webkit-slider-thumb]:size-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white",
+                    styles.videoProgress,
+                )}
+                style={{ "--creative-progress": `${playback.progress}%` } as CSSProperties}
             />
             {resolution ? <span className="hidden shrink-0 text-[11px] font-semibold @min-[280px]:inline">{resolution}</span> : null}
             <button type="button" className="grid size-7 shrink-0 place-items-center rounded-md hover:bg-white/10" onClick={() => playback.setMuted((value) => !value)} aria-label={playback.muted ? "打开声音" : "静音"}>

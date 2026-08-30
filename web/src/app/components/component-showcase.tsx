@@ -2,7 +2,7 @@
 
 import { ArrowUpRight, Check, Code2, Gauge, Layers3, MousePointer2, Palette, RotateCcw, Sparkles, Waves } from "lucide-react";
 import Link from "next/link";
-import { useState, type ChangeEvent } from "react";
+import { useState } from "react";
 
 import {
     OceanAgentComposer,
@@ -13,10 +13,12 @@ import {
     OceanGradientText,
     OceanLogoLoop,
     OceanMagnetic,
+    OceanRangeField,
     OceanReveal,
     OceanRotatingText,
     OceanShinyText,
     OceanSpotlight,
+    OceanSwitch,
     OceanTilt,
     type OceanAgentMode,
     type OceanGlassMaterial,
@@ -67,8 +69,7 @@ export function ComponentShowcase() {
     const [eventMessage, setEventMessage] = useState("等待组件事件");
     const [motionReplayKey, setMotionReplayKey] = useState(0);
 
-    const updateMaterial = (key: keyof OceanGlassMaterial, event: ChangeEvent<HTMLInputElement>) => {
-        const nextValue = Number(event.target.value);
+    const updateMaterial = (key: keyof OceanGlassMaterial, nextValue: number) => {
         setMaterial((current) => ({ ...current, [key]: nextValue }));
     };
 
@@ -155,26 +156,20 @@ export function ComponentShowcase() {
                         </div>
                         <div className={styles.fields}>
                             {MATERIAL_FIELDS.map((field) => (
-                                <label key={field.key} className={styles.field}>
-                                    <span className={styles.fieldTopline}>
-                                        <span>
-                                            <strong>{field.label}</strong>
-                                            <small>{field.description}</small>
-                                        </span>
-                                        <output>{field.format(material[field.key])}</output>
-                                    </span>
-                                    <input type="range" min={field.min} max={field.max} step={field.step} value={material[field.key]} onChange={(event) => updateMaterial(field.key, event)} />
-                                </label>
+                                <OceanRangeField
+                                    key={field.key}
+                                    label={field.label}
+                                    description={field.description}
+                                    value={material[field.key]}
+                                    min={field.min}
+                                    max={field.max}
+                                    step={field.step}
+                                    formatValue={field.format}
+                                    onValueChange={(value) => updateMaterial(field.key, value)}
+                                />
                             ))}
                         </div>
-                        <label className={styles.switchRow}>
-                            <span>
-                                <strong>SVG channel split</strong>
-                                <small>仅用于局部焦点表面</small>
-                            </span>
-                            <input type="checkbox" checked={distortion} onChange={(event) => setDistortion(event.target.checked)} />
-                            <span className={styles.switchVisual} aria-hidden="true" />
-                        </label>
+                        <OceanSwitch className={styles.materialSwitch} label="SVG channel split" description="仅用于局部焦点表面" checked={distortion} onCheckedChange={setDistortion} />
                     </OceanGlassCard>
 
                     <OceanGlassCard as="section" variant="panel" className={styles.motionCard}>

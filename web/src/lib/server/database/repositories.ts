@@ -13,6 +13,7 @@ import { WorkGovernanceRepository } from "./work-governance-repository";
 import { WorkCommunityRepository } from "./work-community-repository";
 import { AnnouncementsRepository, GenerationLogsRepository, PromptsRepository } from "./content-repository";
 import { CdkRepository, EmailCodesRepository, PointsRepository, SessionsRepository, UsersRepository } from "./user-repository";
+import { DeveloperApiKeyRepository } from "./developer-api-key-repository";
 import type { AppSettingsRecord, EntitlementPlanRecord, JsonValue, SystemModelChannelRecord } from "./repository-shared";
 import { isoValue, jsonParam, jsonValue, numberValue, optionalIso, optionalJson, optionalString, stringValue } from "./repository-shared";
 
@@ -85,6 +86,7 @@ export function createPostgresRepositories(executor: QueryExecutor = { query: po
         emailCodes: new EmailCodesRepository(executor),
         points: new PointsRepository(executor),
         pointsWallet,
+        developerApiKeys: new DeveloperApiKeyRepository(executor),
         cdk: new CdkRepository(executor),
         announcements: new AnnouncementsRepository(executor),
         prompts: new PromptsRepository(executor),

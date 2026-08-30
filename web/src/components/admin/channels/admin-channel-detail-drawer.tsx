@@ -1,15 +1,17 @@
 "use client";
 
-import { Button, Drawer, Empty, Space, Tabs, Tag } from "antd";
+import { Button, Empty, Space, Tabs, Tag } from "antd";
 import { RefreshCw } from "lucide-react";
 
 import { SystemChannelEditor } from "@/components/admin/admin-system-channel-editor";
+import { OceanDrawer, OceanGlassCard } from "@/components/ocean";
 import type { SystemModelChannel } from "@/lib/auth/store";
 import { channelProtocolDefinition, channelRequiresApiKey, channelSupportsModelCatalog } from "@/lib/channel-protocol-registry";
 import { capabilityLabel, channelModelCapability } from "@/lib/model-routing-config";
 
 import { ChannelStatusBadge } from "./admin-channel-status-badge";
 import { channelBindingCount, channelCapabilityLabels, channelProtocolLabel, channelWorkspaceStatus, type ChannelWorkspaceSettings } from "./admin-channel-workspace-model";
+import styles from "./admin-channel-surfaces.module.css";
 
 type Props = {
     open: boolean;
@@ -26,8 +28,9 @@ export function AdminChannelDetailDrawer({ open, channel, settings, fetching, on
     if (!channel) return null;
     const status = channelWorkspaceStatus(channel);
     return (
-        <Drawer title={channel.name || "渠道详情"} size={720} styles={{ wrapper: { maxWidth: "100vw" } }} open={open} destroyOnHidden onClose={onClose}>
+        <OceanDrawer className={styles.drawer} rootClassName={styles.drawerRoot} title={channel.name || "渠道详情"} size={720} styles={{ wrapper: { maxWidth: "100vw" } }} open={open} destroyOnHidden onClose={onClose}>
             <Tabs
+                className={styles.tabs}
                 items={[
                     {
                         key: "overview",
@@ -52,7 +55,7 @@ export function AdminChannelDetailDrawer({ open, channel, settings, fetching, on
                     { key: "models", label: `上游模型 ${channel.models.length}`, children: <ChannelModels channel={channel} /> },
                 ]}
             />
-        </Drawer>
+        </OceanDrawer>
     );
 }
 
@@ -60,8 +63,8 @@ function ChannelOverview({ channel, settings, status, onFetchModels, fetching }:
     const capabilities = channelCapabilityLabels(channel);
     const canSync = channelSupportsModelCatalog(channel);
     return (
-        <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4 dark:border-stone-800">
+        <div className={styles.drawerBody} data-ocean-channel-surface="detail-overview">
+            <div className={styles.detailHeader}>
                 <div className="flex flex-wrap items-center gap-2">
                     <ChannelStatusBadge status={status} />
                     <Tag>{channelProtocolLabel(channel)}</Tag>
@@ -79,17 +82,17 @@ function ChannelOverview({ channel, settings, status, onFetchModels, fetching }:
                     <Tag className="m-0">{channelProtocolDefinition(channel.advancedConfig?.protocol || "auto").builtInModels?.length ? "官方预置模型" : "模型手动维护"}</Tag>
                 )}
             </div>
-            <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+            <OceanGlassCard as="section" variant="card" className={styles.detailFacts} data-ocean-channel-surface="detail-facts" aria-label="渠道信息">
                 <OverviewValue label="Base URL" value={channel.baseUrl || "未配置"} />
                 <OverviewValue label="凭据" value={channelRequiresApiKey(channel) ? (channel.apiKey || channel.hasApiKey ? "已安全保存" : "未配置") : "无需凭据"} />
                 <OverviewValue label="协议" value={channelProtocolLabel(channel)} />
                 <OverviewValue label="上游模型" value={`${channel.models.length} 个`} />
                 <OverviewValue label="逻辑绑定" value={`${channelBindingCount(channel.id, settings)} 个`} />
                 <OverviewValue label="验证方式" value="用户工作台真实调用" />
-            </div>
+            </OceanGlassCard>
             <div>
-                <div className="mb-2 text-sm font-semibold text-stone-950 dark:text-stone-100">逻辑模型绑定</div>
-                <div className="divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
+                <div className={styles.sectionTitle}>逻辑模型绑定</div>
+                <div className={styles.bindingList}>
                     {settings.logicalModels.flatMap((model) =>
                         model.bindings
                             .filter((binding) => binding.channelId === channel.id)
@@ -109,7 +112,7 @@ function ChannelOverview({ channel, settings, status, onFetchModels, fetching }:
 
 function ChannelModels({ channel }: { channel: SystemModelChannel }) {
     return (
-        <div className="divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
+        <div className={styles.modelList} data-ocean-channel-surface="detail-models">
             {channel.models.map((model) => (
                 <div key={model} className="flex min-w-0 items-center justify-between gap-3 py-3">
                     <span className="min-w-0 truncate text-sm font-medium text-stone-950 dark:text-stone-100">{model}</span>

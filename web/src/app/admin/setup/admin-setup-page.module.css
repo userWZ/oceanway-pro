@@ -1,0 +1,834 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100%;
+    height: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    color: var(--ocean-air-text);
+    background: var(--ocean-air-background) !important;
+}
+
+.page::-webkit-scrollbar {
+    display: none;
+}
+
+.topbar {
+    position: sticky;
+    top: 12px;
+    z-index: 20;
+    margin: 12px 14px 0;
+    border: 1px solid var(--ocean-glass-edge);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--ocean-air-surface) 58%, transparent);
+    box-shadow: var(--ocean-glass-shadow);
+    -webkit-backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+    backdrop-filter: blur(26px) saturate(var(--ocean-glass-saturation)) brightness(var(--ocean-glass-brightness));
+}
+
+.topbarInner {
+    align-items: center;
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    margin: 0 auto;
+    min-height: 52px;
+    max-width: 1320px;
+    min-width: 0;
+    padding: 7px 16px;
+}
+
+.backLink {
+    align-items: center;
+    color: var(--ocean-air-text);
+    display: inline-flex;
+    flex: 0 1 auto;
+    gap: 10px;
+    min-width: 0;
+    text-decoration: none;
+}
+
+.backLink:hover {
+    color: var(--ocean-air-text);
+}
+
+.backLink:focus-visible,
+.stepNavItem:focus-visible,
+.primaryAction:focus-visible,
+.secondaryAction:focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--ocean-air-focus) 60%, transparent);
+    outline-offset: 2px;
+}
+
+.backIcon {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-air-surface) 42%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 12px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 34px;
+    justify-content: center;
+    width: 34px;
+}
+
+.backLabel {
+    font-size: 14px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.topbarActions {
+    align-items: center;
+    display: flex;
+    flex: 0 1 auto;
+    gap: 10px;
+    justify-content: flex-end;
+    min-width: 0;
+}
+
+.status {
+    min-width: 0;
+}
+
+.status :global([data-ocean-component="status-cluster"]) {
+    flex-wrap: nowrap;
+    gap: 4px;
+}
+
+.status :global([data-ocean-component="status-cluster"] > div) {
+    border-color: var(--ocean-glass-control-edge);
+    background: color-mix(in srgb, var(--ocean-air-surface) 32%, transparent);
+    border-radius: 14px;
+    padding: 6px 9px;
+}
+
+.status :global([data-ocean-component="status-cluster"] [class*="label"]) {
+    color: var(--ocean-air-text-muted);
+    font-size: 11px;
+}
+
+.status :global([data-ocean-component="status-cluster"] [class*="detail"]) {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+}
+
+.container {
+    margin: 0 auto;
+    max-width: 1320px;
+    min-width: 0;
+    padding: 22px 28px calc(52px + env(safe-area-inset-bottom));
+}
+
+.heroGrid {
+    align-items: stretch;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+    min-width: 0;
+}
+
+.heroReveal,
+.nextReveal,
+.metricsReveal,
+.stepReveal {
+    min-width: 0;
+}
+
+.heroSurface,
+.nextSurface,
+.stepNav,
+.stepCard {
+    height: 100%;
+}
+
+.heroSurface {
+    padding: 25px;
+}
+
+.heroBadges {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.siteBadge,
+.contextBadge {
+    align-items: center;
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 12px;
+    display: inline-flex;
+    gap: 8px;
+    min-height: 30px;
+    padding: 5px 10px;
+}
+
+.siteBadge {
+    background: color-mix(in srgb, var(--ocean-air-primary) 8%, var(--ocean-air-surface));
+    color: var(--ocean-air-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.siteBadge :global(svg) {
+    color: var(--ocean-air-primary);
+}
+
+.contextBadge {
+    background: color-mix(in srgb, var(--ocean-glass-subtle) 82%, transparent);
+    color: var(--ocean-air-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.title {
+    color: var(--ocean-air-text);
+    font-size: clamp(24px, 3vw, 36px);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+    margin: 17px 0 0;
+}
+
+.description {
+    color: var(--ocean-air-text-muted);
+    font-size: 13px;
+    line-height: 1.75;
+    margin: 10px 0 0;
+    max-width: 720px;
+}
+
+.progressBlock {
+    margin-top: 22px;
+    max-width: 640px;
+}
+
+.progressHeader {
+    align-items: center;
+    color: var(--ocean-air-text-muted);
+    display: flex;
+    font-size: 12px;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.progressHeader strong {
+    color: var(--ocean-air-text);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.progressTrack {
+    background: color-mix(in srgb, var(--ocean-air-surface-strong) 78%, transparent);
+    border: 1px solid var(--ocean-glass-divider);
+    border-radius: 999px;
+    height: 8px;
+    margin-top: 9px;
+    overflow: hidden;
+}
+
+.progressFill {
+    background: linear-gradient(90deg, var(--ocean-air-primary), var(--ocean-air-sky));
+    border-radius: inherit;
+    display: block;
+    height: 100%;
+    min-width: 0;
+    transition: width 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nextSurface {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.kicker {
+    color: var(--ocean-air-text-quiet);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    margin: 0;
+}
+
+.nextTitle {
+    color: var(--ocean-air-text);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.35;
+    margin: 8px 0 0;
+}
+
+.nextDescription {
+    color: var(--ocean-air-text-muted);
+    flex: 1;
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 9px 0 0;
+}
+
+.nextActions {
+    display: grid;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.primaryAction,
+.secondaryAction {
+    align-items: center;
+    border-radius: 13px;
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 600;
+    gap: 8px;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 13px;
+    text-decoration: none;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        box-shadow 180ms ease,
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.primaryAction {
+    background: var(--ocean-air-action-fill);
+    border: 1px solid var(--ocean-air-action-fill);
+    color: var(--ocean-air-on-primary);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--ocean-air-action-fill) 22%, transparent);
+}
+
+.primaryAction:hover {
+    background: var(--ocean-air-action-hover);
+    border-color: var(--ocean-air-action-hover);
+    color: var(--ocean-air-on-primary);
+    transform: translateY(-1px);
+}
+
+.secondaryAction {
+    background: color-mix(in srgb, var(--ocean-air-surface) 38%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text);
+}
+
+.secondaryAction:hover {
+    background: color-mix(in srgb, var(--ocean-glass-strong) 66%, transparent);
+    border-color: var(--ocean-glass-control-edge-strong);
+    color: var(--ocean-air-text);
+    transform: translateY(-1px);
+}
+
+.fullAction {
+    margin-top: 18px;
+    width: 100%;
+}
+
+.metricsReveal {
+    margin-top: 16px;
+}
+
+.metricsKit {
+    min-width: 0;
+}
+
+.metricsKit :global(.admin-panel-surface) {
+    height: 100%;
+}
+
+.metricsKit :global(.admin-panel-header) {
+    padding: 15px 18px;
+}
+
+.metricsKit :global(.admin-panel-header h2) {
+    color: var(--ocean-air-text) !important;
+}
+
+.metricsKit :global(.admin-panel-header div) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.metricsKit :global(.admin-metric-card) {
+    min-height: 94px;
+    background: color-mix(in srgb, var(--ocean-air-surface) 26%, transparent) !important;
+}
+
+.metricsKit :global(.admin-metric-card [class*="text-"]) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.metricsKit :global(.admin-metric-card [class*="tabular-nums"]) {
+    color: var(--ocean-air-text) !important;
+}
+
+.metricsKit :global(.admin-metric-card > div:last-child) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.metricsKit :global(.admin-panel-surface > div:last-child) {
+    color: var(--ocean-air-text-muted) !important;
+}
+
+.stepsGrid {
+    align-items: start;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 260px minmax(0, 1fr);
+    margin-top: 16px;
+    min-width: 0;
+}
+
+.stepNav {
+    padding: 17px 13px 13px;
+    position: sticky;
+    top: 88px;
+}
+
+.stepNavList {
+    display: grid;
+    gap: 3px;
+    margin-top: 12px;
+}
+
+.stepNavItem {
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    color: var(--ocean-air-text-muted);
+    display: flex;
+    gap: 9px;
+    min-width: 0;
+    padding: 8px 7px;
+    text-decoration: none;
+    transition:
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stepNavItem:hover {
+    background: color-mix(in srgb, var(--ocean-air-surface) 42%, transparent);
+    border-color: var(--ocean-glass-control-edge);
+    color: var(--ocean-air-text);
+    transform: translateX(1px);
+}
+
+.stepNavCopy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.stepNavTitle {
+    color: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stepNavMeta {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stepNavArrow {
+    color: var(--ocean-air-text-quiet);
+    flex: 0 0 auto;
+    height: 14px;
+    margin-left: auto;
+    width: 14px;
+}
+
+.stepDot {
+    align-items: center;
+    border-radius: 999px;
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 25px;
+    justify-content: center;
+    width: 25px;
+}
+
+.stepDotDone {
+    background: color-mix(in srgb, var(--ocean-air-success) 18%, var(--ocean-air-surface));
+    border: 1px solid color-mix(in srgb, var(--ocean-air-success) 44%, transparent);
+    color: var(--ocean-air-success);
+}
+
+.stepDotAttention {
+    background: color-mix(in srgb, var(--ocean-air-warning) 18%, var(--ocean-air-surface));
+    border: 1px solid color-mix(in srgb, var(--ocean-air-warning) 44%, transparent);
+}
+
+.stepDotPending {
+    background: color-mix(in srgb, var(--ocean-air-surface-strong) 66%, transparent);
+    border: 1px solid var(--ocean-glass-control-edge);
+}
+
+.stepCards {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
+}
+
+.stepCard {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 18px;
+}
+
+.stepCard:hover {
+    border-color: var(--ocean-glass-control-edge-strong);
+}
+
+.stepHeader {
+    align-items: flex-start;
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.stepHeading {
+    align-items: flex-start;
+    display: flex;
+    gap: 10px;
+    min-width: 0;
+}
+
+.stepIcon {
+    align-items: center;
+    background: color-mix(in srgb, var(--ocean-air-primary) 9%, var(--ocean-air-surface));
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 13px;
+    color: var(--ocean-air-text-muted);
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 38px;
+    justify-content: center;
+    width: 38px;
+}
+
+.stepIcon[data-step-accent="emerald"] {
+    color: var(--ocean-air-success);
+}
+
+.stepIcon[data-step-accent="amber"] {
+    color: var(--ocean-air-warning);
+}
+
+.stepIcon[data-step-accent="rose"] {
+    color: var(--ocean-air-danger);
+}
+
+.stepIcon[data-step-accent="violet"] {
+    color: var(--ocean-air-primary);
+}
+
+.stepHeadingCopy {
+    min-width: 0;
+}
+
+.stepEyebrow {
+    color: var(--ocean-air-text-quiet);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    margin: 1px 0 0;
+}
+
+.stepTitle {
+    color: var(--ocean-air-text);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+    margin: 4px 0 0;
+}
+
+.statusPill {
+    border: 1px solid var(--ocean-glass-control-edge);
+    border-radius: 999px;
+    color: var(--ocean-air-text-muted);
+    flex: 0 0 auto;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 5px 8px;
+    white-space: nowrap;
+}
+
+.statusDone {
+    background: color-mix(in srgb, var(--ocean-air-success) 12%, transparent);
+    border-color: color-mix(in srgb, var(--ocean-air-success) 36%, var(--ocean-glass-control-edge));
+    color: var(--ocean-air-success-text);
+}
+
+.statusAttention {
+    background: color-mix(in srgb, var(--ocean-air-warning) 13%, transparent);
+    border-color: color-mix(in srgb, var(--ocean-air-warning) 38%, var(--ocean-glass-control-edge));
+    color: var(--ocean-air-warning-text);
+}
+
+.statusPending {
+    background: color-mix(in srgb, var(--ocean-air-surface-strong) 64%, transparent);
+    color: var(--ocean-air-text-muted);
+}
+
+.stepDescription {
+    color: var(--ocean-air-text-muted);
+    font-size: 12px;
+    line-height: 1.7;
+    margin: 15px 0 0;
+}
+
+.factList {
+    border-top: 1px solid var(--ocean-glass-divider);
+    display: grid;
+    flex: 1;
+    gap: 0;
+    margin-top: 15px;
+}
+
+.factItem {
+    align-items: center;
+    border-bottom: 1px solid var(--ocean-glass-divider);
+    color: var(--ocean-air-text-muted);
+    display: flex;
+    font-size: 11px;
+    gap: 8px;
+    line-height: 1.45;
+    min-width: 0;
+    padding: 9px 0;
+}
+
+.factItem > span:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.factDot {
+    background: var(--ocean-air-text-quiet);
+    border-radius: 999px;
+    flex: 0 0 auto;
+    height: 6px;
+    width: 6px;
+}
+
+.factDot[data-step-status="done"] {
+    background: var(--ocean-air-success);
+}
+
+.factDot[data-step-status="attention"] {
+    background: var(--ocean-air-warning);
+}
+
+.stepCard > .primaryAction {
+    align-self: flex-start;
+    margin-top: 16px;
+}
+
+@media (max-width: 980px) {
+    .heroGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nextSurface {
+        min-height: 0;
+    }
+
+    .stepsGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stepNav {
+        position: static;
+    }
+
+    .stepNavList {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .topbar {
+        border-radius: 17px;
+        margin-inline: 8px;
+    }
+
+    .topbarInner {
+        min-height: 48px;
+        padding: 6px 10px;
+    }
+
+    .topbarActions {
+        gap: 6px;
+    }
+
+    /* The progress is already represented in the hero on narrow screens.
+       Keep the utility rail out of the compact header so account controls
+       never clip against the viewport edge. */
+    .status {
+        display: none;
+    }
+
+    .status :global([data-ocean-component="status-cluster"] > div:nth-child(2)) {
+        display: none;
+    }
+
+    .status :global([data-ocean-component="status-cluster"] > div) {
+        padding-inline: 7px;
+    }
+
+    .status :global([data-ocean-component="status-cluster"] [class*="label"]) {
+        font-size: 10px;
+    }
+
+    .status :global([data-ocean-component="status-cluster"] [class*="detail"]) {
+        font-size: 9px;
+    }
+
+    .backLabel {
+        font-size: 13px;
+    }
+
+    .backIcon {
+        height: 32px;
+        width: 32px;
+    }
+
+    .container {
+        padding: 16px 12px calc(34px + env(safe-area-inset-bottom));
+    }
+
+    .heroSurface {
+        padding: 18px;
+    }
+
+    .title {
+        font-size: 25px;
+    }
+
+    .nextSurface {
+        padding: 17px;
+    }
+
+    .metricsKit :global(.admin-panel-header) {
+        padding: 14px;
+    }
+
+    .metricsKit :global(.admin-metric-card) {
+        min-height: 82px;
+        padding: 13px;
+    }
+
+    .stepNav {
+        padding: 14px 10px 10px;
+    }
+
+    .stepNavList {
+        gap: 2px;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stepCard {
+        padding: 15px;
+    }
+
+    .stepHeader {
+        gap: 7px;
+    }
+
+    .stepTitle {
+        font-size: 15px;
+    }
+
+    .statusPill {
+        font-size: 9px;
+        padding-inline: 7px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .progressFill,
+    .stepNavItem,
+    .primaryAction,
+    .secondaryAction {
+        transition: none;
+    }
+
+    .stepNavItem:hover,
+    .primaryAction:hover,
+    .secondaryAction:hover {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .topbar,
+    .backIcon,
+    .status :global([data-ocean-component="status-cluster"] > div),
+    .siteBadge,
+    .contextBadge,
+    .heroSurface,
+    .nextSurface,
+    .stepNav,
+    .stepCard,
+    .metricsKit :global(.admin-panel-surface),
+    .metricsKit :global(.admin-metric-card),
+    .secondaryAction {
+        background: var(--ocean-air-surface-strong) !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .page,
+    .topbar,
+    .heroSurface,
+    .nextSurface,
+    .stepNav,
+    .stepCard,
+    .metricsKit :global(.admin-panel-surface) {
+        background: Canvas !important;
+        border: 1px solid CanvasText !important;
+        box-shadow: none !important;
+        forced-color-adjust: auto;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    .stepNavItem:focus-visible,
+    .primaryAction:focus-visible,
+    .secondaryAction:focus-visible {
+        outline-color: Highlight;
+    }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .topbar,
+    .heroSurface,
+    .nextSurface,
+    .stepNav,
+    .stepCard,
+    .metricsKit :global(.admin-panel-surface) {
+        background: var(--ocean-glass-solid) !important;
+    }
+}

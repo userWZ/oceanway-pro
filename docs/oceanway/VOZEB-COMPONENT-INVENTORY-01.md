@@ -11,7 +11,10 @@ Foundation 包基线: codex/oceanway-bootstrap / d0037e9
 ```
 
 本候选包从完整基线 SHA `d0037e99bbbec29f59e320d5ee6ba3fc8daeb6fe` 以显式白名单
-拆分；包含本文件的 commit 即可复现该组件候选。Manifest 当前共 231 项：`built 85`、
+拆分；包含本文件的 commit 即可复现该组件候选。Foundation R1 在此基础上新增四个
+反馈/设置原子（Notice、Tooltip、Switch、Checkbox）；组件候选 R2 又补充了通用 range、
+segmented、pagination 与四个偏好字段；R3 进一步固化 Prompt/Media 的低层 view-model
+表面（PromptCard、PromptDetail、MediaBrowser）。Manifest 当前共 245 项：`built 99`、
 `candidate 41`、`domain 94`、`controller 9`、`legacy 2`、`planned 0`。其中 React Bits
 登记 27 项（`extract 15`、`reference 12`、`direct 0`）；这些条目均通过 OceanWay
 适配层承载固定快照，不把上游示例直接作为业务运行时依赖。
@@ -43,18 +46,18 @@ VOZEB-PRO 并没有独立的 `packages/ui` 或 Storybook。它的复用资产分
 
 ## 2. 原始资产统计
 
-| 来源/目录                                   | 运行时组件 | 主要职责                           | 当前处理                                     |
-| ------------------------------------------- | ---------: | ---------------------------------- | -------------------------------------------- |
-| `components/admin`                          |         48 | 后台分区、设置、渠道、用户、财务   | 领域组件保留；Panel/Metric/Status/Field 抽取 |
-| `components/agent`                          |          5 | Markdown、媒体、消息动作、生成控件 | 视觉可复用；编排留业务域                     |
-| `components/layout`                         |         11 | 壳层、侧栏、Logo、通知、账户       | 先保留行为，提取 props 化壳层                |
-| `components/works`                          |         10 | 作品卡片、预览、社区动作、瀑布流   | 提取 Work view model                         |
-| `components/prompts`                        |          3 | 提示词卡片、详情、选择器           | 提取 Prompt view model                       |
-| `components/billing`                        |          2 | 套餐卡片与选择弹层                 | 提取 Product view model                      |
-| 根级生成/媒体/空态                          |          7 | 模型、生成偏好、媒体、空态         | 控件抽取；服务和归一化留业务                 |
-| `auth` / `profile` / `my-prompts` / `media` |          5 | 身份、头像、页面容器、懒加载       | 视觉壳复用，数据策略留业务                   |
-| `components/ui`                             |          3 | Select、主题切换、文字 reveal      | 直接保留并纳入共享入口                       |
-| **共享组件合计**                            |     **94** |                                    | 另有 6 个组件测试文件                        |
+| 来源/目录                                   | 运行时组件 | 主要职责                           | 当前处理                                       |
+| ------------------------------------------- | ---------: | ---------------------------------- | ---------------------------------------------- |
+| `components/admin`                          |         48 | 后台分区、设置、渠道、用户、财务   | 领域组件保留；Panel/Metric/Status/Field 抽取   |
+| `components/agent`                          |          5 | Markdown、媒体、消息动作、生成控件 | 视觉可复用；编排留业务域                       |
+| `components/layout`                         |         11 | 壳层、侧栏、Logo、通知、账户       | 先保留行为，提取 props 化壳层                  |
+| `components/works`                          |         10 | 作品卡片、预览、社区动作、瀑布流   | 提取 Work view model                           |
+| `components/prompts`                        |          3 | 提示词卡片、详情、选择器           | 提取 Prompt view model；R3 已固化低层卡片/详情 |
+| `components/billing`                        |          2 | 套餐卡片与选择弹层                 | 提取 Product view model                        |
+| 根级生成/媒体/空态                          |          7 | 模型、生成偏好、媒体、空态         | 控件抽取；服务和归一化留业务                   |
+| `auth` / `profile` / `my-prompts` / `media` |          5 | 身份、头像、页面容器、懒加载       | 视觉壳复用，数据策略留业务                     |
+| `components/ui`                             |          3 | Select、主题切换、文字 reveal      | 直接保留并纳入共享入口                         |
+| **共享组件合计**                            |     **94** |                                    | 另有 6 个组件测试文件                          |
 
 `admin/admin-retail-migration-section.tsx` 是 OceanWay 在引导迁移阶段新增的扩展，不计入
 VOZEB-PRO 原始 94 个；`layout/ocean-particle-background.tsx` 是兼容导出。两者都在 manifest
@@ -86,7 +89,10 @@ Admin 11、Drama 1、Works 1。它们也进入 manifest 和实验室，但统一
 入口为 `web/src/components/ui/index.ts`：
 
 `Button`、`IconButton`、`Input`、`Textarea`、`Field`、`Badge`、`StatusDot`、
-`StatusBadge`、`Tabs`、`Progress`、`Skeleton`、`LoadingState`、`EmptyState`、
+`StatusBadge`、`OceanNotice`、`OceanTooltip`、`OceanSwitch`、`OceanCheckbox`、
+`OceanRangeField`、`OceanSegmentedControl`、`OceanPagination`、`OceanVideoQualityField`、
+`OceanSuggestedPositiveIntegerField`、`OceanPositiveNumberField`、`OceanSwitchPreference`、`Tabs`、
+`Progress`、`Skeleton`、`LoadingState`、`EmptyState`、
 `MediaFrame`、`Avatar`、`Section`、`SectionHeader`、`Surface/GlassSurface`，以及原有
 `Select`、`DiaTextReveal`、`AnimatedThemeToggler`。
 
@@ -100,8 +106,8 @@ Admin 11、Drama 1、Works 1。它们也进入 manifest 和实验室，但统一
 | Workspace Kit      | `layout/app-workspace-shell`、`app-sidebar`、`mobile-nav-drawer`、`site-logo`、`user-status-actions`、通知/版本弹层 | 注入导航项、账户摘要、健康状态和动作；不把 session/API 放进 UI                                      |
 | Agent Kit          | `agent/*`、`creative-agent-controls`、`compact-agent-generation-settings`、`model-picker`                           | 统一 `AgentComposerCore`；能力、模型、附件、run 状态用 view model 注入                              |
 | Generation Kit     | `creative-generation-preferences`、`*-settings-panel`、`creative-generation-preference-fields`                      | capability schema 驱动；normalize 和真实任务调用留页面                                              |
-| Media Kit          | `lazy-media-image`、`agent-media-preview`、作品媒体浏览器                                                           | `MediaSource` 只含类型、URL、poster、alt 和回调；归属/签名 URL 留 adapter                           |
-| Prompt Kit         | `prompt-card`、`prompt-detail-dialog`、`prompt-select-dialog`、my-prompts                                           | 只接 Prompt view model 和 onSelect/onOpen                                                           |
+| Media Kit          | `lazy-media-image`、`agent-media-preview`、作品媒体浏览器                                                           | `OceanMediaBrowser` 只接显式 kind、source/poster/thumbnail 和 active 回调；归属/签名 URL 留 adapter |
+| Prompt Kit         | `prompt-card`、`prompt-detail-dialog`、`prompt-select-dialog`、my-prompts                                           | `OceanPromptCard/Detail` 只接 Prompt view model；Modal、剪贴板、保存和 onSelect 留 adapter          |
 | Work Kit           | `public-work-*`、`responsive-masonry-grid`                                                                          | 只接 Work/Creator view model；like/report/follow 为回调                                             |
 | Admin Kit          | `admin-panel`、settings controls、identity、status、media tabs                                                      | 数据表、Drawer、Form 继续用 Ant Design；Panel/Metric/状态壳统一                                     |
 | Auth / Install Kit | `auth-form`、install wizard、database config builder                                                                | 字段、注册门禁、验证码/MFA、步骤、状态和动作槽位进入 Ocean；Session、数据库检查和安装写入留 adapter |
@@ -116,6 +122,24 @@ adapter 作为选择事实维护。
 Create 的 Agent 编排、Canvas 节点/相机/工具栏、Drama 场景和镜头编辑器、Admin 分区控制器、
 身份 hydration、stores 和 API hooks 都保留在所属页面。它们可以消费 L1/L2，但不能反向让
 共享 UI 依赖 `use-*` store、计费、权限或上游 DTO。
+
+### R3 — Prompt / Media 低层候选（本轮已固化）
+
+本轮只把三个可在多个页面复用、且不拥有业务副作用的表面登记为 `built` 候选：
+
+- `OceanPromptCard`：`OceanPromptCardItem` 只包含 id、标题、正文、封面、分类、标签和已格式化时间；
+  body 使用键盘可操作的 `role="button"`，预览、打开和插入等动作通过独立回调注入，避免嵌套
+  interactive control。
+- `OceanPromptDetail`：`OceanPromptDetailItem` 在卡片 view model 上增加来源和创建时间；它是
+  可嵌入的 detail surface，不拥有 Modal 生命周期、剪贴板、收藏/保存或持久化。
+- `OceanMediaBrowser`：媒体条目显式声明 `image`、`video`、`audio` 或 `document`，支持受控或
+  非受控 active selection、键盘 roving focus、poster/thumbnail 与 loading/empty/error 状态；
+  不依据 URL 猜类型，不启动视频缩略图，也不负责签名 URL、下载或归属检查。
+
+三个组件共用 Ocean semantic tokens、单边界玻璃约束和 React Bits 的局部
+`GlareHover` / `Reveal` / `AnimatedList` 适配；`prefers-reduced-motion`、
+`prefers-reduced-transparency` 和 forced-colors 下均保留可读静态内容。组件实验室用合成
+view model 展示卡片、详情和多模态轨道，并以 no-op callbacks 验证不会触发真实请求。
 
 ## 4. VOZEB-PRO 运行时组件逐项地图
 
@@ -193,6 +217,11 @@ Prompts：`prompt-card`、`prompt-detail-dialog`、`prompt-select-dialog`、
 懒加载、空态、选择器和主题动效已经进入共享层或有兼容入口；模型选项、上传签名和用户
 资料仍由业务 adapter 提供。
 
+R3 的 `OceanPromptCard`、`OceanPromptDetail` 与 `OceanMediaBrowser` 位于 Ocean patterns
+入口，不替换上述原始页面组件；它们是后续页面迁移可以选择的低层候选，原始
+`prompt-detail-dialog`、`prompt-select-dialog` 和 `public-work-media-browser` 仍保留在
+inventory 中，直到各自的业务 adapter 与页面验收任务明确。
+
 ## 5. React Bits 复用边界
 
 | React Bits 能力                     | OceanWay 入口                                            | 用法                                                    |
@@ -216,7 +245,8 @@ Prompts：`prompt-card`、`prompt-detail-dialog`、`prompt-select-dialog`、
 
 `/components` 是本阶段唯一的组件审查入口：
 
-1. Foundation 区展示 Button、IconButton、Input、Textarea、Field、Badge、Status、Tabs、
+1. Foundation 区展示 Button、IconButton、Input、Textarea、Field、Badge、Status、Notice、
+   Tooltip、Switch、Checkbox、Range、Segmented、Pagination 与生成偏好字段、Tabs、
    Progress、Skeleton、Loading、Empty、MediaFrame、Avatar、Surface 的 default/disabled/
    loading/error 等状态。
 2. Ocean 区展示材质四参数、React Bits MoltenMetal 动态背景、GlassSurface、Agent
@@ -228,7 +258,7 @@ Prompts：`prompt-card`、`prompt-detail-dialog`、`prompt-select-dialog`、
 3. VOZEB inventory 区展示原始 94 个共享运行时组件、1 个 OceanWay 迁移扩展、1 个兼容遗留项、62 个页面域组件及 12 个后继 kit。每张卡标出来源路径、
    readiness 和复用策略；`candidate/domain/controller/legacy/planned` 均视为“未构建或待
    适配”，不得隐藏。AssetPicker、PromptBrowser、WorkGallery、AdminTable/DetailDrawer、CanvasKit
-   和 DramaKit、AuthKit、InstallWizardKit 已有真实的 view-model-only 预览（含 loading/refreshing/empty/error/forbidden、提交/锁定/步骤阻断、选择/预览、移动端和局部动效）；其余条目仍提供按 layer/readiness 生成的
+   和 DramaKit、AuthKit、InstallWizardKit 已有真实的 view-model-only 预览（含 loading/refreshing/empty/error/forbidden、提交/锁定/步骤阻断、选择/预览、移动端和局部动效）；PromptCard、PromptDetail、MediaBrowser 在 Prompt / Media 面板中提供真实的 view-model-only 预览；其余条目仍提供按 layer/readiness 生成的
    非业务契约预览骨架，只表达 slots、状态线和副作用边界，不伪造业务实例。
 4. 展示页只使用合成数据和 no-op callbacks，不触发真实模型调用、上传、扣费或持久化。
 5. 动效统一遵守 `prefers-reduced-motion`、`prefers-reduced-transparency`、页面隐藏暂停和

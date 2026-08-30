@@ -28,6 +28,26 @@ const foundationComponents = [
     { id: "ui-field", name: "Field", source: "oceanway", domain: "UI", layer: "foundation", readiness: "built", reuse: "new", note: "标签、提示和错误语义" },
     { id: "ui-badge", name: "Badge", source: "oceanway", domain: "UI", layer: "foundation", readiness: "built", reuse: "new", note: "中性色为默认，语义色仅表达状态" },
     { id: "ui-status", name: "StatusDot / StatusBadge", source: "oceanway", domain: "UI", layer: "foundation", readiness: "built", reuse: "new", note: "状态同时提供文字，不只依赖颜色" },
+    { id: "ocean-notice", name: "OceanNotice", source: "oceanway", domain: "UI", layer: "foundation", readiness: "built", reuse: "new", note: "内联成功、警告、错误和权限提示；由调用方控制关闭与动作" },
+    { id: "ocean-tooltip", name: "OceanTooltip", source: "oceanway", domain: "UI", layer: "foundation", readiness: "built", reuse: "new", note: "CSS-first hover/focus 提示，不改变触发器的键盘语义" },
+    { id: "ocean-switch", name: "OceanSwitch", source: "oceanway", domain: "UI", layer: "foundation", readiness: "built", reuse: "new", note: "设置项开关，使用 switch 语义与受控/非受控 API" },
+    { id: "ocean-checkbox", name: "OceanCheckbox", source: "oceanway", domain: "UI", layer: "foundation", readiness: "built", reuse: "new", note: "原生 checkbox 语义、indeterminate 状态与辅助说明" },
+    { id: "ocean-range-field", name: "OceanRangeField", source: "oceanway", domain: "UI", layer: "foundation", readiness: "built", reuse: "new", note: "token-backed range 输入、值输出和原生键盘语义" },
+    { id: "ocean-segmented-control", name: "OceanSegmentedControl", source: "oceanway", domain: "UI", layer: "foundation", readiness: "built", reuse: "new", note: "受控/非受控单选分段、roving focus 与方向键" },
+    { id: "ocean-pagination", name: "OceanPagination", source: "oceanway", domain: "UI", layer: "foundation", readiness: "built", reuse: "new", note: "有界页码、ellipsis 与 aria-current 语义" },
+    { id: "ocean-video-quality-field", name: "OceanVideoQualityField", source: "oceanway", domain: "Generation", layer: "foundation", readiness: "built", reuse: "extract", note: "从 VOZEB 生成偏好表单提取的 preset/custom 清晰度字段" },
+    {
+        id: "ocean-suggested-positive-integer-field",
+        name: "OceanSuggestedPositiveIntegerField",
+        source: "oceanway",
+        domain: "Generation",
+        layer: "foundation",
+        readiness: "built",
+        reuse: "extract",
+        note: "从 VOZEB 生成偏好表单提取的正整数 preset/custom 字段",
+    },
+    { id: "ocean-positive-number-field", name: "OceanPositiveNumberField", source: "oceanway", domain: "Generation", layer: "foundation", readiness: "built", reuse: "extract", note: "开放正数偏好输入；不用于价格、钱包或账务事实" },
+    { id: "ocean-switch-preference", name: "OceanSwitchPreference", source: "oceanway", domain: "UI", layer: "foundation", readiness: "built", reuse: "extract", note: "偏好设置行，委托 OceanSwitch 并保持无业务副作用" },
     { id: "ui-tabs", name: "Tabs", source: "oceanway", domain: "UI", layer: "foundation", readiness: "built", reuse: "new", note: "键盘可操作的 tablist / tabpanel" },
     { id: "ui-progress", name: "Progress", source: "oceanway", domain: "UI", layer: "foundation", readiness: "built", reuse: "new", note: "可访问的进度条，不伪造任务状态" },
     { id: "ui-skeleton", name: "Skeleton", source: "oceanway", domain: "UI", layer: "foundation", readiness: "built", reuse: "new", note: "与最终布局同形的轻量占位" },
@@ -41,7 +61,7 @@ const foundationComponents = [
     { id: "ui-dia-text-reveal", name: "DiaTextReveal", source: "vozeb-pro", sourcePath: "ui/dia-text-reveal.tsx", domain: "UI", layer: "motion", readiness: "built", reuse: "direct", note: "复用原有 Motion gradient reveal" },
     { id: "ui-animated-theme-toggler", name: "AnimatedThemeToggler", source: "vozeb-pro", sourcePath: "ui/animated-theme-toggler.tsx", domain: "UI", layer: "motion", readiness: "built", reuse: "direct", note: "保留原实现，主题策略由页面注入" },
     { id: "ocean-glass-surface", name: "OceanGlassSurface", source: "react-bits", domain: "Ocean", layer: "foundation", readiness: "built", reuse: "extract", note: "固定 React Bits GlassSurface 快照的 Ocean Air 适配；SVG 畸变和浏览器降级由本地壳控制" },
-    { id: "ocean-glass-card", name: "OceanGlassCard", source: "oceanway", domain: "Ocean", layer: "foundation", readiness: "built", reuse: "new", note: "静态卡片不创建 WebGL 上下文" },
+    { id: "ocean-glass-card", name: "OceanGlassCard", source: "oceanway", domain: "Ocean", layer: "foundation", readiness: "built", reuse: "new", note: "静态卡片不创建 WebGL 上下文；可按 Ocean material 覆盖 CSS blur/saturation" },
     { id: "ocean-agent-composer", name: "OceanAgentComposer", source: "oceanway", domain: "Agent", layer: "pattern", readiness: "built", reuse: "new", note: "首页轻量指令台；业务回调由调用方决定" },
     { id: "ocean-ambient-background", name: "OceanAmbientBackground", source: "oceanway", domain: "Ocean", layer: "motion", readiness: "built", reuse: "reference", note: "SoftAurora 思路的 OceanWay 单渲染器背景；首页唯一动态背景源" },
     { id: "react-bits-molten-metal", name: "MoltenMetal", source: "react-bits", domain: "Ocean", layer: "motion", readiness: "built", reuse: "extract", note: "固定 React Bits OGL 快照的生命周期/偏好/可见性适配，仅用于组件实验室" },
@@ -73,6 +93,9 @@ const foundationComponents = [
     { id: "ocean-status-cluster", name: "OceanStatusCluster", source: "oceanway", domain: "Ocean", layer: "foundation", readiness: "built", reuse: "new", note: "文字承载健康、加载、成功和错误摘要" },
     { id: "ocean-loading-shell", name: "OceanLoadingShell", source: "oceanway", domain: "Ocean", layer: "foundation", readiness: "built", reuse: "new", note: "与最终几何一致的加载占位，不闪现旧块" },
     { id: "ocean-canvas-stage", name: "OceanCanvasStage", source: "oceanway", domain: "Canvas", layer: "pattern", readiness: "built", reuse: "extract", note: "仅视觉 viewport/toolbar 壳，几何与持久化留 Canvas 域" },
+    { id: "ocean-prompt-card", name: "OceanPromptCard", source: "oceanway", domain: "Prompts", layer: "pattern", readiness: "built", reuse: "extract", note: "纯提示词 view model 卡片；日期、URL、复制和插入动作由 adapter 注入" },
+    { id: "ocean-prompt-detail", name: "OceanPromptDetail", source: "oceanway", domain: "Prompts", layer: "pattern", readiness: "built", reuse: "extract", note: "纯详情 surface；Modal 生命周期、保存与剪贴板动作留外层" },
+    { id: "ocean-media-browser", name: "OceanMediaBrowser", source: "oceanway", domain: "Media", layer: "pattern", readiness: "built", reuse: "extract", note: "响应式多模态媒体轨道；不猜类型、不拥有 URL 归属或下载行为" },
 ] as const satisfies readonly ComponentManifestEntry[];
 
 const reactBitsCandidateComponents = [
@@ -229,17 +252,6 @@ const plannedComponents = [
 ] as const satisfies readonly ComponentManifestEntry[];
 
 const compatibilityComponents = [
-    {
-        id: "ocean-admin-retail-migration-section",
-        name: "AdminRetailMigrationSection (Ocean extension)",
-        source: "oceanway",
-        sourcePath: "admin/admin-retail-migration-section.tsx",
-        domain: "Admin",
-        layer: "domain",
-        readiness: "domain",
-        reuse: "domain",
-        note: "OceanWay 迁移映射扩展；保留在 Admin 域，不作为 VOZEB-PRO 原始组件复用",
-    },
     {
         id: "ocean-particle-background-compat",
         name: "OceanParticleBackground (compat)",

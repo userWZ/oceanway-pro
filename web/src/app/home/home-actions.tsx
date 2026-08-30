@@ -28,7 +28,7 @@ const HomeActionsContext = createContext<HomeActions | null>(null);
 export function HomeActionsProvider({ initialSite, children }: { initialSite: HomeSiteSettings; children: ReactNode }) {
     const router = useRouter();
     const [authOpen, setAuthOpen] = useState(false);
-    const [authNextPath, setAuthNextPath] = useState("/create");
+    const [authNextPath, setAuthNextPath] = useState("/");
     const [billingPlansOpen, setBillingPlansOpen] = useState(false);
     const user = useUserStore((state) => state.user);
     const session = usePublicSessionStore((state) => state.payload);
@@ -47,7 +47,7 @@ export function HomeActionsProvider({ initialSite, children }: { initialSite: Ho
     );
     const authenticated = sessionReady && Boolean(user);
 
-    const openLogin = (nextPath = "/create") => {
+    const openLogin = (nextPath = "/") => {
         setAuthNextPath(nextPath);
         setAuthOpen(true);
     };

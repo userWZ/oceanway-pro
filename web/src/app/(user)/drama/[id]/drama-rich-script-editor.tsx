@@ -96,7 +96,7 @@ export function DramaRichScriptEditor({
         content: episode.scriptRichContent || plainTextToDramaRichContent(episode.script),
         editorProps: {
             attributes: {
-                class: "mr-auto min-h-full w-full max-w-[900px] px-8 py-6 text-left text-[16px] leading-[1.8] text-foreground outline-none sm:px-10 sm:py-7 [&_a]:text-violet-600 [&_a]:underline dark:[&_a]:text-violet-300 [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-violet-300 [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground [&_h1]:mb-4 [&_h1]:mt-6 [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:mb-3 [&_h2]:mt-5 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mb-2 [&_h3]:mt-4 [&_h3]:text-lg [&_h3]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-7 [&_p]:m-0 [&_p]:min-h-[1.8em] [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-7",
+                class: "mr-auto min-h-full w-full max-w-[900px] px-8 py-6 text-left text-[16px] leading-[1.8] text-foreground outline-none sm:px-10 sm:py-7 [&_a]:text-foreground [&_a]:underline [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--ocean-glass-control-edge-strong)] [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground [&_h1]:mb-4 [&_h1]:mt-6 [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:mb-3 [&_h2]:mt-5 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mb-2 [&_h3]:mt-4 [&_h3]:text-lg [&_h3]:font-semibold [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-7 [&_p]:m-0 [&_p]:min-h-[1.8em] [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-7",
                 "aria-label": "本集剧本编辑器",
             },
             handleClick: (view) => {
@@ -149,7 +149,7 @@ export function DramaRichScriptEditor({
         return () => window.removeEventListener("keydown", openSearch);
     }, []);
 
-    if (!editor) return <div className="min-h-0 flex-1 bg-background" />;
+    if (!editor) return <div className="min-h-0 flex-1 bg-background" data-drama-script-editor-placeholder />;
 
     const findNext = () => {
         if (!searchText) return;
@@ -191,7 +191,11 @@ export function DramaRichScriptEditor({
     };
 
     return (
-        <section className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border border-border bg-background ${fullscreen ? "fixed inset-3 z-[1100] rounded-md shadow-2xl" : "rounded-md"}`} data-drama-script-editor>
+        <section
+            className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border border-border bg-background ${fullscreen ? "fixed inset-3 z-[1100] rounded-md shadow-2xl" : "rounded-md"}`}
+            data-drama-script-editor
+            data-ocean-pattern="script-editor"
+        >
             <div className="hide-scrollbar flex h-[46px] shrink-0 items-center gap-1 overflow-x-auto border-b border-border px-2" aria-label="剧本编辑工具栏" data-drama-script-toolbar>
                 <Select
                     size="small"
@@ -277,7 +281,7 @@ export function DramaRichScriptEditor({
                 <ToolButton label={fullscreen ? "退出全屏" : "全屏编辑"} icon={fullscreen ? <Minimize2 /> : <Maximize2 />} onClick={() => onFullscreenChange(!fullscreen)} />
                 <span className="ml-auto shrink-0 px-2 text-[11px] tabular-nums text-muted-foreground">{episode.script.length.toLocaleString("zh-CN")} 字</span>
             </div>
-            <EditorContent editor={editor} className="hide-scrollbar min-h-0 flex-1 overflow-y-auto bg-card/35" />
+            <EditorContent editor={editor} className="hide-scrollbar min-h-0 flex-1 overflow-y-auto bg-card/35" data-drama-script-content />
             <Modal title="查找替换" open={searchOpen} width={420} centered destroyOnHidden okText="全部替换" cancelText="关闭" okButtonProps={{ disabled: !searchText }} onCancel={() => setSearchOpen(false)} onOk={replaceAll}>
                 <div className="space-y-3 py-1">
                     <Input value={searchText} onChange={(event) => setSearchText(event.target.value)} placeholder="查找内容" aria-label="查找内容" onPressEnter={findNext} />
@@ -296,7 +300,7 @@ function ToolButton({ label, icon, active = false, disabled = false, onClick }: 
         <Tooltip title={label}>
             <Button
                 type="text"
-                className={`!size-8 !min-w-8 !rounded ${active ? "!bg-violet-100 !text-violet-700 dark:!bg-violet-950/60 dark:!text-violet-300" : "!text-muted-foreground hover:!bg-muted hover:!text-foreground"} [&_svg]:!size-4`}
+                className={`!size-8 !min-w-8 !rounded ${active ? "!bg-[var(--ocean-glass-strong)] !text-foreground" : "!text-muted-foreground hover:!bg-muted hover:!text-foreground"} [&_svg]:!size-4`}
                 icon={icon}
                 disabled={disabled}
                 onMouseDown={(event) => event.preventDefault()}
@@ -321,7 +325,7 @@ function PaletteButton({ label, icon, colors, activeColor, onSelect }: { label: 
                             <Tooltip key={color.label} title={color.label}>
                                 <button
                                     type="button"
-                                    className={`grid size-8 place-items-center rounded border transition hover:scale-105 ${activeColor === color.value ? "border-violet-500 ring-2 ring-violet-200 dark:ring-violet-900" : "border-border"}`}
+                                    className={`grid size-8 place-items-center rounded border transition hover:scale-105 ${activeColor === color.value ? "border-[var(--ocean-air-focus)] ring-2 ring-[color-mix(in_srgb,var(--ocean-air-focus)_24%,transparent)]" : "border-border"}`}
                                     style={{ backgroundColor: color.value || undefined }}
                                     onClick={() => onSelect(color.value)}
                                     aria-label={color.label}
