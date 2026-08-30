@@ -16,12 +16,14 @@ export function DatabaseConfigBuilder() {
     const [password, setPassword] = useState("");
     const [ssl, setSsl] = useState(false);
     const [encryptionKey, setEncryptionKey] = useState("");
+    const [apiKeyEncryptionKey, setApiKeyEncryptionKey] = useState("");
+    const [apiKeyHmacPepper, setApiKeyHmacPepper] = useState("");
     const [installToken, setInstallToken] = useState("");
     const [maintenanceToken, setMaintenanceToken] = useState("");
     const [workerToken, setWorkerToken] = useState("");
     const [copiedKey, setCopiedKey] = useState("");
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const configurationReady = Boolean(password && encryptionKey && installToken && maintenanceToken && workerToken);
+    const configurationReady = Boolean(password && encryptionKey && apiKeyEncryptionKey && apiKeyHmacPepper && installToken && maintenanceToken && workerToken);
     const snippets = useMemo(
         () =>
             buildDeploymentSnippets({
@@ -33,11 +35,13 @@ export function DatabaseConfigBuilder() {
                 password,
                 ssl,
                 encryptionKey,
+                apiKeyEncryptionKey,
+                apiKeyHmacPepper,
                 installToken,
                 maintenanceToken,
                 workerToken,
             }),
-        [database, encryptionKey, host, installToken, maintenanceToken, mode, password, port, ssl, username, workerToken],
+        [apiKeyEncryptionKey, apiKeyHmacPepper, database, encryptionKey, host, installToken, maintenanceToken, mode, password, port, ssl, username, workerToken],
     );
     const snippet: SnippetOption = {
         key: "env",
@@ -51,6 +55,8 @@ export function DatabaseConfigBuilder() {
 
     useEffect(() => {
         setEncryptionKey(generateDeploymentSecret());
+        setApiKeyEncryptionKey(generateDeploymentSecret());
+        setApiKeyHmacPepper(generateDeploymentSecret());
         setInstallToken(generateDeploymentSecret());
         setMaintenanceToken(generateDeploymentSecret());
         setWorkerToken(generateDeploymentSecret());
@@ -118,6 +124,24 @@ export function DatabaseConfigBuilder() {
                         <input className={styles.databaseInput} type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="数据库用户密码" />
                     </label>
                     <label className={`${styles.databaseField} sm:col-span-2`}>
+                        <span className={styles.databaseFieldLabel}>API Key Encryption Key</span>
+                        <span className="flex gap-2">
+                            <input className={styles.databaseSecretInput} value={apiKeyEncryptionKey} readOnly aria-label="API Key 加密密钥" />
+                            <button type="button" onClick={() => setApiKeyEncryptionKey(generateDeploymentSecret())} className={styles.databaseSecretButton} title="重新生成 API Key 加密密钥" aria-label="重新生成 API Key 加密密钥">
+                                <RefreshCw className="size-4" />
+                            </button>
+                        </span>
+                    </label>
+                    <label className={`${styles.databaseField} sm:col-span-2`}>
+                        <span className={styles.databaseFieldLabel}>API Key HMAC Pepper</span>
+                        <span className="flex gap-2">
+                            <input className={styles.databaseSecretInput} value={apiKeyHmacPepper} readOnly aria-label="API Key HMAC Pepper" />
+                            <button type="button" onClick={() => setApiKeyHmacPepper(generateDeploymentSecret())} className={styles.databaseSecretButton} title="重新生成 API Key HMAC Pepper" aria-label="重新生成 API Key HMAC Pepper">
+                                <RefreshCw className="size-4" />
+                            </button>
+                        </span>
+                    </label>
+                    <label className={`${styles.databaseField} sm:col-span-2`}>
                         <span className={styles.databaseFieldLabel}>Encryption Key</span>
                         <span className="flex gap-2">
                             <input className={styles.databaseSecretInput} value={encryptionKey} readOnly aria-label="敏感配置加密密钥" />
@@ -167,6 +191,7 @@ export function DatabaseConfigBuilder() {
                     <FieldNote title="Database / User" text="建议使用独立库和独立账号，避免和同一 PostgreSQL 内其他项目混用。" />
                     <FieldNote title="Password" text="安装页只生成配置文本，不会把数据库密码保存到浏览器或服务端。" />
                     <FieldNote title="Encryption Key" text="随机生成 32 字节密钥；部署后必须保持不变，否则已保存密钥无法解密。" />
+                    <FieldNote title="API Key Security" text="API Key 密文和认证 HMAC 使用两枚独立 Secret；两者都必须长期稳定并与其它运行令牌分离。" />
                     <FieldNote title="Install Token" text="只用于初始化数据库和创建首个管理员；安装完成后可从服务器环境变量中移除。" />
                     <FieldNote title="Maintenance Token" text="只用于内部定时维护任务。" />
                     <FieldNote title="Worker Token" text="App 与生成 Worker 共享的内部令牌，必须与维护令牌不同。" />

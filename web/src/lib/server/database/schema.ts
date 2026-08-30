@@ -156,6 +156,37 @@ CREATE TABLE IF NOT EXISTS users (
     CONSTRAINT users_bio_length CHECK (char_length(bio) <= 160)
 );
 
+CREATE TABLE IF NOT EXISTS developer_api_keys (
+    id text PRIMARY KEY,
+    user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name text NOT NULL,
+    prefix text NOT NULL,
+    last_four text NOT NULL,
+    secret_hmac text NOT NULL,
+    secret_ciphertext text NOT NULL,
+    status text NOT NULL DEFAULT 'active',
+    expires_at timestamptz,
+    ip_allowlist jsonb NOT NULL DEFAULT '[]'::jsonb,
+    ip_denylist jsonb NOT NULL DEFAULT '[]'::jsonb,
+    requests_per_minute integer,
+    max_concurrency integer,
+    last_used_at timestamptz,
+    source text NOT NULL DEFAULT 'native',
+    source_id text,
+    revoked_at timestamptz,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    updated_at timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT developer_api_keys_status CHECK (status IN ('active', 'disabled')),
+    CONSTRAINT developer_api_keys_source CHECK (source IN ('native', 'migration')),
+    CONSTRAINT developer_api_keys_last_four CHECK (char_length(last_four) = 4),
+    CONSTRAINT developer_api_keys_ip_allowlist_array CHECK (jsonb_typeof(ip_allowlist) = 'array'),
+    CONSTRAINT developer_api_keys_ip_denylist_array CHECK (jsonb_typeof(ip_denylist) = 'array')
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS developer_api_keys_secret_hmac_idx ON developer_api_keys (secret_hmac);
+CREATE UNIQUE INDEX IF NOT EXISTS developer_api_keys_source_idx ON developer_api_keys (source, source_id) WHERE source_id IS NOT NULL AND source_id <> '';
+CREATE INDEX IF NOT EXISTS developer_api_keys_user_created_idx ON developer_api_keys (user_id, created_at DESC) WHERE revoked_at IS NULL;
+
 ALTER TABLE users ADD COLUMN IF NOT EXISTS bio text NOT NULL DEFAULT '';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_storage_key text;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS account_id bigint;

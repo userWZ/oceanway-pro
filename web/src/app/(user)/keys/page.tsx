@@ -7,17 +7,17 @@ import Link from "next/link";
 import { OceanDialog, OceanGlassCard, OceanReveal, OceanStatusCluster } from "@/components/ocean";
 import { Button, EmptyState, Field, Input, StatusBadge } from "@/components/ui";
 import { useCopyText } from "@/hooks/use-copy-text";
-import { createRetailKey, deleteRetailKey, listRetailKeys, revealRetailKey, type CreateRetailKeyInput, RetailApiError } from "@/services/api/retail";
-import type { RetailApiKey, RetailCreatedApiKey } from "@/integrations/retail/contracts";
+import { createDeveloperApiKey, deleteDeveloperApiKey, listDeveloperApiKeys, revealDeveloperApiKey, type CreateDeveloperApiKeyInput, DeveloperApiError } from "@/services/api/developer";
+import type { DeveloperApiKey, DeveloperCreatedApiKey } from "@/integrations/oceanway/developer-contracts";
 
-const statusCopy: Record<RetailApiKey["status"], { label: string; tone: "success" | "warning" | "neutral" }> = {
+const statusCopy: Record<DeveloperApiKey["status"], { label: string; tone: "success" | "warning" | "neutral" }> = {
     active: { label: "使用中", tone: "success" },
     disabled: { label: "已停用", tone: "warning" },
     expired: { label: "已过期", tone: "neutral" },
 };
 
 export default function KeysPage() {
-    const [keys, setKeys] = useState<RetailApiKey[]>([]);
+    const [keys, setKeys] = useState<DeveloperApiKey[]>([]);
     const [loading, setLoading] = useState(true);
     const [listError, setListError] = useState<string | null>(null);
     const [actionError, setActionError] = useState<string | null>(null);
@@ -27,11 +27,11 @@ export default function KeysPage() {
     const [nameError, setNameError] = useState<string | null>(null);
     const [expiresAt, setExpiresAt] = useState("");
     const [saving, setSaving] = useState(false);
-    const [secret, setSecret] = useState<RetailCreatedApiKey | null>(null);
+    const [secret, setSecret] = useState<DeveloperCreatedApiKey | null>(null);
     const [revealingId, setRevealingId] = useState<string | null>(null);
     const [revealed, setRevealed] = useState<{ id: string; value: string } | null>(null);
     const [deletingId, setDeletingId] = useState<string | null>(null);
-    const [deleteCandidate, setDeleteCandidate] = useState<RetailApiKey | null>(null);
+    const [deleteCandidate, setDeleteCandidate] = useState<DeveloperApiKey | null>(null);
     const copyText = useCopyText();
 
     const loadKeys = useCallback(async (signal?: AbortSignal) => {
@@ -39,10 +39,10 @@ export default function KeysPage() {
         setListError(null);
         setRevealed(null);
         try {
-            setKeys(await listRetailKeys(signal));
+            setKeys(await listDeveloperApiKeys(signal));
         } catch (cause) {
             if (signal?.aborted) return;
-            setListError(readRetailError(cause, "API Key 暂时无法加载"));
+            setListError(readDeveloperError(cause, "API Key 暂时无法加载"));
         } finally {
             if (!signal?.aborted) setLoading(false);
         }
@@ -77,9 +77,9 @@ export default function KeysPage() {
         setNameError(null);
         setSaving(true);
         setFormError(null);
-        const input: CreateRetailKeyInput = { name: trimmed, expires_at: expiresAt ? new Date(`${expiresAt}T23:59:59.000Z`).toISOString() : null };
+        const input: CreateDeveloperApiKeyInput = { name: trimmed, expires_at: expiresAt ? new Date(`${expiresAt}T23:59:59.000Z`).toISOString() : null };
         try {
-            const created = await createRetailKey(input);
+            const created = await createDeveloperApiKey(input);
             // Keep the complete secret in the dedicated, ephemeral success
             // dialog only. The ordinary list state must remain metadata-only,
             // even after the dialog is closed.
@@ -88,27 +88,27 @@ export default function KeysPage() {
             setSecret({ ...metadata, secret: createdSecret });
             setDialogOpen(false);
         } catch (cause) {
-            setFormError(readRetailError(cause, "Key 创建失败"));
+            setFormError(readDeveloperError(cause, "Key 创建失败"));
         } finally {
             setSaving(false);
         }
     };
 
-    const reveal = async (item: RetailApiKey) => {
+    const reveal = async (item: DeveloperApiKey) => {
         if (!item.secret_available) return setActionError("此 Key 暂无可恢复的 Secret");
         setRevealingId(item.id);
         setActionError(null);
         try {
-            const result = await revealRetailKey(item.id);
+            const result = await revealDeveloperApiKey(item.id);
             setRevealed({ id: item.id, value: result.secret });
         } catch (cause) {
-            setActionError(readRetailError(cause, "Secret 暂时无法取回"));
+            setActionError(readDeveloperError(cause, "Secret 暂时无法取回"));
         } finally {
             setRevealingId(null);
         }
     };
 
-    const toggleReveal = (item: RetailApiKey) => {
+    const toggleReveal = (item: DeveloperApiKey) => {
         if (revealed?.id === item.id) {
             setRevealed(null);
             return;
@@ -122,12 +122,12 @@ export default function KeysPage() {
         setDeletingId(item.id);
         setActionError(null);
         try {
-            await deleteRetailKey(item.id);
+            await deleteDeveloperApiKey(item.id);
             setKeys((current) => current.filter((entry) => entry.id !== item.id));
             if (revealed?.id === item.id) setRevealed(null);
             setDeleteCandidate(null);
         } catch (cause) {
-            setActionError(readRetailError(cause, "Key 删除失败"));
+            setActionError(readDeveloperError(cause, "Key 删除失败"));
         } finally {
             setDeletingId(null);
         }
@@ -393,7 +393,7 @@ export default function KeysPage() {
     );
 }
 
-function KeyRow({ item, revealing, deleting, revealed, onReveal, onCopy, onDelete }: { item: RetailApiKey; revealing: boolean; deleting: boolean; revealed?: string; onReveal: () => void; onCopy: (value: string) => void; onDelete: () => void }) {
+function KeyRow({ item, revealing, deleting, revealed, onReveal, onCopy, onDelete }: { item: DeveloperApiKey; revealing: boolean; deleting: boolean; revealed?: string; onReveal: () => void; onCopy: (value: string) => void; onDelete: () => void }) {
     const status = statusCopy[item.status] ?? { label: "状态未知", tone: "neutral" as const };
     return (
         <article className="rounded-[16px] bg-[color-mix(in_srgb,var(--ocean-air-surface)_30%,transparent)] p-3.5 transition-colors hover:bg-[color-mix(in_srgb,var(--ocean-air-surface)_48%,transparent)] sm:p-4">
@@ -452,6 +452,6 @@ function formatDate(value: string) {
     return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "short", day: "numeric" }).format(date);
 }
 
-function readRetailError(error: unknown, fallback: string) {
-    return error instanceof RetailApiError ? error.message : fallback;
+function readDeveloperError(error: unknown, fallback: string) {
+    return error instanceof DeveloperApiError ? error.message : fallback;
 }

@@ -12,6 +12,8 @@ const baseConfig = {
     password: "safe password",
     ssl: false,
     encryptionKey: "ab".repeat(32),
+    apiKeyEncryptionKey: "34".repeat(32),
+    apiKeyHmacPepper: "56".repeat(32),
     installToken: "ef".repeat(32),
     maintenanceToken: "cd".repeat(32),
     workerToken: "12".repeat(32),
@@ -30,6 +32,8 @@ describe("database deployment config", () => {
         expect(snippets.composeText).not.toContain("postgres:\n");
         expect(snippets.composeText).not.toContain("ports:");
         expect(snippets.composeText).toContain(`VOZEB_PRO_ENCRYPTION_KEY: "${baseConfig.encryptionKey}"`);
+        expect(snippets.composeText).toContain(`OCEANWAY_API_KEY_ENCRYPTION_KEY: "${baseConfig.apiKeyEncryptionKey}"`);
+        expect(snippets.envText).toContain(`OCEANWAY_API_KEY_HMAC_PEPPER=${baseConfig.apiKeyHmacPepper}`);
         expect(snippets.envText).toContain(`VOZEB_PRO_INSTALL_TOKEN=${baseConfig.installToken}`);
         expect(snippets.composeText.match(/VOZEB_PRO_INSTALL_TOKEN:/g)).toHaveLength(1);
         expect(snippets.envText).toContain(`VOZEB_PRO_MAINTENANCE_TOKEN=${baseConfig.maintenanceToken}`);
@@ -78,6 +82,8 @@ describe("database deployment config", () => {
         expect(document.services.app.environment.VOZEB_PRO_MAINTENANCE_TOKEN).toBe(baseConfig.maintenanceToken);
         expect(document.services.app.environment.VOZEB_PRO_WORKER_TOKEN).toBe(baseConfig.workerToken);
         expect(document.services.app.environment.VOZEB_PRO_INSTALL_TOKEN).toBe(baseConfig.installToken);
+        expect(document.services.app.environment.OCEANWAY_API_KEY_ENCRYPTION_KEY).toBe(baseConfig.apiKeyEncryptionKey);
+        expect(document.services.app.environment.OCEANWAY_API_KEY_HMAC_PEPPER).toBe(baseConfig.apiKeyHmacPepper);
         expect(document.services["generation-worker"].environment.VOZEB_PRO_WORKER_TOKEN).toBe(baseConfig.workerToken);
         expect(document.services["generation-worker"].environment.VOZEB_PRO_MAINTENANCE_TOKEN).toBeUndefined();
         expect(document.services["generation-worker"].environment.VOZEB_PRO_INSTALL_TOKEN).toBeUndefined();

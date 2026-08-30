@@ -5,10 +5,11 @@ const source = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
 
 describe("keys page Ocean Foundation contract", () => {
     it("keeps the typed Key boundary and ephemeral Secret handling", () => {
-        expect(source).toContain("listRetailKeys");
-        expect(source).toContain("createRetailKey");
-        expect(source).toContain("revealRetailKey");
-        expect(source).toContain("deleteRetailKey");
+        expect(source).toContain("listDeveloperApiKeys");
+        expect(source).toContain("createDeveloperApiKey");
+        expect(source).toContain("revealDeveloperApiKey");
+        expect(source).toContain("deleteDeveloperApiKey");
+        expect(source).not.toContain("@/services/api/retail");
         expect(source).toContain("const { secret: createdSecret, ...metadata } = created");
         expect(source).toContain("setSecret({ ...metadata, secret: createdSecret })");
         expect(source).toContain("setRevealed(null)");

@@ -153,6 +153,28 @@ export type SystemModelChannelRecord = {
     updatedAt: string;
 };
 
+export type DeveloperApiKeyRecord = {
+    id: string;
+    userId: string;
+    name: string;
+    prefix: string;
+    lastFour: string;
+    secretHmac: string;
+    secretCiphertext: string;
+    status: "active" | "disabled";
+    expiresAt?: string;
+    ipAllowlist: string[];
+    ipDenylist: string[];
+    requestsPerMinute?: number;
+    maxConcurrency?: number;
+    lastUsedAt?: string;
+    source: "native" | "migration";
+    sourceId?: string;
+    revokedAt?: string;
+    createdAt: string;
+    updatedAt: string;
+};
+
 export type PointRecord = {
     id: string;
     userId: string;

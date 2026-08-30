@@ -2,6 +2,7 @@ import { getAuthSettings, getPublicUserSummary, type AuthSettings, type PublicUs
 import { listBillingProducts } from "@/lib/server/billing-service";
 import { getDatabaseProvider, getPostgresConnectionString, type BillingProductRecord } from "@/lib/server/database";
 import { channelConnectionReady } from "@/lib/channel-protocol-registry";
+import { getDeveloperApiKeyCryptoStatus } from "@/lib/server/developer-api-key-crypto";
 
 export type AdminSetupStepStatus = "done" | "attention" | "pending";
 export type AdminSetupAccent = "blue" | "emerald" | "amber" | "rose" | "violet" | "slate";
@@ -53,6 +54,8 @@ function buildAdminSetupSummary(input: { settings: AuthSettings; userSummary: Pu
     const channelReady = enabledChannels > 0 && channelModels.size > 0;
     const defaultModelsReady = Boolean(settings.defaultModels.textModel || settings.defaultModels.imageModel || settings.defaultModels.videoModel);
     const encryptionReady = hasProductionSecret(process.env.VOZEB_PRO_ENCRYPTION_KEY);
+    const keySecurity = getDeveloperApiKeyCryptoStatus();
+    const securityReady = encryptionReady && keySecurity.encryptionReady && keySecurity.pepperReady;
 
     const steps: AdminSetupStep[] = [
         {
@@ -71,13 +74,18 @@ function buildAdminSetupSummary(input: { settings: AuthSettings; userSummary: Pu
             id: "security",
             title: "账号与密钥安全",
             eyebrow: "内部访问控制",
-            status: encryptionReady ? "done" : "pending",
-            statusLabel: encryptionReady ? "已加固" : "待加固",
-            description: encryptionReady ? "会话、管理员权限和服务端加密密钥已具备内部使用条件。" : "为内部运行配置生产级 VOZEB_PRO_ENCRYPTION_KEY，避免使用示例密钥。",
+            status: securityReady ? "done" : "pending",
+            statusLabel: securityReady ? "已加固" : "待加固",
+            description: securityReady ? "会话、管理员权限、服务端加密与用户 API Key 安全材料已具备内部使用条件。" : "配置生产级服务端加密密钥，以及独立的 OceanWay API Key 加密密钥与 HMAC Pepper。",
             href: "/admin?section=settings",
             actionLabel: "配置安全",
             accent: "rose",
-            facts: [encryptionReady ? "加密密钥已设置" : "加密密钥待替换", `管理员 ${admins} 位`, settings.emailRegistrationEnabled ? "邮箱注册已开启" : "邮箱注册未开启"],
+            facts: [
+                encryptionReady ? "服务端加密密钥已设置" : "服务端加密密钥待替换",
+                keySecurity.encryptionReady && keySecurity.pepperReady ? "API Key 安全材料已设置" : "API Key 安全材料待配置",
+                `管理员 ${admins} 位`,
+                settings.emailRegistrationEnabled ? "邮箱注册已开启" : "邮箱注册未开启",
+            ],
         },
         {
             id: "storage",

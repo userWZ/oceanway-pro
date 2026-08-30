@@ -19,6 +19,43 @@ export type DeveloperModelPage = {
     page: { limit: number; offset: number; total: number };
 };
 
+export type DeveloperApiKeyStatus = "active" | "disabled" | "expired";
+
+export type DeveloperApiKey = {
+    id: string;
+    name: string;
+    prefix: string;
+    last_four: string;
+    secret_available: boolean;
+    status: DeveloperApiKeyStatus;
+    expires_at: string | null;
+    ip_allowlist: string[];
+    ip_denylist: string[];
+    security_limit_credit_usd?: string;
+    quota_used?: string;
+    quota_reserved?: string;
+    rate_limit_5h?: string;
+    usage_5h?: string;
+    reserved_5h?: string;
+    window_5h_start?: string | null;
+    rate_limit_1d?: string;
+    usage_1d?: string;
+    reserved_1d?: string;
+    window_1d_start?: string | null;
+    rate_limit_7d?: string;
+    usage_7d?: string;
+    reserved_7d?: string;
+    window_7d_start?: string | null;
+    requests_per_minute: number | null;
+    max_concurrency: number | null;
+    last_used_at: string | null;
+    created_at: string;
+};
+
+export type DeveloperCreatedApiKey = DeveloperApiKey & { secret: string };
+
+export type DeveloperApiKeySecret = { key_id: string; secret: string };
+
 export function parseDeveloperModelPage(payload: unknown): DeveloperModelPage {
     const envelope = record(payload);
     const body = record(envelope.data);
@@ -30,6 +67,46 @@ export function parseDeveloperModelPage(payload: unknown): DeveloperModelPage {
     const total = integer(page.total);
     if (limit < 1 || offset < 0 || total < 0) throw new Error("invalid model page metadata");
     return { data: models, page: { limit, offset, total } };
+}
+
+export function parseDeveloperApiKeyList(payload: unknown): DeveloperApiKey[] {
+    const envelope = record(payload);
+    if (!Array.isArray(envelope.data)) throw new Error("invalid API Key list");
+    return envelope.data.map(parseDeveloperApiKey);
+}
+
+export function parseDeveloperCreatedApiKey(payload: unknown): DeveloperCreatedApiKey {
+    const envelope = record(payload);
+    const item = record(envelope.data);
+    return { ...parseDeveloperApiKey(item), secret: nonEmptyText(item.secret) };
+}
+
+export function parseDeveloperApiKeySecret(payload: unknown): DeveloperApiKeySecret {
+    const envelope = record(payload);
+    const item = record(envelope.data);
+    return { key_id: nonEmptyText(item.key_id), secret: nonEmptyText(item.secret) };
+}
+
+function parseDeveloperApiKey(value: unknown): DeveloperApiKey {
+    const item = record(value);
+    if (!isKeyStatus(item.status)) throw new Error("invalid API Key status");
+    const lastFour = nonEmptyText(item.last_four);
+    if (lastFour.length !== 4) throw new Error("invalid API Key suffix");
+    return {
+        id: nonEmptyText(item.id),
+        name: nonEmptyText(item.name),
+        prefix: nonEmptyText(item.prefix),
+        last_four: lastFour,
+        secret_available: boolean(item.secret_available),
+        status: item.status,
+        expires_at: nullableDateTime(item.expires_at),
+        ip_allowlist: stringArray(item.ip_allowlist),
+        ip_denylist: stringArray(item.ip_denylist),
+        requests_per_minute: nullableInteger(item.requests_per_minute),
+        max_concurrency: nullableInteger(item.max_concurrency),
+        last_used_at: nullableDateTime(item.last_used_at),
+        created_at: dateTime(item.created_at),
+    };
 }
 
 function parseDeveloperModel(value: unknown): DeveloperPublicModel {
@@ -71,4 +148,42 @@ function text(value: unknown) {
 function integer(value: unknown) {
     if (!Number.isSafeInteger(value)) throw new Error("invalid integer");
     return value as number;
+}
+
+function nonEmptyText(value: unknown) {
+    const result = text(value).trim();
+    if (!result) throw new Error("invalid string");
+    return result;
+}
+
+function boolean(value: unknown) {
+    if (typeof value !== "boolean") throw new Error("invalid boolean");
+    return value;
+}
+
+function stringArray(value: unknown) {
+    if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) throw new Error("invalid string array");
+    return value as string[];
+}
+
+function nullableInteger(value: unknown) {
+    if (value === null) return null;
+    const result = integer(value);
+    if (result < 1) throw new Error("invalid integer");
+    return result;
+}
+
+function nullableDateTime(value: unknown) {
+    if (value === null) return null;
+    return dateTime(value);
+}
+
+function dateTime(value: unknown) {
+    const result = text(value);
+    if (!Number.isFinite(Date.parse(result))) throw new Error("invalid timestamp");
+    return result;
+}
+
+function isKeyStatus(value: unknown): value is DeveloperApiKeyStatus {
+    return value === "active" || value === "disabled" || value === "expired";
 }

@@ -45,11 +45,14 @@ Identity Bridge。
 - `/models` 改用 OceanWay 本地契约；
 - 固定后续 Schema、迁移和退役边界，不连接真实旧库、不部署。
 
-### R1：本地 Key 域
+### R1：本地 Key 域（本地候选已实现，尚未迁移/部署）
 
 - 新建正式用户 Key 表、Repository、Service 与 `/api/developer/keys`；
 - 支持 list/create/reveal/revoke，所有权、HMAC、AES-GCM、限流和 `no-store` 完整；
 - `/keys` 移除 Retail adapter。
+
+实现与安全证据见 `OCEANWAY-DEVELOPER-KEYS-R1.md`。R1 只完成新站自身 Key 运行时，
+不代表旧 Key 已导入或真实用户已验证。
 
 ### R2：本地用量与经济域
 

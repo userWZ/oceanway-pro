@@ -16,6 +16,8 @@ type DatabaseConfig = {
     password: string;
     ssl: boolean;
     encryptionKey: string;
+    apiKeyEncryptionKey: string;
+    apiKeyHmacPepper: string;
     installToken: string;
     maintenanceToken: string;
     workerToken: string;
@@ -39,6 +41,8 @@ ${databaseEnv}
 VOZEB_PRO_DATABASE_POOL_MAX=10
 VOZEB_PRO_DATABASE_SSL=${config.ssl ? "1" : "0"}
 VOZEB_PRO_ENCRYPTION_KEY=${config.encryptionKey}
+OCEANWAY_API_KEY_ENCRYPTION_KEY=${config.apiKeyEncryptionKey}
+OCEANWAY_API_KEY_HMAC_PEPPER=${config.apiKeyHmacPepper}
 VOZEB_PRO_INSTALL_TOKEN=${config.installToken}
 VOZEB_PRO_MAINTENANCE_TOKEN=${config.maintenanceToken}
 VOZEB_PRO_WORKER_TOKEN=${config.workerToken}${config.mode === "baota" ? "\nVOZEB_PRO_TRUSTED_PROXY_HOPS=1" : ""}`;
@@ -88,6 +92,8 @@ function bundledCompose(config: DatabaseConfig, database: string, username: stri
       DATABASE_URL: ${quoteYaml(databaseUrl)}
       VOZEB_PRO_DATABASE_SSL: "0"
       VOZEB_PRO_ENCRYPTION_KEY: ${quoteYaml(config.encryptionKey)}
+      OCEANWAY_API_KEY_ENCRYPTION_KEY: ${quoteYaml(config.apiKeyEncryptionKey)}
+      OCEANWAY_API_KEY_HMAC_PEPPER: ${quoteYaml(config.apiKeyHmacPepper)}
       VOZEB_PRO_INSTALL_TOKEN: ${quoteYaml(config.installToken)}
       VOZEB_PRO_MAINTENANCE_TOKEN: ${quoteYaml(config.maintenanceToken)}
       VOZEB_PRO_WORKER_TOKEN: ${quoteYaml(config.workerToken)}
@@ -117,6 +123,8 @@ function externalCompose(config: DatabaseConfig, databaseUrl: string) {
       DATABASE_URL: ${quoteYaml(databaseUrl)}
       VOZEB_PRO_DATABASE_SSL: "${config.ssl ? "1" : "0"}"
       VOZEB_PRO_ENCRYPTION_KEY: ${quoteYaml(config.encryptionKey)}
+      OCEANWAY_API_KEY_ENCRYPTION_KEY: ${quoteYaml(config.apiKeyEncryptionKey)}
+      OCEANWAY_API_KEY_HMAC_PEPPER: ${quoteYaml(config.apiKeyHmacPepper)}
       VOZEB_PRO_INSTALL_TOKEN: ${quoteYaml(config.installToken)}
       VOZEB_PRO_MAINTENANCE_TOKEN: ${quoteYaml(config.maintenanceToken)}
       VOZEB_PRO_WORKER_TOKEN: ${quoteYaml(config.workerToken)}
@@ -141,6 +149,8 @@ function baotaCompose(config: DatabaseConfig, databaseUrl: string) {
       DATABASE_URL: ${quoteYaml(databaseUrl)}
       VOZEB_PRO_DATABASE_SSL: "0"
       VOZEB_PRO_ENCRYPTION_KEY: ${quoteYaml(config.encryptionKey)}
+      OCEANWAY_API_KEY_ENCRYPTION_KEY: ${quoteYaml(config.apiKeyEncryptionKey)}
+      OCEANWAY_API_KEY_HMAC_PEPPER: ${quoteYaml(config.apiKeyHmacPepper)}
       VOZEB_PRO_INSTALL_TOKEN: ${quoteYaml(config.installToken)}
       VOZEB_PRO_MAINTENANCE_TOKEN: ${quoteYaml(config.maintenanceToken)}
       VOZEB_PRO_WORKER_TOKEN: ${quoteYaml(config.workerToken)}
