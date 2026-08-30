@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ArrowUpRight, CheckCircle2, CircleDashed, ShieldAlert, Waypoints } from "lucide-react";
 
 import { OCEANWAY_MIGRATION_ITEMS, OCEANWAY_MIGRATION_STATUS_LABEL, summarizeOceanWayMigration, type OceanWayMigrationStatus } from "@/lib/oceanway/migration-manifest";
-import { OCEANWAY_RETAIL_GATEWAY } from "@/lib/oceanway/retail-gateway";
 import { Panel, PanelHeader } from "./admin-panel";
 
 const statusStyle: Record<OceanWayMigrationStatus, string> = {
@@ -26,7 +25,7 @@ export function AdminRetailMigrationSection() {
             </section>
 
             <Panel>
-                <PanelHeader title="迁移清单" description="第一切片只迁移可见品牌、主页 Agent、画布和后台壳；真实身份、Key、账本与历史数据保持隔离。" />
+                <PanelHeader title="迁移清单" description="本地候选已接通 OceanWay 运行时与合成数据验证；真实身份、账本和历史数据仍只允许走一次性受控迁移。" />
                 <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
                     {OCEANWAY_MIGRATION_ITEMS.map((item) => (
                         <article key={item.id} className="grid gap-3 p-4 lg:grid-cols-[190px_minmax(0,1fr)_auto] lg:items-start lg:p-5">
@@ -53,16 +52,14 @@ export function AdminRetailMigrationSection() {
 
             <section className="grid gap-3 lg:grid-cols-2">
                 <Panel>
-                    <PanelHeader title="受控服务网关" description="VOZEB Web 只通过受控服务边界访问模型与业务事实。" />
+                    <PanelHeader title="模型调度边界" description="OceanWay 服务端只通过管理员配置的 new-api 网关执行模型请求。" />
                     <div className="space-y-2 p-4 text-xs leading-6 text-zinc-600 dark:text-zinc-400 sm:p-5">
-                        <p>
-                            公开主机：<code className="rounded bg-zinc-100 px-1.5 py-0.5 text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200">{OCEANWAY_RETAIL_GATEWAY.publicHost}</code>
-                        </p>
-                        <p>浏览器不接收内部 Token；禁止从本应用直接调用 Provider、Channel、Group 或账号池。</p>
+                        <p>登录、Key、积分、套餐、用量与创作事实全部保存在 OceanWay 当前项目；不读取旧站 Session，也不建立双登录。</p>
+                        <p>浏览器不接收内部 Token；new-api 后方的 Provider、Channel、Group 与账号池不进入用户契约。</p>
                     </div>
                 </Panel>
                 <Panel>
-                    <PanelHeader title="AGPL 开源边界" description="本项目直接基于 VOZEB-PRO 修改，网络部署必须向用户提供对应运行版本源码。" />
+                    <PanelHeader title="AGPL 开源边界" description="网络部署按适用的 AGPL 条款向用户提供对应运行版本源码；上游归属保留在法律文件中。" />
                     <div className="p-4 sm:p-5">
                         <Link
                             href="/open-source"

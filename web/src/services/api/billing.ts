@@ -33,6 +33,8 @@ export type BillingOrderStatus = "pending" | "paid" | "closed" | "canceled" | "r
 export type BillingOrder = {
     id: string;
     orderNo: string;
+    isLegacy?: boolean;
+    legacySourceId?: string;
     productId?: string;
     userId?: string;
     userAccountId?: string;

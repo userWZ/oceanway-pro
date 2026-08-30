@@ -6,12 +6,14 @@ const detailSource = readFileSync(new URL("./[requestId]/page.tsx", import.meta.
 
 describe("usage pages Ocean Foundation contract", () => {
     it("keeps the typed usage query and detail boundaries", () => {
-        expect(listSource).toContain("listRetailUsage(filters, signal)");
+        expect(listSource).toContain("listDeveloperUsage(filters, signal)");
         expect(listSource).toContain('sort: "occurred_at_desc"');
-        expect(detailSource).toContain("getRetailUsageDetail(requestId, signal)");
+        expect(detailSource).toContain("getDeveloperUsageDetail(requestId, signal)");
         expect(detailSource).toContain("仅当前账号可见");
         expect(detailSource).not.toContain("重试请求");
-        expect(detailSource).not.toContain("refundRetailUsage");
+        expect(detailSource).not.toContain("refundDeveloperUsage");
+        expect(listSource).not.toContain("@/services/api/retail");
+        expect(detailSource).not.toContain("@/services/api/retail");
     });
 
     it("uses shared Ocean surfaces and preserves accounting states", () => {

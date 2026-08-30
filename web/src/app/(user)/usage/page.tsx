@@ -6,10 +6,10 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { OceanFilterBar, OceanGlassCard, OceanGlassSurface, OceanReveal, OceanStatusCluster } from "@/components/ocean";
 import { Button, EmptyState, Input, StatusBadge } from "@/components/ui";
-import { listRetailUsage, RetailApiError } from "@/services/api/retail";
-import type { RetailEntitlementUnit, RetailUsageItem, RetailUsageListQuery, RetailUsageReport, RetailUsageStatus } from "@/integrations/retail/contracts";
+import { listDeveloperUsage, DeveloperApiError } from "@/services/api/developer";
+import type { DeveloperUsageItem, DeveloperUsageListQuery, DeveloperUsageReport, DeveloperUsageStatus, DeveloperUsageUnit } from "@/integrations/oceanway/developer-contracts";
 
-const statusOptions: Array<{ value: "all" | RetailUsageStatus; label: string }> = [
+const statusOptions: Array<{ value: "all" | DeveloperUsageStatus; label: string }> = [
     { value: "all", label: "全部状态" },
     { value: "created", label: "已创建" },
     { value: "reserved", label: "已预留" },
@@ -20,10 +20,10 @@ const statusOptions: Array<{ value: "all" | RetailUsageStatus; label: string }> 
 ];
 
 export default function UsagePage() {
-    const [report, setReport] = useState<RetailUsageReport | null>(null);
+    const [report, setReport] = useState<DeveloperUsageReport | null>(null);
     const [query, setQuery] = useState("");
     const [search, setSearch] = useState("");
-    const [status, setStatus] = useState<"all" | RetailUsageStatus>("all");
+    const [status, setStatus] = useState<"all" | DeveloperUsageStatus>("all");
     const [source, setSource] = useState<"all" | "web" | "api">("all");
     const [offset, setOffset] = useState(0);
     const [loading, setLoading] = useState(true);
@@ -34,12 +34,12 @@ export default function UsagePage() {
         async (signal?: AbortSignal) => {
             setLoading(true);
             setError(null);
-            const filters: RetailUsageListQuery = { limit, offset, ...(search.trim() ? { q: search.trim() } : {}), ...(status === "all" ? {} : { status }), ...(source === "all" ? {} : { source }), sort: "occurred_at_desc" };
+            const filters: DeveloperUsageListQuery = { limit, offset, ...(search.trim() ? { q: search.trim() } : {}), ...(status === "all" ? {} : { status }), ...(source === "all" ? {} : { source }), sort: "occurred_at_desc" };
             try {
-                setReport(await listRetailUsage(filters, signal));
+                setReport(await listDeveloperUsage(filters, signal));
             } catch (cause) {
                 if (signal?.aborted) return;
-                setError(cause instanceof RetailApiError ? cause.message : "用量暂时无法加载");
+                setError(cause instanceof DeveloperApiError ? cause.message : "用量暂时无法加载");
             } finally {
                 if (!signal?.aborted) setLoading(false);
             }
@@ -73,7 +73,7 @@ export default function UsagePage() {
                                 开发者接入
                             </div>
                             <h1 className="mt-2 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">用量中心</h1>
-                            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--ocean-air-text-muted)]">查看网页创作与 API 请求的零售用量。页面按图片次数、积分和实际单位展示；“核对中”不会被误报为最终消费。</p>
+                            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--ocean-air-text-muted)]">查看当前站点的网页创作、API 请求与已迁移历史。新站积分和旧站原始计量分开标注，不会混算。</p>
                         </div>
                         <Button className="self-start lg:self-auto" variant="ghost" size="icon" leadingIcon={<RefreshCw />} aria-label="刷新用量" title="刷新用量" onClick={() => void loadUsage()} />
                     </header>
@@ -154,7 +154,7 @@ export default function UsagePage() {
                     className="mt-4"
                     label="用量状态摘要"
                     items={[
-                        { id: "accounting", label: "零售账本", detail: "网页与 API 共用同一用量事实", tone: "neutral" },
+                        { id: "accounting", label: "OceanWay 账本", detail: "网页与 API 共用本项目用量事实", tone: "neutral" },
                         { id: "precision", label: "精确计量", detail: "Decimal 字符串原样展示", tone: "neutral" },
                         { id: "reconciliation", label: "对账语义", detail: "核对中不等于最终消费", tone: "warning" },
                     ]}
@@ -203,7 +203,7 @@ function SummaryCard({ label, value, loading }: { label: string; value: string; 
     );
 }
 
-function UsageTable({ items }: { items: readonly RetailUsageItem[] }) {
+function UsageTable({ items }: { items: readonly DeveloperUsageItem[] }) {
     return (
         <OceanGlassCard as="section" variant="panel" className="overflow-hidden p-0" aria-label="用量记录">
             <div className="hidden overflow-x-auto md:block">
@@ -279,10 +279,10 @@ function UsageTable({ items }: { items: readonly RetailUsageItem[] }) {
     );
 }
 
-function statusLabel(status: RetailUsageStatus) {
+function statusLabel(status: DeveloperUsageStatus) {
     return statusOptions.find((item) => item.value === status)?.label || status;
 }
-function statusTone(status: RetailUsageStatus): "neutral" | "success" | "warning" | "danger" {
+function statusTone(status: DeveloperUsageStatus): "neutral" | "success" | "warning" | "danger" {
     if (status === "settled") return "success";
     if (status === "reconciliation_required") return "warning";
     if (status === "released") return "neutral";
@@ -293,14 +293,16 @@ function formatDate(value: string) {
     return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
-function formatUnitAmount(amount: string, unit: RetailEntitlementUnit) {
+function formatUnitAmount(amount: string, unit: DeveloperUsageUnit) {
     return `${amount} ${unitLabel(unit)}`;
 }
 
-function unitLabel(unit: RetailEntitlementUnit) {
+function unitLabel(unit: DeveloperUsageUnit) {
     switch (unit) {
-        case "CREDIT_USD":
+        case "POINT":
             return "积分";
+        case "LEGACY_CREDIT":
+            return "旧站原始计量";
         case "IMAGE_GENERATION":
             return "图片次数";
         case "VIDEO_GENERATION":
@@ -311,5 +313,7 @@ function unitLabel(unit: RetailEntitlementUnit) {
             return "搜索调用";
         case "TOKEN":
             return "Token";
+        case "AUDIO_GENERATION":
+            return "音频次数";
     }
 }

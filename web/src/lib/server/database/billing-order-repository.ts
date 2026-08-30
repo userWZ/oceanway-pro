@@ -78,7 +78,8 @@ export class BillingOrderRepository {
         return result.rows[0] ? mapBillingOrder(result.rows[0]) : null;
     }
 
-    async listOrders(input: PageInput & { userId?: string; status?: BillingOrderStatus; planId?: string; productId?: string; keyword?: string } = {}): Promise<PageResult<BillingOrderRecord>> {
+    async listOrders(input: PageInput & { userId?: string; status?: BillingOrderStatus; planId?: string; productId?: string; keyword?: string; includeLegacy?: boolean } = {}): Promise<PageResult<BillingOrderRecord>> {
+        if (input.includeLegacy) return this.listOrdersIncludingLegacy(input);
         const page = normalizePage(input.page);
         const pageSize = normalizePageSize(input.pageSize);
         const keyword = input.keyword?.trim().toLowerCase() || "";
@@ -96,6 +97,74 @@ export class BillingOrderRepository {
                    OR lower(coalesce(orders.provider_order_id, '')) LIKE $6 OR lower(coalesce(orders.provider_payment_id, '')) LIKE $6
                    OR lpad(users.account_id::text, 4, '0') LIKE $6 OR lower(coalesce(users.username, '')) LIKE $6 OR lower(coalesce(users.display_name, '')) LIKE $6)
             ORDER BY orders.created_at DESC
+            LIMIT $7 OFFSET $8
+            `,
+            [input.userId || null, input.status || null, input.planId || null, input.productId || null, keyword, `%${keyword}%`, pageSize, (page - 1) * pageSize],
+        );
+        return pageResult(result.rows.map(mapBillingOrder), Number(result.rows[0]?.total_count || 0), page, pageSize);
+    }
+
+    private async listOrdersIncludingLegacy(input: PageInput & { userId?: string; status?: BillingOrderStatus; planId?: string; productId?: string; keyword?: string; includeLegacy?: boolean }): Promise<PageResult<BillingOrderRecord>> {
+        const relation = await this.db.query<{ table_name: string | null }>("SELECT to_regclass('public.vozeb_pro_legacy_sub2api_payment_orders')::text AS table_name");
+        if (!relation.rows[0]?.table_name) return this.listOrders({ ...input, includeLegacy: false });
+
+        const page = normalizePage(input.page);
+        const pageSize = normalizePageSize(input.pageSize);
+        const keyword = input.keyword?.trim().toLowerCase() || "";
+        const result = await this.db.query(
+            `
+            WITH normalized_orders AS (
+                SELECT orders.id, orders.order_no, orders.product_id, orders.user_id, orders.product_kind, orders.plan_id,
+                       orders.status, orders.subject, orders.list_amount_cents, orders.promotion_discount_cents,
+                       orders.coupon_discount_cents, orders.amount_cents, orders.currency, orders.points_amount,
+                       orders.daily_points, orders.period_days, orders.quantity, orders.provider, orders.provider_order_id,
+                       orders.provider_payment_id, orders.promotion_campaign_id, orders.user_coupon_id, orders.expires_at,
+                       orders.paid_at, orders.closed_at, orders.pricing_snapshot, orders.metadata, orders.created_at,
+                       orders.updated_at, false AS is_legacy, NULL::text AS legacy_source_id,
+                       users.account_id AS user_account_id, users.username AS user_username, users.display_name AS user_display_name
+                FROM billing_orders orders
+                LEFT JOIN users ON users.id = orders.user_id
+                UNION ALL
+                SELECT 'legacy-order-' || legacy.source_id::text AS id,
+                       COALESCE(NULLIF(legacy.source_order_no, ''), 'legacy-' || legacy.source_id::text) AS order_no,
+                       NULL::text AS product_id, legacy.target_user_id AS user_id,
+                       CASE WHEN lower(COALESCE(legacy.source_order_type, '')) IN ('points', 'point', 'recharge', 'balance', 'credit', 'topup') THEN 'points' ELSE 'plan' END AS product_kind,
+                       NULL::text AS plan_id,
+                       CASE
+                           WHEN lower(COALESCE(legacy.source_status, '')) IN ('paid', 'success', 'succeeded', 'completed', 'complete') THEN 'paid'
+                           WHEN lower(COALESCE(legacy.source_status, '')) IN ('refunded', 'refund') THEN 'refunded'
+                           WHEN lower(COALESCE(legacy.source_status, '')) IN ('refunding', 'refund_pending') THEN 'refunding'
+                           WHEN lower(COALESCE(legacy.source_status, '')) IN ('canceled', 'cancelled') THEN 'canceled'
+                           WHEN lower(COALESCE(legacy.source_status, '')) IN ('closed', 'expired') THEN 'closed'
+                           ELSE 'pending'
+                       END AS status,
+                       CASE WHEN NULLIF(legacy.source_order_type, '') IS NULL THEN '历史订单' ELSE '历史订单 · ' || legacy.source_order_type END AS subject,
+                       round(COALESCE(legacy.source_amount, 0) * 100)::bigint AS list_amount_cents,
+                       0::bigint AS promotion_discount_cents, 0::bigint AS coupon_discount_cents,
+                       round(COALESCE(legacy.source_pay_amount, legacy.source_amount, 0) * 100)::bigint AS amount_cents,
+                       COALESCE(NULLIF(legacy.metadata ->> 'currency', ''), 'CNY') AS currency,
+                       0::bigint AS points_amount, 0::bigint AS daily_points, 0::bigint AS period_days, 1::bigint AS quantity,
+                       'legacy-sub2api' AS provider, NULL::text AS provider_order_id, NULL::text AS provider_payment_id,
+                       NULL::text AS promotion_campaign_id, NULL::text AS user_coupon_id, NULL::timestamptz AS expires_at,
+                       legacy.source_paid_at AS paid_at, legacy.source_completed_at AS closed_at, NULL::jsonb AS pricing_snapshot,
+                       jsonb_build_object('legacy', true, 'source', 'sub2api', 'source_id', legacy.source_id::text) AS metadata,
+                       legacy.source_created_at AS created_at, COALESCE(legacy.source_completed_at, legacy.source_created_at) AS updated_at,
+                       true AS is_legacy, legacy.source_id::text AS legacy_source_id,
+                       users.account_id AS user_account_id, users.username AS user_username, users.display_name AS user_display_name
+                FROM vozeb_pro_legacy_sub2api_payment_orders legacy
+                LEFT JOIN users ON users.id = legacy.target_user_id
+            )
+            SELECT normalized_orders.*, count(*) OVER() AS total_count
+            FROM normalized_orders
+            WHERE ($1::text IS NULL OR normalized_orders.user_id = $1)
+              AND ($2::text IS NULL OR normalized_orders.status = $2)
+              AND ($3::text IS NULL OR normalized_orders.plan_id = $3)
+              AND ($4::text IS NULL OR normalized_orders.product_id = $4)
+              AND ($5 = '' OR lower(coalesce(normalized_orders.order_no, '')) LIKE $6 OR lower(coalesce(normalized_orders.subject, '')) LIKE $6
+                   OR lower(coalesce(normalized_orders.provider_order_id, '')) LIKE $6 OR lower(coalesce(normalized_orders.provider_payment_id, '')) LIKE $6
+                   OR lpad(normalized_orders.user_account_id::text, 4, '0') LIKE $6 OR lower(coalesce(normalized_orders.user_username, '')) LIKE $6
+                   OR lower(coalesce(normalized_orders.user_display_name, '')) LIKE $6)
+            ORDER BY normalized_orders.created_at DESC, normalized_orders.id DESC
             LIMIT $7 OFFSET $8
             `,
             [input.userId || null, input.status || null, input.planId || null, input.productId || null, keyword, `%${keyword}%`, pageSize, (page - 1) * pageSize],

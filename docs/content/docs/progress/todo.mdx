@@ -7,7 +7,7 @@ description: 当前项目后续值得处理的事项
 
 本文档用来记录当前项目后续比较值得处理的事项。
 
-- OceanWay 单体切换：R0 Session/模型目录与 R1 本地 API Key 运行时已有本地候选；R1 尚未导入旧 Key，也未开放公开模型网关。下一步是 R2 用量/积分/套餐/账本闭环，以及在隔离目标库用代表性合成数据验证迁移器。旧 ocean-way.top/sub2api 只作一次性只读迁移源，仍需冻结源库并建立增量 Checkpoint，确定旧单位到新积分的映射、订阅/商品/权益与未终态订单责任，补齐 90 天热用量与加密归档、备份恢复和独立验证后，才允许生产导入、DNS 切换和关闭旧服务。
+- OceanWay 单体切换：R0 Session/模型目录、R1 本地 API Key 与 R2 同源用量运行时已有本地候选；旧 Key Apply 已可写入正式 Key 表，`/usage` 可读取当前积分流水和已导入旧站历史，并明确区分当前积分与旧站原始计量，用户订单记录可只读展示历史订单，Retail Portal 运行时代码已退役。余额 opening entry、显式 Group→套餐映射与重复 Apply 幂等已在隔离 PostgreSQL 合成用户上通过首次/重复 Apply 和 fingerprint Verify；下一步冻结冻结余额与高精度余额换算、未终态订单责任和公开 new-api 原 Key 调用闭环。旧 ocean-way.top/sub2api 仍只作一次性只读迁移源并保持运行；完成冻结 Checkpoint、增量、90 天热用量/归档、备份恢复和独立验证后，才允许真实导入与后续切换。
 
 - Prompt/Media 组件后续接入：在用户确认 R3 视觉候选后，为 `prompt-select-dialog`、`prompt-detail-dialog`、`public-work-media-browser` 和 Model Picker 分别建立页面 adapter 与具名迁移任务；接入前继续保持组件只接 view model，不把权限、签名 URL、剪贴板、下载、保存或计费事实下沉到共享层。
 

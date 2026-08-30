@@ -207,7 +207,7 @@ export function OrderList({ loading, orders, total, page, onPageChange, compact 
                     </div>
                     <div className={styles.orderAside}>
                         <Tag className="m-0 !px-1 !py-0 text-[10px] leading-[18px] sm:!px-2 sm:text-xs sm:leading-5" color={orderStatusColor(order.status)}>
-                            {orderStatusLabel(order.status)}
+                            {order.isLegacy ? `历史 · ${orderStatusLabel(order.status)}` : orderStatusLabel(order.status)}
                         </Tag>
                         <div className={styles.orderAmount}>{formatMoney(order.amountCents, order.currency)}</div>
                     </div>

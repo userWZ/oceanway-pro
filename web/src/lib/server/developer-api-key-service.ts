@@ -77,7 +77,7 @@ export async function revokeDeveloperApiKeyForUser(userIdValue: string, keyIdVal
 
 export async function authenticateDeveloperApiKey(secretValue: string) {
     const secret = requiredText(secretValue, "API Key");
-    if (secret.length > 512 || !secret.startsWith("ow_")) return null;
+    if (secret.length < 8 || secret.length > 512) return null;
     let digest: string;
     try {
         digest = hashDeveloperApiKey(secret);

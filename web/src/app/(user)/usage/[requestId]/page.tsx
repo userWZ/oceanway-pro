@@ -7,13 +7,13 @@ import { useCallback, useEffect, useState } from "react";
 
 import { OceanGlassCard, OceanReveal, OceanStatusCluster } from "@/components/ocean";
 import { Button, EmptyState, StatusBadge } from "@/components/ui";
-import { getRetailUsageDetail, RetailApiError } from "@/services/api/retail";
-import type { RetailEntitlementUnit, RetailUsageDetail, RetailUsageStatus } from "@/integrations/retail/contracts";
+import { getDeveloperUsageDetail, DeveloperApiError } from "@/services/api/developer";
+import type { DeveloperUsageDetail, DeveloperUsageStatus, DeveloperUsageUnit } from "@/integrations/oceanway/developer-contracts";
 
 export default function UsageDetailPage() {
     const params = useParams<{ requestId: string }>();
     const requestId = typeof params.requestId === "string" ? params.requestId : "";
-    const [detail, setDetail] = useState<RetailUsageDetail | null>(null);
+    const [detail, setDetail] = useState<DeveloperUsageDetail | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -23,9 +23,9 @@ export default function UsageDetailPage() {
             setLoading(true);
             setError(null);
             try {
-                setDetail(await getRetailUsageDetail(requestId, signal));
+                setDetail(await getDeveloperUsageDetail(requestId, signal));
             } catch (cause) {
-                if (!signal?.aborted) setError(cause instanceof RetailApiError ? cause.message : "请求详情暂时无法加载");
+                if (!signal?.aborted) setError(cause instanceof DeveloperApiError ? cause.message : "请求详情暂时无法加载");
             } finally {
                 if (!signal?.aborted) setLoading(false);
             }
@@ -93,7 +93,7 @@ export default function UsageDetailPage() {
     );
 }
 
-function DetailContent({ detail }: { detail: RetailUsageDetail }) {
+function DetailContent({ detail }: { detail: DeveloperUsageDetail }) {
     const final = detail.final_consumption;
     const reconciliation = detail.reconciliation;
     return (
@@ -228,7 +228,7 @@ function Funding({ title, items }: { title: string; items: Array<{ source_class:
                     {items.map((item) => (
                         <div key={`${item.source_class}-${item.unit}`} className="flex justify-between gap-2 text-xs">
                             <span className="truncate">{fundingSourceLabel(item.source_class)}</span>
-                            <span className="shrink-0">{formatUnitAmount(item.amount, item.unit as RetailEntitlementUnit)}</span>
+                            <span className="shrink-0">{formatUnitAmount(item.amount, item.unit as DeveloperUsageUnit)}</span>
                         </div>
                     ))}
                 </div>
@@ -238,7 +238,7 @@ function Funding({ title, items }: { title: string; items: Array<{ source_class:
         </div>
     );
 }
-function statusLabel(status: RetailUsageStatus) {
+function statusLabel(status: DeveloperUsageStatus) {
     return { created: "已创建", reserved: "已预留", dispatched: "已发送", settled: "已结算", released: "已释放", reconciliation_required: "核对中" }[status];
 }
 function formatDate(value: string) {
@@ -246,25 +246,27 @@ function formatDate(value: string) {
     return value === "—" || Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium", timeStyle: "short" }).format(date);
 }
 
-function formatFinalConsumption(value: { currency: string; amount: string } | null, status: RetailUsageStatus, reconciliationState?: "none" | "pending" | "resolved") {
+function formatFinalConsumption(value: { currency: string; amount: string } | null, status: DeveloperUsageStatus, reconciliationState?: "none" | "pending" | "resolved") {
     if (status === "reconciliation_required" || reconciliationState === "pending") return "核对中";
     if (status === "released") return "已释放 · 未形成最终消费";
     if (!value) return "未形成";
-    return value.currency === "USD_CREDIT" ? `${value.amount} 积分` : "已记录";
+    return value.currency === "POINT" ? `${value.amount} 积分` : `${value.amount} 旧站原始计量`;
 }
 
-function formatUsageQuantity(value: { quantity: string; unit: RetailEntitlementUnit } | null) {
+function formatUsageQuantity(value: { quantity: string; unit: DeveloperUsageUnit } | null) {
     return value ? formatUnitAmount(value.quantity, value.unit) : "未提供";
 }
 
-function formatUnitAmount(amount: string, unit: RetailEntitlementUnit | string) {
+function formatUnitAmount(amount: string, unit: DeveloperUsageUnit | string) {
     return `${amount} ${unitLabel(unit)}`;
 }
 
-function unitLabel(unit: RetailEntitlementUnit | string) {
+function unitLabel(unit: DeveloperUsageUnit | string) {
     switch (unit) {
-        case "CREDIT_USD":
+        case "POINT":
             return "积分";
+        case "LEGACY_CREDIT":
+            return "旧站原始计量";
         case "IMAGE_GENERATION":
             return "图片次数";
         case "VIDEO_GENERATION":
@@ -275,6 +277,8 @@ function unitLabel(unit: RetailEntitlementUnit | string) {
             return "搜索调用";
         case "TOKEN":
             return "Token";
+        case "AUDIO_GENERATION":
+            return "音频次数";
         default:
             return unit;
     }
@@ -292,6 +296,7 @@ function fundingSourceLabel(sourceClass: string) {
                 gift_points: "赠送积分",
                 promo_points: "活动积分",
                 account_points: "账户积分",
+                legacy_balance: "旧站原始计量",
                 top_up_points: "充值积分",
                 other: "其他额度",
             } as Record<string, string>

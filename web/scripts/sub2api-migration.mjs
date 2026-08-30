@@ -33,6 +33,7 @@ const DUMMY_PASSWORD_HASH = "pbkdf2_sha256$210000$vozeb-pro-auth-dummy$bd3jzUHWM
 const LEGACY_BCRYPT_PATTERN = /^\$2[ab]\$(?:0[4-9]|[12]\d|3[01])\$[./A-Za-z0-9]{53}$/;
 const SECRET_PREFIX = "vozeb-pro-secret:v1:";
 const SECRET_CONTEXT = "sub2api-migration-key-hmac:v1";
+const RUNTIME_SECRET_PREFIX = "oceanway-api-key:v1:";
 const SENSITIVE_KEY = /(?:password|secret|token|credential|private[_-]?key|api[_-]?key|cookie|authorization|qr|pay[_-]?url)/i;
 const TECHNICAL_KEY = /^(?:credentials?|proxy|channel|account)_?data$/i;
 
@@ -66,6 +67,23 @@ export function parseArgs(argv) {
     if (args.expectedFingerprint && !/^[a-f0-9]{64}$/i.test(args.expectedFingerprint)) throw new Error("--expected-fingerprint must be a SHA-256 hex digest");
     if (args.mode === "verify" && (args.expectedCount === null || !args.expectedFingerprint)) throw new Error("verify requires --expected-count and --expected-fingerprint from the apply result");
     return args;
+}
+
+export function parsePlanMap(value = process.env.OCEANWAY_SUB2API_PLAN_MAP_JSON) {
+    if (!text(value)?.trim()) return {};
+    let parsed;
+    try {
+        parsed = JSON.parse(String(value));
+    } catch {
+        throw new Error("OCEANWAY_SUB2API_PLAN_MAP_JSON must be a JSON object mapping legacy group IDs to OceanWay plan IDs");
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("OCEANWAY_SUB2API_PLAN_MAP_JSON must be a JSON object");
+    return Object.fromEntries(
+        Object.entries(parsed).map(([groupId, planId]) => {
+            if (!/^\d+$/.test(groupId) || typeof planId !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/.test(planId)) throw new Error(`invalid plan mapping for legacy group ${groupId}`);
+            return [groupId, planId];
+        }),
+    );
 }
 
 export function stableValue(value) {
@@ -122,7 +140,7 @@ function timestamp(value) {
 function sourceStatus(row) {
     const deleted = row.deleted_at || row.deletedAt;
     const status = String(row.status ?? "active").toLowerCase();
-    return deleted || ["disabled", "inactive", "deleted", "banned", "blocked"].includes(status) ? "disabled" : "active";
+    return deleted || ["0", "false", "disabled", "inactive", "deleted", "revoked", "banned", "blocked"].includes(status) ? "disabled" : "active";
 }
 
 function safeUsername(row, sourceId) {
@@ -170,6 +188,30 @@ export function keyFingerprint(value, key = hmacKey()) {
     };
 }
 
+function runtimeEncryptionKey(value = process.env.OCEANWAY_API_KEY_ENCRYPTION_KEY) {
+    const raw = text(value)?.trim() || "";
+    if (/^[a-f0-9]{64}$/i.test(raw)) return Buffer.from(raw, "hex");
+    if (/^[A-Za-z0-9+/]{43}=$/.test(raw)) {
+        const decoded = Buffer.from(raw, "base64");
+        if (decoded.length === 32) return decoded;
+    }
+    throw new Error("OCEANWAY_API_KEY_ENCRYPTION_KEY must be a 32-byte hex or base64 key for live API key migration");
+}
+
+export function encryptRuntimeDeveloperKey(value, encryptionKey = process.env.OCEANWAY_API_KEY_ENCRYPTION_KEY) {
+    const key = Buffer.isBuffer(encryptionKey) ? encryptionKey : runtimeEncryptionKey(encryptionKey);
+    const iv = randomBytes(12);
+    const cipher = createCipheriv("aes-256-gcm", key, iv);
+    const encrypted = Buffer.concat([cipher.update(String(value), "utf8"), cipher.final()]);
+    return `${RUNTIME_SECRET_PREFIX}${iv.toString("base64url")}.${cipher.getAuthTag().toString("base64url")}.${encrypted.toString("base64url")}`;
+}
+
+export function hashRuntimeDeveloperKey(value, pepper = process.env.OCEANWAY_API_KEY_HMAC_PEPPER) {
+    const normalizedPepper = text(pepper)?.trim() || "";
+    if (Buffer.byteLength(normalizedPepper, "utf8") < 32) throw new Error("OCEANWAY_API_KEY_HMAC_PEPPER must contain at least 32 bytes for live API key migration");
+    return createHmac("sha256", normalizedPepper).update(String(value), "utf8").digest("hex");
+}
+
 function metadataFor(table, row) {
     const safe = redactObject(row);
     if (table === "users") {
@@ -212,12 +254,18 @@ function mapApiKeyRow(row) {
         sourceUserId,
         targetUserId: targetUserId(sourceUserId),
         encryptedKey: encryptLegacyKey(rawKey),
+        runtimeEncryptedKey: encryptRuntimeDeveloperKey(rawKey),
+        runtimeHmac: hashRuntimeDeveloperKey(rawKey),
+        runtimeId: `sub2api-key-${sourceId}`,
         fingerprint: keyFingerprint(rawKey),
-        name: (text(row.name) || `迁移 Key ${sourceId}`).slice(0, 180),
-        status: text(row.status) || "unknown",
+        name: (text(row.name) || `迁移 Key ${sourceId}`).slice(0, 80),
+        status: text(row.status) || "active",
+        runtimeStatus: sourceStatus(row),
         expiresAt: timestamp(row.expires_at),
         quota: numeric(row.quota),
         quotaUsed: numeric(row.quota_used),
+        createdAt: timestamp(row.created_at) || new Date().toISOString(),
+        updatedAt: timestamp(row.updated_at) || timestamp(row.created_at) || new Date().toISOString(),
         metadata: metadataFor("api_keys", { ...row, key: undefined }),
     };
 }
@@ -266,22 +314,34 @@ function mapPaymentRow(row) {
     };
 }
 
-function mapSubscriptionRow(row) {
+function mapSubscriptionRow(row, options = {}) {
     const sourceId = integer(row.id);
     const sourceUserId = integer(row.user_id);
     if (sourceId === null || sourceUserId === null) throw new Error("user_subscriptions row has an invalid id or user_id");
+    const legacyGroupId = integer(row.group_id);
+    const planId = legacyGroupId === null ? null : options.planMap?.[String(legacyGroupId)] || null;
+    if (options.requirePlanMapping && !planId) throw new Error(`subscription row ${sourceId} legacy group ${legacyGroupId ?? "missing"} has no OceanWay plan mapping`);
+    const startsAt = timestamp(row.starts_at) || timestamp(row.created_at) || new Date(0).toISOString();
+    const expiresAt = timestamp(row.expires_at);
+    const sourceState = String(row.status ?? "active").toLowerCase();
+    const assignmentStatus = ["canceled", "cancelled", "disabled", "revoked", "deleted"].includes(sourceState) ? "canceled" : expiresAt && Date.parse(expiresAt) <= Date.now() ? "expired" : "active";
     return {
         sourceId,
         sourceUserId,
         targetUserId: targetUserId(sourceUserId),
-        legacyGroupId: integer(row.group_id),
-        startsAt: timestamp(row.starts_at),
-        expiresAt: timestamp(row.expires_at),
+        legacyGroupId,
+        planId,
+        assignmentId: `sub2api-subscription-${sourceId}`,
+        assignmentSourceId: `sub2api-subscription-${sourceId}`,
+        assignmentStatus,
+        startsAt,
+        expiresAt,
         status: text(row.status),
         dailyUsageUsd: numeric(row.daily_usage_usd),
         weeklyUsageUsd: numeric(row.weekly_usage_usd),
         monthlyUsageUsd: numeric(row.monthly_usage_usd),
         metadata: metadataFor("subscriptions", row),
+        assignmentMetadata: JSON.stringify({ legacyGroupId, sourceStatus: text(row.status), dailyUsageUsd: numeric(row.daily_usage_usd), weeklyUsageUsd: numeric(row.weekly_usage_usd), monthlyUsageUsd: numeric(row.monthly_usage_usd) }),
     };
 }
 
@@ -302,12 +362,12 @@ function mapAuthIdentityRow(row) {
     };
 }
 
-export function mapRow(table, row) {
+export function mapRow(table, row, options = {}) {
     if (table === "users") return mapUserRow(row);
     if (table === "api_keys") return mapApiKeyRow(row);
     if (table === "usage_logs") return mapUsageRow(row);
     if (table === "payment_orders") return mapPaymentRow(row);
-    if (table === "subscriptions") return mapSubscriptionRow(row);
+    if (table === "subscriptions") return mapSubscriptionRow(row, options);
     if (table === "auth_identities") return mapAuthIdentityRow(row);
     throw new Error(`unsupported table: ${table}`);
 }
@@ -443,15 +503,35 @@ async function uniqueIdentity(client, row) {
     return { username, email };
 }
 
-async function writeUser(client, row, rowHash, balanceMode) {
+export async function writeUser(client, row, rowHash, balanceMode) {
     const identity = await uniqueIdentity(client, row);
-    const pointsBalance = balanceMode === "source-as-points" ? row.balance : "0";
     await client.query(
         `INSERT INTO vozeb_pro_users (id, username, email, display_name, role, status, plan_id, points_balance, password_hash, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, 'user', $5, 'free', $6::numeric, $7, $8, $9)
-         ON CONFLICT (id) DO UPDATE SET username = EXCLUDED.username, email = EXCLUDED.email, display_name = EXCLUDED.display_name, status = EXCLUDED.status, points_balance = CASE WHEN $10 = 'source-as-points' THEN EXCLUDED.points_balance ELSE vozeb_pro_users.points_balance END, password_hash = CASE WHEN vozeb_pro_users.password_hash = $11 THEN EXCLUDED.password_hash ELSE vozeb_pro_users.password_hash END, updated_at = EXCLUDED.updated_at`,
-        [row.targetId, identity.username, identity.email, row.displayName, row.status, pointsBalance, row.passwordHash || DUMMY_PASSWORD_HASH, row.createdAt, row.updatedAt, balanceMode, DUMMY_PASSWORD_HASH],
+         VALUES ($1, $2, $3, $4, 'user', $5, 'free', 0, $6, $7, $8)
+         ON CONFLICT (id) DO UPDATE SET username = EXCLUDED.username, email = EXCLUDED.email, display_name = EXCLUDED.display_name, status = EXCLUDED.status, password_hash = CASE WHEN vozeb_pro_users.password_hash = $9 THEN EXCLUDED.password_hash ELSE vozeb_pro_users.password_hash END, updated_at = EXCLUDED.updated_at`,
+        [row.targetId, identity.username, identity.email, row.displayName, row.status, row.passwordHash || DUMMY_PASSWORD_HASH, row.createdAt, row.updatedAt, DUMMY_PASSWORD_HASH],
     );
+    if (balanceMode === "source-as-points") {
+        if (!/^-?\d+(?:\.\d{1,2})?$/.test(row.balance)) throw new Error(`users row ${row.sourceId} balance has more than two decimal places; freeze an explicit points conversion before apply`);
+        await client.query(
+            `WITH current_wallet AS (
+                 SELECT points_balance FROM vozeb_pro_users WHERE id = $1 FOR UPDATE
+             ), inserted AS (
+                 INSERT INTO vozeb_pro_point_records
+                    (id, user_id, type, amount, balance_after, permanent_amount, daily_amount, permanent_balance_after, daily_balance_after, description, idempotency_key, created_at)
+                 SELECT $2, $1, 'credit', $3::numeric, current_wallet.points_balance + $3::numeric, $3::numeric, 0, current_wallet.points_balance + $3::numeric, 0,
+                        '旧站余额迁移 opening', $4, $5::timestamptz
+                 FROM current_wallet
+                 ON CONFLICT (id) DO NOTHING
+                 RETURNING balance_after
+             )
+             UPDATE vozeb_pro_users
+             SET points_balance = inserted.balance_after, updated_at = GREATEST(vozeb_pro_users.updated_at, $5::timestamptz)
+             FROM inserted
+             WHERE vozeb_pro_users.id = $1`,
+            [row.targetId, `sub2api-opening-${row.sourceId}`, row.balance, `migration:sub2api:user:${row.sourceId}:opening`, row.updatedAt],
+        );
+    }
     await client.query(
         `INSERT INTO vozeb_pro_legacy_sub2api_users (source_id, target_user_id, source_payload_sha256, source_username, source_email, source_role, source_status, source_balance, source_frozen_balance, source_total_recharged, source_created_at, source_updated_at, password_migration_status, wallet_migration_status, metadata)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8::numeric, $9::numeric, $10::numeric, $11, $12, $13, $14, $15::jsonb)
@@ -466,6 +546,7 @@ function buildValues(rows, fields) {
         (row) =>
             `(${fields
                 .map((field) => {
+                    if (field.literal) return field.literal;
                     values.push(row[field.name]);
                     return `$${values.length}${field.cast ? `::${field.cast}` : ""}`;
                 })
@@ -474,7 +555,7 @@ function buildValues(rows, fields) {
     return { values, placeholders: placeholders.join(", ") };
 }
 
-async function writeMappedRows(client, table, rows) {
+export async function writeMappedRows(client, table, rows) {
     if (!rows.length) return;
     if (table === "api_keys") {
         const built = buildValues(rows, [
@@ -498,6 +579,39 @@ async function writeMappedRows(client, table, rows) {
              VALUES ${built.placeholders}
              ON CONFLICT (source_id) DO UPDATE SET source_payload_sha256 = EXCLUDED.source_payload_sha256, key_ciphertext = EXCLUDED.key_ciphertext, key_hmac = EXCLUDED.key_hmac, key_prefix = EXCLUDED.key_prefix, key_last4 = EXCLUDED.key_last4, name = EXCLUDED.name, source_status = EXCLUDED.source_status, source_expires_at = EXCLUDED.source_expires_at, source_quota = EXCLUDED.source_quota, source_quota_used = EXCLUDED.source_quota_used, metadata = EXCLUDED.metadata`,
             built.values,
+        );
+        const live = buildValues(rows, [
+            { name: "runtimeId" },
+            { name: "targetUserId" },
+            { name: "name" },
+            { name: "keyPrefix" },
+            { name: "keyLast4" },
+            { name: "runtimeHmac" },
+            { name: "runtimeEncryptedKey" },
+            { name: "runtimeStatus" },
+            { name: "expiresAt" },
+            { literal: "'[]'::jsonb" },
+            { literal: "'[]'::jsonb" },
+            { literal: "'migration'" },
+            { name: "sourceId" },
+            { name: "createdAt" },
+            { name: "updatedAt" },
+        ]);
+        await client.query(
+            `INSERT INTO vozeb_pro_developer_api_keys
+                (id, user_id, name, prefix, last_four, secret_hmac, secret_ciphertext, status, expires_at, ip_allowlist, ip_denylist, source, source_id, created_at, updated_at)
+             VALUES ${live.placeholders}
+             ON CONFLICT (source, source_id) WHERE source_id IS NOT NULL AND source_id <> '' DO UPDATE SET
+                user_id = EXCLUDED.user_id,
+                name = EXCLUDED.name,
+                prefix = EXCLUDED.prefix,
+                last_four = EXCLUDED.last_four,
+                secret_hmac = EXCLUDED.secret_hmac,
+                secret_ciphertext = EXCLUDED.secret_ciphertext,
+                status = EXCLUDED.status,
+                expires_at = EXCLUDED.expires_at,
+                updated_at = EXCLUDED.updated_at`,
+            live.values,
         );
         return;
     }
@@ -554,6 +668,8 @@ async function writeMappedRows(client, table, rows) {
         return;
     }
     if (table === "subscriptions") {
+        const unmapped = rows.find((row) => !row.planId);
+        if (unmapped) throw new Error(`subscription row ${unmapped.sourceId} has no OceanWay plan mapping`);
         const built = buildValues(rows, [
             { name: "sourceId" },
             { name: "sourceUserId" },
@@ -573,6 +689,44 @@ async function writeMappedRows(client, table, rows) {
              VALUES ${built.placeholders}
              ON CONFLICT (source_id) DO UPDATE SET source_payload_sha256 = EXCLUDED.source_payload_sha256, legacy_group_id = EXCLUDED.legacy_group_id, starts_at = EXCLUDED.starts_at, expires_at = EXCLUDED.expires_at, source_status = EXCLUDED.source_status, daily_usage_usd = EXCLUDED.daily_usage_usd, weekly_usage_usd = EXCLUDED.weekly_usage_usd, monthly_usage_usd = EXCLUDED.monthly_usage_usd, metadata = EXCLUDED.metadata`,
             built.values,
+        );
+        const assignments = buildValues(rows, [
+            { name: "assignmentId" },
+            { name: "targetUserId" },
+            { name: "planId" },
+            { name: "assignmentStatus" },
+            { literal: "'system'" },
+            { name: "assignmentSourceId" },
+            { name: "startsAt" },
+            { name: "expiresAt" },
+            { name: "assignmentMetadata", cast: "jsonb" },
+            { name: "startsAt" },
+            { name: "startsAt" },
+        ]);
+        await client.query(
+            `INSERT INTO vozeb_pro_user_plan_assignments
+                (id, user_id, plan_id, status, source, source_id, starts_at, ends_at, metadata, created_at, updated_at)
+             VALUES ${assignments.placeholders}
+             ON CONFLICT (source, source_id) WHERE source_id IS NOT NULL AND source_id <> '' DO UPDATE SET
+                user_id = EXCLUDED.user_id,
+                plan_id = EXCLUDED.plan_id,
+                status = EXCLUDED.status,
+                starts_at = EXCLUDED.starts_at,
+                ends_at = EXCLUDED.ends_at,
+                metadata = EXCLUDED.metadata,
+                updated_at = EXCLUDED.updated_at`,
+            assignments.values,
+        );
+        await client.query(
+            `UPDATE vozeb_pro_users AS target
+             SET plan_id = selected.plan_id, updated_at = GREATEST(target.updated_at, selected.starts_at)
+             FROM (
+                 SELECT DISTINCT ON (user_id) user_id, plan_id, starts_at
+                 FROM vozeb_pro_user_plan_assignments
+                 WHERE source = 'system' AND status = 'active' AND (ends_at IS NULL OR ends_at > now())
+                 ORDER BY user_id, starts_at DESC, id DESC
+             ) AS selected
+             WHERE target.id = selected.user_id`,
         );
         return;
     }
@@ -608,15 +762,19 @@ async function targetFingerprint(pool, table) {
     return { count: result.rowCount || 0, fingerprint: hash.digest("hex") };
 }
 
-async function processInput(config, pool) {
-    const reader = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+export async function processInput(config, pool, input = process.stdin) {
     const sourceHash = createHash("sha256");
     const fingerprintHash = createHash("sha256");
     let count = 0;
     let client;
+    let reader;
     const mappedBatch = [];
     if (pool) client = await pool.connect();
     if (client) await client.query("BEGIN");
+    // Do not attach readline before the asynchronous database connection is
+    // ready. A short piped NDJSON stream can otherwise emit its complete data
+    // and EOF while connect() is pending, leaving apply mode waiting forever.
+    reader = readline.createInterface({ input, crlfDelay: Infinity });
     try {
         for await (const line of reader) {
             if (!line.trim()) continue;
@@ -634,7 +792,7 @@ async function processInput(config, pool) {
             updateFingerprint(fingerprintHash, sourceId, rowHash);
             count += 1;
             if (config.mode === "apply") {
-                const mapped = mapRow(config.table, raw);
+                const mapped = mapRow(config.table, raw, { planMap: config.planMap, requirePlanMapping: config.table === "subscriptions" });
                 if (config.table === "users") await writeUser(client, mapped, rowHash, config.balanceMode);
                 else mappedBatch.push({ ...mapped, rowHash, keyHmac: mapped.fingerprint?.hmac, keyPrefix: mapped.fingerprint?.prefix, keyLast4: mapped.fingerprint?.last4, metadata: JSON.stringify(mapped.metadata) });
                 if (count % config.batchSize === 0) {
@@ -664,7 +822,7 @@ async function processInput(config, pool) {
         throw error;
     } finally {
         client?.release();
-        reader.close();
+        reader?.close();
     }
 }
 
@@ -688,6 +846,7 @@ export async function run(argv = process.argv.slice(2)) {
         return;
     }
     const config = parseArgs(argv);
+    config.planMap = config.table === "subscriptions" && config.mode !== "verify" ? parsePlanMap() : {};
     config.runId ||= `sub2api-migration-${new Date().toISOString().replace(/[-:.TZ]/g, "")}`;
     const pool = config.mode === "dry-run" ? null : new Pool({ connectionString: process.env.DATABASE_URL, max: 2 });
     try {

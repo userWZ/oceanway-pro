@@ -5,9 +5,9 @@ description: VOZEB PRO 当前版本需要人工或真实环境确认的事项
 
 # 待测试
 
-- OceanWay 单体运行时 R0 已开始实施：新 Session Cookie 为 `oceanway_session`，登录、注册和退出会清除旧产品 Cookie，且不会读取旧 Session；`/models` 已改为调用同源 `/api/developer/models`，目录直接来自本项目管理员配置的可用逻辑模型/new-api 绑定，只公开 OceanWay 模型、能力、参数和积分摘要。当前仍是本地候选，尚未实现正式用户 Key、完整用量/套餐/账本迁移，也未访问真实旧库、部署或关闭旧服务。
+- OceanWay 单体运行时 R0–R2 已形成本地候选：新 Session Cookie 为 `oceanway_session`；`/models`、`/keys`、`/usage` 只调用同源 `/api/developer/**`；本项目承载模型目录、用户 Key 与用量查询，原 `/api/retail/portal/**` 及其 adapter/客户端/契约运行时已退役。旧 Key Apply 可写入正式 Key 表并按原值认证；旧历史 Token 与成本可由当前用户查询，但成本标记为“旧站原始计量”，不会冒充新积分；旧订单也会作为只读历史订单进入用户订单记录。隔离 PostgreSQL 合成用户已完成原密码登录、原 Key、余额 opening、套餐映射、用量和历史订单的首次/重复 Apply 与 fingerprint Verify。仍未冻结冻结余额/高精度余额换算、未终态订单责任和公开 new-api 原 Key 调用闭环，也未读取真实旧库、部署或关闭旧服务。
 
-- 早期 sub2api 隔离演练曾把六类数据导入历史表并验证幂等，但该历史表不是最终运行时模型。其行数、余额单位和 reset-required 结论只能作为迁移输入证据；正式迁移必须按 `OCEANWAY-RUNTIME-CUTOVER-01` 重新映射到 OceanWay 用户、Key、追加式账本、套餐与用量域。
+- 早期 sub2api 隔离演练曾把六类数据导入历史表并验证幂等；R2 已让历史用量、历史订单成为 OceanWay 同源只读查询输入，并让旧 Key 可进入正式 Key 表。opening entry 与 Group→套餐映射只在源余额精度符合当前积分策略且存在显式映射时执行，超出精度会安全拒绝；其行数、余额单位和 reset-required 结论继续只作为迁移输入证据。正式迁移必须按 `OCEANWAY-RUNTIME-CUTOVER-01` 完成冻结余额换算、未终态订单责任和公开 new-api 原 Key 调用验收。
 
 - 组件候选 R3 在 `/components` 实验室新增 `OceanPromptCard`、`OceanPromptDetail` 和 `OceanMediaBrowser`：组件仅接收 view model 与 callbacks，覆盖多模态轨道、键盘操作、loading/empty/error 状态，以及 reduced-motion/transparency/forced-colors 回退。仍需人工确认 Prompt/Media 的视觉层级、窄屏键盘操作和页面 adapter 接入，不代表页面迁移或正式验收。
 

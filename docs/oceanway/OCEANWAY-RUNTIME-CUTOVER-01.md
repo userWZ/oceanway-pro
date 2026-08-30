@@ -54,11 +54,19 @@ Identity Bridge。
 实现与安全证据见 `OCEANWAY-DEVELOPER-KEYS-R1.md`。R1 只完成新站自身 Key 运行时，
 不代表旧 Key 已导入或真实用户已验证。
 
-### R2：本地用量与经济域
+### R2：本地用量与经济域（用量/Key 迁移接线已形成候选）
 
-- 固定追加式余额 opening entry、套餐权益快照、订阅和旧订单责任映射；
-- 建立用户可查询的 API/网页统一用量事实与 `/api/developer/usage`；
-- `/usage` 移除 Retail adapter。
+- 已建立 `/api/developer/usage`，以当前 Session 用户查询网页积分流水和已导入的旧站历史
+  用量；旧站成本使用 `LEGACY_CREDIT`，不冒充当前积分；
+- `/usage` 已移除 Retail adapter，旧 `/api/retail/portal/**` 运行时已退役；
+- 迁移 Apply 可把旧 Key 同时写入正式 Key 表，原值可按新 HMAC 认证和显式取回；
+- 余额 opening entry、显式套餐映射、只读历史订单投影已在隔离 PostgreSQL 合成用户上完成
+  首次 Apply、重复 Apply 与 fingerprint Verify；原密码登录、Key 列表/取回、余额、套餐和
+  历史用量 API 已实测通过。
+- 仍需冻结冻结余额与高精度余额换算、旧非终态订单增量责任，以及公开 new-api 网关的原 Key
+  调用闭环。
+
+实现与边界证据见 `OCEANWAY-DEVELOPER-USAGE-R2.md`。
 
 ### R3：迁移器与生产切换
 

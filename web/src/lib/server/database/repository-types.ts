@@ -353,6 +353,8 @@ export type AuditLogRecord = {
 export type BillingOrderRecord = {
     id: string;
     orderNo: string;
+    isLegacy?: boolean;
+    legacySourceId?: string;
     productId?: string;
     userId?: string;
     userAccountId?: string;

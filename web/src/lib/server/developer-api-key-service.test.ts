@@ -1,9 +1,10 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { authenticateDeveloperApiKey, createDeveloperApiKeyForUser, DeveloperApiKeyServiceError, listDeveloperApiKeysForUser, revealDeveloperApiKeyForUser, revokeDeveloperApiKeyForUser } from "./developer-api-key-service";
+import { encryptDeveloperApiKey, hashDeveloperApiKey } from "./developer-api-key-crypto";
 
 let dataDir = "";
 
@@ -50,5 +51,38 @@ describe("developer API Key service", () => {
         vi.stubEnv("OCEANWAY_API_KEY_HMAC_PEPPER", "");
         await expect(createDeveloperApiKeyForUser("user-one", { name: "测试", expires_at: null })).rejects.toEqual(expect.objectContaining<Partial<DeveloperApiKeyServiceError>>({ status: 503, code: "key_security_unavailable" }));
         await expect(listDeveloperApiKeysForUser("user-one")).resolves.toEqual([]);
+    });
+
+    it("accepts a migrated legacy Key by its original value without requiring an ow_ prefix", async () => {
+        const secret = "sk-legacy-original-value";
+        const now = new Date().toISOString();
+        await writeFile(
+            join(dataDir, "developer-api-keys.json"),
+            JSON.stringify({
+                version: 1,
+                keys: [
+                    {
+                        id: "sub2api-key-1",
+                        userId: "sub2api-user-1",
+                        name: "迁移 Key",
+                        prefix: secret.slice(0, 12),
+                        lastFour: secret.slice(-4),
+                        secretHmac: hashDeveloperApiKey(secret),
+                        secretCiphertext: encryptDeveloperApiKey(secret),
+                        status: "active",
+                        ipAllowlist: [],
+                        ipDenylist: [],
+                        source: "migration",
+                        sourceId: "1",
+                        createdAt: now,
+                        updatedAt: now,
+                    },
+                ],
+            }),
+            "utf8",
+        );
+
+        await expect(authenticateDeveloperApiKey(secret)).resolves.toEqual({ keyId: "sub2api-key-1", userId: "sub2api-user-1" });
+        await expect(revealDeveloperApiKeyForUser("sub2api-user-1", "sub2api-key-1")).resolves.toEqual({ key_id: "sub2api-key-1", secret });
     });
 });
