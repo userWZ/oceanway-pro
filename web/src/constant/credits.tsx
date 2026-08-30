@@ -40,8 +40,18 @@ function modelCreditCost(modelCosts: Record<string, number> | ModelCreditCost[] 
 
 export function formatCreditAmount(value: number) {
     const numberValue = Number(value);
-    if (!Number.isFinite(numberValue)) return "0";
-    return numberValue.toLocaleString("zh-CN", { maximumFractionDigits: 2 });
+    if (!Number.isFinite(numberValue)) return "0.00";
+    return numberValue.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/**
+ * Ledger rows must not hide a valid sub-cent debit as `0.00`. Wallet totals
+ * still use formatCreditAmount so the global balance remains easy to scan.
+ */
+export function formatCreditRecordAmount(value: number) {
+    const numberValue = Number(value);
+    if (!Number.isFinite(numberValue)) return "0.00";
+    return numberValue.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 8 });
 }
 
 export function requestCreditCost(options: { apiSource?: "system" | "custom"; modelPointCosts?: Record<string, number>; modelCosts?: ModelCreditCost[]; model: string; count?: string | number } & CreditCostOptions) {
@@ -49,7 +59,7 @@ export function requestCreditCost(options: { apiSource?: "system" | "custom"; mo
     const count = Math.max(1, Math.floor(Math.abs(Number(options.count)) || 1));
     const parameterMultiplier = generationParameterMultiplier(options);
     const cost = modelCreditCost(options.modelPointCosts || options.modelCosts, options.model) * count * parameterMultiplier;
-    return Number.isFinite(cost) ? Number(Math.max(0, cost).toFixed(2)) : 0;
+    return Number.isFinite(cost) ? Number(Math.max(0, cost).toFixed(8)) : 0;
 }
 
 type CreditCostOptions = {

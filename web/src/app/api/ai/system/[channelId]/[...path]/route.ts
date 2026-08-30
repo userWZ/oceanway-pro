@@ -23,6 +23,7 @@ import { authorizedWorkerUserId } from "@/lib/server/maintenance-auth";
 import { authorizeGenerationMediaProxyRequest } from "@/lib/server/generation-media-access";
 import { userOwnsGenerationUpstreamTask } from "@/lib/server/generation-task-authorization";
 import { authorizeSystemAiProxyRequest } from "@/lib/server/system-ai-proxy-policy";
+import { developerApiKeyId } from "@/lib/server/developer-api-context";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -66,7 +67,9 @@ export async function DELETE(request: Request, context: RouteContext) {
 
 async function proxySystemRequest(request: Request, context: RouteContext) {
     const currentUser = await getCurrentUser();
-    const userId = currentUser?.id || authorizedWorkerUserId(request);
+    const workerUserId = authorizedWorkerUserId(request);
+    const userId = currentUser?.id || workerUserId;
+    const apiKeyId = workerUserId ? developerApiKeyId(request.headers) : "";
     if (!userId) return NextResponse.json({ error: "请先登录" }, { status: 401 });
 
     const { channelId, path } = await context.params;
@@ -175,7 +178,13 @@ async function proxySystemRequest(request: Request, context: RouteContext) {
     };
     if (pointsRequest) {
         try {
-            pointsResult = await consumeUserPoints(userId, access.logicalModelId, pointsRequest.amount, pointsRequest.usageKind, pointsIdempotencyKey, requestFingerprint);
+            pointsResult = apiKeyId
+                ? await consumeUserPoints(userId, access.logicalModelId, pointsRequest.amount, pointsRequest.usageKind, pointsIdempotencyKey, requestFingerprint, { source: "api", developerApiKeyId: apiKeyId })
+                : await consumeUserPoints(userId, access.logicalModelId, pointsRequest.amount, pointsRequest.usageKind, pointsIdempotencyKey, requestFingerprint);
+            if (pointsResult?.applied === false) {
+                pointsSettled = true;
+                return NextResponse.json({ error: "该幂等请求已处理，不会再次发送上游" }, { status: 409, headers: responseHeaders(new Headers(), pointsResult) });
+            }
         } catch (error) {
             if (isQuotaExceededError(error)) return NextResponse.json({ error: error.message }, { status: error.status });
             if (isAuthInputError(error)) return NextResponse.json({ error: error.message }, { status: error.status });

@@ -133,6 +133,11 @@ describe("PostgreSQL schema lifecycle", () => {
         expect(tableNames).toHaveLength(60);
         expect(tableNames.every((name) => name.startsWith("vozeb_pro_"))).toBe(true);
         expect(tableNames).toContain("vozeb_pro_developer_api_keys");
+        expect(ddl).toContain("points_balance numeric(24, 8) NOT NULL DEFAULT 0");
+        expect(ddl).toContain("ALTER TABLE vozeb_pro_point_records ALTER COLUMN amount TYPE numeric(24, 8)");
+        expect(ddl).toContain("developer_api_key_id text REFERENCES vozeb_pro_developer_api_keys(id) ON DELETE SET NULL");
+        expect(ddl).toContain("CREATE INDEX IF NOT EXISTS vozeb_pro_point_records_developer_api_key_idx");
+        expect(ddl).toContain("ALTER TABLE vozeb_pro_billing_orders ALTER COLUMN points_amount TYPE numeric(24, 8)");
         expect(tableNames).not.toContain("vozeb_pro_check_ins");
         expect(ddl).toContain("DROP TABLE IF EXISTS vozeb_pro_check_ins");
         expect(ddl).not.toContain("20260731_generation_task_recovery");

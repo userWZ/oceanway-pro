@@ -1,7 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { PassThrough } from "node:stream";
 
-import { canonicalize, decryptLegacyKey, encryptLegacyKey, encryptRuntimeDeveloperKey, hashRuntimeDeveloperKey, keyFingerprint, mapRow, parsePlanMap, processInput, redactObject, sourceRowHash, targetUserId, writeMappedRows, writeUser } from "./sub2api-migration.mjs";
+import {
+    canonicalize,
+    decryptLegacyKey,
+    encryptLegacyKey,
+    encryptRuntimeDeveloperKey,
+    hashRuntimeDeveloperKey,
+    keyFingerprint,
+    mapRow,
+    parsePlanMap,
+    processInput,
+    redactObject,
+    sourceRowHash,
+    targetUserId,
+    writeMappedRows,
+    writeUser,
+} from "./sub2api-migration.mjs";
 
 describe("sub2api migration mapping", () => {
     it("does not lose a short NDJSON pipe while the apply database connection is opening", async () => {
@@ -30,6 +45,42 @@ describe("sub2api migration mapping", () => {
 
         expect(result.count).toBe(1);
         expect(calls.some((call) => call.sql.includes("INSERT INTO vozeb_pro_users"))).toBe(true);
+        expect(result.classifications).toMatchObject({ "password:reset-required": 1, "frozen-balance:zero": 1 });
+    });
+
+    it("makes dry-run validate rows and reports cutover classifications", async () => {
+        const input = new PassThrough();
+        input.end(`${JSON.stringify({ id: 42, username: "demo", balance: "-0.25", frozen_balance: "0.10", password_hash: "$2a$10$N9qo8uLOickgx2ZMRZoMye8fOsiTWZqYtkxvXkKm8BMzjT7t/vIdq" })}\n`);
+
+        const result = await processInput({ table: "users", mode: "dry-run", batchSize: 500, runId: "dry-run", balanceMode: "snapshot-only", planMap: {} }, null, input);
+
+        expect(result.classifications).toEqual({ "password:compatible-bcrypt": 1, "account:active": 1, "frozen-balance:nonzero": 1, "balance:negative": 1 });
+    });
+
+    it("reports every unmapped subscription in dry-run while keeping apply fail-closed", async () => {
+        const dryRunInput = new PassThrough();
+        dryRunInput.end(`${JSON.stringify({ id: 1, user_id: 42, group_id: 7, status: "active" })}\n${JSON.stringify({ id: 2, user_id: 42, group_id: 9, status: "active" })}\n`);
+
+        const result = await processInput({ table: "subscriptions", mode: "dry-run", batchSize: 500, runId: "subscription-audit", balanceMode: "snapshot-only", planMap: { 7: "creator" } }, null, dryRunInput);
+
+        expect(result.count).toBe(2);
+        expect(result.classifications).toMatchObject({ "subscription:mapped": 1, "subscription:unmapped": 1 });
+
+        const applyInput = new PassThrough();
+        applyInput.end(`${JSON.stringify({ id: 2, user_id: 42, group_id: 9, status: "active" })}\n`);
+        const client = { query: async () => ({ rows: [], rowCount: 0 }), release: () => undefined };
+        const pool = { connect: async () => client, query: async () => ({ rows: [], rowCount: 0 }) };
+        await expect(processInput({ table: "subscriptions", mode: "apply", batchSize: 500, runId: "subscription-apply", balanceMode: "snapshot-only", planMap: { 7: "creator" } }, pool, applyInput)).rejects.toThrow(/no OceanWay plan mapping/);
+    });
+
+    it("rejects malformed numeric source facts instead of silently turning them into zero", async () => {
+        const input = new PassThrough();
+        input.end(`${JSON.stringify({ id: 1, username: "bad-balance", balance: "not-a-number" })}\n${JSON.stringify({ id: 2, username: "valid", balance: "0.000000000000000001" })}\n`);
+        const result = await processInput({ table: "users", mode: "dry-run", batchSize: 500, runId: "numeric-audit", balanceMode: "snapshot-only", planMap: {} }, null, input);
+
+        expect(result.count).toBe(2);
+        expect(result.rejected).toEqual([{ sourceId: "1", reason: "source numeric value is invalid" }]);
+        expect(result.classifications).toMatchObject({ "password:reset-required": 1, "account:active": 1, "balance:nonnegative": 1 });
     });
 
     it("canonicalizes object key order without numeric coercion", () => {
@@ -56,7 +107,19 @@ describe("sub2api migration mapping", () => {
         process.env.OCEANWAY_API_KEY_HMAC_PEPPER = pepper;
         process.env.VOZEB_PRO_ENCRYPTION_KEY = "legacy-snapshot-key";
         const rawKey = "sk-legacy-key-value";
-        const mapped = mapRow("api_keys", { id: 9, user_id: 42, key: rawKey, name: "旧 Key", status: "active", quota: "100", quota_used: "12.5" });
+        const mapped = mapRow("api_keys", {
+            id: 9,
+            user_id: 42,
+            key: rawKey,
+            name: "旧 Key",
+            status: "active",
+            quota: "100",
+            quota_used: "12.5",
+            ip_whitelist: "203.0.113.0/24, 198.51.100.8",
+            ip_blacklist: '["203.0.113.9"]',
+            rate_limit: 45,
+            concurrent_limit: 3,
+        });
 
         const { decryptDeveloperApiKey, hashDeveloperApiKey } = await import("../src/lib/server/developer-api-key-crypto.ts");
         expect(mapped.runtimeId).toBe("sub2api-key-9");
@@ -64,6 +127,9 @@ describe("sub2api migration mapping", () => {
         expect(decryptDeveloperApiKey(mapped.runtimeEncryptedKey)).toBe(rawKey);
         expect(mapped.runtimeHmac).toBe(hashDeveloperApiKey(rawKey));
         expect(mapped.targetUserId).toBe("sub2api-user-42");
+        expect(JSON.parse(mapped.ipAllowlist)).toEqual(["203.0.113.0/24", "198.51.100.8"]);
+        expect(JSON.parse(mapped.ipDenylist)).toEqual(["203.0.113.9"]);
+        expect(mapped).toMatchObject({ requestsPerMinute: 45, maxConcurrency: 3 });
         expect(mapped.metadata.key).toBeUndefined();
     });
 
@@ -77,20 +143,21 @@ describe("sub2api migration mapping", () => {
         process.env.OCEANWAY_API_KEY_HMAC_PEPPER = "oceanway-migration-pepper-".repeat(2);
         process.env.VOZEB_PRO_ENCRYPTION_KEY = "legacy-snapshot-key";
         const rawKey = "sk-live-after-migration";
-        const mapped = mapRow("api_keys", { id: 10, user_id: 42, key: rawKey, name: "迁移 Key", status: "active", quota: "100", quota_used: "12.5" });
+        const mapped = mapRow("api_keys", { id: 10, user_id: 42, key: rawKey, name: "迁移 Key", status: "active", quota: "100", quota_used: "12.5", requests_per_minute: 90, max_concurrency: 6 });
         const calls = [];
-        await writeMappedRows(
-            { query: async (sql, values) => (calls.push({ sql, values }), { rows: [], rowCount: 0 }) },
-            "api_keys",
-            [{ ...mapped, rowHash: sourceRowHash({ id: 10 }), keyHmac: mapped.fingerprint.hmac, keyPrefix: mapped.fingerprint.prefix, keyLast4: mapped.fingerprint.last4, metadata: JSON.stringify(mapped.metadata) }],
-        );
+        await writeMappedRows({ query: async (sql, values) => (calls.push({ sql, values }), { rows: [], rowCount: 0 }) }, "api_keys", [
+            { ...mapped, rowHash: sourceRowHash({ id: 10 }), keyHmac: mapped.fingerprint.hmac, keyPrefix: mapped.fingerprint.prefix, keyLast4: mapped.fingerprint.last4, metadata: JSON.stringify(mapped.metadata) },
+        ]);
 
         expect(calls).toHaveLength(2);
         expect(calls[1].sql).toContain("INSERT INTO vozeb_pro_developer_api_keys");
         expect(calls[1].sql).toContain("ON CONFLICT (source, source_id)");
+        expect(calls[1].sql).toContain("requests_per_minute = EXCLUDED.requests_per_minute");
         expect(JSON.stringify(calls)).not.toContain(rawKey);
         expect(calls[1].values).toContain("sub2api-key-10");
         expect(calls[1].values).toContain("sub2api-user-42");
+        expect(calls[1].values).toContain(90);
+        expect(calls[1].values).toContain(6);
     });
 
     it("maps users without exposing unsupported password hashes or converting balances", () => {
@@ -116,10 +183,47 @@ describe("sub2api migration mapping", () => {
         expect(calls.find((call) => call.sql.includes("INSERT INTO vozeb_pro_users")).sql).not.toContain("points_balance = CASE");
     });
 
-    it("refuses to round a legacy balance silently", async () => {
+    it("migrates an eight-decimal legacy balance without rounding", async () => {
         const mapped = mapRow("users", { id: 42, username: "demo", balance: "12.34567890" });
+        const calls = [];
+        const client = { query: async (sql, values) => (calls.push({ sql, values }), { rows: [], rowCount: 0 }) };
+        await writeUser(client, mapped, sourceRowHash({ id: 42 }), "source-as-points");
+
+        expect(calls.find((call) => call.sql.includes("point_records")).values).toContain("12.34567890");
+    });
+
+    it("fails closed when a repeated apply changes the prior financial snapshot", async () => {
+        const mapped = mapRow("users", { id: 42, username: "demo", balance: "13.00", frozen_balance: "0", total_recharged: "20" });
+        const client = {
+            query: async (sql) => {
+                if (sql.includes("SELECT source_balance")) return { rows: [{ source_balance: "12.00", source_frozen_balance: "0", source_total_recharged: "20" }], rowCount: 1 };
+                return { rows: [], rowCount: 0 };
+            },
+        };
+        await expect(writeUser(client, mapped, sourceRowHash({ id: 42, balance: "13.00" }), "source-as-points")).rejects.toThrow(/changed financial snapshot/);
+    });
+
+    it("keeps Apply in one transaction when a later row is invalid", async () => {
+        const input = new PassThrough();
+        input.end(`${JSON.stringify({ id: 1, username: "valid", balance: "1" })}\n${JSON.stringify({ id: 2, username: "invalid", balance: "not-a-number" })}\n`);
+        const calls = [];
+        const client = {
+            query: async (sql, values) => {
+                calls.push({ sql, values });
+                return { rows: [], rowCount: 0 };
+            },
+            release: () => undefined,
+        };
+        const pool = { connect: async () => client, query: async () => ({ rows: [], rowCount: 0 }) };
+        await expect(processInput({ table: "users", mode: "apply", batchSize: 1, runId: "atomic-apply", balanceMode: "snapshot-only", planMap: {} }, pool, input)).rejects.toThrow(/source numeric value is invalid/);
+        expect(calls.some((call) => call.sql === "COMMIT")).toBe(false);
+        expect(calls.some((call) => call.sql === "ROLLBACK")).toBe(true);
+    });
+
+    it("refuses to truncate a legacy balance beyond eight decimal places", async () => {
+        const mapped = mapRow("users", { id: 42, username: "demo", balance: "12.345678901" });
         const client = { query: async () => ({ rows: [], rowCount: 0 }) };
-        await expect(writeUser(client, mapped, sourceRowHash({ id: 42 }), "source-as-points")).rejects.toThrow(/more than two decimal places/);
+        await expect(writeUser(client, mapped, sourceRowHash({ id: 42 }), "source-as-points")).rejects.toThrow(/exceeds the supported eight decimal places/);
     });
 
     it("accepts the legacy bcrypt format without placing it in redacted metadata", () => {

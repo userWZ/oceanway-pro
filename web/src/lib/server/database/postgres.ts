@@ -93,6 +93,7 @@ const POSTGRES_SCHEMA_OBJECTS = [
     "point_records_user_created_idx",
     "point_records_idempotency_idx",
     "point_records_refund_source_idx",
+    "point_records_developer_api_key_idx",
     "daily_plan_point_wallets_assignment_idx",
     "billing_products_plan_idx",
     "billing_products_enabled_idx",

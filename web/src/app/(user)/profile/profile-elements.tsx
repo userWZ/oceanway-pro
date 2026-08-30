@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Button, Input, Pagination, Select, Tag } from "antd";
 import { CreditCard, History, ReceiptText, RefreshCw, Save, ShieldCheck, TicketPercent, UserCircle, UserPlus, WalletCards } from "lucide-react";
 
-import { CreditSymbol, formatCreditAmount } from "@/constant/credits";
+import { CreditSymbol, formatCreditAmount, formatCreditRecordAmount } from "@/constant/credits";
 import { BillingPlanGrid } from "@/components/billing/billing-plan-grid";
 import { CompactEmptyState } from "@/components/compact-empty-state";
 import { OceanContentCard, OceanGlassCard, OceanLoadingShell, OceanUtilityControl } from "@/components/ocean";
@@ -263,7 +263,7 @@ export function RecordList({ records }: { records: PointRecord[] }) {
                             </div>
                             <Tag color={positive ? "green" : "red"} className="m-0 shrink-0">
                                 {positive ? "+" : ""}
-                                {formatCreditAmount(record.amount)}
+                                {formatCreditRecordAmount(record.amount)}
                             </Tag>
                         </div>
                         <div className={styles.recordBalance}>余额 {formatCreditAmount(record.balanceAfter)}</div>

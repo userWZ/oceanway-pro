@@ -187,6 +187,8 @@ export type PointRecord = {
     dailyBalanceAfter: number;
     description: string;
     model?: string;
+    requestSource?: "web" | "api";
+    developerApiKeyId?: string;
     idempotencyKey?: string;
     requestFingerprint?: string;
     sourceRecordId?: string;

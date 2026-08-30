@@ -402,6 +402,8 @@ export type PublicPointRecord = {
     dailyBalanceAfter: number;
     description: string;
     model?: string;
+    requestSource?: "web" | "api";
+    developerApiKeyId?: string;
     idempotencyKey?: string;
     sourceRecordId?: string;
     sourceDate?: string;

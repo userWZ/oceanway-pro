@@ -1,4 +1,5 @@
 import { getAuthSettings, type AuthSettings, type LogicalModelCapability, type LogicalModelCapabilityProfile } from "@/lib/auth/store";
+import { pointAmountDecimalText } from "@/lib/auth/store-normalizers";
 import { resolveConfiguredModelPointCost } from "@/lib/model-point-cost";
 import { resolveLogicalModel } from "@/lib/server/logical-model-router";
 import type { DeveloperModelCapability, DeveloperModelPage, DeveloperPublicModel } from "@/integrations/oceanway/developer-contracts";
@@ -32,8 +33,8 @@ function publicModel(settings: AuthSettings, model: AuthSettings["logicalModels"
         capabilities: publicCapabilities(model.capability, resolved?.capabilityProfile),
         status: "available",
         parameter_schema: publicParameters(resolved?.capabilityProfile),
-        pricing_summary: `${points} 积分/次，最终消耗以提交前确认和实际结算为准`,
-        points_per_request: String(points),
+        pricing_summary: `${pointAmountDecimalText(points)} 积分/次，最终消耗以提交前确认和实际结算为准`,
+        points_per_request: pointAmountDecimalText(points),
     };
 }
 

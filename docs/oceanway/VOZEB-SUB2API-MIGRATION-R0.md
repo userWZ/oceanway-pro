@@ -17,15 +17,17 @@
 入口为 `web/scripts/sub2api-migration.mjs`，包装命令为：
 
 ```bash
-pnpm migrate:sub2api -- --table users --mode dry-run
+pnpm --dir web run migrate:sub2api --table users --mode dry-run
 ```
 
 `dry-run` 和 `apply` 从标准输入读取经过显式列白名单的 NDJSON；金额、额度、成本和 Token 数量先转为字符串，再写入 PostgreSQL `numeric`/`bigint`。Key 使用目标 `VOZEB_PRO_ENCRYPTION_KEY` 以 AES-256-GCM 加密，同时保存 HMAC、前缀和末四位，数据库中没有明文 Key。元数据递归移除 password、token、secret、credential、authorization、二维码、支付地址和技术实体字段。
 
+当前迁移器对旧余额、Key quota、订单金额和历史成本使用无固定 scale 的 PostgreSQL `numeric` 历史列，避免把源值静默舍入为两位或八位；只有明确选择 `--balance-mode source-as-points` 时，写入可消费 OceanWay 积分的 opening entry 才要求源余额不超过八位小数。格式非法的数值不会再被当作 `0`，dry-run 会记录脱敏的 `rejected` 行，apply 直接失败关闭。
+
 `verify` 不重新读取仍可能变化的在线源，而是使用 `apply` 输出的行数与 SHA-256 指纹核对目标历史表：
 
 ```bash
-pnpm migrate:sub2api -- --table usage_logs --mode verify \
+pnpm --dir web run migrate:sub2api --table usage_logs --mode verify \
   --expected-count <apply-count> \
   --expected-fingerprint <apply-fingerprint>
 ```
@@ -72,6 +74,10 @@ pnpm migrate:sub2api -- --table usage_logs --mode verify \
 4. 订阅/Group 商业语义到 Product、SKU、权益快照的逐条映射；订单、支付、退款的责任边界和切换增量协议。
 5. 全历史用量的用户可见展示、90 天热数据与更早加密归档的存储策略、校验和及保留期限。
 6. 独立 Testing/Operations 对备份、恢复、监控、回滚和切换窗口的批准；生产旧库只读审计、明文 Key 短暂处理和最终增量均需当次授权。
+
+迁移器当前还会把每行归类为密码兼容/需恢复、账号状态、冻结或负余额、Key 状态/过期、API/网页用量、订阅映射和订单终态；订阅 dry-run 会完整统计未映射 Group，Apply 对任何未映射记录 fail-closed。生产切换必须确认 `rejected` 为空，并抽样用旧 Key 调用 `/v1/models` 与代表性生成入口。
+
+界面层的“全局两位小数”只适用于钱包、套餐和看板汇总；个人中心单笔积分流水、开发者用量和迁移校验保留原始十进制（最多八位显示，历史表不设固定 scale）。这不是把旧金额四舍五入后再迁移。
 
 ## 当前结论
 

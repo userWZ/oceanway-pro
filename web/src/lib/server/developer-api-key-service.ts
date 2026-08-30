@@ -89,7 +89,14 @@ export async function authenticateDeveloperApiKey(secretValue: string) {
     const at = new Date().toISOString();
     if (getDatabaseProvider() === "postgres") await touchPostgres(record.id, at);
     else await touchFile(record.id, at);
-    return { keyId: record.id, userId: record.userId };
+    return {
+        keyId: record.id,
+        userId: record.userId,
+        ipAllowlist: [...record.ipAllowlist],
+        ipDenylist: [...record.ipDenylist],
+        requestsPerMinute: record.requestsPerMinute,
+        maxConcurrency: record.maxConcurrency,
+    };
 }
 
 function toPublicKey(record: DeveloperApiKeyRecord, now: number): DeveloperApiKey {

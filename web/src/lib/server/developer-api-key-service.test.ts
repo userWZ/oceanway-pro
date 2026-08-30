@@ -32,7 +32,7 @@ describe("developer API Key service", () => {
         expect(JSON.stringify(listed)).not.toContain(created.secret);
         expect(stored).not.toContain(created.secret);
         await expect(revealDeveloperApiKeyForUser("user-one", created.id)).resolves.toEqual({ key_id: created.id, secret: created.secret });
-        await expect(authenticateDeveloperApiKey(created.secret)).resolves.toEqual({ keyId: created.id, userId: "user-one" });
+        await expect(authenticateDeveloperApiKey(created.secret)).resolves.toEqual({ keyId: created.id, userId: "user-one", ipAllowlist: [], ipDenylist: [], requestsPerMinute: undefined, maxConcurrency: undefined });
     });
 
     it("isolates owners and makes a revoked Key disappear and stop authenticating", async () => {
@@ -82,7 +82,7 @@ describe("developer API Key service", () => {
             "utf8",
         );
 
-        await expect(authenticateDeveloperApiKey(secret)).resolves.toEqual({ keyId: "sub2api-key-1", userId: "sub2api-user-1" });
+        await expect(authenticateDeveloperApiKey(secret)).resolves.toEqual({ keyId: "sub2api-key-1", userId: "sub2api-user-1", ipAllowlist: [], ipDenylist: [], requestsPerMinute: undefined, maxConcurrency: undefined });
         await expect(revealDeveloperApiKeyForUser("sub2api-user-1", "sub2api-key-1")).resolves.toEqual({ key_id: "sub2api-key-1", secret });
     });
 });

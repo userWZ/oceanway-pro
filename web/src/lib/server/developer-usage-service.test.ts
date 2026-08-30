@@ -21,7 +21,7 @@ describe("developer usage service", () => {
             pointRecords: [
                 pointRecord({ id: "usage-request-one", userId: "user-one", model: "ocean-image", description: "图片生成", amount: -12.5 }),
                 pointRecord({ id: "refund-request-one", userId: "user-one", type: "refund", amount: 12.5, sourceRecordId: "usage-request-one" }),
-                pointRecord({ id: "usage-request-two", userId: "user-one", model: "ocean-text", description: "文本调用", amount: -2 }),
+                pointRecord({ id: "usage-request-two", userId: "user-one", model: "ocean-text", description: "文本调用", amount: -2, requestSource: "api", developerApiKeyId: "key-one" }),
                 pointRecord({ id: "usage-other-user", userId: "user-two", model: "private", amount: -99 }),
             ],
         });
@@ -33,7 +33,7 @@ describe("developer usage service", () => {
         expect(report.page).toEqual({ limit: 20, offset: 0, total: 2 });
         expect(report.items).toEqual([
             expect.objectContaining({ request_id: "usage-request-one", status: "released", quantity: "12.5", unit: "POINT", billed_amount: null, capability: "image_generation" }),
-            expect.objectContaining({ request_id: "usage-request-two", status: "settled", quantity: "2", unit: "POINT", billed_amount: { currency: "POINT", amount: "2" } }),
+            expect.objectContaining({ request_id: "usage-request-two", source: "api", key_id: "key-one", status: "settled", quantity: "2", unit: "POINT", billed_amount: { currency: "POINT", amount: "2" } }),
         ]);
         expect(JSON.stringify(report)).not.toContain("usage-other-user");
     });
@@ -85,10 +85,7 @@ describe("developer usage service", () => {
                 quantity: "120",
                 unit: "TOKEN",
                 billed_amount: { currency: "LEGACY_CREDIT", amount: "0.1250000000" },
-                meter_items: [
-                    expect.objectContaining({ meter: "输入 Token", quantity: "100" }),
-                    expect.objectContaining({ meter: "输出 Token", quantity: "20" }),
-                ],
+                meter_items: [expect.objectContaining({ meter: "输入 Token", quantity: "100" }), expect.objectContaining({ meter: "输出 Token", quantity: "20" })],
             }),
         );
     });

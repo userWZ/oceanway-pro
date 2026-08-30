@@ -4,7 +4,7 @@
 
 - [运行时] 启动 OceanWay 单体切换：新登录只使用 `oceanway_session` 并清除旧产品 Cookie；模型目录改为同源 `/api/developer/models`，直接读取本项目已配置的逻辑模型与 new-api 绑定，不再依赖 Retail Portal Session。
 - [开发者] API Key 管理改为 OceanWay 同源运行时：新增本地 Key 表、独立 HMAC/AES-GCM、创建/列表/明确取回/撤销与认证入口，`/keys` 不再依赖 Retail Portal；当前仅为未迁移、未部署的本地候选。
-- [迁移] 用量页面改为 OceanWay 同源 `/api/developer/usage`，统一展示当前积分流水与已导入旧站 Token 历史，并把旧成本明确标记为原始计量；旧 Key Apply 可进入正式 Key 表并按原值认证，余额 opening、显式套餐映射和只读历史订单投影已在隔离 PostgreSQL 合成用户上完成首次/重复 Apply 与 Verify，Retail Portal 运行时代码已退役。冻结余额、高精度余额换算、未终态订单责任和真实旧库导入仍受迁移闸门保护。
+- [迁移] 用量页面改为 OceanWay 同源 `/api/developer/usage`，统一展示当前积分流水与已导入旧站 Token 历史，并把旧成本明确标记为原始计量；旧 Key Apply 可进入正式 Key 表并按原值认证，余额 opening、显式套餐映射和只读历史订单投影已在隔离 PostgreSQL 合成用户上完成首次/重复 Apply 与 Verify。积分余额、流水、退款和权益的内部精度提升至八位，旧余额可原精度平移而界面总额仍固定显示两位。公开 `/v1` 模型查询与生成创建已接入现有模型路由、积分幂等/失败退款和 Key 归属用量流水，并迁移执行旧 Key 的 IP、RPM 与并发限制；冻结余额、未终态订单责任、异步公开任务和真实旧库/new-api 验收仍受迁移闸门保护。
 - [组件] 组件实验室新增 PromptCard、PromptDetail 与多模态 MediaBrowser 低层候选；统一使用 Ocean view model、局部 React Bits 动效和静态降级，未接入业务路由或副作用。
 - [界面] 首页玻璃材质改为低透明度 tint + macOS 风格边缘高光与分层阴影；Agent 指令台接入 SSR 安全的 `simple-liquid-glass` SVG 折射与 flow 液态动效，保留 CSS 与降低透明度回退。
 - [界面] 首页 Agent 指令台调整为桌面端居中的 820px 主焦点宽度：消除左对齐空区，也避免整行铺满造成的横向压迫；窄屏仍自适应占满容器，不新增虚构通知数据。

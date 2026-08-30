@@ -17,6 +17,7 @@ vi.mock("@/lib/server/data-adapter", () => ({
 }));
 
 import { consumeUserPoints, createFirstAdmin, createUser, listPublicUsersPage, refundUserPoints, setAuthSettings, updateUserByAdmin } from "./store";
+import { pointAmountDecimalText } from "./store-normalizers";
 
 const INSTALL_TOKEN = "install-token-".padEnd(48, "x");
 
@@ -104,5 +105,25 @@ describe("normalizePointAmount allows negative values", () => {
 
         expect(consumption).toMatchObject({ cost: 0, remaining: 0 });
         expect(consumption.recordId).not.toBe("");
+    });
+
+    it("preserves sub-cent API charges through consume and refund", async () => {
+        const admin = await createAdmin();
+        const user = await createUser({ username: "precision-user", password: "password123", policyAccepted: true });
+        await updateUserByAdmin(admin.id, user.id, { pointsBalance: 1.00000001 });
+        await setAuthSettings({ modelPointCosts: { "precision-model": 0.00000001 } });
+
+        const consumption = await consumeUserPoints(user.id, "precision-model", 1, "api", "precision:consume");
+        expect(consumption).toMatchObject({ cost: 0.00000001, remaining: 1 });
+
+        await refundUserPoints(user.id, "precision-model", 0.00000001, "api", 1, "precision:refund", consumption.recordId);
+        const users = (await listPublicUsersPage({ pageSize: 100 })).users;
+        expect(users.find((item) => item.id === user.id)?.permanentPointsBalance).toBe(1.00000001);
+    });
+
+    it("serializes sub-cent point values without scientific notation", () => {
+        expect(pointAmountDecimalText(0.00000001)).toBe("0.00000001");
+        expect(pointAmountDecimalText(12.34)).toBe("12.34");
+        expect(pointAmountDecimalText(0)).toBe("0");
     });
 });

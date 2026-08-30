@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS entitlement_plans (
     id text PRIMARY KEY,
     name text NOT NULL,
     enabled boolean NOT NULL DEFAULT true,
-    daily_points numeric(18, 2) NOT NULL DEFAULT 0,
+    daily_points numeric(24, 8) NOT NULL DEFAULT 0,
     limits jsonb NOT NULL DEFAULT '{}'::jsonb,
     features jsonb NOT NULL DEFAULT '[]'::jsonb,
     sort_order integer NOT NULL DEFAULT 0,
@@ -43,7 +43,7 @@ VALUES (
 )
 ON CONFLICT (id) DO NOTHING;
 
-ALTER TABLE entitlement_plans ADD COLUMN IF NOT EXISTS daily_points numeric(18, 2) NOT NULL DEFAULT 0;
+ALTER TABLE entitlement_plans ADD COLUMN IF NOT EXISTS daily_points numeric(24, 8) NOT NULL DEFAULT 0;
 
 INSERT INTO entitlement_plans (id, name, enabled, limits, features, sort_order)
 VALUES
@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS app_settings (
     registration_enabled boolean NOT NULL DEFAULT true,
     email_registration_enabled boolean NOT NULL DEFAULT false,
     free_daily_points_enabled boolean NOT NULL DEFAULT true,
-    free_daily_points numeric(18, 2) NOT NULL DEFAULT 0,
+    free_daily_points numeric(24, 8) NOT NULL DEFAULT 0,
     mail jsonb NOT NULL DEFAULT '{}'::jsonb,
     allow_user_api_config boolean NOT NULL DEFAULT false,
     model_point_costs jsonb NOT NULL DEFAULT '{}'::jsonb,
@@ -97,7 +97,7 @@ ON CONFLICT (id) DO NOTHING;
 ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS agent_skills jsonb NOT NULL DEFAULT '[{"id":"ecommerce-image","name":"电商生图","description":"为商品主图、场景图和详情页视觉生成结构化方案。","instructions":"识别商品卖点、目标人群、平台与画幅。优先规划白底主图、核心卖点场景图、细节特写和详情页横幅；保持商品外观、材质、颜色、Logo 与包装一致。提示词必须写清主体、构图、光线、背景、镜头、商业质感、尺寸比例与禁止变形要求。","enabled":true,"keywords":["电商","商品","主图","详情页","淘宝","京东","亚马逊"]}]'::jsonb;
 ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS logical_models jsonb NOT NULL DEFAULT '[]'::jsonb;
 ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS free_daily_points_enabled boolean NOT NULL DEFAULT true;
-ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS free_daily_points numeric(18, 2) NOT NULL DEFAULT 0;
+ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS free_daily_points numeric(24, 8) NOT NULL DEFAULT 0;
 ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS generation_cost_control jsonb NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS data_lifecycle jsonb NOT NULL DEFAULT '{}'::jsonb;
 
@@ -132,7 +132,7 @@ CREATE TABLE IF NOT EXISTS users (
     admin_permissions jsonb NOT NULL DEFAULT '[]'::jsonb,
     status text NOT NULL DEFAULT 'active',
     plan_id text NOT NULL DEFAULT 'free' REFERENCES entitlement_plans(id),
-    points_balance numeric(18, 2) NOT NULL DEFAULT 0,
+    points_balance numeric(24, 8) NOT NULL DEFAULT 0,
     password_hash text NOT NULL,
     mfa_secret_ciphertext text,
     mfa_enabled_at timestamptz,
@@ -630,8 +630,8 @@ CREATE TABLE IF NOT EXISTS quota_usage (
     user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     date date NOT NULL,
     usage_kind text NOT NULL,
-    points_spent numeric(18, 2) NOT NULL DEFAULT 0,
-    units numeric(18, 2) NOT NULL DEFAULT 0,
+    points_spent numeric(24, 8) NOT NULL DEFAULT 0,
+    units numeric(24, 8) NOT NULL DEFAULT 0,
     updated_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, date, usage_kind),
     CONSTRAINT quota_usage_kind CHECK (usage_kind IN ('api', 'image', 'video', 'audio', 'text'))
@@ -643,14 +643,16 @@ CREATE TABLE IF NOT EXISTS point_records (
     id text PRIMARY KEY,
     user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     type text NOT NULL,
-    amount numeric(18, 2) NOT NULL,
-    balance_after numeric(18, 2) NOT NULL,
-    permanent_amount numeric(18, 2) NOT NULL DEFAULT 0,
-    daily_amount numeric(18, 2) NOT NULL DEFAULT 0,
-    permanent_balance_after numeric(18, 2) NOT NULL DEFAULT 0,
-    daily_balance_after numeric(18, 2) NOT NULL DEFAULT 0,
+    amount numeric(24, 8) NOT NULL,
+    balance_after numeric(24, 8) NOT NULL,
+    permanent_amount numeric(24, 8) NOT NULL DEFAULT 0,
+    daily_amount numeric(24, 8) NOT NULL DEFAULT 0,
+    permanent_balance_after numeric(24, 8) NOT NULL DEFAULT 0,
+    daily_balance_after numeric(24, 8) NOT NULL DEFAULT 0,
     description text NOT NULL,
     model text,
+    request_source text NOT NULL DEFAULT 'web',
+    developer_api_key_id text REFERENCES developer_api_keys(id) ON DELETE SET NULL,
     idempotency_key text,
     request_fingerprint text,
     source_record_id text,
@@ -659,10 +661,12 @@ CREATE TABLE IF NOT EXISTS point_records (
     CONSTRAINT point_records_type CHECK (type IN ('consume', 'refund', 'credit', 'admin-adjust'))
 );
 
-ALTER TABLE point_records ADD COLUMN IF NOT EXISTS permanent_amount numeric(18, 2) NOT NULL DEFAULT 0;
-ALTER TABLE point_records ADD COLUMN IF NOT EXISTS daily_amount numeric(18, 2) NOT NULL DEFAULT 0;
-ALTER TABLE point_records ADD COLUMN IF NOT EXISTS permanent_balance_after numeric(18, 2) NOT NULL DEFAULT 0;
-ALTER TABLE point_records ADD COLUMN IF NOT EXISTS daily_balance_after numeric(18, 2) NOT NULL DEFAULT 0;
+ALTER TABLE point_records ADD COLUMN IF NOT EXISTS permanent_amount numeric(24, 8) NOT NULL DEFAULT 0;
+ALTER TABLE point_records ADD COLUMN IF NOT EXISTS daily_amount numeric(24, 8) NOT NULL DEFAULT 0;
+ALTER TABLE point_records ADD COLUMN IF NOT EXISTS permanent_balance_after numeric(24, 8) NOT NULL DEFAULT 0;
+ALTER TABLE point_records ADD COLUMN IF NOT EXISTS daily_balance_after numeric(24, 8) NOT NULL DEFAULT 0;
+ALTER TABLE point_records ADD COLUMN IF NOT EXISTS request_source text NOT NULL DEFAULT 'web';
+ALTER TABLE point_records ADD COLUMN IF NOT EXISTS developer_api_key_id text REFERENCES developer_api_keys(id) ON DELETE SET NULL;
 ALTER TABLE point_records ADD COLUMN IF NOT EXISTS idempotency_key text;
 ALTER TABLE point_records ADD COLUMN IF NOT EXISTS request_fingerprint text;
 ALTER TABLE point_records ADD COLUMN IF NOT EXISTS source_record_id text;
@@ -678,14 +682,15 @@ ALTER TABLE point_records ADD CONSTRAINT point_records_type CHECK (type IN ('con
 CREATE INDEX IF NOT EXISTS point_records_user_created_idx ON point_records (user_id, created_at DESC);
 CREATE UNIQUE INDEX IF NOT EXISTS point_records_idempotency_idx ON point_records (idempotency_key) WHERE idempotency_key IS NOT NULL AND idempotency_key <> '';
 CREATE UNIQUE INDEX IF NOT EXISTS point_records_refund_source_idx ON point_records (source_record_id) WHERE type = 'refund' AND source_record_id IS NOT NULL AND source_record_id <> '';
+CREATE INDEX IF NOT EXISTS point_records_developer_api_key_idx ON point_records (developer_api_key_id, created_at DESC) WHERE developer_api_key_id IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS daily_plan_point_wallets (
     user_id text NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     date date NOT NULL,
     plan_id text NOT NULL REFERENCES entitlement_plans(id),
     assignment_id text,
-    granted_points numeric(18, 2) NOT NULL DEFAULT 0,
-    remaining_points numeric(18, 2) NOT NULL DEFAULT 0,
+    granted_points numeric(24, 8) NOT NULL DEFAULT 0,
+    remaining_points numeric(24, 8) NOT NULL DEFAULT 0,
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, date),
@@ -703,8 +708,8 @@ CREATE TABLE IF NOT EXISTS billing_products (
     description text NOT NULL DEFAULT '',
     amount_cents bigint NOT NULL DEFAULT 0,
     currency text NOT NULL DEFAULT 'CNY',
-    points_amount numeric(18, 2) NOT NULL DEFAULT 0,
-    daily_points numeric(18, 2) NOT NULL DEFAULT 0,
+    points_amount numeric(24, 8) NOT NULL DEFAULT 0,
+    daily_points numeric(24, 8) NOT NULL DEFAULT 0,
     period_days integer NOT NULL DEFAULT 30,
     enabled boolean NOT NULL DEFAULT true,
     sort_order integer NOT NULL DEFAULT 0,
@@ -722,7 +727,7 @@ CREATE INDEX IF NOT EXISTS billing_products_plan_idx ON billing_products (plan_i
 CREATE INDEX IF NOT EXISTS billing_products_enabled_idx ON billing_products (enabled, sort_order);
 
 ALTER TABLE billing_products ADD COLUMN IF NOT EXISTS product_kind text NOT NULL DEFAULT 'plan';
-ALTER TABLE billing_products ADD COLUMN IF NOT EXISTS daily_points numeric(18, 2) NOT NULL DEFAULT 0;
+ALTER TABLE billing_products ADD COLUMN IF NOT EXISTS daily_points numeric(24, 8) NOT NULL DEFAULT 0;
 ALTER TABLE billing_products ALTER COLUMN plan_id DROP NOT NULL;
 ALTER TABLE billing_products DROP CONSTRAINT IF EXISTS billing_products_kind;
 ALTER TABLE billing_products ADD CONSTRAINT billing_products_kind CHECK (product_kind IN ('plan', 'points'));
@@ -863,7 +868,7 @@ CREATE TABLE IF NOT EXISTS cdk_codes (
     code_hash text NOT NULL UNIQUE,
     code_ciphertext text NOT NULL DEFAULT '',
     code_preview text NOT NULL,
-    points numeric(18, 2) NOT NULL DEFAULT 0,
+    points numeric(24, 8) NOT NULL DEFAULT 0,
     max_redemptions integer NOT NULL DEFAULT 1,
     redeemed_count integer NOT NULL DEFAULT 0,
     status text NOT NULL DEFAULT 'active',
@@ -1010,6 +1015,31 @@ CREATE INDEX IF NOT EXISTS audit_logs_created_idx ON audit_logs (created_at DESC
 CREATE INDEX IF NOT EXISTS audit_logs_action_idx ON audit_logs (action);
 CREATE INDEX IF NOT EXISTS audit_logs_actor_user_idx ON audit_logs (actor_user_id);
 CREATE INDEX IF NOT EXISTS audit_logs_target_idx ON audit_logs (target_type, target_id);
+
+-- Wallet values and API metering keep eight decimal places internally. Product
+-- surfaces may render two decimals, but schema initialization must never reduce
+-- the precision of balances, charges, refunds, or migrated opening entries.
+ALTER TABLE entitlement_plans ALTER COLUMN daily_points TYPE numeric(24, 8) USING daily_points::numeric(24, 8);
+ALTER TABLE app_settings ALTER COLUMN free_daily_points TYPE numeric(24, 8) USING free_daily_points::numeric(24, 8);
+ALTER TABLE users ALTER COLUMN points_balance TYPE numeric(24, 8) USING points_balance::numeric(24, 8);
+ALTER TABLE quota_usage ALTER COLUMN points_spent TYPE numeric(24, 8) USING points_spent::numeric(24, 8);
+ALTER TABLE quota_usage ALTER COLUMN units TYPE numeric(24, 8) USING units::numeric(24, 8);
+ALTER TABLE point_records ALTER COLUMN amount TYPE numeric(24, 8) USING amount::numeric(24, 8);
+ALTER TABLE point_records ALTER COLUMN balance_after TYPE numeric(24, 8) USING balance_after::numeric(24, 8);
+ALTER TABLE point_records ALTER COLUMN permanent_amount TYPE numeric(24, 8) USING permanent_amount::numeric(24, 8);
+ALTER TABLE point_records ALTER COLUMN daily_amount TYPE numeric(24, 8) USING daily_amount::numeric(24, 8);
+ALTER TABLE point_records ALTER COLUMN permanent_balance_after TYPE numeric(24, 8) USING permanent_balance_after::numeric(24, 8);
+ALTER TABLE point_records ALTER COLUMN daily_balance_after TYPE numeric(24, 8) USING daily_balance_after::numeric(24, 8);
+ALTER TABLE daily_plan_point_wallets ALTER COLUMN granted_points TYPE numeric(24, 8) USING granted_points::numeric(24, 8);
+ALTER TABLE daily_plan_point_wallets ALTER COLUMN remaining_points TYPE numeric(24, 8) USING remaining_points::numeric(24, 8);
+ALTER TABLE billing_products ALTER COLUMN points_amount TYPE numeric(24, 8) USING points_amount::numeric(24, 8);
+ALTER TABLE billing_products ALTER COLUMN daily_points TYPE numeric(24, 8) USING daily_points::numeric(24, 8);
+ALTER TABLE billing_orders ALTER COLUMN points_amount TYPE numeric(24, 8) USING points_amount::numeric(24, 8);
+ALTER TABLE billing_orders ALTER COLUMN daily_points TYPE numeric(24, 8) USING daily_points::numeric(24, 8);
+ALTER TABLE referral_programs ALTER COLUMN inviter_points TYPE numeric(24, 8) USING inviter_points::numeric(24, 8);
+ALTER TABLE referral_programs ALTER COLUMN invitee_points TYPE numeric(24, 8) USING invitee_points::numeric(24, 8);
+ALTER TABLE referral_rewards ALTER COLUMN points_amount TYPE numeric(24, 8) USING points_amount::numeric(24, 8);
+ALTER TABLE cdk_codes ALTER COLUMN points TYPE numeric(24, 8) USING points::numeric(24, 8);
 
 ${POSTGRESQL_TRIGGER_SCHEMA_SQL}
 

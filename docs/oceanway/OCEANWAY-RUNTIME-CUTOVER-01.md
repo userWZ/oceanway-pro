@@ -1,8 +1,8 @@
 # OceanWay 单体运行时与旧站退役任务包
 
 > Task ID：`OCEANWAY-RUNTIME-CUTOVER-01`
-> 状态：`LOCAL_IMPLEMENTATION_IN_PROGRESS / NOT_PRODUCTION_MIGRATED / NOT_DEPLOYED`
-> Base SHA：`8f4095da367a2f412a6e3f503fe7bc84415e25f5`
+> 状态：`LOCAL_IMPLEMENTATION_CANDIDATE / NOT_PRODUCTION_MIGRATED / NOT_DEPLOYED`
+> 当前隔离实现 Base SHA：`3daafc09a7aaed090c43d23bca9f535b2da22c77`
 
 ## 目标结果
 
@@ -35,6 +35,8 @@ Identity Bridge。
    `/api/retail/portal/**`。
 7. VOZEB 只保留 LICENSE、NOTICE、第三方许可证和上游来源等法律记录；用户可见 Logo、
    文案、Cookie、元数据、导航、导出文件名和业务契约统一为 OceanWay。
+8. 余额、钱包合计、套餐积分等摘要默认显示两位小数；数据库、迁移、追加式流水、单笔 API
+   消费与退款保留八位小数。单笔非零金额不得因为小于 `0.01` 而显示或结算成 `0.00`。
 
 ## 实现切片
 
@@ -54,7 +56,7 @@ Identity Bridge。
 实现与安全证据见 `OCEANWAY-DEVELOPER-KEYS-R1.md`。R1 只完成新站自身 Key 运行时，
 不代表旧 Key 已导入或真实用户已验证。
 
-### R2：本地用量与经济域（用量/Key 迁移接线已形成候选）
+### R2：本地用量与经济域（用量/Key/公开网关已形成候选）
 
 - 已建立 `/api/developer/usage`，以当前 Session 用户查询网页积分流水和已导入的旧站历史
   用量；旧站成本使用 `LEGACY_CREDIT`，不冒充当前积分；
@@ -63,8 +65,12 @@ Identity Bridge。
 - 余额 opening entry、显式套餐映射、只读历史订单投影已在隔离 PostgreSQL 合成用户上完成
   首次 Apply、重复 Apply 与 fingerprint Verify；原密码登录、Key 列表/取回、余额、套餐和
   历史用量 API 已实测通过。
-- 仍需冻结冻结余额与高精度余额换算、旧非终态订单增量责任，以及公开 new-api 网关的原 Key
-  调用闭环。
+- 已新增公开 `/v1/models` 与文本/图片/音频/视频创建入口；旧 Key 可按原值鉴权，调用经后台
+  逻辑模型映射进入同一积分消费、失败退款和用量归属链路。用户 Key 不会转发到上游；同一
+  幂等身份不会再次生成或重复扣费。
+- PostgreSQL 积分字段、迁移 opening、消费和退款保留八位小数；界面余额汇总显示两位，个人
+  中心单笔流水和开发者用量保留最多八位。
+- 仍需冻结非零冻结余额政策、旧非终态订单增量责任，以及公开异步任务轮询/取消契约。
 
 实现与边界证据见 `OCEANWAY-DEVELOPER-USAGE-R2.md`。
 
@@ -74,6 +80,27 @@ Identity Bridge。
 - 获得单独授权后只读旧库，冻结源、备份、最终增量、校验和、例外处理；
 - 新站冒烟和账本核对通过后关闭旧站写入与服务，DNS 指向同一 OceanWay 站点；
 - 生产数据访问、导入、部署、DNS 和旧服务关闭均需当次明确授权，不包含在 R0。
+
+## 今晚切换 Go / No-Go
+
+旧服务在以下全部检查为 `GO` 前保持在线且可回退；任何一项未知或不一致均为 `NO-GO`：
+
+| 检查项    | GO 条件                                                                                                                       | 当前状态                     |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| 用户身份  | dry-run 的 `password:reset-required=0`，或已批准并演练逐用户恢复方案；active/disabled 数量与源一致                            | 待真实只读审计               |
+| 可用余额  | 用户逐条 opening、总额、负余额和八位小数 fingerprint 一致；重复 Apply 不增加余额                                              | 合成库通过，真实库待审计     |
+| 冻结余额  | `frozen-balance:nonzero=0`，或已明确映射为独立不可用资产且完成解冻/退款流程                                                   | 待真实只读审计               |
+| 套餐/订阅 | 每个旧 Group 都有显式 plan map；`subscription:unmapped=0`；重叠订阅逐条保留                                                   | 待映射与真实 dry-run         |
+| Key       | 每把有效旧 Key 原值可通过 `/v1/models` 与代表性生成调用；停用、过期、IP、RPM、并发状态不被放宽；旧 quota/used 逐 Key 核对单位 | 合成库通过，真实 Key 待抽样  |
+| 用量历史  | 行数、用户归属、Key 归属、Token/成本聚合和 fingerprint 一致，页面可查询                                                       | 合成库通过，真实库待审计     |
+| 订单      | 所有非终态订单逐条列出责任方；新站不重复履约、退款或接管半条流程                                                              | 待真实 dry-run               |
+| 模型网关  | 生产 new-api 代表性文本/图片/音频/视频成功，失败精确退款，上游与内部地址不泄露                                                | 本地夹具通过，真实网关待验收 |
+| 反向代理  | `VOZEB_PRO_TRUSTED_PROXY_HOPS` 与真实代理层数一致，Key IP 规则不能被伪造转发头绕过                                            | 待生产配置                   |
+| 回滚      | 目标库备份可恢复；旧站保持只读/可恢复；观察窗口内账本差异可定位                                                               | 待 Operations 演练           |
+
+迁移 dry-run 现在输出完整 `classifications`，包括密码兼容、账号、冻结/负余额、Key 状态/
+过期、API/网页用量、套餐映射和非终态订单计数。订阅 dry-run 会完整列出未映射数量，Apply
+仍对任一未映射订阅失败关闭。
 
 ## R0 允许修改路径
 

@@ -627,16 +627,23 @@ export function normalizePoints(value: unknown, fallback: number) {
     return normalizePointAmount(value, fallback);
 }
 
+export const POINT_AMOUNT_DECIMAL_PLACES = 8;
+
 export function normalizePointAmount(value: unknown, fallback: number) {
     const numberValue = Number(value);
     if (!Number.isFinite(numberValue)) return fallback;
-    return Math.min(Number(numberValue.toFixed(2)), 1_000_000);
+    return Number(numberValue.toFixed(POINT_AMOUNT_DECIMAL_PLACES));
 }
 
 export function normalizePointMultiplier(value: unknown, fallback = 1) {
     const numberValue = Number(value);
     if (!Number.isFinite(numberValue) || numberValue < 0) return fallback;
-    return Math.min(Number(numberValue.toFixed(2)), 1_000_000);
+    return Number(numberValue.toFixed(POINT_AMOUNT_DECIMAL_PLACES));
+}
+
+export function pointAmountDecimalText(value: unknown) {
+    const normalized = normalizePointAmount(value, 0);
+    return normalized ? normalized.toFixed(POINT_AMOUNT_DECIMAL_PLACES).replace(/\.?0+$/, "") : "0";
 }
 
 export function normalizeModelPointCosts(value: unknown): ModelPointCosts {

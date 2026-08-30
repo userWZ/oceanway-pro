@@ -129,8 +129,31 @@ function integer(value) {
 }
 
 function numeric(value) {
-    const result = text(value);
-    return result && /^-?\d+(?:\.\d+)?$/.test(result) ? result : "0";
+    const result = text(value)?.trim();
+    if (!result) return "0";
+    if (!/^-?\d+(?:\.\d+)?$/.test(result)) throw new Error("source numeric value is invalid");
+    return result;
+}
+
+function optionalPositiveInteger(value) {
+    const result = Number(value);
+    return Number.isSafeInteger(result) && result > 0 ? result : null;
+}
+
+function stringList(value) {
+    if (Array.isArray(value)) return value.map((item) => String(item).trim()).filter(Boolean);
+    const source = text(value)?.trim();
+    if (!source) return [];
+    try {
+        const parsed = JSON.parse(source);
+        if (Array.isArray(parsed)) return parsed.map((item) => String(item).trim()).filter(Boolean);
+    } catch {
+        // Legacy deployments also stored comma/newline separated IP rules.
+    }
+    return source
+        .split(/[\s,;]+/)
+        .map((item) => item.trim())
+        .filter(Boolean);
 }
 
 function timestamp(value) {
@@ -264,6 +287,10 @@ function mapApiKeyRow(row) {
         expiresAt: timestamp(row.expires_at),
         quota: numeric(row.quota),
         quotaUsed: numeric(row.quota_used),
+        ipAllowlist: JSON.stringify(stringList(row.ip_allowlist ?? row.ip_whitelist ?? row.allowed_ips)),
+        ipDenylist: JSON.stringify(stringList(row.ip_denylist ?? row.ip_blacklist ?? row.denied_ips)),
+        requestsPerMinute: optionalPositiveInteger(row.requests_per_minute ?? row.rate_limit ?? row.rpm_limit),
+        maxConcurrency: optionalPositiveInteger(row.max_concurrency ?? row.concurrency_limit ?? row.concurrent_limit),
         createdAt: timestamp(row.created_at) || new Date().toISOString(),
         updatedAt: timestamp(row.updated_at) || timestamp(row.created_at) || new Date().toISOString(),
         metadata: metadataFor("api_keys", { ...row, key: undefined }),
@@ -399,9 +426,9 @@ async function ensureSchema(pool) {
             source_email text,
             source_role text NOT NULL,
             source_status text NOT NULL,
-            source_balance numeric(20,8) NOT NULL,
-            source_frozen_balance numeric(20,8) NOT NULL,
-            source_total_recharged numeric(20,8) NOT NULL,
+            source_balance numeric NOT NULL,
+            source_frozen_balance numeric NOT NULL,
+            source_total_recharged numeric NOT NULL,
             source_created_at timestamptz,
             source_updated_at timestamptz,
             password_migration_status text NOT NULL DEFAULT 'reset-required',
@@ -420,8 +447,8 @@ async function ensureSchema(pool) {
             name text NOT NULL,
             source_status text,
             source_expires_at timestamptz,
-            source_quota numeric(20,8) NOT NULL,
-            source_quota_used numeric(20,8) NOT NULL,
+            source_quota numeric NOT NULL,
+            source_quota_used numeric NOT NULL,
             metadata jsonb NOT NULL DEFAULT '{}'::jsonb
         );
         CREATE INDEX IF NOT EXISTS vozeb_pro_legacy_sub2api_api_keys_user_idx ON vozeb_pro_legacy_sub2api_api_keys (source_user_id);
@@ -437,8 +464,8 @@ async function ensureSchema(pool) {
             output_tokens bigint NOT NULL DEFAULT 0,
             cache_creation_tokens bigint NOT NULL DEFAULT 0,
             cache_read_tokens bigint NOT NULL DEFAULT 0,
-            total_cost numeric(20,10) NOT NULL,
-            actual_cost numeric(20,10) NOT NULL,
+            total_cost numeric NOT NULL,
+            actual_cost numeric NOT NULL,
             billing_type smallint,
             source_created_at timestamptz NOT NULL,
             metadata jsonb NOT NULL DEFAULT '{}'::jsonb
@@ -452,9 +479,9 @@ async function ensureSchema(pool) {
             source_order_no text,
             source_status text,
             source_order_type text,
-            source_amount numeric(20,2) NOT NULL,
-            source_pay_amount numeric(20,2) NOT NULL,
-            source_refund_amount numeric(20,2) NOT NULL,
+            source_amount numeric NOT NULL,
+            source_pay_amount numeric NOT NULL,
+            source_refund_amount numeric NOT NULL,
             source_created_at timestamptz,
             source_paid_at timestamptz,
             source_completed_at timestamptz,
@@ -470,9 +497,9 @@ async function ensureSchema(pool) {
             starts_at timestamptz,
             expires_at timestamptz,
             source_status text,
-            daily_usage_usd numeric(20,10) NOT NULL,
-            weekly_usage_usd numeric(20,10) NOT NULL,
-            monthly_usage_usd numeric(20,10) NOT NULL,
+            daily_usage_usd numeric NOT NULL,
+            weekly_usage_usd numeric NOT NULL,
+            monthly_usage_usd numeric NOT NULL,
             metadata jsonb NOT NULL DEFAULT '{}'::jsonb
         );
         CREATE INDEX IF NOT EXISTS vozeb_pro_legacy_sub2api_subscriptions_user_idx ON vozeb_pro_legacy_sub2api_subscriptions (source_user_id, starts_at);
@@ -488,6 +515,19 @@ async function ensureSchema(pool) {
             issuer text,
             metadata jsonb NOT NULL DEFAULT '{}'::jsonb
         );
+        ALTER TABLE vozeb_pro_legacy_sub2api_users ALTER COLUMN source_balance TYPE numeric USING source_balance::numeric;
+        ALTER TABLE vozeb_pro_legacy_sub2api_users ALTER COLUMN source_frozen_balance TYPE numeric USING source_frozen_balance::numeric;
+        ALTER TABLE vozeb_pro_legacy_sub2api_users ALTER COLUMN source_total_recharged TYPE numeric USING source_total_recharged::numeric;
+        ALTER TABLE vozeb_pro_legacy_sub2api_api_keys ALTER COLUMN source_quota TYPE numeric USING source_quota::numeric;
+        ALTER TABLE vozeb_pro_legacy_sub2api_api_keys ALTER COLUMN source_quota_used TYPE numeric USING source_quota_used::numeric;
+        ALTER TABLE vozeb_pro_legacy_sub2api_usage_logs ALTER COLUMN total_cost TYPE numeric USING total_cost::numeric;
+        ALTER TABLE vozeb_pro_legacy_sub2api_usage_logs ALTER COLUMN actual_cost TYPE numeric USING actual_cost::numeric;
+        ALTER TABLE vozeb_pro_legacy_sub2api_payment_orders ALTER COLUMN source_amount TYPE numeric USING source_amount::numeric;
+        ALTER TABLE vozeb_pro_legacy_sub2api_payment_orders ALTER COLUMN source_pay_amount TYPE numeric USING source_pay_amount::numeric;
+        ALTER TABLE vozeb_pro_legacy_sub2api_payment_orders ALTER COLUMN source_refund_amount TYPE numeric USING source_refund_amount::numeric;
+        ALTER TABLE vozeb_pro_legacy_sub2api_subscriptions ALTER COLUMN daily_usage_usd TYPE numeric USING daily_usage_usd::numeric;
+        ALTER TABLE vozeb_pro_legacy_sub2api_subscriptions ALTER COLUMN weekly_usage_usd TYPE numeric USING weekly_usage_usd::numeric;
+        ALTER TABLE vozeb_pro_legacy_sub2api_subscriptions ALTER COLUMN monthly_usage_usd TYPE numeric USING monthly_usage_usd::numeric;
     `);
 }
 
@@ -504,6 +544,16 @@ async function uniqueIdentity(client, row) {
 }
 
 export async function writeUser(client, row, rowHash, balanceMode) {
+    const priorSnapshot = await client.query(
+        `SELECT source_balance::text, source_frozen_balance::text, source_total_recharged::text
+         FROM vozeb_pro_legacy_sub2api_users
+         WHERE source_id = $1`,
+        [row.sourceId],
+    );
+    const prior = priorSnapshot.rows?.[0];
+    if (prior && (!sameDecimal(prior.source_balance, row.balance) || !sameDecimal(prior.source_frozen_balance, row.frozenBalance) || !sameDecimal(prior.source_total_recharged, row.totalRecharged))) {
+        throw new Error(`users row ${row.sourceId} changed financial snapshot; export a new frozen batch before re-apply`);
+    }
     const identity = await uniqueIdentity(client, row);
     await client.query(
         `INSERT INTO vozeb_pro_users (id, username, email, display_name, role, status, plan_id, points_balance, password_hash, created_at, updated_at)
@@ -512,7 +562,7 @@ export async function writeUser(client, row, rowHash, balanceMode) {
         [row.targetId, identity.username, identity.email, row.displayName, row.status, row.passwordHash || DUMMY_PASSWORD_HASH, row.createdAt, row.updatedAt, DUMMY_PASSWORD_HASH],
     );
     if (balanceMode === "source-as-points") {
-        if (!/^-?\d+(?:\.\d{1,2})?$/.test(row.balance)) throw new Error(`users row ${row.sourceId} balance has more than two decimal places; freeze an explicit points conversion before apply`);
+        if (!/^-?\d+(?:\.\d{1,8})?$/.test(row.balance)) throw new Error(`users row ${row.sourceId} balance exceeds the supported eight decimal places`);
         await client.query(
             `WITH current_wallet AS (
                  SELECT points_balance FROM vozeb_pro_users WHERE id = $1 FOR UPDATE
@@ -538,6 +588,19 @@ export async function writeUser(client, row, rowHash, balanceMode) {
          ON CONFLICT (source_id) DO UPDATE SET target_user_id = EXCLUDED.target_user_id, source_payload_sha256 = EXCLUDED.source_payload_sha256, source_username = EXCLUDED.source_username, source_email = EXCLUDED.source_email, source_role = EXCLUDED.source_role, source_status = EXCLUDED.source_status, source_balance = EXCLUDED.source_balance, source_frozen_balance = EXCLUDED.source_frozen_balance, source_total_recharged = EXCLUDED.source_total_recharged, source_created_at = EXCLUDED.source_created_at, source_updated_at = EXCLUDED.source_updated_at, password_migration_status = EXCLUDED.password_migration_status, wallet_migration_status = EXCLUDED.wallet_migration_status, metadata = EXCLUDED.metadata`,
         [row.sourceId, row.targetId, rowHash, row.username, row.email, row.sourceRole, row.status, row.balance, row.frozenBalance, row.totalRecharged, row.createdAt, row.updatedAt, row.passwordMigrationStatus, balanceMode, JSON.stringify(row.metadata)],
     );
+}
+
+function sameDecimal(left, right) {
+    const normalize = (value) => {
+        const source = String(value ?? "0").trim();
+        const match = source.match(/^(-?)(\d+)(?:\.(\d+))?$/);
+        if (!match) return source;
+        const sign = match[1] === "-" && /[1-9]/.test(`${match[2]}${match[3] || ""}`) ? "-" : "";
+        const integer = match[2].replace(/^0+(?=\d)/, "");
+        const fraction = (match[3] || "").replace(/0+$/, "");
+        return `${sign}${integer}${fraction ? `.${fraction}` : ""}`;
+    };
+    return normalize(left) === normalize(right);
 }
 
 function buildValues(rows, fields) {
@@ -590,8 +653,10 @@ export async function writeMappedRows(client, table, rows) {
             { name: "runtimeEncryptedKey" },
             { name: "runtimeStatus" },
             { name: "expiresAt" },
-            { literal: "'[]'::jsonb" },
-            { literal: "'[]'::jsonb" },
+            { name: "ipAllowlist", cast: "jsonb" },
+            { name: "ipDenylist", cast: "jsonb" },
+            { name: "requestsPerMinute" },
+            { name: "maxConcurrency" },
             { literal: "'migration'" },
             { name: "sourceId" },
             { name: "createdAt" },
@@ -599,7 +664,7 @@ export async function writeMappedRows(client, table, rows) {
         ]);
         await client.query(
             `INSERT INTO vozeb_pro_developer_api_keys
-                (id, user_id, name, prefix, last_four, secret_hmac, secret_ciphertext, status, expires_at, ip_allowlist, ip_denylist, source, source_id, created_at, updated_at)
+                (id, user_id, name, prefix, last_four, secret_hmac, secret_ciphertext, status, expires_at, ip_allowlist, ip_denylist, requests_per_minute, max_concurrency, source, source_id, created_at, updated_at)
              VALUES ${live.placeholders}
              ON CONFLICT (source, source_id) WHERE source_id IS NOT NULL AND source_id <> '' DO UPDATE SET
                 user_id = EXCLUDED.user_id,
@@ -610,6 +675,10 @@ export async function writeMappedRows(client, table, rows) {
                 secret_ciphertext = EXCLUDED.secret_ciphertext,
                 status = EXCLUDED.status,
                 expires_at = EXCLUDED.expires_at,
+                ip_allowlist = EXCLUDED.ip_allowlist,
+                ip_denylist = EXCLUDED.ip_denylist,
+                requests_per_minute = EXCLUDED.requests_per_minute,
+                max_concurrency = EXCLUDED.max_concurrency,
                 updated_at = EXCLUDED.updated_at`,
             live.values,
         );
@@ -769,8 +838,13 @@ export async function processInput(config, pool, input = process.stdin) {
     let client;
     let reader;
     const mappedBatch = [];
+    const classifications = {};
+    const rejected = [];
     if (pool) client = await pool.connect();
     if (client) await client.query("BEGIN");
+    // Keep the whole Apply atomic. Batches limit statement size, but committing
+    // between batches would leave a partial migration if a later source row
+    // fails validation or the stream is truncated.
     // Do not attach readline before the asynchronous database connection is
     // ready. A short piped NDJSON stream can otherwise emit its complete data
     // and EOF while connect() is pending, leaving apply mode waiting forever.
@@ -791,14 +865,26 @@ export async function processInput(config, pool, input = process.stdin) {
             sourceHash.update(`${canonicalize(raw)}\n`);
             updateFingerprint(fingerprintHash, sourceId, rowHash);
             count += 1;
+            let mapped;
+            try {
+                mapped = mapRow(config.table, raw, {
+                    planMap: config.planMap,
+                    // Dry-run must enumerate every unmapped legacy subscription so
+                    // the operator can finish the plan map before Apply. Apply
+                    // remains fail-closed and refuses the first unmapped row.
+                    requirePlanMapping: config.table === "subscriptions" && config.mode === "apply",
+                });
+            } catch (error) {
+                if (config.mode !== "dry-run") throw error;
+                rejected.push({ sourceId: String(sourceId), reason: safeMigrationError(error) });
+                continue;
+            }
+            for (const fact of migrationClassifications(config.table, mapped)) classifications[fact] = (classifications[fact] || 0) + 1;
             if (config.mode === "apply") {
-                const mapped = mapRow(config.table, raw, { planMap: config.planMap, requirePlanMapping: config.table === "subscriptions" });
                 if (config.table === "users") await writeUser(client, mapped, rowHash, config.balanceMode);
                 else mappedBatch.push({ ...mapped, rowHash, keyHmac: mapped.fingerprint?.hmac, keyPrefix: mapped.fingerprint?.prefix, keyLast4: mapped.fingerprint?.last4, metadata: JSON.stringify(mapped.metadata) });
                 if (count % config.batchSize === 0) {
-                    if (config.table !== "users") await writeMappedRows(client, config.table, mappedBatch.splice(0), config.batchSize);
-                    await client.query("COMMIT");
-                    await client.query("BEGIN");
+                    if (config.table !== "users") await writeMappedRows(client, config.table, mappedBatch.splice(0));
                 }
             }
         }
@@ -816,7 +902,7 @@ export async function processInput(config, pool, input = process.stdin) {
                 );
             }
         }
-        return { count, sourcePayloadSha256, sourceFingerprintSha256 };
+        return { count, sourcePayloadSha256, sourceFingerprintSha256, classifications, rejected };
     } catch (error) {
         if (client) await client.query("ROLLBACK");
         throw error;
@@ -824,6 +910,30 @@ export async function processInput(config, pool, input = process.stdin) {
         client?.release();
         reader?.close();
     }
+}
+
+function safeMigrationError(error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return message.replace(/(?:password|secret|token|credential|api[_-]?key)\s*[:=]\s*\S+/gi, "[redacted]").slice(0, 240);
+}
+
+function migrationClassifications(table, row) {
+    if (table === "users") {
+        return [`password:${row.passwordMigrationStatus}`, `account:${row.status}`, Number(row.frozenBalance) === 0 ? "frozen-balance:zero" : "frozen-balance:nonzero", Number(row.balance) < 0 ? "balance:negative" : "balance:nonnegative"];
+    }
+    if (table === "api_keys") return [`key:${row.runtimeStatus}`, row.expiresAt && Date.parse(row.expiresAt) <= Date.now() ? "key:expired" : "key:not-expired"];
+    if (table === "usage_logs") return [row.sourceApiKeyId === null ? "usage:web" : "usage:api"];
+    if (table === "subscriptions") return [`subscription:${String(row.status || "unknown").toLowerCase()}`, row.planId ? "subscription:mapped" : "subscription:unmapped"];
+    if (table === "payment_orders") return [terminalLegacyOrderStatus(row.status) ? "order:terminal" : "order:nonterminal"];
+    return [`${table}:mapped`];
+}
+
+function terminalLegacyOrderStatus(value) {
+    return ["paid", "success", "succeeded", "completed", "complete", "refunded", "refund", "canceled", "cancelled", "closed", "expired", "failed"].includes(
+        String(value || "")
+            .trim()
+            .toLowerCase(),
+    );
 }
 
 async function verifyInput(config, pool) {

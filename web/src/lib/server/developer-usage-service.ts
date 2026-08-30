@@ -10,6 +10,7 @@ import type {
     DeveloperUsageUnit,
 } from "@/integrations/oceanway/developer-contracts";
 import { readAuthDb } from "@/lib/auth/store-repository";
+import { pointAmountDecimalText } from "@/lib/auth/store-normalizers";
 import type { StoredPointRecord } from "@/lib/auth/store-types";
 import { ensurePostgresSchema, getDatabaseProvider, postgresQuery } from "@/lib/server/database";
 
@@ -57,11 +58,21 @@ async function listPostgresUsage(userId: string, query: NormalizedQuery) {
     await ensurePostgresSchema();
     const source = await postgresUsageSource();
     const filter = buildPostgresFilter(userId, query);
-    const order = query.sort === "occurred_at_asc" ? "occurred_at ASC, request_id ASC" : query.sort === "cost_asc" ? "billing_currency ASC, billing_amount ASC NULLS LAST, occurred_at DESC" : query.sort === "cost_desc" ? "billing_currency ASC, billing_amount DESC NULLS LAST, occurred_at DESC" : "occurred_at DESC, request_id DESC";
+    const order =
+        query.sort === "occurred_at_asc"
+            ? "occurred_at ASC, request_id ASC"
+            : query.sort === "cost_asc"
+              ? "billing_currency ASC, billing_amount ASC NULLS LAST, occurred_at DESC"
+              : query.sort === "cost_desc"
+                ? "billing_currency ASC, billing_amount DESC NULLS LAST, occurred_at DESC"
+                : "occurred_at DESC, request_id DESC";
     const listValues = [...filter.values, query.limit, query.offset];
     const list = await postgresQuery<UsageRow>(`${source.sql} SELECT * FROM usage_rows ${filter.sql} ORDER BY ${order} LIMIT $${listValues.length - 1} OFFSET $${listValues.length}`, listValues);
     const summary = await postgresQuery<{ total: unknown; from_at: unknown; to_at: unknown }>(`${source.sql} SELECT COUNT(*)::int AS total, MIN(occurred_at) AS from_at, MAX(occurred_at) AS to_at FROM usage_rows ${filter.sql}`, filter.values);
-    const totals = await postgresQuery<{ currency: unknown; amount: unknown }>(`${source.sql} SELECT billing_currency AS currency, COALESCE(SUM(billing_amount), 0)::text AS amount FROM usage_rows ${filter.sql} AND status <> 'released' AND billing_currency IS NOT NULL AND billing_amount IS NOT NULL GROUP BY billing_currency ORDER BY billing_currency`, filter.values);
+    const totals = await postgresQuery<{ currency: unknown; amount: unknown }>(
+        `${source.sql} SELECT billing_currency AS currency, COALESCE(SUM(billing_amount), 0)::text AS amount FROM usage_rows ${filter.sql} AND status <> 'released' AND billing_currency IS NOT NULL AND billing_amount IS NOT NULL GROUP BY billing_currency ORDER BY billing_currency`,
+        filter.values,
+    );
     const now = new Date().toISOString();
     const metadata = summary.rows[0];
     return {
@@ -88,10 +99,10 @@ async function postgresUsageSource() {
                 WHEN lower(point.description) LIKE '%音频%' THEN 'audio_generation'
                 ELSE 'responses'
             END AS capability,
-            'web'::text AS source,
+            COALESCE(NULLIF(point.request_source, ''), 'web')::text AS source,
             CASE WHEN refund.id IS NULL THEN 'settled' ELSE 'released' END AS status,
-            NULL::text AS key_id,
-            '网页创作'::text AS key_name,
+            point.developer_api_key_id AS key_id,
+            COALESCE(api_key.name, CASE WHEN point.request_source = 'api' THEN 'API Key' ELSE '网页创作' END)::text AS key_name,
             abs(point.amount)::text AS quantity,
             'POINT'::text AS unit,
             'POINT'::text AS billing_currency,
@@ -103,6 +114,7 @@ async function postgresUsageSource() {
             0::bigint AS cache_read_tokens
         FROM point_records point
         LEFT JOIN point_records refund ON refund.type = 'refund' AND refund.source_record_id = point.id
+        LEFT JOIN developer_api_keys api_key ON api_key.id = point.developer_api_key_id AND api_key.user_id = point.user_id
         WHERE point.type = 'consume'`;
     const legacyUsage = `
         SELECT
@@ -174,10 +186,10 @@ function fileUsageRows(database: { pointRecords: StoredPointRecord[] }, userId: 
             external_request_id: null,
             model: record.model || "OceanWay",
             capability: inferCapability(record),
-            source: "web",
+            source: record.requestSource === "api" ? "api" : "web",
             status: refunds.has(record.id) ? "released" : "settled",
-            key_id: null,
-            key_name: "网页创作",
+            key_id: record.developerApiKeyId || null,
+            key_name: record.requestSource === "api" ? "API Key" : "网页创作",
             quantity: decimalText(Math.abs(record.amount)),
             unit: "POINT",
             billing_currency: "POINT",
@@ -195,9 +207,7 @@ function itemFromRow(row: UsageRow): DeveloperUsageItem {
     const status = usageStatus(row.status);
     const amount = moneyFromRow({ currency: row.billing_currency, amount: row.billing_amount });
     const meterItems = meterItemsFromRow(row, unit);
-    const funding = amount
-        ? [{ source_class: amount.currency === "POINT" ? ("account_points" as const) : ("legacy_balance" as const), unit: amount.currency === "POINT" ? ("POINT" as const) : ("LEGACY_CREDIT" as const), amount: amount.amount }]
-        : [];
+    const funding = amount ? [{ source_class: amount.currency === "POINT" ? ("account_points" as const) : ("legacy_balance" as const), unit: amount.currency === "POINT" ? ("POINT" as const) : ("LEGACY_CREDIT" as const), amount: amount.amount }] : [];
     return {
         request_id: text(row.request_id),
         model: text(row.model) || "OceanWay",
@@ -360,7 +370,7 @@ function integerText(value: unknown) {
 }
 
 function decimalText(value: number) {
-    return Number.isFinite(value) ? String(value) : "0";
+    return pointAmountDecimalText(value);
 }
 
 function integer(value: unknown) {
