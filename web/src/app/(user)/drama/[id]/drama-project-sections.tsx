@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { App, Button, Drawer, Input, Popover, Tooltip } from "antd";
+import { App, Button, Drawer, Input, Tooltip } from "antd";
 import { ArrowLeft, Bot, Boxes, ChevronDown, ChevronRight, History, PanelLeft, Plus, Settings2, Sparkles, Trash2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { UserStatusActions } from "@/components/layout/user-status-actions";
+import { OceanPopover } from "@/components/ocean";
 import type { DramaEpisode, DramaProject } from "../types";
 import { useDramaStore } from "../stores/use-drama-store";
 import { DramaScriptWorkspace } from "./drama-script-workspace";
@@ -369,11 +370,11 @@ export function DramaScriptPanel({
                             >
                                 AI 整理
                             </Button>
-                            <Popover trigger="click" placement="bottomRight" styles={{ container: { padding: 12, width: 320 } }} content={<DramaEpisodeSettings project={project} episode={episode} embedded />}>
+                            <OceanPopover trigger="click" placement="bottomRight" styles={{ container: { padding: 12, width: 320 } }} content={<DramaEpisodeSettings project={project} episode={episode} embedded />}>
                                 <Button className="!h-8 !px-2.5" size="small" icon={<Settings2 className="size-3.5" />} aria-label="打开本集设置">
                                     本集设置
                                 </Button>
-                            </Popover>
+                            </OceanPopover>
                         </div>
                     }
                 />

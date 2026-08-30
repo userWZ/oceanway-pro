@@ -61,8 +61,8 @@ describe("Canvas Agent current-turn references", () => {
         expect(composer).toContain("relative size-10");
         expect(composer).toContain("max-w-[44%]");
         expect(composer).toContain('className="relative min-w-0 flex-1"');
-        expect(composer.indexOf('aria-label="本轮参考素材"')).toBeLessThan(composer.indexOf("<Popover"));
-        expect(composer.indexOf("<Popover")).toBeLessThan(composer.indexOf("<textarea"));
+        expect(composer.indexOf('aria-label="本轮参考素材"')).toBeLessThan(composer.indexOf("<OceanPopover"));
+        expect(composer.indexOf("<OceanPopover")).toBeLessThan(composer.indexOf("<textarea"));
     });
 
     it("keeps typed @ asset mentions without rendering a dedicated mention button", async () => {

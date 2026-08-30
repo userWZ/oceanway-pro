@@ -1,6 +1,6 @@
 "use client";
 
-import { App, Button, Drawer, Image, Input, InputNumber, Modal, Popconfirm, Popover, Space, Tooltip } from "antd";
+import { App, Button, Drawer, Image, Input, InputNumber, Modal, Popconfirm, Space, Tooltip } from "antd";
 import { Check, FolderInput, ImagePlus, Sparkles, Trash2, Upload } from "lucide-react";
 import { nanoid } from "nanoid";
 import { useEffect, useRef, useState } from "react";
@@ -15,6 +15,7 @@ import { useDramaStore } from "../stores/use-drama-store";
 import { DRAMA_ASSET_DEFINITIONS, type DramaAssetKind } from "./drama-asset-definitions";
 import { dramaAssetReferences, imageResultsToReferences } from "./drama-asset-reference-utils";
 import { dramaGenerationSize } from "./drama-shot-generation-utils";
+import { OceanPopover } from "@/components/ocean";
 
 type AssetDraft = {
     name: string;
@@ -388,7 +389,7 @@ function DramaSourceImagePicker({ project, onSelect }: { project: DramaProject; 
 
     if (!sources.length) return null;
     return (
-        <Popover
+        <OceanPopover
             trigger="click"
             open={open}
             onOpenChange={setOpen}
@@ -422,6 +423,6 @@ function DramaSourceImagePicker({ project, onSelect }: { project: DramaProject; 
             <Button icon={<FolderInput className="size-3.5" />} aria-label="从项目来源选择参考图">
                 从来源选择
             </Button>
-        </Popover>
+        </OceanPopover>
     );
 }

@@ -6,7 +6,7 @@ import { ChevronRight, CreditCard, Crown, Gift, Keyboard, LogOut, ShieldCheck, U
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { MenuProps } from "antd";
-import { App, Button, Dropdown, Input, Popover } from "antd";
+import { App, Button, Dropdown, Input } from "antd";
 
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { BillingPlansModal } from "@/components/billing/billing-plans-modal";
@@ -18,6 +18,7 @@ import { canvasThemes } from "@/lib/canvas-theme";
 import { useThemeStore } from "@/stores/use-theme-store";
 import { useUserStore, type LocalUser } from "@/stores/use-user-store";
 import { resetClientSessionState } from "@/lib/client-session-reset";
+import { OceanPopover } from "@/components/ocean";
 
 type UserStatusActionsProps = {
     variant?: "default" | "canvas";
@@ -224,7 +225,7 @@ export function UserStatusActions({ variant = "default", onOpenShortcuts, initia
     return (
         <div ref={rootRef} className={cn("user-status-actions inline-flex max-w-full items-center gap-1.5 sm:gap-2", variant === "canvas" ? "canvas-user-status-actions shrink-0" : "app-user-status-actions min-w-0")}>
             {user ? (
-                <Popover
+                <OceanPopover
                     rootClassName="user-points-popover"
                     open={pointsOpen}
                     onOpenChange={(open) => {
@@ -245,7 +246,7 @@ export function UserStatusActions({ variant = "default", onOpenShortcuts, initia
                     }
                 >
                     {pointsButton}
-                </Popover>
+                </OceanPopover>
             ) : null}
             <AnnouncementNotificationCenter
                 compact={isCompactViewport}

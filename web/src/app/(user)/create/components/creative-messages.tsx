@@ -1,6 +1,6 @@
 "use client";
 
-import { App, Button, Dropdown, Popover, Tooltip } from "antd";
+import { App, Button, Dropdown, Tooltip } from "antd";
 import { Check, Clapperboard, Clock3, Copy, Download, ExternalLink, FileAudio2, Film, Info, Link2, MoreHorizontal, PanelsTopLeft, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -22,6 +22,7 @@ import { DEFAULT_SITE_TITLE } from "@/lib/site-brand";
 import type { MaterializedCreativeProject } from "@/services/creative-project-handoff";
 import { getCreativeAgentRun, type CreativeAgentRun } from "@/services/api/creative";
 import { usePublicSessionStore } from "@/stores/use-public-session-store";
+import { OceanPopover } from "@/components/ocean";
 
 import { creativeAssetLayout } from "./creative-asset-layout";
 import { creativeConversationEntries, isMediaCreativeRound, type CreativeConversationEntry } from "./creative-conversation-rounds";
@@ -420,7 +421,7 @@ function CreativeRunSummary({ run, modelNames }: { run?: CreativeAgentRun; model
                         {item.value}
                     </span>
                 ))}
-                <Popover
+                <OceanPopover
                     trigger="click"
                     placement="bottomLeft"
                     arrow={false}
@@ -451,7 +452,7 @@ function CreativeRunSummary({ run, modelNames }: { run?: CreativeAgentRun; model
                     >
                         <Info className="size-3.5" />
                     </button>
-                </Popover>
+                </OceanPopover>
             </div>
         </div>
     );

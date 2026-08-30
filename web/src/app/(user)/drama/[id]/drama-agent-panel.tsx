@@ -1,11 +1,12 @@
 "use client";
 
-import { App, Button, Drawer, Dropdown, Input, Modal, Popover, Segmented, Select, Tooltip } from "antd";
+import { App, Button, Drawer, Dropdown, Input, Modal, Segmented, Select, Tooltip } from "antd";
 import { ArrowUp, ChevronDown, History, ImagePlus, Link2, ListChecks, LoaderCircle, MessageSquarePlus, Pause, Play, RotateCcw, Square, X } from "lucide-react";
 import { nanoid } from "nanoid";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { SiteLogo } from "@/components/layout/site-logo";
+import { OceanPopover } from "@/components/ocean";
 
 import type { AgentMediaDownload } from "@/components/agent/agent-media-download";
 import { CreativeAgentControls, CreativeAgentSkillCard, type CreativeAgentModelOption } from "@/components/agent/creative-agent-controls";
@@ -665,7 +666,7 @@ function DramaAgentContent({
                                 aria-label="新建项目 Agent 对话"
                             />
                         </Tooltip>
-                        <Popover
+                        <OceanPopover
                             trigger="click"
                             placement="bottomRight"
                             arrow={false}
@@ -696,7 +697,7 @@ function DramaAgentContent({
                                     aria-expanded={historyOpen}
                                 />
                             </Tooltip>
-                        </Popover>
+                        </OceanPopover>
                         {!embedded ? (
                             <Tooltip title="收起项目 Agent">
                                 <Button type="text" shape="circle" className="!size-8 !min-w-8" icon={<X className="size-4" />} onClick={onClose} aria-label="收起项目 Agent" />
@@ -822,7 +823,7 @@ function DramaAgentContent({
                             />
                         </div>
                     ) : null}
-                    <Popover
+                    <OceanPopover
                         trigger={[]}
                         placement="topLeft"
                         autoAdjustOverflow={{ adjustX: 1, adjustY: 1 }}
@@ -868,7 +869,7 @@ function DramaAgentContent({
                                 void submit();
                             }}
                         />
-                    </Popover>
+                    </OceanPopover>
                 </div>
                 <div className="mt-2 flex min-w-0 items-center gap-2.5 border-t border-border pt-2" data-drama-agent-toolbar>
                     <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden py-0.5">

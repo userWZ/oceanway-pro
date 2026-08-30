@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Button, Divider, Input, Modal, Popover, Select, Tooltip } from "antd";
+import { Button, Divider, Input, Modal, Select, Tooltip } from "antd";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { TextSelection } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
@@ -38,6 +38,7 @@ import {
 import type { DramaScriptRichContent } from "@/lib/drama-script-rich-content";
 import { dramaRichContentToPlainText, normalizeDramaScriptRichContent, plainTextToDramaRichContent } from "@/lib/drama-script-rich-content";
 import type { DramaEpisode } from "../types";
+import { OceanPopover } from "@/components/ocean";
 
 const TEXT_COLORS = [
     { label: "默认", value: "" },
@@ -247,7 +248,7 @@ export function DramaRichScriptEditor({
                 <ToolButton label="增加缩进" disabled={!editor.can().sinkListItem("listItem")} icon={<IndentIncrease />} onClick={() => editor.chain().focus().sinkListItem("listItem").run()} />
                 <AlignmentButton editor={editor} />
                 <ToolButton label="引用" active={editor.isActive("blockquote")} icon={<Quote />} onClick={() => editor.chain().focus().toggleBlockquote().run()} />
-                <Popover
+                <OceanPopover
                     open={linkOpen}
                     onOpenChange={(open) => {
                         setLinkOpen(open);
@@ -267,7 +268,7 @@ export function DramaRichScriptEditor({
                     <span>
                         <ToolButton label="链接" active={editor.isActive("link")} icon={<Link2 />} onClick={() => setLinkOpen(true)} />
                     </span>
-                </Popover>
+                </OceanPopover>
                 <ToolButton label="清除格式" icon={<RemoveFormatting />} onClick={() => editor.chain().focus().unsetAllMarks().clearNodes().run()} />
                 <ToolbarDivider />
                 <ToolButton label="撤销 Ctrl+Z" disabled={!editor.can().undo()} icon={<Undo2 />} onClick={() => editor.chain().focus().undo().run()} />
@@ -309,7 +310,7 @@ function ToolButton({ label, icon, active = false, disabled = false, onClick }: 
 
 function PaletteButton({ label, icon, colors, activeColor, onSelect }: { label: string; icon: React.ReactNode; colors: ReadonlyArray<{ label: string; value: string }>; activeColor?: string; onSelect: (value: string) => void }) {
     return (
-        <Popover
+        <OceanPopover
             trigger="click"
             placement="bottom"
             content={
@@ -337,7 +338,7 @@ function PaletteButton({ label, icon, colors, activeColor, onSelect }: { label: 
                 <ChevronDown className="absolute bottom-0.5 right-0.5 !size-2.5" />
                 {activeColor ? <span className="absolute inset-x-1.5 bottom-0 h-0.5 rounded" style={{ backgroundColor: activeColor }} /> : null}
             </Button>
-        </Popover>
+        </OceanPopover>
     );
 }
 
@@ -350,7 +351,7 @@ function AlignmentButton({ editor }: { editor: NonNullable<ReturnType<typeof use
     ];
     const current = alignments.find((item) => editor.isActive({ textAlign: item.value })) || alignments[0];
     return (
-        <Popover
+        <OceanPopover
             trigger="click"
             placement="bottom"
             content={
@@ -362,7 +363,7 @@ function AlignmentButton({ editor }: { editor: NonNullable<ReturnType<typeof use
             }
         >
             <Button type="text" className="!size-8 !min-w-8 !rounded !text-muted-foreground hover:!bg-muted hover:!text-foreground [&_svg]:!size-4" icon={current.icon} aria-label="文本对齐" />
-        </Popover>
+        </OceanPopover>
     );
 }
 

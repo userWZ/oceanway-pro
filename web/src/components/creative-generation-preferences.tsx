@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Popover, Select } from "antd";
+import { Button, Select } from "antd";
 import { AudioLines, ChevronDown, ImageIcon, Lightbulb, Maximize2, Sparkles, Video } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 import { creativeComposerPopoverOverflow, creativeComposerPopoverPanelMaxHeight, type CreativeComposerPopoverPlacement } from "./creative-composer-popover";
 import { creativeComposerToolButtonClass } from "./creative-composer-styles";
+import { OceanPopover } from "@/components/ocean";
 import { PositiveNumberField, SuggestedPositiveIntegerField, SwitchPreference, VideoQualityField } from "./creative-generation-preference-fields";
 
 export type MediaCapability = "image" | "video" | "audio";
@@ -150,7 +151,7 @@ export function CreativeGenerationPreferences({
     }, [measurePanelHeight, open]);
 
     return (
-        <Popover
+        <OceanPopover
             trigger="click"
             placement={placement}
             autoAdjustOverflow={autoAdjustOverflow ?? creativeComposerPopoverOverflow(placement)}
@@ -217,7 +218,7 @@ export function CreativeGenerationPreferences({
                 <span className={cn("max-w-[132px] truncate text-xs font-medium sm:max-w-[176px]", triggerLabelClassName)}>{summary}</span>
                 <ChevronDown className="size-3.5 shrink-0" />
             </Button>
-        </Popover>
+        </OceanPopover>
     );
 }
 

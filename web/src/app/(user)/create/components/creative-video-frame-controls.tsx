@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Popover } from "antd";
+import { Button } from "antd";
 import { ArrowLeftRight, ImagePlus, Upload, X } from "lucide-react";
 import { useState } from "react";
 
@@ -8,6 +8,7 @@ import type { CreativeAsset } from "@/lib/creative-runtime-contract";
 import { imagePreviewUrl } from "@/lib/media-image-url";
 import type { CreativeVideoReferenceMode, VideoReferenceRole } from "@/lib/video-reference-contract";
 import { cn } from "@/lib/utils";
+import { OceanPopover } from "@/components/ocean";
 
 type FrameRole = Extract<VideoReferenceRole, "first_frame" | "last_frame">;
 type FramePopoverPlacement = "topLeft" | "topRight" | "bottomLeft" | "bottomRight";
@@ -83,7 +84,7 @@ function FrameSlot({
     const url = assetUrl(asset);
     return (
         <div className="relative h-16 w-14 shrink-0">
-            <Popover
+            <OceanPopover
                 trigger="click"
                 placement={placement}
                 arrow={false}
@@ -151,7 +152,7 @@ function FrameSlot({
                     )}
                     <span className="absolute inset-x-0 bottom-0 bg-black/45 px-1 py-0.5 text-center text-[9px] font-medium text-white">{asset ? label : `添加${label}`}</span>
                 </button>
-            </Popover>
+            </OceanPopover>
             {asset ? (
                 <button
                     type="button"

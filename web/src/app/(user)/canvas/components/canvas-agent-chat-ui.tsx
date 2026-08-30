@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type DragEvent as ReactDragEvent, type ReactNode } from "react";
-import { Button, Popover, Tooltip } from "antd";
+import { Button, Tooltip } from "antd";
 import { ArrowUp, Check, CheckCircle2, Circle, CircleAlert, Crosshair, LoaderCircle, Pause, Play, Plus, RotateCcw, Wrench, X, XCircle } from "lucide-react";
 
 import { AgentMessageActions } from "@/components/agent/agent-message-actions";
@@ -15,6 +15,7 @@ import { imagePreviewUrl } from "@/lib/media-image-url";
 import { userAvatarFallback } from "@/lib/user-avatar";
 import { DEFAULT_SITE_TITLE, resolveSiteTitle } from "@/lib/site-brand";
 import { usePublicSessionStore } from "@/stores/use-public-session-store";
+import { OceanPopover } from "@/components/ocean";
 import type { LocalUser } from "@/stores/use-user-store";
 import {
     canvasAgentMentionAtCursor,
@@ -461,7 +462,7 @@ export function AgentChatComposer({
                             ) : null}
                         </div>
                     ) : null}
-                    <Popover
+                    <OceanPopover
                         trigger={[]}
                         placement="topLeft"
                         arrow={false}
@@ -520,7 +521,7 @@ export function AgentChatComposer({
                                 placeholder={placeholder}
                             />
                         </div>
-                    </Popover>
+                    </OceanPopover>
                 </div>
                 <div className="mt-2 flex min-w-0 items-center gap-2.5" data-canvas-agent-toolbar>
                     <div className="min-w-0 flex-1 overflow-hidden py-0.5">{left}</div>

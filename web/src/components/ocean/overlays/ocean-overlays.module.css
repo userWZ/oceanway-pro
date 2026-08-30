@@ -36,17 +36,21 @@
     color: var(--ocean-air-text-muted);
 }
 
+.popoverRoot :global(.ant-popover-container),
+/* Ant Design 5 compatibility: the same material owner was named inner. */
 .popoverRoot :global(.ant-popover-inner) {
     background: var(--ocean-glass-strong);
     border: 1px solid var(--ocean-glass-edge);
     border-radius: 16px;
     box-shadow: var(--ocean-glass-control-shadow);
     color: var(--ocean-air-text);
+    padding: 8px;
     backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
     -webkit-backdrop-filter: blur(24px) saturate(var(--ocean-glass-saturation));
 }
 
 .popoverRoot :global(.ant-popover-title),
+.popoverRoot :global(.ant-popover-content),
 .popoverRoot :global(.ant-popover-inner-content) {
     color: var(--ocean-air-text);
 }
@@ -60,11 +64,12 @@
 
     .dialog :global(.ant-modal-content),
     .drawer :global(.ant-drawer-section),
+    .popoverRoot :global(.ant-popover-container),
     .popoverRoot :global(.ant-popover-inner) {
-        background: var(--ocean-air-surface-strong);
-        box-shadow: none;
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
+        background: var(--ocean-air-surface-strong) !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
     }
 }
 
@@ -81,11 +86,12 @@
 @media (forced-colors: active) {
     .dialog :global(.ant-modal-content),
     .drawer :global(.ant-drawer-section),
+    .popoverRoot :global(.ant-popover-container),
     .popoverRoot :global(.ant-popover-inner) {
-        background: Canvas;
-        border-color: CanvasText;
-        box-shadow: none;
-        color: CanvasText;
+        background: Canvas !important;
+        border-color: CanvasText !important;
+        box-shadow: none !important;
+        color: CanvasText !important;
     }
 
     .dialog :global(.ant-modal-title),
@@ -93,6 +99,7 @@
     .drawer :global(.ant-drawer-title),
     .drawer :global(.ant-drawer-close),
     .popoverRoot :global(.ant-popover-title),
+    .popoverRoot :global(.ant-popover-content),
     .popoverRoot :global(.ant-popover-inner-content) {
         color: CanvasText;
     }

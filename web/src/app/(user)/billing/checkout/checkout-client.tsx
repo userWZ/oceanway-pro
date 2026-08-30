@@ -1,6 +1,6 @@
 "use client";
 
-import { App, Button, Empty, Popover, QRCode, Spin, Tag } from "antd";
+import { App, Button, Empty, QRCode, Spin, Tag } from "antd";
 import { ArrowLeft, Check, CheckCircle2, ChevronDown, Copy, CreditCard, ExternalLink, FileText, Landmark, LockKeyhole, Minus, Plus, QrCode, ReceiptText, RefreshCw, ShieldCheck, TicketPercent, WalletCards } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -9,6 +9,7 @@ import { CreditSymbol, formatCreditAmount } from "@/constant/credits";
 import { useCopyText } from "@/hooks/use-copy-text";
 import { createBillingOrder, createPaymentCheckout, listBillingCoupons, listBillingProducts, quoteBillingOrder, type BillingProduct, type BillingQuote, type PaymentCheckout, type UserCoupon } from "@/services/api/billing";
 import { openPaymentCheckoutWindow } from "./payment-checkout-window";
+import { OceanPopover } from "@/components/ocean";
 
 const providers = [
     { label: "Stripe", value: "stripe", icon: CreditCard, description: "国际银行卡与数字钱包" },
@@ -292,7 +293,7 @@ export function BillingCheckoutPage({ productId }: { productId: string }) {
                                                 优惠券
                                                 {!couponsLoading ? <span className="text-xs font-normal text-stone-500 dark:text-stone-400">{coupons.filter(isCouponAvailable).length} 张可用</span> : null}
                                             </span>
-                                            <Popover
+                                            <OceanPopover
                                                 trigger="click"
                                                 placement="bottomRight"
                                                 open={couponOpen}
@@ -320,7 +321,7 @@ export function BillingCheckoutPage({ productId }: { productId: string }) {
                                                     <span className="truncate">{selectedCoupon ? `${selectedCoupon.template?.name || "优惠券"} · ${couponDiscountLabel(selectedCoupon)}` : couponsLoading ? "读取中" : "选择"}</span>
                                                     <ChevronDown className={`size-3.5 shrink-0 text-stone-400 transition ${couponOpen ? "rotate-180" : ""}`} />
                                                 </button>
-                                            </Popover>
+                                            </OceanPopover>
                                         </div>
                                         {quoteLoading ? (
                                             <p className="mt-1.5 text-right text-xs text-stone-500 dark:text-stone-400">正在核算最新应付金额...</p>

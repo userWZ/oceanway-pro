@@ -625,6 +625,7 @@
             min-width: 62px;
         }
 
+        .user-points-popover .ant-popover-container,
         .user-points-popover .ant-popover-inner {
             width: min(13rem, calc(100vw - 44px));
         }

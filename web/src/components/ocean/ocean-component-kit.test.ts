@@ -66,6 +66,17 @@ describe("OceanWay reusable component kit", () => {
         expect(surfaceStyles).not.toContain("inset 0 1px 0 var(--ocean-glass-rim");
     });
 
+    it("keeps Ant Design popovers on one material surface", async () => {
+        const overlaySource = await readFile(resolve(componentRoot, "overlays/ocean-overlays.tsx"), "utf8");
+        const overlayStyles = await readFile(resolve(componentRoot, "overlays/ocean-overlays.module.css"), "utf8");
+
+        expect(overlaySource).toContain("classNames");
+        expect(overlayStyles).toContain(".ant-popover-container");
+        expect(overlayStyles).toContain("border: 1px solid var(--ocean-glass-edge)");
+        expect(overlayStyles).toContain("box-shadow: var(--ocean-glass-control-shadow)");
+        expect(overlayStyles).not.toContain("inset 0 1px 0");
+    });
+
     it("keeps pointer motion out of React render loops", async () => {
         const sources = await Promise.all([readFile(resolve(componentRoot, "motion/ocean-spotlight.tsx"), "utf8"), readFile(resolve(componentRoot, "motion/ocean-tilt.tsx"), "utf8"), readFile(resolve(componentRoot, "motion/ocean-magnetic.tsx"), "utf8")]);
 

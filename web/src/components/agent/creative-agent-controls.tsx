@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Popover, Tooltip } from "antd";
+import { Button, Tooltip } from "antd";
 import { Boxes, Check, FileAudio, FileVideo, ImageIcon, Lightbulb, Orbit, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
@@ -8,6 +8,7 @@ import { ModelIcon } from "@/components/model-picker";
 import type { AgentSkillSummary } from "@/services/api/agent-skills";
 import { cn } from "@/lib/utils";
 import { CREATIVE_RUN_MODEL_LIMIT } from "@/lib/creative-runtime-contract";
+import { OceanPopover } from "@/components/ocean";
 
 export type CreativeAgentModelOption = { id: string; name: string; capability: "image" | "video" | "audio" };
 export type CreativeAgentControlTheme = { panel: string; border: string; text: string; muted: string; activeBackground: string; activeText: string };
@@ -233,7 +234,7 @@ export function CreativeAgentControls({
 
     return (
         <div className={cn(compact ? "flex w-full min-w-0 items-center gap-1" : "flex min-w-0 items-center gap-1.5", className)} data-creative-agent-controls={compact ? "compact" : "default"}>
-            <Popover trigger="click" placement="topLeft" open={skillOpen} onOpenChange={setSkillOpen} content={skillContent}>
+            <OceanPopover trigger="click" placement="topLeft" open={skillOpen} onOpenChange={setSkillOpen} content={skillContent}>
                 <Button
                     type="text"
                     className={cn("!shrink-0 !gap-1.5", compact ? "!h-9 !w-9 !min-w-9 !rounded-lg !p-0" : "!h-8 !min-w-8 !px-2", selectedSkill && !theme && "!bg-amber-50 !text-amber-800 dark:!bg-amber-400/10 dark:!text-amber-300")}
@@ -243,7 +244,7 @@ export function CreativeAgentControls({
                 >
                     {compact ? null : <span className="text-xs">Skill</span>}
                 </Button>
-            </Popover>
+            </OceanPopover>
             <Tooltip title={smartPlanning ? "智能规划：已开启" : "智能规划：已关闭"}>
                 <Button
                     type="text"
@@ -264,7 +265,7 @@ export function CreativeAgentControls({
                     {compact ? null : <span className="text-xs">智能</span>}
                 </Button>
             </Tooltip>
-            <Popover trigger="click" placement="top" open={modelOpen} onOpenChange={setModelOpen} content={modelContent} styles={compact ? { container: { padding: 8, borderRadius: 12 } } : undefined}>
+            <OceanPopover trigger="click" placement="top" open={modelOpen} onOpenChange={setModelOpen} content={modelContent} styles={compact ? { container: { padding: 8, borderRadius: 12 } } : undefined}>
                 <Tooltip title={selectedModels.length ? `已选择 ${selectedModels.length} 个模型` : "选择生成模型"}>
                     <Button
                         type="text"
@@ -279,7 +280,7 @@ export function CreativeAgentControls({
                         ) : null}
                     </Button>
                 </Tooltip>
-            </Popover>
+            </OceanPopover>
             {middle ? <div className={cn("min-w-0", compact && "pl-1")}>{middle}</div> : null}
         </div>
     );

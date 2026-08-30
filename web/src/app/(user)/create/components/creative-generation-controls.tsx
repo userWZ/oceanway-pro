@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Popover } from "antd";
+import { Button } from "antd";
 import { Check, Orbit } from "lucide-react";
 import { useState } from "react";
 
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { creativeComposerPopoverOverflow, type CreativeComposerPopoverPlacement } from "@/components/creative-composer-popover";
 import { creativeComposerToolButtonClass } from "@/components/creative-composer-styles";
 import { CreativeGenerationPreferences as GenerationPreferencesControl, mediaCapabilityLabel, type MediaCapability } from "@/components/creative-generation-preferences";
+import { OceanPopover } from "@/components/ocean";
 
 export type CreativeModelOption = { id: string; name: string; capability: MediaCapability };
 
@@ -47,7 +48,7 @@ export function CreativeGenerationControls({
 
     return (
         <>
-            <Popover
+            <OceanPopover
                 trigger="click"
                 placement={placement}
                 autoAdjustOverflow={creativeComposerPopoverOverflow(placement)}
@@ -154,7 +155,7 @@ export function CreativeGenerationControls({
                 <Button type="text" className={creativeComposerToolButtonClass(modelPickerOpen)} icon={<Orbit className="size-4" />} aria-label={`生成模型：${modelSummary}`} aria-haspopup="menu" aria-expanded={modelPickerOpen}>
                     <span className="max-w-[126px] truncate text-xs font-medium sm:max-w-[172px]">{modelSummary}</span>
                 </Button>
-            </Popover>
+            </OceanPopover>
             <GenerationPreferencesControl
                 capability={activeCapability}
                 capabilities={preferenceCapabilities}

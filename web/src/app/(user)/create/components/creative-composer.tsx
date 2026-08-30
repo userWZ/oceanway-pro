@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Input, Popover, Tooltip } from "antd";
+import { Button, Input, Tooltip } from "antd";
 import type { TextAreaRef } from "antd/es/input/TextArea";
 import { ArrowUp, AtSign, Boxes, Check, ChevronDown, ChevronLeft, ChevronRight, FileAudio, FileVideo, ImageIcon, Plus, Sparkles, Square, WandSparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type MouseEventHandler, type PointerEventHandler, type RefObject, type WheelEvent } from "react";
@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 
 import { creativeComposerPopoverOverflow, useCreativeComposerPopoverPlacement } from "@/components/creative-composer-popover";
 import { creativeComposerToolButtonClass } from "@/components/creative-composer-styles";
+import { OceanPopover } from "@/components/ocean";
 import { shouldShowVideoFrameControls } from "./creative-composer-video-mode";
 import { creativeAssetMentionAtCursor, creativeAssetMentionCandidates, creativeAssetMentionDeletionAtKey, creativeAssetMentionSegments, replaceCreativeAssetMention, type CreativeAssetMentionSegment } from "./creative-asset-mention";
 import { CreativeAssetMentionPicker } from "./creative-asset-mention-picker";
@@ -188,7 +189,7 @@ export function CreativeComposer({
     };
 
     const composerInput = (compactMode: boolean) => (
-        <Popover
+        <OceanPopover
             trigger={[]}
             placement={composerPopoverPlacement}
             autoAdjustOverflow={creativeComposerPopoverOverflow(composerPopoverPlacement)}
@@ -265,7 +266,7 @@ export function CreativeComposer({
                     }}
                 />
             </div>
-        </Popover>
+        </OceanPopover>
     );
 
     if (compact) {
@@ -423,7 +424,7 @@ export function CreativeComposer({
                 </div>
                 <div className="flex min-w-0 items-center gap-2 px-0.5 pb-0.5 pt-2">
                     <div className="hide-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto sm:gap-2">
-                        <Popover
+                        <OceanPopover
                             trigger="click"
                             placement={composerPopoverPlacement}
                             autoAdjustOverflow={creativeComposerPopoverOverflow(composerPopoverPlacement)}
@@ -480,7 +481,7 @@ export function CreativeComposer({
                                 <span className="hidden text-xs font-medium sm:inline">{currentMode.label}</span>
                                 <ChevronDown className="hidden size-3.5 sm:block" />
                             </Button>
-                        </Popover>
+                        </OceanPopover>
                         <CreativeGenerationControls
                             models={models}
                             selectedModels={selectedModels}
@@ -506,7 +507,7 @@ export function CreativeComposer({
                                 <span className="hidden text-xs font-medium sm:inline">引用</span>
                             </Button>
                         </Tooltip>
-                        <Popover
+                        <OceanPopover
                             trigger="click"
                             placement={composerPopoverPlacement}
                             autoAdjustOverflow={creativeComposerPopoverOverflow(composerPopoverPlacement)}
@@ -603,7 +604,7 @@ export function CreativeComposer({
                             <Button type="text" className={creativeComposerToolButtonClass(skillPickerOpen)} icon={<Boxes className="size-4" />} aria-label="选择创作 Skill" aria-haspopup="menu" aria-expanded={skillPickerOpen}>
                                 <span className="hidden text-xs font-medium sm:inline">使用 Skill</span>
                             </Button>
-                        </Popover>
+                        </OceanPopover>
                         <Tooltip title="优化提示词">
                             <Button
                                 type="text"
