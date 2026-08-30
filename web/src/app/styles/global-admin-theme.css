@@ -32,7 +32,9 @@
     --admin-nav-item-active-shadow: inset 2px 0 0 var(--ocean-air-primary);
     --admin-nav-hover-bg: var(--ocean-air-surface-soft);
     background: var(--admin-home-bg) !important;
+    height: 100dvh;
     isolation: isolate;
+    min-height: 0;
     overflow-x: hidden;
 }
 
@@ -73,9 +75,20 @@
 }
 
 .admin-dashboard-shell {
+    height: 100%;
     isolation: isolate;
+    min-height: 0;
     position: relative;
     z-index: 1;
+}
+
+.admin-console-page .admin-dashboard-shell > div.w-full.min-w-0.max-w-full {
+    max-height: 100%;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
 }
 
 .admin-dashboard-shell::before {

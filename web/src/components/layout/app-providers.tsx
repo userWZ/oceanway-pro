@@ -32,11 +32,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
     useEffect(() => {
         const reloadOnceForChunkError = (reason: unknown) => {
             const text = reason instanceof Error ? `${reason.name} ${reason.message}` : String(reason);
-            if (!/ChunkLoadError|Loading chunk|dynamically imported module|failed to fetch/i.test(text)) return;
+            if (!/ChunkLoadError|Loading chunk|dynamically imported module|importing a module script failed/i.test(text)) return;
             const key = "vozeb-pro:chunk-reload-attempted";
-            const lastAttempt = Number(sessionStorage.getItem(key) || "0");
-            if (Date.now() - lastAttempt < 30_000) return;
-            sessionStorage.setItem(key, String(Date.now()));
+            if (sessionStorage.getItem(key) === "1") return;
+            sessionStorage.setItem(key, "1");
             window.location.reload();
         };
 
